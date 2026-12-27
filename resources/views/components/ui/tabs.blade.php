@@ -23,7 +23,7 @@
         role="tablist"
         @if ($label) aria-label="{{ $label }}" @endif
         x-on:keydown="onKeydown($event)"
-        class="flex gap-1 overflow-x-auto border-b border-stone-200"
+        class="flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-stone-200)]"
     >
         @foreach ($tabs as $key => $tabLabel)
             @php($key = (string) $key)
@@ -40,7 +40,7 @@
                 x-bind:tabindex="isActive(@js($key)) ? 0 : -1"
                 x-bind:class="isActive(@js($key)) ? 'border-brand-600 text-brand-700' : 'border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-700'"
                 x-on:click="select(@js($key))"
-                class="-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-brand-600"
+                class="flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
             >
                 {{ $tabLabel }}
 

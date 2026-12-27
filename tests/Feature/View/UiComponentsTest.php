@@ -221,15 +221,34 @@ describe('locale tabs', function (): void {
             ->and(substr_count($html, 'bg-red-500'))->toBe(1);
     });
 
-    it('sets the language and direction of each panel\'s content', function (string $locale, string $direction): void {
+    it('types each panel\'s fields in its language while labels follow the dashboard', function (string $locale, string $direction): void {
         app()->setLocale($locale === 'ar' ? 'en' : 'ar');
 
-        expect((string) $this->blade('<x-form.locale-panel :locale="$locale">x</x-form.locale-panel>', ['locale' => $locale]))
-            ->toMatch('#lang="'.$locale.'"\s+dir="'.$direction.'"#');
+        $html = (string) $this->blade(
+            '<x-form.locale-panel :locale="$locale"><x-ui.input name="headline" label="Headline" /><x-ui.textarea name="bio" /></x-form.locale-panel>',
+            ['locale' => $locale],
+        );
+
+        expect($html)
+            ->toMatch('#<input[^>]*\slang="'.$locale.'"#')
+            ->toMatch('#<input[^>]*\sdir="'.$direction.'"#')
+            ->toMatch('#<textarea[^>]*\slang="'.$locale.'"#')
+            ->toMatch('#<textarea[^>]*\sdir="'.$direction.'"#')
+            ->not->toMatch('#<(div|label)[^>]*\s(lang|dir)="#');
     })->with([
         'Arabic on an English dashboard' => ['ar', 'rtl'],
         'English on an Arabic dashboard' => ['en', 'ltr'],
     ]);
+
+    it('keeps email fields left-to-right inside an Arabic panel', function (): void {
+        expect((string) $this->blade('<x-form.locale-panel locale="ar"><x-ui.input type="email" name="email" /></x-form.locale-panel>'))
+            ->toMatch('#<input[^>]*\sdir="ltr"#');
+    });
+
+    it('leaves fields outside a panel in the page language and direction', function (): void {
+        expect((string) $this->blade('<x-ui.input name="name" /><x-ui.textarea name="bio" />'))
+            ->not->toMatch('#\s(lang|dir)="#');
+    });
 });
 
 describe('empty state', function (): void {

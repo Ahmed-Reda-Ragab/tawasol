@@ -1,6 +1,9 @@
 {{--
-    Fields for one language inside <x-form.locale-tabs>. Sets lang and dir so Arabic
-    text types right-to-left even on an English dashboard, and the reverse.
+    Fields for one language inside <x-form.locale-tabs>.
+
+    The inputs and textareas inside take this panel's language (lang and dir, through
+    @aware), so Arabic text types right-to-left even on an English dashboard and the
+    reverse. Labels, hints and errors stay in the dashboard's language and direction.
 --}}
 @props([
     'locale',
@@ -9,8 +12,6 @@
 @php($locale = $locale instanceof \App\Enums\Locale ? $locale : \App\Enums\Locale::from($locale))
 
 <div
-    lang="{{ $locale->value }}"
-    dir="{{ $locale->direction() }}"
     x-cloak
     x-show="isActive(@js($locale->value))"
     x-bind:role="tabbed ? 'tabpanel' : null"
