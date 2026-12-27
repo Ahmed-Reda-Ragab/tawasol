@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Sites\Providers;
 
+use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
@@ -63,6 +64,10 @@ class SitesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->callAfterResolving(Entitlements::class, static function (Entitlements $entitlements): void {
+            $entitlements->meterUsing('websites.max', static fn (): int => Website::query()->count());
+        });
+
         Relation::morphMap([
             'website' => Website::class,
             'website_page' => WebsitePage::class,

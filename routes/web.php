@@ -14,6 +14,8 @@ use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
+use App\Modules\Sites\Http\Controllers\WebsiteController;
+use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -40,6 +42,10 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // Catalog module: the services offered, in the order websites show them.
     Route::resource('services', ServiceController::class)->except('show');
     Route::patch('/services/{service}/position', [ServicePositionController::class, 'update'])->name('services.position.update');
+
+    // Sites module: websites built from presets; the draft preview is for the owner only.
+    Route::resource('websites', WebsiteController::class)->except('edit');
+    Route::get('/websites/{website}/preview', WebsitePreviewController::class)->name('websites.preview');
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
 
