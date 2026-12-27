@@ -4,7 +4,7 @@ window.BOARD = {
   updatedAt: "2026-12-27T19:45:59+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S3",
+  currentSprint: "S4",
 
   sprints: [
     {
@@ -104,18 +104,39 @@ window.BOARD = {
         {"id":"S3-22","ticket":"P1-01","owner":"dev","size":"S","status":"done","title":"القايمة الجانبية: تفعيل المواقع والبروفايل والخدمات","note":"المواقع والبروفايل والخدمات بقوا لينكات شغالة في القايمة الجانبية، لأن القايمة بتفعّل أي عنصر أوتوماتيك أول ما الـ route بتاعه يبقى موجود. والـ Leads لسه ظاهرة \"قريبًا\". وزوّدت تست بيتأكد من اللينكات التلاتة، وتست تاني بيتأكد إن \"المواقع\" بيتعلّم عليها إنها الصفحة الحالية وإنت فيها.","commit":"1a29b5c"},
         {"id":"S3-23","ticket":"P0-11","owner":"dev","size":"S","status":"done","title":"تستات العزل للبروفايل والخدمات والمواقع","note":"العزل متغطي في التلات موديولات. الخدمات والمواقع عليهم تست workspaceIsolation، اللي بيتأكد إن workspace غريب ما يقدرش يشوف ولا يفتح ولا يعدّل ولا يحذف حاجة مش بتاعته. وفي المواقع ده متجرّب على القايمة، وصفحة الموقع، والمعاينة، وتغيير الاسم، والحذف. والبروفايل عليه تست إن المستخدم بيعدّل البروفايل بتاعه بس. وزوّدت تست جديد للمعاينة: لو الـ binding في قسم الخدمات فيه id خدمة من workspace تاني، المعاينة ما بتعرضش الخدمة دي، ولا بتعرض بروفايل الـ workspace التاني.","commit":"95892cf"},
         {"id":"S3-24","ticket":"PLAN","owner":"dev","size":"S","status":"done","title":"README الموديولات + مراجعة بالعين عربي وإنجليزي وعلى 375px","note":"README الموديولات اتحدّث. بقى فيه قسم عن الموديول Sites بيشرح إزاي تضيف نوع قسم جديد، أو شكل جديد لقسم، أو view في ثيم، أو تعمل تغيير بيكسر المحتوى القديم (عن طريق schemaVersion وupgrade)، أو تضيف preset. وبقى فيه كمان إن الموديول يقدر يعمل فولدرات خاصة بيه زي Sections وPresets، وإزاي تسجّل عدّاد الحد في الباقة. وراجعت بالعين بـ Chrome headless، لأن إضافة Chrome كانت مش متصلة، الصفحات دي: قايمة المواقع، وفورم الإنشاء، وصفحة الموقع، والمعاينة بالعربي والإنجليزي، وصفحة الخدمات، بالعربي والإنجليزي، وعلى 1280px و375px. لقيت مشكلتين وصلحتهم: (1) على الموبايل، صفحتي المواقع والخدمات كانوا أعرض من الشاشة (455 لـ 527px بدل 375). والسبب إن نصوص sr-only جوه الجدول كانت بتهرب من القص، والحل إن غلاف الجدول بقى relative. (2) في صفحتي الموقع والإنشاء كان فيه padding مضاعف جوه الكروت. وعشان المراجعة، عملت للمستخدم التجريبي المحلي بروفايل، و3 خدمات، وموقع اسمه \"موقع سارة\"، كلهم عن طريق صفحات التطبيق نفسه.","commit":"56f4af2"},
-        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 2."},
-        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests."},
-        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 2."},
-        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1."},
-        {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1."},
-        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1."},
-        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1."},
-        {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1."},
-        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 2."},
-        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":""},
-        {"id":"S3-F2","ticket":"V-06","owner":"you","size":"M","status":"todo","title":"تصميم ثيم Minimal (ديسكتوب وموبايل، عربي وإنجليزي، الأقسام الخمسة)","note":"لازم يخلص قبل Sprint 4، لأن P1-05 بيتبني عليه."},
-        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها."}
+        {"id":"S3-F2","ticket":"V-06","owner":"you","size":"M","status":"done","title":"تصميم الثيمات: اتعملت 4 ثيمات في Sprint 4، فاضل مراجعتك (S4-F1)","note":"بدل ما تصمم Minimal لوحدك، عملت 4 ثيمات أصلية. المراجعة في S4-F1."}
+      ]
+    },
+    {
+      id: "S4",
+      name: "Sprint 4",
+      goal: "اتعاد تقسيمه بطلبك: محرك ثيمات و4 ثيمات يختار منها صاحب الموقع، ومعرض ثيمات، والـ landing page بتاعة تواصل. الـ editor والنشر اتنقلوا لـ Sprint 5.",
+      start: "2027-01-25",
+      end: "2027-02-07",
+      tasks: [
+        {"id":"S4-01","ticket":"P1-05","owner":"dev","size":"M","status":"done","title":"محرك الثيمات: ألوان وخطوط وزوايا لكل ثيم بتتشيّك قبل ما تتطبع، وملف CSS لكل ثيم، وكل صفحة بتحمّل خطوط ثيمها بس","note":"كل ثيم متعرّف في الكود بألوانه (8 ألوان) وخطين وحجم الزوايا. القيم بتتشيّك بصرامة قبل ما تتحط في الصفحة، عشان ما حدش يقدر يحط CSS غريب. كل ثيم ليه ملف CSS لوحده، فالموقع بيحمّل ثيمه بس.","commit":"73072bb"},
+        {"id":"S4-02","ticket":"P1-05","owner":"dev","size":"M","status":"done","title":"ثيم Minimal (بسيط) بتصميم جديد","note":"هادي ونظيف: هيدر ثابت، ونبذة وخدمات في عمودين، وفورم التواصل في كارت.","commit":"73072bb"},
+        {"id":"S4-03","ticket":"P2-07","owner":"dev","size":"M","status":"done","title":"ثيم Modern (عصري): داكن بتدرّجات وكروت","note":"خلفية داكنة، وإطار منوّر للصورة، وكروت خدمات مترقّمة. اتقدّم من Sprint 8.","commit":"73072bb"},
+        {"id":"S4-04","ticket":"P4-10","owner":"dev","size":"M","status":"done","title":"ثيم Executive (رسمي) للمحامين والمحاسبين والدكاترة","note":"عناوين بخط نسخ (Amiri)، وكحلي ودهبي، وصورة في إطار. اتقدّم من Sprint 15.","commit":"73072bb"},
+        {"id":"S4-05","ticket":"NEW","owner":"dev","size":"M","status":"done","title":"ثيم vCard (بطاقة شخصية): كارت جانبي وأقسام في تبويبات","note":"جديد، مش في الخطة الأصلية. الكارت والسوشيال في عمود جانبي، والباقي تبويبات بـ Alpine، فالصفحة قصيرة.","commit":"73072bb"},
+        {"id":"S4-06","ticket":"P2-17","owner":"dev","size":"S","status":"done","title":"معرض الثيمات: معاينة حية لكل ثيم بمحتوى صاحب الموقع، وتطبيق بضغطة","note":"/websites/{id}/themes. كل ثيم بيظهر مصغّر بمحتوى صاحب الموقع نفسه. تغيير الثيم ما بيلمسش الأقسام المحفوظة (عليه تست). اتقدّم من Sprint 10.","commit":"73072bb"},
+        {"id":"S4-07","ticket":"P2-17","owner":"dev","size":"S","status":"done","title":"تجربة ثيم من المعاينة (?theme=) وزرار \"استخدم هذا الثيم\" في شريط المعاينة","note":"ثيم مش موجود بيرجع للثيم الحالي. المعاينة جوه المعرض من غير شريط صاحب الموقع.","commit":"73072bb"},
+        {"id":"S4-08","ticket":"P0-11","owner":"dev","size":"S","status":"done","title":"تستات: كل قسم في كل ثيم، ورفض القيم الخطيرة، والعزل؛ وإصلاح أداة تست العزل","note":"كل تستات رندر الأقسام بقت بتتشغّل على الثيمات الأربعة (76 تست). لقيت bug في أداة العزل: لو سجلت رابطين view، التاني كان بيمسح الأول فما كانش بيتشيّك. اتصلح وكل تستات العزل لسه بتعدّي.","commit":"4fcbfd4"},
+        {"id":"S4-09","ticket":"PLAN","owner":"dev","size":"S","status":"done","title":"مراجعة بالعين: 4 ثيمات × عربي وإنجليزي × 1280 و375","note":"مفيش أي صفحة أعرض من الشاشة. صلحت حاجتين: نقط الياء في عنوان Modern المتدرّج كانت مقصوصة، وإطار صورة Executive كان لازق في حافة الموبايل.","commit":"73072bb"},
+        {"id":"S4-10","ticket":"NEW","owner":"dev","size":"M","status":"done","title":"الـ landing page بتاعة تواصل (الصفحة الرئيسية) بالعربي والإنجليزي","note":"جزء من P4-12 (الصفحة الرئيسية بس؛ الأسعار والمساعدة لسه). فيها: hero بموقع وطلب جاي منه، لمين، المزايا (الحجز \"قريبًا\")، رسومات الثيمات الأربعة، 3 خطوات، أسئلة شائعة، ودعوة للتسجيل. قابلة للفهرسة ومعاها meta description و Open Graph.","commit":"5271515"},
+        {"id":"S4-11","ticket":"PLAN","owner":"dev","size":"S","status":"done","title":"README الموديولات (إزاي تضيف ثيم) + تسجيل تغيير الخطة في الـ roadmap","note":"","commit":"6aa626d"},
+        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3."},
+        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3."},
+        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3."},
+        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1. متنقلة من Sprint 3."},
+        {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3."},
+        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3."},
+        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1. متنقلة من Sprint 3."},
+        {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1. متنقلة من Sprint 3."},
+        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 3."},
+        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3."},
+        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3."},
+        {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها."}
       ]
     }
   ],
@@ -125,9 +146,9 @@ window.BOARD = {
     {"id":"S1","phase":"P0","days":10,"focus":"الأساس: git و CI والموديولات والترجمة والـ UI kit","tickets":["P0-01","P0-02","P0-03","P0-04","P0-05","P0-06","P0-07","P0-08"]},
     {"id":"S2","phase":"P0","days":10,"focus":"التسجيل، والعزل بين الـ workspaces، والأدمن، والـ staging","tickets":["P0-09","P0-10","P0-11","P0-12","P0-13","P0-14"],"milestone":"Gate A"},
     {"id":"S3","phase":"P1","days":9.5,"focus":"البروفايل والخدمات وإطار الأقسام","tickets":["P1-01","P1-02","P1-03","P1-04","P1-06"]},
-    {"id":"S4","phase":"P1","days":9.25,"focus":"الثيم الأول والـ editor والنشر","tickets":["P1-05","P1-07","P1-08","P1-09"]},
-    {"id":"S5","phase":"P1","days":10.25,"focus":"الموقع العام والـ SEO والفورم والـ CRM والإيميل","tickets":["P1-10","P1-24","P1-11","P1-12","P1-13","P1-14"],"milestone":"أول lead حقيقي"},
-    {"id":"S6","phase":"P1","days":11.75,"focus":"Telegram والأدمن والـ abuse والـ production","tickets":["P1-15","P1-16","P1-17","P1-18","P1-19","P1-20","P1-21","P1-22","P1-23"],"milestone":"Alpha (3–5 مستخدمين)"},
+    {"id":"S4","phase":"P1","days":10,"focus":"اتعاد تقسيمه: محرك الثيمات و4 ثيمات ومعرض الثيمات والـ landing page","tickets":["P1-05","P2-07","P4-10","P2-17","P4-12"]},
+    {"id":"S5","phase":"P1","days":10,"focus":"الـ editor v0 والنشر والنسخ (من S4)، وبعدها الموقع العام","tickets":["P1-07","P1-08","P1-09","P1-10"]},
+    {"id":"S6","phase":"P1","days":11.75,"focus":"الفورم والـ CRM والـ inbox والإيميل (من S5)، وبعدها Telegram والـ production (هيتقسم تاني عند Gate A)","tickets":["P1-15","P1-16","P1-17","P1-18","P1-19","P1-20","P1-21","P1-22","P1-23"],"milestone":"Alpha (3–5 مستخدمين)"},
     {"id":"S7","phase":"P2","days":10,"focus":"الـ editor v1 والميديا والبروفايل الكامل","tickets":["P2-01","P2-02","P2-03","P2-06"]},
     {"id":"S8","phase":"P2","days":10.5,"focus":"أقسام البروفايل والمحتوى والثيم التاني","tickets":["P2-04","P2-05","P2-07"]},
     {"id":"S9","phase":"P2","days":10,"focus":"المواقع باللغتين والـ SEO الكامل والـ presets","tickets":["P2-08","P2-09","P2-10","P2-11"]},

@@ -293,9 +293,9 @@ Fifteen sprints to the paid launch, about 10 dev-days each (≈150 dev-days, 30 
 |---|---|---|---|---|---|---|
 | S1 | 1–2 | P0 | Version control, CI, modules, localization, UI kit | P0-01 … P0-08 | 10 | ✅ Done |
 | S2 | 3–4 | P0 | Auth, workspace tenancy, entitlements, admin, staging | P0-09 … P0-14 | 10 | **Gate A** · 🟡 staging (P0-13) open |
-| S3 | 5–6 | P1 | Profile, services, section framework, website + freelancer preset | P1-01, P1-02, P1-03, P1-04, P1-06 | 9.5 | |
-| S4 | 7–8 | P1 | Theme #1, editor v0, publishing & versions | P1-05, P1-07, P1-08, P1-09 | 9.25 | |
-| S5 | 9–10 | P1 | Public delivery, SEO v0, form intake, CRM core, inbox, email alert | P1-10, P1-24, P1-11 … P1-14 | 10.25 | **First real lead** |
+| S3 | 5–6 | P1 | Profile, services, section framework, website + freelancer preset | P1-01, P1-02, P1-03, P1-04, P1-06 | 9.5 | ✅ Done |
+| S4 | 7–8 | P1 | **Re-cut (founder request):** theme engine, four themes, theme gallery, landing page | P1-05, P2-07, P4-10, new vCard theme, P2-17, P4-12 (home page only) | ≈10 | 🟢 Themes and landing done |
+| S5 | 9–10 | P1 | Editor v0, theme v0, publishing & versions (moved from S4), then public delivery | P1-07, P1-08, P1-09, P1-10 | ≈10 | |
 | S6 | 11–12 | P1 | Dogfood, Telegram, events, admin v0, abuse, E2E, production | P1-15 … P1-23 | 11.75 | **Alpha** (3–5 users) |
 | S7 | 13–14 | P2 | Editor v1, profile expansion, media, variants | P2-01, P2-02, P2-03, P2-06 | 10 | |
 | S8 | 15–16 | P2 | Profile-bound and content sections, theme #2 | P2-04, P2-05, P2-07 | 10.5 | |
@@ -306,6 +306,8 @@ Fifteen sprints to the paid launch, about 10 dev-days each (≈150 dev-days, 30 
 | S13 | 25–26 | P3→P4 | Site analytics, owner home, data export & deletion; gateway decision and integration | P3-11 … P3-14, P4-01, P4-02 | 9.5 | **Gate B** |
 | S14 | 27–28 | P4 | Subscriptions, enforced limits, downgrade, billing UI, admin billing | P4-03 … P4-08 | 9.5 | |
 | S15 | 29–30 | P4 | Badge, theme #3, legal, marketing site, hardening, launch | P4-09 … P4-14 | 11.5 | **Paid launch** (≈ week 31) |
+
+**S4 re-cut (2027-01, founder request).** The founder judged the Minimal-only look too weak to show anyone and asked for several themes plus Tawasol's own landing page. S4 therefore built the theme engine (§5.6), Minimal, Modern, Executive and a new vCard theme, the theme gallery (P2-17) and the home page from P4-12. Editor v0, theme v0 and publishing (P1-07 … P1-09) move to S5, and S5's intake and CRM work (P1-24, P1-11 … P1-14) moves to S6, so **the first real lead slips one sprint**. Later sprints lose P2-07, P2-17, P4-10 and part of P4-12, which pays most of it back; the only net addition is the vCard theme. Rows S6 … S15 are re-cut at Gate A.
 
 Phase totals match §2: P0 20, P1 ≈41, P2 ≈39, P3 ≈25, P4 ≈25 dev-days. S13 straddles two phases on purpose: the gateway work (P4-02, L) starts before Gate B so that its external approval lead time does not block S14.
 
