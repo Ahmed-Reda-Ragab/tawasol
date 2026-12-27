@@ -6,6 +6,8 @@ namespace App\Modules\Workspace\Providers;
 
 use App\Modules\Workspace\Actions\ProvisionWorkspace;
 use App\Modules\Workspace\Contracts\ProvisionsWorkspaces;
+use App\Modules\Workspace\Contracts\WorkspaceDirectory;
+use App\Modules\Workspace\Services\EloquentWorkspaceDirectory;
 use App\Modules\Workspace\Services\EloquentWorkspaceResolver;
 use App\Support\Tenancy\WorkspaceResolver;
 use Illuminate\Support\ServiceProvider;
@@ -24,5 +26,6 @@ class WorkspaceServiceProvider extends ServiceProvider
     {
         $this->app->singleton(WorkspaceResolver::class, EloquentWorkspaceResolver::class);
         $this->app->singleton(ProvisionsWorkspaces::class, ProvisionWorkspace::class);
+        $this->app->singleton(WorkspaceDirectory::class, EloquentWorkspaceDirectory::class);
     }
 }

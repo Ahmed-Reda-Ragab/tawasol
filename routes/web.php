@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Settings\AccountController;
@@ -31,4 +32,12 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/settings/security', [SecurityController::class, 'edit'])
         ->middleware('password.confirm')
         ->name('settings.security');
+});
+
+/*
+ * Admin area for Tawasol staff (EnsureAdminAccess: staff + two-step verification,
+ * 404 for everyone else). Asks for the password again every few hours.
+ */
+Route::middleware(['auth', 'admin', 'password.confirm'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/', AdminDashboardController::class)->name('dashboard');
 });
