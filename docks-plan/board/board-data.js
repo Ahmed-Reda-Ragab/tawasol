@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T00:00:00+02:00",
+  updatedAt: "2026-12-27T13:00:00+02:00",
 
   sprint: {
     name: "Sprint 1",
@@ -22,8 +22,8 @@ window.BOARD = {
     // P0-04 Quality tooling
     { id: "S1-06", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "إعداد Pint (preset laravel + strict_types) وتنسيق الكود", note: "pint.json بالـ preset بتاع laravel ومعاه declare_strict_types. اتنسق 27 ملف واتضاف strict_types في app و config و routes و database و tests. التطبيق بيقوم عادي والتستات 2/2." },
     { id: "S1-07", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "تثبيت Larastan (level 5) والوصول لصفر أخطاء", note: "larastan/larastan v3.16 (dev). phpstan.neon على level 5 وبيحلل app و bootstrap و config و database و routes. النتيجة: 0 أخطاء." },
-    { id: "S1-08", ticket: "P0-04", owner: "dev", size: "S", status: "doing", title: "اختبارات Pest Arch الأساسية (presets + strict types + منع دوال الـ debug)", note: "" },
-    { id: "S1-09", ticket: "P0-04", owner: "dev", size: "S", status: "todo", title: "سكريبتات Composer: lint / analyse / test / check", note: "" },
+    { id: "S1-08", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "اختبارات Pest Arch الأساسية (presets + strict types + منع دوال الـ debug)", note: "tests/Arch/PresetsTest.php فيه presets: php و security و laravel، وتست suite جديدة اسمها Arch في phpunit.xml. الـ laravel preset مستثني منه App\\Modules عشان بيتعارض مع هيكل الموديولات، وقواعد الموديولات هتتكتب في S1-15. وفيه قاعدة منفصلة بتمنع dd و dump و env و exit في كل الكود. جربتها على ملف مؤقت فيه مخالفات ومسكتها كلها." },
+    { id: "S1-09", ticket: "P0-04", owner: "dev", size: "S", status: "doing", title: "سكريبتات Composer: lint / analyse / test / check", note: "" },
     { id: "S1-10", ticket: "P0-01", owner: "dev", size: "S", status: "todo", title: "قالب الـ Pull Request بقائمة Definition of Done", note: "" },
     // P0-05 CI
     { id: "S1-11", ticket: "P0-05", owner: "dev", size: "S", status: "todo", title: "GitHub Actions CI: Pint + PHPStan + Pest على MySQL + npm build", note: "" },
