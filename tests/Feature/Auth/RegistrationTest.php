@@ -3,6 +3,23 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\Workspace\Contracts\ProvisionsWorkspaces;
+use App\Modules\Workspace\Enums\WorkspaceRole;
+use App\Modules\Workspace\Models\Workspace;
+use App\Support\Tenancy\WorkspaceContext;
+
+/**
+ * @return array{name: string, email: string, password: string, password_confirmation: string}
+ */
+function registration(): array
+{
+    return [
+        'name' => 'Mona Elsayed',
+        'email' => 'mona@example.com',
+        'password' => 'secret-password',
+        'password_confirmation' => 'secret-password',
+    ];
+}
 
 it('shows the registration screen', function (): void {
     $this->withHeader('Accept-Language', 'ar')
@@ -29,6 +46,34 @@ it('creates the account, signs the user in and keeps the sign-up language', func
 
     $this->assertAuthenticatedAs($user);
 })->with(['ar', 'en']);
+
+it('gives the new user their own workspace in the language they signed up in', function (): void {
+    $this->withHeader('Accept-Language', 'en')->post(route('register.store'), registration());
+
+    $user = User::query()->sole();
+    $workspace = Workspace::query()->sole();
+
+    expect($workspace->owner_id)->toBe($user->id)
+        ->and($workspace->name)->toBe('Mona Elsayed')
+        ->and($workspace->default_locale)->toBe('en')
+        ->and($workspace->members()->sole()->only(['user_id', 'role']))->toBe(['user_id' => $user->id, 'role' => WorkspaceRole::Owner])
+        ->and($user->current_workspace_id)->toBe($workspace->id);
+});
+
+it('creates no account when the workspace cannot be created', function (): void {
+    app()->instance(ProvisionsWorkspaces::class, new class implements ProvisionsWorkspaces
+    {
+        public function provisionFor(User $owner, string $name): WorkspaceContext
+        {
+            throw new RuntimeException('Workspace storage is down.');
+        }
+    });
+
+    $this->post(route('register.store'), registration())->assertServerError();
+
+    expect(User::query()->exists())->toBeFalse();
+    $this->assertGuest();
+});
 
 it('rejects an email that is already registered, whatever its case', function (): void {
     User::factory()->create(['email' => 'mona@example.com']);
