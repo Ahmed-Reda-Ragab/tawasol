@@ -12,5 +12,11 @@ return [
     'switch_language' => 'تغيير اللغة',
     'breadcrumbs' => 'مسار التنقل',
     'dismiss' => 'إخفاء',
+    'close' => 'إغلاق',
+    'content_language' => 'لغة المحتوى',
+    'has_errors' => 'يحتوي على أخطاء',
+    'pagination' => 'التنقل بين الصفحات',
+    'showing_results' => 'عرض :first إلى :last من :total',
+    'go_to_page' => 'الذهاب إلى الصفحة :page',
 
 ];

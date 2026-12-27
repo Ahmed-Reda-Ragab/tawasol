@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,5 +25,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Page layouts live in resources/views/layouts and render as <x-layouts::app> (ADR-006).
         Blade::anonymousComponentPath(resource_path('views/layouts'), 'layouts');
+
+        // Laravel's pagination views use physical CSS that breaks in RTL.
+        Paginator::defaultView('partials.pagination');
+        Paginator::defaultSimpleView('partials.pagination');
     }
 }

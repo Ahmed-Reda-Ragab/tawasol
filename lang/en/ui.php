@@ -12,5 +12,11 @@ return [
     'switch_language' => 'Change language',
     'breadcrumbs' => 'Breadcrumbs',
     'dismiss' => 'Dismiss',
+    'close' => 'Close',
+    'content_language' => 'Content language',
+    'has_errors' => 'has errors',
+    'pagination' => 'Pagination',
+    'showing_results' => 'Showing :first to :last of :total',
+    'go_to_page' => 'Go to page :page',
 
 ];

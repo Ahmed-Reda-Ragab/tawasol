@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
+
 describe('button', function (): void {
     it('renders a non-submitting button by default', function (): void {
         expect((string) $this->blade('<x-ui.button>Save</x-ui.button>'))
@@ -138,5 +141,138 @@ describe('badge', function (): void {
     it('fails loudly on an unknown color', function (): void {
         expect(fn () => $this->blade('<x-ui.badge color="purple">New</x-ui.badge>'))
             ->toThrow('Unknown badge color [purple].');
+    });
+});
+
+describe('table', function (): void {
+    it('renders the caption for screen readers, the header row and the body', function (): void {
+        $this->blade(<<<'BLADE'
+            <x-ui.table caption="Leads">
+                <x-slot:head><x-ui.table.th>Name</x-ui.table.th></x-slot:head>
+                <tr><x-ui.table.td>Mona</x-ui.table.td></tr>
+            </x-ui.table>
+            BLADE)
+            ->assertSeeInOrder(['<caption class="sr-only">Leads</caption>', '<thead', 'scope="col"', 'Name', '<tbody', 'Mona'], false);
+    });
+});
+
+describe('modal', function (): void {
+    it('opens and closes on its own named events and is labelled by its title', function (): void {
+        $html = (string) $this->blade('<x-ui.modal name="delete-website" title="Delete website?">Sure?</x-ui.modal>');
+
+        expect($html)->toContain('<dialog')
+            ->toContain('x-on:open-modal.window="if ($event.detail === \'delete-website\') $el.showModal()"')
+            ->toContain('x-on:close-modal.window="if ($event.detail === \'delete-website\') $el.close()"')
+            ->toContain('aria-labelledby="delete-website-title"')
+            ->toMatch('#<h2 id="delete-website-title"[^>]*>Delete website\?</h2>#');
+    });
+
+    it('gives the close button an accessible name', function (): void {
+        app()->setLocale('ar');
+
+        expect((string) $this->blade('<x-ui.modal name="m">Body</x-ui.modal>'))
+            ->toContain('<span class="sr-only">إغلاق</span>');
+    });
+});
+
+describe('tabs', function (): void {
+    it('starts on the first tab unless told otherwise', function (?string $active, string $expected): void {
+        $html = (string) $this->blade('<x-ui.tabs :tabs="[\'general\' => \'General\', \'seo\' => \'SEO\']" :active="$active">x</x-ui.tabs>', [
+            'active' => $active,
+        ]);
+
+        expect($html)->toContain('x-data="tabs(\''.$expected.'\')"')
+            ->toMatch('#data-tab="'.$expected.'"\s+aria-selected="true"\s+tabindex="0"#');
+    })->with([
+        'default' => [null, 'general'],
+        'explicit' => ['seo', 'seo'],
+    ]);
+
+    it('renders one tab per item inside a tablist', function (): void {
+        $html = (string) $this->blade('<x-ui.tabs :tabs="[\'general\' => \'General\', \'seo\' => \'SEO\']" label="Settings">x</x-ui.tabs>');
+
+        expect($html)->toContain('role="tablist"')
+            ->toContain('aria-label="Settings"')
+            ->and(substr_count($html, 'role="tab"'))->toBe(2);
+    });
+});
+
+describe('locale tabs', function (): void {
+    it('shows a tab per language, named in that language', function (): void {
+        $html = (string) $this->blade('<x-form.locale-tabs><x-form.locale-panel locale="ar">ع</x-form.locale-panel><x-form.locale-panel locale="en">E</x-form.locale-panel></x-form.locale-tabs>');
+
+        expect($html)->toContain('role="tablist"')
+            ->toContain('العربية')
+            ->toContain('English');
+    });
+
+    it('shows no tabs for a single-language website', function (): void {
+        $html = (string) $this->blade('<x-form.locale-tabs :locales="[\'en\']"><x-form.locale-panel locale="en">E</x-form.locale-panel></x-form.locale-tabs>');
+
+        expect($html)->not->toContain('role="tablist"')
+            ->toContain('x-data="{ tabbed: false, isActive: () => true }"');
+    });
+
+    it('opens on the first language with a validation error and flags it', function (): void {
+        $html = (string) $this->withViewErrors(['headline.en' => 'The headline is required.'])
+            ->blade('<x-form.locale-tabs><x-form.locale-panel locale="ar">ع</x-form.locale-panel><x-form.locale-panel locale="en">E</x-form.locale-panel></x-form.locale-tabs>');
+
+        expect($html)->toContain('x-data="tabs(\'en\')"')
+            ->and(substr_count($html, 'bg-red-500'))->toBe(1);
+    });
+
+    it('sets the language and direction of each panel\'s content', function (string $locale, string $direction): void {
+        app()->setLocale($locale === 'ar' ? 'en' : 'ar');
+
+        expect((string) $this->blade('<x-form.locale-panel :locale="$locale">x</x-form.locale-panel>', ['locale' => $locale]))
+            ->toMatch('#lang="'.$locale.'"\s+dir="'.$direction.'"#');
+    })->with([
+        'Arabic on an English dashboard' => ['ar', 'rtl'],
+        'English on an Arabic dashboard' => ['en', 'ltr'],
+    ]);
+});
+
+describe('empty state', function (): void {
+    it('shows the title, description and next action', function (): void {
+        $this->blade('<x-ui.empty-state title="No leads yet" description="Share your website."><a href="/w">Open</a></x-ui.empty-state>')
+            ->assertSeeInOrder(['No leads yet', 'Share your website.', '<a href="/w">Open</a>'], false);
+    });
+});
+
+describe('pagination', function (): void {
+    it('shows the range, page links and both directions on a middle page', function (): void {
+        app()->setLocale('en');
+        $paginator = new LengthAwarePaginator(range(1, 10), 30, 10, 2, ['path' => '/leads']);
+
+        $html = (string) $this->blade('{{ $paginator->links() }}', ['paginator' => $paginator]);
+
+        expect($html)->toContain('Showing 11 to 20 of 30')
+            ->toMatch('#href="/leads\?page=1" rel="prev"#')
+            ->toMatch('#href="/leads\?page=3" rel="next"#')
+            ->toMatch('#<span aria-current="page"[^>]*>2</span>#')
+            ->toContain('aria-label="Go to page 3"');
+    });
+
+    it('disables previous on the first page', function (): void {
+        $paginator = new LengthAwarePaginator(range(1, 10), 30, 10, 1, ['path' => '/leads']);
+
+        expect((string) $this->blade('{{ $paginator->links() }}', ['paginator' => $paginator]))
+            ->not->toContain('rel="prev"')
+            ->toContain('aria-disabled="true"');
+    });
+
+    it('renders nothing when everything fits on one page', function (): void {
+        $paginator = new LengthAwarePaginator(range(1, 5), 5, 10, 1, ['path' => '/leads']);
+
+        expect(trim((string) $this->blade('{{ $paginator->links() }}', ['paginator' => $paginator])))->toBe('');
+    });
+
+    it('offers previous and next for simple pagination', function (): void {
+        $paginator = new Paginator(range(1, 11), 10, 2, ['path' => '/leads']);
+
+        expect((string) $this->blade('{{ $paginator->links() }}', ['paginator' => $paginator]))
+            ->toContain('rel="prev"')
+            ->toContain('rel="next"')
+            ->not->toContain('aria-current="page"');
     });
 });
