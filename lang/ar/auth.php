@@ -46,6 +46,7 @@ return [
         'resend' => 'أرسل الرابط مرة أخرى',
         'banner' => 'أكّد بريدك الإلكتروني لتتمكن من نشر موقعك.',
         'banner_action' => 'إعادة إرسال الرابط',
+        'later' => 'لاحقًا، انتقل إلى لوحة التحكم',
     ],
 
     'confirm_password' => [
@@ -68,6 +69,7 @@ return [
     // Fortify reports these as session('status') keys; the flash partial shows the text.
     'status' => [
         'verification-link-sent' => 'أرسلنا رابط تأكيد جديدًا إلى بريدك الإلكتروني.',
+        'email-verified' => 'تم تأكيد بريدك الإلكتروني.',
         'profile-information-updated' => 'تم حفظ إعدادات حسابك.',
         'password-updated' => 'تم تغيير كلمة المرور.',
         'two-factor-authentication-enabled' => 'امسح رمز QR، ثم اكتب رمزًا لإكمال تفعيل التحقق بخطوتين.',

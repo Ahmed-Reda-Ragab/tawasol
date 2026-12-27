@@ -19,4 +19,12 @@ return [
         'ignore' => 'If you did not ask for this, ignore this email and your password stays the same.',
     ],
 
+    'verify' => [
+        'subject' => 'Confirm your email address',
+        'intro' => 'Welcome to Tawasol. Press the button to confirm your email address.',
+        'action' => 'Confirm email address',
+        'expires' => 'This link works for :count minutes.',
+        'ignore' => 'If you did not create an account, ignore this email.',
+    ],
+
 ];

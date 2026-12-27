@@ -77,6 +77,9 @@
                 <main id="main" class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
                     @include('partials.breadcrumbs', ['items' => $breadcrumbs])
                     @include('partials.flash')
+                    @unless ($isAdmin)
+                        @include('partials.app.verify-banner')
+                    @endunless
 
                     @if (filled($title) || (isset($actions) && $actions->isNotEmpty()))
                         <div class="flex flex-wrap items-center justify-between gap-4">

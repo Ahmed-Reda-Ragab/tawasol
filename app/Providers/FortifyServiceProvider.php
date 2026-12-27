@@ -9,8 +9,10 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Responses\FailedPasswordResetLinkRequestResponse;
+use App\Http\Responses\VerifyEmailResponse;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -19,6 +21,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse as FailedPasswordResetLinkRequestResponseContract;
+use Laravel\Fortify\Contracts\VerifyEmailResponse as VerifyEmailResponseContract;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\LoginRateLimiter;
 
@@ -32,6 +35,7 @@ class FortifyServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(FailedPasswordResetLinkRequestResponseContract::class, FailedPasswordResetLinkRequestResponse::class);
+        $this->app->singleton(VerifyEmailResponseContract::class, VerifyEmailResponse::class);
     }
 
     public function boot(): void
@@ -53,6 +57,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::registerView(static fn (): View => view('auth.register'));
         Fortify::requestPasswordResetLinkView(static fn (): View => view('auth.forgot-password'));
         Fortify::resetPasswordView(static fn (Request $request): View => view('auth.reset-password', ['request' => $request]));
+        Fortify::verifyEmailView(static fn (): View => view('auth.verify-email'));
     }
 
     /**
@@ -74,6 +79,13 @@ class FortifyServiceProvider extends ServiceProvider
                 ->line(__('mail.reset.expires', ['count' => $expiresIn]))
                 ->line(__('mail.reset.ignore'));
         });
+
+        VerifyEmail::toMailUsing(static fn (User $user, string $url): MailMessage => (new MailMessage)
+            ->subject(__('mail.verify.subject'))
+            ->line(__('mail.verify.intro'))
+            ->action(__('mail.verify.action'), $url)
+            ->line(__('mail.verify.expires', ['count' => (int) config('auth.verification.expire', 60)]))
+            ->line(__('mail.verify.ignore')));
     }
 
     private function configureRateLimiting(): void

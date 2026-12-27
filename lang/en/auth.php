@@ -46,6 +46,7 @@ return [
         'resend' => 'Send the link again',
         'banner' => 'Confirm your email address to publish your website.',
         'banner_action' => 'Resend link',
+        'later' => 'Later, take me to my dashboard',
     ],
 
     'confirm_password' => [
@@ -68,6 +69,7 @@ return [
     // Fortify reports these as session('status') keys; the flash partial shows the text.
     'status' => [
         'verification-link-sent' => 'A new verification link was sent to your email.',
+        'email-verified' => 'Your email address is confirmed.',
         'profile-information-updated' => 'Your account settings were saved.',
         'password-updated' => 'Your password was changed.',
         'two-factor-authentication-enabled' => 'Scan the QR code, then enter a code to finish turning on two-step verification.',
