@@ -35,7 +35,7 @@ final class WorkspaceIsolation
     /** @var array{uri: string, marker: Closure(Model): string}|null */
     private ?array $list = null;
 
-    /** @var array<string, array{method: string, uri: Closure(Model): string, data: array<string, mixed>}> */
+    /** @var list<array{ability: string, method: string, uri: Closure(Model): string, data: array<string, mixed>}> */
     private array $routes = [];
 
     /**
@@ -104,10 +104,10 @@ final class WorkspaceIsolation
             $this->test->get($this->list['uri'])->assertOk()->assertSeeText(($this->list['marker'])($record));
         }
 
-        foreach ($this->routes as $ability => $route) {
+        foreach ($this->routes as $route) {
             $uri = ($route['uri'])($record);
 
-            if ($ability === 'view') {
+            if ($route['ability'] === 'view') {
                 $this->test->get($uri)->assertOk();
 
                 continue;
@@ -125,10 +125,10 @@ final class WorkspaceIsolation
             $this->test->get($this->list['uri'])->assertOk()->assertDontSeeText(($this->list['marker'])($record));
         }
 
-        foreach ($this->routes as $ability => $route) {
+        foreach ($this->routes as $route) {
             $response = $this->test->call($route['method'], ($route['uri'])($record), $route['data']);
 
-            $this->assertKeptOut($ability, $response);
+            $this->assertKeptOut($route['ability'], $response);
         }
     }
 
@@ -158,7 +158,7 @@ final class WorkspaceIsolation
      */
     private function route(string $ability, string $method, Closure $uri, array $data = []): self
     {
-        $this->routes[$ability] = ['method' => $method, 'uri' => $uri, 'data' => $data];
+        $this->routes[] = ['ability' => $ability, 'method' => $method, 'uri' => $uri, 'data' => $data];
 
         return $this;
     }
