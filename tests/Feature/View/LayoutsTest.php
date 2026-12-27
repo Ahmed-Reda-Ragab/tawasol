@@ -36,10 +36,19 @@ describe('app layout', function (): void {
 
         $html = (string) $this->blade('<x-layouts::app>Body</x-layouts::app>');
 
-        // Leads arrives in Sprint 5 (P1-13); Profile exists since Sprint 3.
+        // Leads arrives in Sprint 5 (P1-13); Websites, Profile and Services exist since Sprint 3.
         expect($html)->toMatch('#<span\s+aria-disabled="true"[^>]*>.*?<span>Leads</span>.*?Soon#s')
-            ->toContain('href="'.route('dashboard').'"', 'href="'.route('profile.edit').'"', 'href="'.route('settings.account').'"')
-            ->not->toMatch('#<span\s+aria-disabled="true"[^>]*>(?:(?!</li>).)*<span>Profile</span>#s');
+            ->toContain(
+                'href="'.route('dashboard').'"',
+                'href="'.route('websites.index').'"',
+                'href="'.route('profile.edit').'"',
+                'href="'.route('services.index').'"',
+                'href="'.route('settings.account').'"',
+            );
+
+        foreach (['Websites', 'Profile', 'Services'] as $screen) {
+            expect($html)->not->toMatch('#<span\s+aria-disabled="true"[^>]*>(?:(?!</li>).)*<span>'.$screen.'</span>#s');
+        }
     });
 
     it('links a screen once its route exists and marks the current one', function (): void {
