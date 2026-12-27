@@ -14,6 +14,7 @@ return [
     'dismiss' => 'Dismiss',
     'close' => 'Close',
     'content_language' => 'Content language',
+    'missing_translation' => 'No :language yet',
     'has_errors' => 'has errors',
     'pagination' => 'Pagination',
     'showing_results' => 'Showing :first to :last of :total',

@@ -14,6 +14,7 @@ return [
     'dismiss' => 'إخفاء',
     'close' => 'إغلاق',
     'content_language' => 'لغة المحتوى',
+    'missing_translation' => 'بدون :language',
     'has_errors' => 'يحتوي على أخطاء',
     'pagination' => 'التنقل بين الصفحات',
     'showing_results' => 'عرض :first إلى :last من :total',
