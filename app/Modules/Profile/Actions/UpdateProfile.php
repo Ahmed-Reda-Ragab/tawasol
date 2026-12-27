@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Profile\Actions;
 
+use App\Modules\Profile\Events\ProfileUpdated;
 use App\Modules\Profile\Models\ProfessionalProfile;
 use App\Support\Localization\Translations;
 use Illuminate\Http\UploadedFile;
@@ -40,6 +41,8 @@ final class UpdateProfile
         if ($photo !== null) {
             $profile->addMedia($photo)->toMediaCollection(ProfessionalProfile::AVATAR);
         }
+
+        ProfileUpdated::dispatch($profile->workspace_id);
 
         return $profile;
     }
