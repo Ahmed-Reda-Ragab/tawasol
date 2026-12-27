@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Localization;
 
 use App\Enums\Locale;
+use App\Models\User;
+use App\Support\Tenancy\CurrentWorkspace;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Number;
@@ -14,8 +16,8 @@ use NumberFormatter;
  * Formats numbers, money and dates for one locale and timezone (plan §10).
  *
  * Numbers use Western digits in every language. Dates are stored in UTC and
- * shown in the given timezone; until workspaces carry their own timezone
- * (P0-10), that is Africa/Cairo.
+ * shown in the given timezone: for the current request, the signed-in user's,
+ * else the current workspace's, else Africa/Cairo.
  */
 final readonly class LocalizedFormatter
 {
@@ -27,11 +29,23 @@ final readonly class LocalizedFormatter
     ) {}
 
     /**
-     * A formatter for the current request's locale.
+     * A formatter for the current request's locale and time zone.
      */
     public static function current(): self
     {
-        return new self(Locale::current());
+        return new self(Locale::current(), self::currentTimezone());
+    }
+
+    /**
+     * Owners see their own time zone; visitors of a public site and queued
+     * emails see the workspace's.
+     */
+    private static function currentTimezone(): string
+    {
+        $user = auth()->user();
+        $userTimezone = $user instanceof User ? $user->timezone : null;
+
+        return $userTimezone ?? app(CurrentWorkspace::class)->get()->timezone ?? self::DEFAULT_TIMEZONE;
     }
 
     /**
