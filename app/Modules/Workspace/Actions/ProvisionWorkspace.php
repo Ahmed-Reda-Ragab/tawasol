@@ -21,7 +21,7 @@ final class ProvisionWorkspace implements ProvisionsWorkspaces
     {
         $workspace = new Workspace([
             'name' => $name,
-            'default_locale' => Locale::tryFrom((string) $owner->locale)?->value ?? Locale::default()->value,
+            'default_locale' => $owner->preferredLocale() ?? Locale::default()->value,
         ]);
         $workspace->owner()->associate($owner);
         $workspace->save();
