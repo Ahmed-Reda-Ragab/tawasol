@@ -17,8 +17,8 @@ window.BOARD = {
     // P0-04 Quality tooling + Boost
     { id: "S1-03", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "تثبيت إرشادات Laravel Boost (boost:install)", note: "CLAUDE.md بقى فيه 8 guidelines (Laravel 13، Pest، Pint، PHP…) و5 skills في ‎.claude/skills‎." },
     // P0-03 Local environment
-    { id: "S1-04", ticket: "P0-03", owner: "dev", size: "S", status: "doing", title: "تجهيز ‎.env.example‎ والـ ‎.env‎ المحلي (اسم Tawasol، العربي افتراضي، MySQL للسيرفر)", note: "" },
-    { id: "S1-05", ticket: "P0-03", owner: "dev", size: "S", status: "todo", title: "التأكد إن ‎composer setup‎ شغال على نسخة نظيفة (clone)", note: "" },
+    { id: "S1-04", ticket: "P0-03", owner: "dev", size: "S", status: "done", title: "تجهيز ‎.env.example‎ والـ ‎.env‎ المحلي (اسم Tawasol، العربي افتراضي، MySQL للسيرفر)", note: "APP_NAME=Tawasol و APP_LOCALE=ar و FALLBACK=en في الاتنين. SQLite محلي، وبلوك MySQL متعلّق عليه للسيرفر. المفاتيح السرية ما اتلمستش." },
+    { id: "S1-05", ticket: "P0-03", owner: "dev", size: "S", status: "doing", title: "التأكد إن ‎composer setup‎ شغال على نسخة نظيفة (clone)", note: "" },
     // P0-04 Quality tooling
     { id: "S1-06", ticket: "P0-04", owner: "dev", size: "S", status: "todo", title: "إعداد Pint (preset laravel + strict_types) وتنسيق الكود", note: "" },
     { id: "S1-07", ticket: "P0-04", owner: "dev", size: "S", status: "todo", title: "تثبيت Larastan (level 5) والوصول لصفر أخطاء", note: "" },
