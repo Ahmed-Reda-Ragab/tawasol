@@ -18,12 +18,13 @@ app/Modules/{Module}/
   Actions/  Enums/  Http/Controllers/  Http/Requests/
   Jobs/  Listeners/  Models/  Policies/  Services/
   Providers/{Module}ServiceProvider.php
-app/Support/                          # shared kernel: tenancy, localization, module base classes
+app/Support/                          # shared kernel: tenancy, localization, shared value objects
 ```
 
 - A module may use another module's `Contracts`, `DTOs` and `Events` only. Everything else is private to its module.
 - `App\Support` never depends on `App\Modules`.
-- Each module has one service provider extending `App\Support\Modules\ModuleServiceProvider`, listed in `bootstrap/providers.php`. A test fails when a module's provider is missing from that list.
+- Each module has one service provider, `Providers/{Module}ServiceProvider`, extending Laravel's `ServiceProvider` and listed in `bootstrap/providers.php`. It binds the module's `Contracts` to their implementations. A test fails when a module's provider is missing from that list.
+- Laravel discovers module policies by convention (`Modules\X\Models\Lead` → `Modules\X\Policies\LeadPolicy`), and `bootstrap/app.php` adds `app/Modules/*/Listeners` to event discovery, so neither needs manual registration.
 - These rules are enforced by Pest architecture tests in `tests/Arch/ModulesTest.php`.
 - Non-module code keeps Laravel's conventions (`App\Http\Middleware`, `App\Enums`, `App\Providers`), checked by Pest's `laravel` preset.
 
