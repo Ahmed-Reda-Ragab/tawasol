@@ -2,57 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Enums\Locale;
-use App\Modules\Sites\DTOs\Fields\RepeaterField;
-use App\Modules\Sites\DTOs\Fields\RichTextField;
-use App\Modules\Sites\DTOs\Fields\SelectField;
-use App\Modules\Sites\DTOs\Fields\TextField;
-use App\Modules\Sites\DTOs\Fields\ToggleField;
-use App\Modules\Sites\Enums\SectionCategory;
-use App\Modules\Sites\Sections\AbstractSectionType;
 use App\Modules\Sites\Services\SectionRegistry;
 use Illuminate\Support\Facades\Validator;
+use Tests\Fixtures\Sites\FaqSection;
 
-function faqSection(array $variants = ['list']): AbstractSectionType
+function faqSection(array $variants = ['list']): FaqSection
 {
-    return new class($variants) extends AbstractSectionType
-    {
-        /** @param list<string> $variants */
-        public function __construct(private readonly array $variants) {}
-
-        public function key(): string
-        {
-            return 'faq';
-        }
-
-        public function category(): SectionCategory
-        {
-            return SectionCategory::Content;
-        }
-
-        public function fields(): array
-        {
-            return [
-                new TextField('title', 'sections.fields.title', required: true, maxLength: 20),
-                new RichTextField('intro', 'sections.fields.intro'),
-                new SelectField('align', 'sections.fields.align', ['start' => 'a', 'center' => 'b']),
-                new ToggleField('numbered', 'sections.fields.numbered'),
-                new RepeaterField('items', 'sections.fields.items', [
-                    new TextField('question', 'sections.fields.question', required: true),
-                ], maxItems: 2),
-            ];
-        }
-
-        public function variants(): array
-        {
-            return $this->variants;
-        }
-
-        public function defaults(Locale $locale, string $presetKey): array
-        {
-            return ['title' => $locale === Locale::Arabic ? 'أسئلة' : 'Questions'];
-        }
-    };
+    return new FaqSection($variants);
 }
 
 /**

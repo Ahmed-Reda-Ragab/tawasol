@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\Sites;
+
+use App\Enums\Locale;
+use App\Modules\Sites\DTOs\Fields\RepeaterField;
+use App\Modules\Sites\DTOs\Fields\RichTextField;
+use App\Modules\Sites\DTOs\Fields\SelectField;
+use App\Modules\Sites\DTOs\Fields\TextField;
+use App\Modules\Sites\DTOs\Fields\ToggleField;
+use App\Modules\Sites\Enums\SectionCategory;
+use App\Modules\Sites\Sections\AbstractSectionType;
+
+/**
+ * A section type using every field type, for the section framework tests.
+ */
+final class FaqSection extends AbstractSectionType
+{
+    /**
+     * @param  list<string>  $variants
+     */
+    public function __construct(private readonly array $variants = ['list']) {}
+
+    public function key(): string
+    {
+        return 'faq';
+    }
+
+    public function category(): SectionCategory
+    {
+        return SectionCategory::Content;
+    }
+
+    public function fields(): array
+    {
+        return [
+            new TextField('title', 'sections.fields.title', required: true, maxLength: 20),
+            new RichTextField('intro', 'sections.fields.intro'),
+            new SelectField('align', 'sections.fields.limit', ['start' => 'sections.limits.3', 'center' => 'sections.limits.6']),
+            new ToggleField('numbered', 'sections.fields.show_prices'),
+            new RepeaterField('items', 'sections.fields.body', [
+                new TextField('question', 'sections.fields.title', required: true),
+            ], maxItems: 2),
+        ];
+    }
+
+    public function variants(): array
+    {
+        return $this->variants;
+    }
+
+    public function defaults(Locale $locale, string $presetKey): array
+    {
+        return ['title' => $locale === Locale::Arabic ? 'أسئلة' : 'Questions'];
+    }
+}
