@@ -7,6 +7,7 @@ namespace App\Providers;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,5 +30,8 @@ class AppServiceProvider extends ServiceProvider
         // Laravel's pagination views use physical CSS that breaks in RTL.
         Paginator::defaultView('partials.pagination');
         Paginator::defaultSimpleView('partials.pagination');
+
+        // One password policy for registration, reset and change (auth.password_hint says the same).
+        Password::defaults(static fn (): Password => Password::min(8)->max(255));
     }
 }

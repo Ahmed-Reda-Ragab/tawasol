@@ -15,4 +15,16 @@
     <div class="flex-1"></div>
 
     @include('partials.locale-switcher')
+
+    @auth
+        <span class="hidden text-sm text-stone-600 sm:inline">{{ auth()->user()->name }}</span>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button
+                type="submit"
+                class="rounded-md px-2 py-1 text-sm font-medium text-stone-700 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-brand-600"
+            >{{ __('auth.logout') }}</button>
+        </form>
+    @endauth
 </header>

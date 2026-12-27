@@ -98,6 +98,7 @@
             <x-ui.input name="contact_email" type="email" :label="__('validation.attributes.email')" value="mona@example" required />
             <div class="md:col-span-2"><x-ui.textarea name="message" :label="__('validation.attributes.message')" /></div>
             <x-ui.input name="disabled_field" :label="__('uikit.buttons.disabled')" value="Tawasol" disabled />
+            <x-ui.checkbox name="remember_example" :label="__('auth.login.remember')" :hint="__('uikit.hints.email')" checked />
         </div>
     </x-ui.card>
 

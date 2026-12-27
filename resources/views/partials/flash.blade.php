@@ -1,7 +1,15 @@
-{{-- One-time messages: session('status') for success (Fortify's key), session('error') for failures. --}}
+{{--
+    One-time messages: session('status') for success (Fortify's key), session('error') for failures.
+    Fortify sets some statuses as keys ("verification-link-sent"); those are shown from lang/*/auth.php.
+--}}
 @php
+    $status = session('status');
+    if (is_string($status) && \Illuminate\Support\Facades\Lang::has('auth.status.'.$status)) {
+        $status = __('auth.status.'.$status);
+    }
+
     $messages = array_filter([
-        'success' => session('status'),
+        'success' => $status,
         'error' => session('error'),
     ]);
 @endphp
