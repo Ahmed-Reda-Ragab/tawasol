@@ -6,6 +6,7 @@ use App\Modules\Billing\Providers\BillingServiceProvider;
 use App\Modules\Catalog\Providers\CatalogServiceProvider;
 use App\Modules\Media\Providers\MediaServiceProvider;
 use App\Modules\Profile\Providers\ProfileServiceProvider;
+use App\Modules\Sites\Providers\SitesServiceProvider;
 use App\Modules\Workspace\Providers\WorkspaceServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
@@ -15,6 +16,7 @@ return [
     CatalogServiceProvider::class,
     MediaServiceProvider::class,
     ProfileServiceProvider::class,
+    SitesServiceProvider::class,
     WorkspaceServiceProvider::class,
     AppServiceProvider::class,
     FortifyServiceProvider::class,
