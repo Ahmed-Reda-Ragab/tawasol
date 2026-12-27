@@ -35,6 +35,20 @@ return [
     'contact' => 'Public contact details',
     'contact_intro' => 'Visitors to your websites see these. Leave them empty to keep them hidden.',
 
+    'social' => [
+        'field' => 'social links',
+        'title' => 'Social links',
+        'intro' => 'Shown as icons on your websites. Up to 10 links, all starting with https.',
+        'platform' => 'platform',
+        'url' => 'link',
+        'choose' => 'Choose a platform',
+        'add' => 'Add a link',
+        'remove' => 'Remove',
+        'empty' => 'No links yet.',
+        'website' => 'Personal website',
+        'wrong_domain' => 'This link is not on :platform.',
+    ],
+
     'save' => 'Save profile',
 
     'status' => [

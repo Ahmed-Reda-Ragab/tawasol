@@ -72,6 +72,10 @@
                 <x-ui.input name="public_email" type="email" :label="__('profile.fields.public_email')" :value="$profile->public_email" autocomplete="email" />
                 <x-ui.input name="public_phone" type="tel" :label="__('profile.fields.public_phone')" :value="$profile->public_phone" :hint="__('profile.hints.public_phone')" autocomplete="tel" />
             </div>
+        </x-ui.card>
+
+        <x-ui.card :title="__('profile.social.title')" :description="__('profile.social.intro')">
+            @include('profile.partials.social-links')
 
             <x-slot:footer>
                 <x-ui.button type="submit">{{ __('profile.save') }}</x-ui.button>
