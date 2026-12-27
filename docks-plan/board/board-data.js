@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T14:00:00+02:00",
+  updatedAt: "2026-12-27T14:30:00+02:00",
 
   sprint: {
     name: "Sprint 1",
@@ -26,7 +26,7 @@ window.BOARD = {
     { id: "S1-09", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "سكريبتات Composer: lint / analyse / test / check", note: "composer lint بيظبط التنسيق، و composer lint:check بيكشف بس من غير ما يعدّل، و composer analyse بيشغّل Larastan. أما composer check فبيشغّل الثلاثة (التنسيق والتحليل والتستات) زي الـ CI بالظبط، وده اللي تشغّله قبل أي PR. جربته على ملف متنسق غلط عن قصد ووقف عند Pint برسالة خطأ." },
     { id: "S1-10", ticket: "P0-01", owner: "dev", size: "S", status: "done", title: "قالب الـ Pull Request بقائمة Definition of Done", note: "‎.github/pull_request_template.md‎ فيه رقم التاسك، والتغيير وسببه، واتعمل test إزاي، وسكرينشوتس بالعربي والإنجليزي وعلى 375px، وكل بنود الـ DoD التسعة من الـ roadmap (§1.3). GitHub هيعرضه لوحده في أي PR جديد بعد ما الـ repo يترفع (S1-F1)." },
     // P0-05 CI
-    { id: "S1-11", ticket: "P0-05", owner: "dev", size: "S", status: "todo", title: "GitHub Actions CI: Pint + PHPStan + Pest على MySQL + npm build", note: "" },
+    { id: "S1-11", ticket: "P0-05", owner: "dev", size: "S", status: "done", title: "GitHub Actions CI: Pint + PHPStan + Pest على MySQL + npm build", note: "‎.github/workflows/ci.yml‎ فيه شغلين بيتنفذوا مع بعض. الأول للتنسيق والتحليل (Pint و Larastan). التاني للتستات: بيشغّل سيرفر MySQL 8.4، وبعدين npm ci و build، وبعدين Pest. بيشتغل مع كل PR ومع كل push على main/master. اتأكدت إن متغيرات الـ CI بتغلب إعداد SQLite اللي في phpunit.xml، يعني التستات هناك بتشتغل على MySQL فعلًا. أول تشغيل حقيقي هيكون بعد ما ترفع الـ repo (S1-F1)." },
     // P0-02 ADRs
     { id: "S1-12", ticket: "P0-02", owner: "dev", size: "S", status: "todo", title: "قالب ADR وكتابة ADR-001 لحد ADR-006", note: "" },
     // P0-06 Module skeleton
