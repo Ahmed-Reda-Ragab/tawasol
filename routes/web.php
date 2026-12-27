@@ -2,14 +2,24 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+/*
+ * Public pages. Signed-in users are sent on to their dashboard.
+ */
+Route::view('/', 'welcome')->middleware('guest')->name('home');
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::get('/ui-kit', UiKitController::class)->name('ui-kit');
+
+/*
+ * Owner dashboard: signed in and inside their workspace (SetCurrentWorkspace).
+ * Authentication screens and actions are registered by Fortify.
+ */
+Route::middleware(['auth', 'workspace'])->group(function (): void {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+});

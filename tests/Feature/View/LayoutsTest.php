@@ -31,25 +31,25 @@ describe('app layout', function (): void {
             ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     });
 
-    it('lists every navigation item as coming soon until its screen exists', function (): void {
+    it('lists a navigation item as coming soon until its screen exists', function (): void {
         app()->setLocale('en');
 
         $html = (string) $this->blade('<x-layouts::app>Body</x-layouts::app>');
 
-        expect(substr_count($html, 'aria-disabled="true"'))->toBe(6)
-            ->and($html)->toContain('Websites', 'Leads', 'Profile', 'Services', 'Settings', 'Soon');
+        expect(substr_count($html, 'aria-disabled="true"'))->toBe(5)
+            ->and($html)->toContain('href="'.route('dashboard').'"', 'Websites', 'Leads', 'Profile', 'Services', 'Settings', 'Soon');
     });
 
     it('links a screen once its route exists and marks the current one', function (): void {
         Route::middleware('web')
-            ->get('/_test/dashboard', fn (): string => Blade::render('<x-layouts::app>Body</x-layouts::app>'))
-            ->name('dashboard');
+            ->get('/_test/websites', fn (): string => Blade::render('<x-layouts::app>Body</x-layouts::app>'))
+            ->name('websites.index');
         app('router')->getRoutes()->refreshNameLookups();
 
-        $html = $this->withHeader('Accept-Language', 'en')->get('/_test/dashboard')->getContent();
+        $html = $this->withHeader('Accept-Language', 'en')->get('/_test/websites')->getContent();
 
-        expect($html)->toMatch('#<a\s+href="'.preg_quote(route('dashboard'), '#').'"\s+aria-current="page"#')
-            ->and(substr_count($html, 'aria-disabled="true"'))->toBe(5);
+        expect($html)->toMatch('#<a\s+href="'.preg_quote(route('websites.index'), '#').'"\s+aria-current="page"#')
+            ->and(substr_count($html, 'aria-disabled="true"'))->toBe(4);
     });
 
     it('shows header actions next to the title', function (): void {

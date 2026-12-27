@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T17:03:43+02:00",
+  updatedAt: "2026-12-27T17:05:41+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S2",
@@ -61,7 +61,7 @@ window.BOARD = {
         {"id":"S2-10","ticket":"P0-10","owner":"dev","size":"S","status":"done","title":"middleware SetCurrentWorkspace بيتأكد من العضوية + مجموعة routes الداشبورد","note":"middleware اسمه workspace (SetCurrentWorkspace) بيفتح الـ workspace بتاع المستخدم المسجّل لباقي الـ request. بيشتغل بعد auth وقبل الـ route model binding، فأي موديل جاي من الـ URL بيتدور عليه جوه الـ workspace الحالي بس، وسجل workspace تاني بيرجع 404. لو المستخدم مبقاش عضو في الـ workspace المحفوظ، بينقله لأقدم workspace هو عضو فيه ويحفظ ده. ولو مالوش أي workspace بيرجع 403. وبعد ما الـ response يتبني بيرجّع الـ workspace اللي كان قبله، فمفيش حاجة بتسرّب لـ request تاني. 5 تستات، منهم تست اتأكدت إنه بيفشل لو ترتيب الـ middleware اتغير. مجموعة routes الداشبورد نفسها هتتعمل في S2-13 مع أول صفحة."},
         {"id":"S2-11","ticket":"P0-10","owner":"dev","size":"S","status":"todo","title":"نقل الـ workspace للـ queued jobs عن طريق Context + job middleware","note":""},
         {"id":"S2-12","ticket":"P0-10","owner":"dev","size":"S","status":"todo","title":"Base policy + route binding بيرجّع 404 لبيانات workspace تاني + توقيت الـ workspace في التنسيق","note":""},
-        {"id":"S2-13","ticket":"P0-10","owner":"dev","size":"S","status":"todo","title":"صفحة الداشبورد الرئيسية + توجيه المستخدم المسجّل من / للداشبورد","note":""},
+        {"id":"S2-13","ticket":"P0-10","owner":"dev","size":"S","status":"done","title":"صفحة الداشبورد الرئيسية + توجيه المستخدم المسجّل من / للداشبورد","note":"صفحة /dashboard بقت موجودة: بترحّب بصاحب الحساب باسمه، وبتوضّح هو في أنهي workspace، وفيها empty state بيقول إن زيارات الموقع واستفسارات العملاء هتظهر هنا بعد النشر. الصفحة جوه مجموعة routes الداشبورد (auth + workspace). الزوار اللي مش مسجّلين بيتحوّلوا لتسجيل الدخول، والمستخدم المسجّل لو فتح / بيتحوّل للداشبورد. لينك \"الرئيسية\" في الـ sidebar بقى شغال بدل \"قريبًا\". 4 تستات جديدة، وحدّثت تستات الـ layout عشان عدد العناصر اللي \"قريبًا\" بقى 5."},
         {"id":"S2-14","ticket":"P0-11","owner":"dev","size":"S","status":"todo","title":"أداة اختبار العزل (مستخدم B ما يشوفش ولا يعدّل بيانات A) + اختبار ليها نفسها","note":""},
         {"id":"S2-15","ticket":"P0-11","owner":"dev","size":"S","status":"todo","title":"اختبار: أي موديل فيه workspace_id لازم يستخدم BelongsToWorkspace","note":""},
         {"id":"S2-16","ticket":"P0-12","owner":"dev","size":"S","status":"todo","title":"موديول Billing: الباقات في config + خدمة Entitlements (allows / limit / remaining)","note":""},
