@@ -29,6 +29,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property string|null $locale
  * @property string|null $timezone
+ * @property bool $is_staff
  * @property string|null $current_workspace_id
  * @property Carbon|null $email_verified_at
  * @property Carbon|null $two_factor_confirmed_at
@@ -41,6 +42,15 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * Same as the column default, so a new model answers before it is reloaded.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_staff' => false,
+    ];
 
     /**
      * The dashboard language the user chose, used for the UI and for emails sent to them.
@@ -61,6 +71,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'is_staff' => 'boolean',
         ];
     }
 }

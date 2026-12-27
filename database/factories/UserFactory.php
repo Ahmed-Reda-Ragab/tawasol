@@ -44,4 +44,14 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Tawasol staff (admin area access).
+     */
+    public function staff(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_staff' => true,
+        ]);
+    }
 }

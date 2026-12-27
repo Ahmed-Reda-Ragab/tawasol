@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T17:43:21+02:00",
+  updatedAt: "2026-12-27T17:45:53+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S2",
@@ -65,7 +65,7 @@ window.BOARD = {
         {"id":"S2-14","ticket":"P0-11","owner":"dev","size":"S","status":"done","title":"أداة اختبار العزل (مستخدم B ما يشوفش ولا يعدّل بيانات A) + اختبار ليها نفسها","note":"أداة workspaceIsolation() في التستات: بتدّيها السجل والـ routes (list / view / update / delete)، وهي بتعمل workspace A و B. بتتأكد الأول إن صاحب A يقدر يوصل للسجل، عشان route بيرجع 404 لكل الناس ما يعدّيش التست بالغلط. بعدها بتتأكد إن صاحب B ما يشوفش السجل في القايمة، وبياخد 403 أو 404 على كل route، والسجل بيفضل زي ما هو. وليها 6 تستات لنفسها: بتعدّي مع resource معزول، وبتعدّي لو الـ policy مسك سجل اتجاب من غير scope، وبتفشل مع كل نوع تسريب (قايمة، فتح، تعديل) ومع route مكسور. كل موديول هيستخدمها من P1 وطالع."},
         {"id":"S2-15","ticket":"P0-11","owner":"dev","size":"S","status":"done","title":"اختبار: أي موديل فيه workspace_id لازم يستخدم BelongsToWorkspace","note":"تست بيلف على كل الموديلات في app/Models و app/Modules/*/Models. أي موديل جدوله فيه عمود workspace_id ومش بيستخدم BelongsToWorkspace بيفشّل الـ build، فنسيان الـ trait مستحيل يعدّي ويسرّب بيانات. WorkspaceMember مستثنى ومكتوب جنبه السبب: العضويات بتتقري قبل ما يبقى فيه workspace حالي. وفيه موديل تجريبي ناسي الـ trait، والتست بيتأكد إنه بيتمسك فعلًا."},
         {"id":"S2-16","ticket":"P0-12","owner":"dev","size":"S","status":"done","title":"موديول Billing: الباقات في config + خدمة Entitlements (allows / limit / remaining)","note":"موديول Billing بقى موجود. الباقات (free / pro / business) في config/plans.php بنفس المفاتيح اللي في جدول الخطة §9.2. وكل كود هيسأل عن الباقة من خلال الـ contract ده: Entitlements->for($workspace)->allows / limit / remaining. كل الـ workspaces دلوقتي على free. أي مفتاح غلط بيرمي exception، عشان غلطة كتابة ما تسمحش أو تمنع حاجة من غير ما حد ياخد باله. remaining() بيحسب من \"عدّاد\" بيسجله الموديول اللي عنده البيانات (Sites هيعدّ المواقع مثلًا)، فـ Billing مش بيقرا جداول موديولات تانية. وفيه تست بيتأكد إن كل الباقات فيها نفس المفاتيح. 10 تستات."},
-        {"id":"S2-17","ticket":"P0-14","owner":"dev","size":"S","status":"todo","title":"صلاحية staff + أمر artisan لمنحها + gate للأدمن","note":""},
+        {"id":"S2-17","ticket":"P0-14","owner":"dev","size":"S","status":"done","title":"صلاحية staff + أمر artisan لمنحها + gate للأدمن","note":"عمود is_staff في جدول users، ومش fillable، يعني مفيش أي فورم يقدر يخلّي حد staff. الطريقة الوحيدة إنك تشغّل: php artisan staff:grant email@example.com، ولو ضفت --revoke بيشيل الصلاحية. وفيه gate اسمه access-admin بيسمح للـ staff بس، وفي S2-19 هيتضاف إن الـ 2FA لازم يكون متفعّل. ولقيت bug صغير: المستخدم الجديد ما كانش عنده قيمة is_staff لحد ما يتقري من الداتابيز تاني، فالـ gate كان بيقع. صلحته بقيمة افتراضية في الموديل. 5 تستات."},
         {"id":"S2-18","ticket":"P0-14","owner":"dev","size":"M","status":"todo","title":"تفعيل 2FA من الإعدادات (QR، تأكيد، recovery codes) + شاشة كود الـ 2FA عند الدخول","note":""},
         {"id":"S2-19","ticket":"P0-14","owner":"dev","size":"S","status":"todo","title":"منطقة /admin: staff + 2FA إجباري + صفحة نظرة عامة","note":""},
         {"id":"S2-20","ticket":"P0-14","owner":"dev","size":"S","status":"todo","title":"قوائم الأدمن (قراءة بس): المستخدمين والـ workspaces مع بحث وصفحات","note":""},

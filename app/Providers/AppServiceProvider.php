@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Support\Tenancy\CurrentWorkspace;
 use App\Support\Tenancy\RestoreWorkspaceFromContext;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -37,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Queued jobs run in the workspace they were dispatched from.
         Context::hydrated(new RestoreWorkspaceFromContext);
+
+        // Tawasol staff only (php artisan staff:grant); the admin area also requires two-step verification.
+        Gate::define('access-admin', static fn (User $user): bool => $user->is_staff);
 
         // One password policy for registration, reset and change (auth.password_hint says the same).
         Password::defaults(static fn (): Password => Password::min(8)->max(255));
