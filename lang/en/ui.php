@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+
+    'app_name' => 'Tawasol',
+    'admin_area' => 'Admin',
+    'skip_to_content' => 'Skip to content',
+    'open_menu' => 'Open menu',
+    'close_menu' => 'Close menu',
+    'switch_language' => 'Change language',
+    'breadcrumbs' => 'Breadcrumbs',
+    'dismiss' => 'Dismiss',
+
+];

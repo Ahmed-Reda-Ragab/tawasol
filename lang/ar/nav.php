@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+
+    'main' => 'القائمة الرئيسية',
+    'soon' => 'قريبًا',
+
+    'dashboard' => 'الرئيسية',
+    'websites' => 'المواقع',
+    'leads' => 'العملاء المحتملون',
+    'profile' => 'الملف المهني',
+    'services' => 'الخدمات',
+    'settings' => 'الإعدادات',
+
+    'admin' => [
+        'main' => 'قائمة الإدارة',
+        'overview' => 'نظرة عامة',
+        'users' => 'المستخدمون',
+        'workspaces' => 'مساحات العمل',
+        'back_to_dashboard' => 'العودة للوحة التحكم',
+    ],
+
+];
