@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Localization;
 
 use App\Enums\Locale;
-use Illuminate\Database\Eloquent\Model;
-use Spatie\Translatable\HasTranslations;
 
 /**
  * Helpers for translated fields stored as {"ar": …, "en": …} (ADR-008).
@@ -63,12 +61,8 @@ final class Translations
      * @param  list<Locale>  $locales
      * @return list<Locale>
      */
-    public static function missing(Model $model, array $attributes, array $locales): array
+    public static function missing(TranslatedContent $model, array $attributes, array $locales): array
     {
-        if (! in_array(HasTranslations::class, class_uses_recursive($model), true)) {
-            throw new \InvalidArgumentException($model::class.' does not use HasTranslations.');
-        }
-
         return array_values(array_filter(
             $locales,
             static fn (Locale $locale): bool => collect($attributes)->contains(

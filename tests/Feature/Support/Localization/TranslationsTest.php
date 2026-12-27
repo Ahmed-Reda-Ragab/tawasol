@@ -3,15 +3,16 @@
 declare(strict_types=1);
 
 use App\Enums\Locale;
+use App\Support\Localization\TranslatedContent;
 use App\Support\Localization\Translations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Translatable\HasTranslations;
 
-function translatedRecord(): Model
+function translatedRecord(): Model&TranslatedContent
 {
-    return new class extends Model
+    return new class extends Model implements TranslatedContent
     {
         use HasTranslations;
 
