@@ -116,8 +116,11 @@ return [
     |
     */
 
+    // login is null on purpose: Fortify then counts failed attempts per email + IP
+    // (5 a minute) and answers with a validation message instead of a 429 page.
+    // The per-IP limits on the other auth forms are in FortifyServiceProvider.
     'limiters' => [
-        'login' => 'login',
+        'login' => null,
         'two-factor' => 'two-factor',
     ],
 

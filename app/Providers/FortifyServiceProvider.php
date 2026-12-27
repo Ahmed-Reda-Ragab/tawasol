@@ -14,16 +14,17 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse as FailedPasswordResetLinkRequestResponseContract;
 use Laravel\Fortify\Contracts\VerifyEmailResponse as VerifyEmailResponseContract;
 use Laravel\Fortify\Fortify;
-use Laravel\Fortify\LoginRateLimiter;
 
 /**
  * Wires Fortify (ADR-002): the actions that create and update users and the
@@ -32,6 +33,18 @@ use Laravel\Fortify\LoginRateLimiter;
  */
 class FortifyServiceProvider extends ServiceProvider
 {
+    /**
+     * Fortify routes and the per-IP limiter each one gets (configureRateLimiting).
+     *
+     * @var array<string, string>
+     */
+    private const array THROTTLED_ROUTES = [
+        'login.store' => 'login-ip',
+        'register.store' => 'register',
+        'password.email' => 'password-reset',
+        'password.update' => 'password-reset',
+    ];
+
     public function register(): void
     {
         $this->app->bind(FailedPasswordResetLinkRequestResponseContract::class, FailedPasswordResetLinkRequestResponse::class);
@@ -88,12 +101,33 @@ class FortifyServiceProvider extends ServiceProvider
             ->line(__('mail.verify.ignore')));
     }
 
+    /**
+     * Failed sign-ins are counted per email + IP by Fortify (config/fortify.php).
+     * On top of that, each IP gets a ceiling per auth form, so one machine cannot
+     * spray many accounts, sign up in bulk or flood inboxes with reset emails.
+     */
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('login', static fn (Request $request): Limit => Limit::perMinute(5)
-            ->by(app(LoginRateLimiter::class)->throttleKeyFor($request)));
-
         RateLimiter::for('two-factor', static fn (Request $request): Limit => Limit::perMinute(5)
             ->by((string) $request->session()->get('login.id')));
+
+        RateLimiter::for('login-ip', static fn (Request $request): Limit => Limit::perMinute(20)->by((string) $request->ip()));
+        RateLimiter::for('register', static fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->ip()));
+        RateLimiter::for('password-reset', static fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->ip()));
+
+        // Fortify registers its routes while booting; with cached routes they already carry these.
+        $this->app->booted(static function (Application $app): void {
+            $routes = $app->make(Router::class)->getRoutes();
+            $routes->refreshNameLookups();
+
+            foreach (self::THROTTLED_ROUTES as $name => $limiter) {
+                $route = $routes->getByName($name);
+                $middleware = 'throttle:'.$limiter;
+
+                if ($route !== null && ! in_array($middleware, $route->middleware(), true)) {
+                    $route->middleware($middleware);
+                }
+            }
+        });
     }
 }
