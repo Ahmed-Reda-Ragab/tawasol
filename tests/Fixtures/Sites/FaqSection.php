@@ -65,7 +65,7 @@ final class FaqSection extends AbstractSectionType
         return [
             new TextField('title', 'sections.fields.title', required: true, maxLength: 20),
             new RichTextField('intro', 'sections.fields.intro'),
-            new SelectField('align', 'sections.fields.limit', ['start' => 'sections.limits.3', 'center' => 'sections.limits.6']),
+            new SelectField('align', 'sections.fields.subtitle', ['start' => 'sections.fields.title', 'center' => 'sections.fields.body']),
             new ToggleField('numbered', 'sections.fields.show_prices'),
             new RepeaterField('items', 'sections.fields.body', [
                 new TextField('question', 'sections.fields.title', required: true),

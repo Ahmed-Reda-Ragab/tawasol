@@ -19,7 +19,6 @@ return [
         'body' => 'text',
         'intro' => 'introduction',
         'show_prices' => 'show prices',
-        'limit' => 'number of services',
         'success_message' => 'message after sending',
         'show_email' => 'show email',
         'show_phone' => 'show phone',
@@ -32,10 +31,17 @@ return [
         'about_body' => 'Leave empty to show the bio from your profile.',
     ],
 
-    'limits' => [
-        '3' => '3 services',
-        '6' => '6 services',
-        '12' => '12 services',
+    'defaults' => [
+        'hero' => ['button_label' => 'Get in touch'],
+        'about' => ['title' => 'About me'],
+        'services' => ['title' => 'My services'],
+        'contact' => [
+            'title' => 'Get in touch',
+            'intro' => 'Tell me what you need and I will get back to you soon.',
+            'button_label' => 'Send',
+            'success_message' => 'Thank you, I have your message and will reply soon.',
+        ],
+        'social' => ['title' => 'Follow me'],
     ],
 
     'rich_text_hint' => 'You can use paragraphs, small headings, lists and links. Any other formatting is removed.',

@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Modules\Sites\Providers;
 
+use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
+use App\Modules\Sites\Sections\AboutSection;
+use App\Modules\Sites\Sections\ContactSection;
+use App\Modules\Sites\Sections\HeroSection;
+use App\Modules\Sites\Sections\ServicesSection;
+use App\Modules\Sites\Sections\SocialSection;
 use App\Modules\Sites\Services\SectionRegistry;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,9 +23,30 @@ use Illuminate\Support\ServiceProvider;
  */
 class SitesServiceProvider extends ServiceProvider
 {
+    /**
+     * The section types websites can use, in the order the editor offers them.
+     *
+     * @var list<class-string<SectionType>>
+     */
+    public const array SECTION_TYPES = [
+        HeroSection::class,
+        AboutSection::class,
+        ServicesSection::class,
+        ContactSection::class,
+        SocialSection::class,
+    ];
+
     public function register(): void
     {
-        $this->app->singleton(SectionRegistry::class);
+        $this->app->singleton(SectionRegistry::class, function (Application $app): SectionRegistry {
+            $registry = new SectionRegistry;
+
+            foreach (self::SECTION_TYPES as $type) {
+                $registry->register($app->make($type));
+            }
+
+            return $registry;
+        });
     }
 
     public function boot(): void
