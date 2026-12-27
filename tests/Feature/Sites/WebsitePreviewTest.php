@@ -89,3 +89,23 @@ it('is only for the signed-in owner', function (): void {
 
     $this->get(route('websites.preview', $website))->assertRedirect(route('login'));
 });
+
+it('never shows another workspace\'s profile or services, even when a binding names them', function (): void {
+    $website = previewedWebsite('en');
+    $foreignService = app(CurrentWorkspace::class)->runAs(Workspace::factory()->create()->toContext(), function (): Service {
+        ProfessionalProfile::factory()->create(['name' => ['en' => 'Someone Else']]);
+
+        return Service::factory()->create(['name' => ['en' => 'Foreign service']]);
+    });
+
+    app(CurrentWorkspace::class)->runAs($this->workspace->toContext(), function () use ($website, $foreignService): void {
+        $website->pages()->sole()->sections()->where('type', 'services')->sole()
+            ->update(['binding' => ['source' => 'catalog.services', 'ids' => [$foreignService->id], 'limit' => 6]]);
+    });
+
+    $this->get(route('websites.preview', $website))
+        ->assertOk()
+        ->assertSee('Sara Mansour')
+        ->assertDontSee('Someone Else')
+        ->assertDontSee('Foreign service');
+});
