@@ -3,7 +3,7 @@
 
 | | |
 |---|---|
-| **Version** | 1.1 — 2026-12-27 (updated for the owner's decisions: Blade stack, SQLite local / MySQL production, per-site language modes, professional pack, editable SEO, theme gallery) |
+| **Version** | 1.2 — 2026-12-27 (full 15-sprint plan in §11 and the Phase 0 calibration in §11.1). 1.1 — owner's decisions: Blade stack, SQLite local / MySQL production, per-site language modes, professional pack, editable SEO, theme gallery |
 | **Based on** | [01-platform-plan-v2.md](01-platform-plan-v2.md) (section references like "§5.8" point there) |
 | **Planning style** | Rolling wave: Phases 0–4 are detailed down to tickets; Phases 5–6 stay at epic level and are planned in detail only after their gate |
 | **Team assumption** | One full-time developer (AI-assisted) plus the founder on discovery and design (plan A2) |
@@ -107,7 +107,7 @@ Total to paid launch: **≈150 dev-days ≈ 30 weeks**, so plan for **7–8 mont
 | P0-07 | Localization foundation | M | `lang/ar`, `lang/en`; locale resolution (user preference → browser → `ar`); `dir` helper; date/number/currency helper; CI grep check that fails on physical CSS utilities (`ml-`, `pr-`, `text-left`…) in views |
 | P0-08 | Dashboard layouts & Blade UI kit | L | Layouts `app`, `guest`, `admin`, `preview`; partials (sidebar, topbar, flash, breadcrumbs); UI components (button, input, select, textarea, card, table, modal, tabs, badge, empty state, pagination, locale tabs); Alpine.js wired; Arabic default + RTL; Arabic/Latin font; brand colors; responsive sidebar; empty navigation: Dashboard, Websites, Leads, Profile, Services, Settings |
 | P0-09 | Auth flows (Fortify + Blade) | M | Fortify installed; Blade views for register, login, logout, email verification, password reset; user settings (name, dashboard language, timezone); auth rate limits; registration creates a Workspace plus an owner membership |
-| P0-10 | Workspace & tenancy core | L | `workspaces`, `workspace_members`; `CurrentWorkspace` + `SetCurrentWorkspace` middleware; `BelongsToWorkspace` trait (global scope, auto-fill, **throws without context**); `Context` propagation to queued jobs + job middleware; `Workspace::runAs()`; base policy |
+| P0-10 | Workspace & tenancy core | L | `workspaces`, `workspace_members`; `CurrentWorkspace` + `SetCurrentWorkspace` middleware; `BelongsToWorkspace` trait (global scope, auto-fill, **throws without context**); `Context` propagation to queued jobs (restored by a `Context::hydrated` listener); `CurrentWorkspace::runAs()`; base policy. Recorded in ADR-007 |
 | P0-11 | Isolation test kit | S | Helper that, for a given resource, asserts user B gets 403/404 on A's list/view/update/delete; arch test: every model with `workspace_id` uses the trait |
 | P0-12 | Entitlements foundation | S | Config-defined plans (`free`, `pro` placeholders); `Entitlements::for()->allows/limit/remaining`; every workspace defaults to `free`; unit tests |
 | P0-13 | Staging environment | M | Server provisioned (D6); HTTPS; automatic deploy from `main`; queue worker; scheduler; daily DB backup; error monitoring; wildcard DNS + TLS for `*.<sites-domain>` |
@@ -285,31 +285,45 @@ Total to paid launch: **≈150 dev-days ≈ 30 weeks**, so plan for **7–8 mont
 
 ---
 
-## 11. Sprint 1 — first two weeks
+## 11. Sprint plan (two-week sprints)
 
-**Sprint goal:** the repo is under version control with CI; modules and localization are in place; the Blade dashboard shell and UI kit render correctly in Arabic (RTL) and English.
+Fifteen sprints to the paid launch, about 10 dev-days each (≈150 dev-days, 30 weeks). Sprint N covers weeks 2N−1 and 2N. The task-level breakdown and live status are on the local board: [board/index.html](board/index.html) (data in `board/board-data.js`, same plan under `sprintPlan`). Only the current sprint is broken into tasks; later sprints are re-cut at each sprint start and at every gate (§12).
 
-| Order | Ticket | Size |
-|---|---|---|
-| 1 | P0-01 Version control | S |
-| 2 | P0-03 Local environment (SQLite) | S |
-| 3 | P0-04 Quality tooling + Boost | S |
-| 4 | P0-05 CI pipeline (MySQL) | S |
-| 5 | P0-02 ADRs | S |
-| 6 | P0-06 Module skeleton | M |
-| 7 | P0-07 Localization foundation | M |
-| 8 | P0-08 Dashboard layouts & Blade UI kit | L |
-| Founder | V-01, V-02 (start), V-03, V-04, P0-15 | — |
+| Sprint | Weeks | Phase | Focus | Tickets | Dev-days | Ends with |
+|---|---|---|---|---|---|---|
+| S1 | 1–2 | P0 | Version control, CI, modules, localization, UI kit | P0-01 … P0-08 | 10 | ✅ Done |
+| S2 | 3–4 | P0 | Auth, workspace tenancy, entitlements, admin, staging | P0-09 … P0-14 | 10 | **Gate A** · 🟡 staging (P0-13) open |
+| S3 | 5–6 | P1 | Profile, services, section framework, website + freelancer preset | P1-01, P1-02, P1-03, P1-04, P1-06 | 9.5 | |
+| S4 | 7–8 | P1 | Theme #1, editor v0, publishing & versions | P1-05, P1-07, P1-08, P1-09 | 9.25 | |
+| S5 | 9–10 | P1 | Public delivery, SEO v0, form intake, CRM core, inbox, email alert | P1-10, P1-24, P1-11 … P1-14 | 10.25 | **First real lead** |
+| S6 | 11–12 | P1 | Dogfood, Telegram, events, admin v0, abuse, E2E, production | P1-15 … P1-23 | 11.75 | **Alpha** (3–5 users) |
+| S7 | 13–14 | P2 | Editor v1, profile expansion, media, variants | P2-01, P2-02, P2-03, P2-06 | 10 | |
+| S8 | 15–16 | P2 | Profile-bound and content sections, theme #2 | P2-04, P2-05, P2-07 | 10.5 | |
+| S9 | 17–18 | P2 | Theme v1, bilingual websites, SEO pack, presets | P2-08 … P2-11 | 10 | |
+| S10 | 19–20 | P2 | Onboarding, share kit, WhatsApp, theme QA and gallery, CV download | P2-12 … P2-18 | 8.75 | **Beta wave 1** |
+| S11 | 21–22 | P3 | Professional pack (locations, hours, "Book appointment"), leads list, pipeline | P3-15, P3-16, P3-17, P3-01, P3-02 | 9.5 | **Beta wave 2** |
+| S12 | 23–24 | P3 | Contact page, notes, follow-ups, tags, spam, auto-reply, delivery log | P3-03 … P3-10 | 10.25 | |
+| S13 | 25–26 | P3→P4 | Site analytics, owner home, data export & deletion; gateway decision and integration | P3-11 … P3-14, P4-01, P4-02 | 9.5 | **Gate B** |
+| S14 | 27–28 | P4 | Subscriptions, enforced limits, downgrade, billing UI, admin billing | P4-03 … P4-08 | 9.5 | |
+| S15 | 29–30 | P4 | Badge, theme #3, legal, marketing site, hardening, launch | P4-09 … P4-14 | 11.5 | **Paid launch** (≈ week 31) |
 
-The task-level breakdown and live status are on the local board: [board/index.html](board/index.html) (data in `board/board-data.js`).
+Phase totals match §2: P0 20, P1 ≈41, P2 ≈39, P3 ≈25, P4 ≈25 dev-days. S13 straddles two phases on purpose: the gateway work (P4-02, L) starts before Gate B so that its external approval lead time does not block S14.
 
-≈ 10 dev-days. **Sprint 2:** P0-09 auth (Fortify), P0-10 tenancy core, P0-11, P0-12, P0-14, P0-13 staging, then start P1-01.
+**Founder work per sprint** (Track V, §3) runs in parallel and is listed on the board in the "waiting for you" column. The items that block development are: hosting decision before S2 can close (ADR-005 → P0-13), external accounts before S5 (P0-15: domains, Telegram bots, Turnstile, email provider), the gateway decision before S13 (D8 → P4-01), and the legal review before S15 (P4-11).
 
----
+### 11.1 Phase 0 calibration (end of Sprint 2)
+
+§12 asks for actual ÷ estimated at the end of Phase 0. Recorded here instead of guessed:
+
+- **Scope delivered:** all Phase 0 dev tickets except P0-13 staging (blocked on the hosting decision): 47 of 48 dev tasks across S1 and S2; 281 tests; PHPStan level 5 clean.
+- **Work the estimates missed, now done:** localized auth emails with RTL layout; a two-step verification settings screen (P0-14 only said "2FA required"); per-IP rate limits and a localized 429 page; a usage-meter hook in Entitlements (needed by P4-04).
+- **No usable velocity number yet.** Both sprints were implemented by an AI agent in hours of wall-clock time, so actual ÷ estimated says nothing about a human sprint. The real constraints so far were founder decisions and external setup, not coding.
+- **Not yet proven:** CI has never run on GitHub, and the code has never run on MySQL (ADR-003). Both happen on the first PR. P0-13 staging is the Phase 0 exit criterion and is still open.
+- **Decision:** keep the dev-day estimates unchanged (factor 1.0). Measure **calendar days per sprint, including review and blocked time**, from S3 on. Re-scale Phases 1–4 at the end of S4 if the S3–S4 average differs from two weeks by more than 30%.
 
 ## 12. Re-planning rules
 
-- **End of Phase 0:** calibrate estimates (actual ÷ estimated) and rescale Phases 1–4.
+- **End of Phase 0:** calibrate estimates (actual ÷ estimated) and rescale Phases 1–4. Done in §11.1: no change yet; re-checked at the end of S4 on calendar days.
 - **Gate A:** re-plan Phase 2 (sections, presets, templates, channel).
 - **Each phase end:** review metrics, cut or add scope, update the plan's decision log and this roadmap's version.
 - **Scope-cut lists** (end of each phase section) are pre-agreed, so cutting is a quick decision rather than a debate.
