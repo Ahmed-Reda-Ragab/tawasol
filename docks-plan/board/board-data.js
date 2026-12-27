@@ -4,7 +4,7 @@ window.BOARD = {
   updatedAt: "2026-12-27T18:00:20+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S2",
+  currentSprint: "S3",
 
   sprints: [
     {
@@ -69,17 +69,53 @@ window.BOARD = {
         {"id":"S2-18","ticket":"P0-14","owner":"dev","size":"M","status":"done","title":"تفعيل 2FA من الإعدادات (QR، تأكيد، recovery codes) + شاشة كود الـ 2FA عند الدخول","note":"صفحة \"الأمان\" (/settings/security) بتطلب كلمة المرور الأول، وبعدها تقدر تفعّل التحقق بخطوتين: QR ومفتاح يدوي، وتكتب رمز من التطبيق عشان تأكد، وبعد التأكيد رموز الاسترداد بتظهر مرة واحدة بس. وفيها كمان إنشاء رموز جديدة والإيقاف. وعند تسجيل الدخول، لو الـ 2FA مفعّل بتظهر شاشة الرمز، وفيها زرار يبدّل لرمز الاسترداد، وكل رمز استرداد بيشتغل مرة واحدة. ترجمت رسايل Fortify اللي كانت بالإنجليزي بس (lang/ar.json). والـ input بقى يقدر يقرا أخطاء من error bag باسم، لأن Fortify بيستخدم واحد لتأكيد الرمز. والـ staff اللي مش مفعّلين الـ 2FA بتظهرلهم ملحوظة. 10 تستات."},
         {"id":"S2-19","ticket":"P0-14","owner":"dev","size":"S","status":"done","title":"منطقة /admin: staff + 2FA إجباري + صفحة نظرة عامة","note":"منطقة /admin بقت موجودة وعليها 3 أقفال. الأول إنها للـ staff بس، وأي حد تاني بياخد 404 عشان ما نعلنش إنها موجودة. التاني إن الـ 2FA لازم يكون متفعّل، ولو مش متفعّل بيتحوّل لصفحة الأمان ومعاه رسالة. التالت إنها بتطلب كلمة المرور تاني كل كام ساعة (password.confirm). صفحة النظرة العامة بتعرض: عدد المستخدمين، والجداد الأسبوع ده، واللي أكدوا إيميلهم، وعدد الـ workspaces. عدد الـ workspaces بيتجاب من contract جديد اسمه WorkspaceDirectory، ده للأدمن بس، مش من الموديل مباشرة. 5 تستات."},
         {"id":"S2-20","ticket":"P0-14","owner":"dev","size":"S","status":"done","title":"قوائم الأدمن (قراءة بس): المستخدمين والـ workspaces مع بحث وصفحات","note":"قايمتين في الأدمن، للقراءة بس، وفيهم بحث وصفحات. قايمة المستخدمين: الاسم والإيميل والحالة (مؤكد / staff / 2FA) وتاريخ التسجيل، والبحث بالاسم أو الإيميل. قايمة الـ workspaces: الاسم والمالك وعدد الأعضاء واللغة والتاريخ، والبحث باسم الـ workspace أو إيميل المالك، والـ workspaces الممسوحة مش بتظهر. قايمة الـ workspaces بتيجي من WorkspaceDirectory::search() ومعاها DTO اسمه WorkspaceSummary، فالأدمن ما بيلمسش موديلات الموديول. والبحث شغال بنفس الطريقة على SQLite و MySQL (whereLike). 10 تستات."},
-        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2)."},
         {"id":"S2-22","ticket":"P0-10","owner":"dev","size":"S","status":"done","title":"ADR-007 للعزل بين الـ workspaces + تحديث README الموديولات","note":"اتكتب ADR-007 في docks-plan/adr: داتابيز واحدة وعمود workspace_id، والـ BelongsToWorkspace هو الحماية الأساسية، والـ policies قفل تاني بيرجّع 404. وفيه الأماكن الأربعة اللي بيتحدد فيها الـ workspace، واستثناء WorkspaceMember، والتستات اللي بتضمن ده. وفي README الموديولات قايمة خطوات لأي model جديد تبع workspace. ولقيت bug وصلحته: عدّاد الاستخدام في الـ Billing كان بيعدّ في الـ workspace الحالي مش اللي بنسأل عنه، ودلوقتي بيتنفذ جوه الـ workspace الصح، ومعاه تست."},
-        {"id":"S2-23","ticket":"PLAN","owner":"dev","size":"S","status":"done","title":"خطة الـ sprints كاملة في الـ roadmap + معايرة تقديرات المرحلة 0","note":"خطة الـ 15 sprint بقت في الـ roadmap §11، ولكل sprint أسابيعه وتاسكاته وعدد أيامه والـ milestone اللي بيخلص بيها، وهي نفس الخطة اللي في تبويب الـ roadmap هنا. والمعايرة في §11.1: مفيش رقم سرعة نقدر نعتمد عليه لحد دلوقتي، لأن الكود اتكتب بـ AI في ساعات. فالتقديرات فاضلة زي ما هي، وهنقيس الأيام الفعلية لكل sprint (بالمراجعة والتعطيل) من أول S3، ونعيد الحساب في آخر S4 لو الفرق أكتر من 30%."},
-        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"رفع آخر commits + PR من sprint-1 + حماية الفرع الأساسي","note":"git push origin sprint-1 sprint-2، وبعدين افتح PR من sprint-1. أول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests."},
-        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21."},
+        {"id":"S2-23","ticket":"PLAN","owner":"dev","size":"S","status":"done","title":"خطة الـ sprints كاملة في الـ roadmap + معايرة تقديرات المرحلة 0","note":"خطة الـ 15 sprint بقت في الـ roadmap §11، ولكل sprint أسابيعه وتاسكاته وعدد أيامه والـ milestone اللي بيخلص بيها، وهي نفس الخطة اللي في تبويب الـ roadmap هنا. والمعايرة في §11.1: مفيش رقم سرعة نقدر نعتمد عليه لحد دلوقتي، لأن الكود اتكتب بـ AI في ساعات. فالتقديرات فاضلة زي ما هي، وهنقيس الأيام الفعلية لكل sprint (بالمراجعة والتعطيل) من أول S3، ونعيد الحساب في آخر S4 لو الفرق أكتر من 30%."}
+      ]
+    },
+    {
+      id: "S3",
+      name: "Sprint 3",
+      goal: "صاحب الموقع يكتب بروفايله وخدماته بالعربي والإنجليزي، ويعمل موقع من preset الفريلانسر بلغته، والأقسام الخمسة بتترسم من الـ schema.",
+      start: "2027-01-11",
+      end: "2027-01-24",
+      tasks: [
+        {"id":"S3-01","ticket":"P1-01","owner":"dev","size":"S","status":"todo","title":"تثبيت الـ packages التلاتة (translatable و medialibrary و purify) + ADR-008","note":""},
+        {"id":"S3-02","ticket":"P1-01","owner":"dev","size":"M","status":"todo","title":"الميديا جوه الـ workspace: موديل Media معزول، ومسار الملفات بالـ workspace و uuid، وفحص الصور","note":""},
+        {"id":"S3-03","ticket":"P1-01","owner":"dev","size":"S","status":"todo","title":"أساس المحتوى المترجم: validation لكل لغة، وتبويبات اللغات في الفورم، وعلامة \"ترجمة ناقصة\"","note":""},
+        {"id":"S3-04","ticket":"P1-01","owner":"dev","size":"M","status":"todo","title":"موديول Profile: جدول البروفايل وموديل مترجم (الاسم، المسمى المهني، النبذة، المكان) + policy + factory","note":""},
+        {"id":"S3-05","ticket":"P1-01","owner":"dev","size":"M","status":"todo","title":"صفحة تعديل البروفايل: الحقول باللغتين، الصورة الشخصية، الإيميل والتليفون اللي بيظهروا للزوار","note":""},
+        {"id":"S3-06","ticket":"P1-01","owner":"dev","size":"S","status":"todo","title":"روابط السوشيال: منصات محددة، https بس، إضافة وحذف بـ Alpine","note":""},
+        {"id":"S3-07","ticket":"P1-01","owner":"dev","size":"S","status":"todo","title":"content_version: أي تعديل في البروفايل أو الخدمات بيزوّد رقم نسخة المحتوى (عن طريق event)","note":""},
+        {"id":"S3-08","ticket":"P1-02","owner":"dev","size":"M","status":"todo","title":"موديول Catalog: جدول الخدمات (مترجم، نوع السعر، المبلغ، العملة، مفعّلة، الترتيب، حذف soft) + policy + factory","note":""},
+        {"id":"S3-09","ticket":"P1-02","owner":"dev","size":"M","status":"todo","title":"شاشات الخدمات: القايمة، والإضافة، والتعديل، والحذف، والتفعيل والإيقاف","note":""},
+        {"id":"S3-10","ticket":"P1-02","owner":"dev","size":"S","status":"todo","title":"ترتيب الخدمات (طلوع ونزول) + عرض السعر حسب اللغة والعملة","note":""},
+        {"id":"S3-11","ticket":"P1-02","owner":"dev","size":"S","status":"todo","title":"contracts للأقسام المربوطة: ProfileReader و ServiceCatalog بـ DTOs","note":""},
+        {"id":"S3-12","ticket":"P1-03","owner":"dev","size":"M","status":"todo","title":"موديول Sites: جداول websites و website_pages و page_sections + موديلات + policies","note":""},
+        {"id":"S3-13","ticket":"P1-03","owner":"dev","size":"M","status":"todo","title":"إطار الأقسام: SectionType contract، وأنواع الحقول، والـ registry، و schema_version","note":""},
+        {"id":"S3-14","ticket":"P1-03","owner":"dev","size":"M","status":"todo","title":"فورم الإعدادات المتولد من الـ schema + validation لكل لغة + تنضيف الـ rich text بـ Purify","note":""},
+        {"id":"S3-15","ticket":"P1-03","owner":"dev","size":"S","status":"todo","title":"الـ renderer: (ثيم، نوع، شكل) ← Blade component، وأي نوع مش معروف بيتسجل في اللوج وما بيظهرش","note":""},
+        {"id":"S3-16","ticket":"P1-04","owner":"dev","size":"M","status":"todo","title":"الأقسام الخمسة: Hero و About (مربوط بالنبذة) و Services (مربوط بالكتالوج) و Contact و Social/Footer","note":""},
+        {"id":"S3-17","ticket":"P1-04","owner":"dev","size":"S","status":"todo","title":"تستات رندر الأقسام بالعربي والإنجليزي","note":""},
+        {"id":"S3-18","ticket":"P1-06","owner":"dev","size":"S","status":"todo","title":"الـ presets في الكود + preset الفريلانسر بنصوص تجريبية عربي وإنجليزي","note":""},
+        {"id":"S3-19","ticket":"P1-06","owner":"dev","size":"M","status":"todo","title":"المواقع: إنشاء موقع من الـ preset مع اختيار اللغة، والقايمة، وتغيير الاسم، والحذف (soft)","note":""},
+        {"id":"S3-20","ticket":"P1-06","owner":"dev","size":"S","status":"todo","title":"حد websites.max من Entitlements + عدّاد المواقع في موديول Sites","note":""},
+        {"id":"S3-21","ticket":"P1-06","owner":"dev","size":"S","status":"todo","title":"صفحة الموقع في الداشبورد + معاينة المسودة (لازم تسجيل دخول، noindex)","note":""},
+        {"id":"S3-22","ticket":"P1-01","owner":"dev","size":"S","status":"todo","title":"القايمة الجانبية: تفعيل المواقع والبروفايل والخدمات","note":""},
+        {"id":"S3-23","ticket":"P0-11","owner":"dev","size":"S","status":"todo","title":"تستات العزل للبروفايل والخدمات والمواقع","note":""},
+        {"id":"S3-24","ticket":"PLAN","owner":"dev","size":"S","status":"todo","title":"README الموديولات + مراجعة بالعين عربي وإنجليزي وعلى 375px","note":""},
+        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 2."},
+        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests."},
+        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 2."},
         {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1."},
         {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1."},
         {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1."},
         {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1."},
         {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1."},
-        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":""}
+        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 2."},
+        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":""},
+        {"id":"S3-F2","ticket":"V-06","owner":"you","size":"M","status":"todo","title":"تصميم ثيم Minimal (ديسكتوب وموبايل، عربي وإنجليزي، الأقسام الخمسة)","note":"لازم يخلص قبل Sprint 4، لأن P1-05 بيتبني عليه."},
+        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها."}
       ]
     }
   ],
