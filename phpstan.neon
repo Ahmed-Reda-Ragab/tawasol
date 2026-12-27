@@ -10,5 +10,7 @@ parameters:
         - config/
         - database/
         - routes/
+        # Analysed so the tenancy trait is checked through its fixture model.
+        - tests/Fixtures/
 
     tmpDir: storage/framework/cache/phpstan

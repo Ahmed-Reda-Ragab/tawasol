@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Modules\Workspace\Models\Workspace;
+use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +49,19 @@ expect()->extend('toBeOne', function () {
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+/**
+ * Makes the given workspace (or a new one) current for the rest of the test,
+ * the way SetCurrentWorkspace does for a dashboard request.
+ */
+function enterWorkspace(?Workspace $workspace = null): Workspace
+{
+    $workspace ??= Workspace::factory()->create();
+
+    app(CurrentWorkspace::class)->set($workspace->toContext());
+
+    return $workspace;
+}
 
 /**
  * Renders a Blade template during a real web request whose session holds the

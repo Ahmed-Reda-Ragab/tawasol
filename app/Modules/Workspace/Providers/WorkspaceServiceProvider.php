@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Workspace\Providers;
 
+use App\Modules\Workspace\Services\EloquentWorkspaceResolver;
+use App\Support\Tenancy\WorkspaceResolver;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * Workspace module: workspaces, members and the current-workspace context.
  *
  * Bind the module's public Contracts to their implementations in register().
- * The tenancy core arrives with P0-10.
  */
 class WorkspaceServiceProvider extends ServiceProvider
 {
@@ -19,6 +20,6 @@ class WorkspaceServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(WorkspaceResolver::class, EloquentWorkspaceResolver::class);
     }
 }

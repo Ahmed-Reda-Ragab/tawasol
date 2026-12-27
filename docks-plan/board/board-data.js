@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T16:52:46+02:00",
+  updatedAt: "2026-12-27T16:59:43+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S2",
@@ -56,7 +56,7 @@ window.BOARD = {
         {"id":"S2-05","ticket":"P0-09","owner":"dev","size":"S","status":"todo","title":"حدود المحاولات (rate limits) للدخول والتسجيل والـ 2FA وإيميلات الاسترجاع","note":""},
         {"id":"S2-06","ticket":"P0-09","owner":"dev","size":"M","status":"todo","title":"إعدادات الحساب: الاسم والإيميل ولغة الداشبورد والمنطقة الزمنية وتغيير كلمة السر","note":""},
         {"id":"S2-07","ticket":"P0-10","owner":"dev","size":"M","status":"done","title":"جداول وموديلات workspaces و workspace_members + current_workspace_id","note":"جدول workspaces فيه: id من نوع ULID عشان محدش يقدر يخمّنه، وowner_id، والاسم، واللغة الافتراضية ar، والتوقيت Africa/Cairo، والدولة EG، والعملة EGP، وsettings من نوع json، وcontent_version للـ cache، وsoft delete. وجدول workspace_members فيه role (owner بس في الـ MVP)، ومينفعش نفس المستخدم يتضاف لنفس الـ workspace مرتين. لو المستخدم اتمسح عضوياته بتتمسح معاه، ولو الـ workspace اتمسح نهائي، current_workspace_id بتاع المستخدم بيبقى null. موديل User فضل في App\\Models ومن غير علاقات للـ workspaces، عشان موديلات الموديولات خاصة بيها. وموديول Workspace هو اللي بيقرا العضويات. ولقيت حاجة اتكتبت غلط في README الموديولات: الـ factory جوه أي موديول لازم يكون فيه protected $model، واتصلحت. عليها 6 اختبارات، وكل التستات 138 من 138."},
-        {"id":"S2-08","ticket":"P0-10","owner":"dev","size":"M","status":"todo","title":"نواة العزل: CurrentWorkspace و BelongsToWorkspace (scope، ملء تلقائي، exception من غير context) و runAs","note":""},
+        {"id":"S2-08","ticket":"P0-10","owner":"dev","size":"M","status":"done","title":"نواة العزل: CurrentWorkspace و BelongsToWorkspace (scope، ملء تلقائي، exception من غير context) و runAs","note":"أي موديل عليه BelongsToWorkspace بيشوف بيانات الـ workspace الحالي بس، وبيتملي workspace_id لوحده وقت الإنشاء. لو مفيش workspace حالي، القراءة والكتابة بيرموا MissingWorkspaceContext بدل ما يرجعوا بيانات كل العملاء. ومحاولة إنشاء سجل في workspace تاني أو نقله بترمي WorkspaceMismatch. CurrentWorkspace::runAs بيشغّل كود جوه workspace معيّن ويرجّع اللي قبله حتى لو حصل خطأ، والـ id بيتحط في Context عشان يوصل للـ jobs (S2-11). الـ resolver بيفتح آخر workspace اختاره المستخدم لو لسه عضو فيه، وإلا أقدم workspace. الـ exceptions اتنقلت لـ App\\Exceptions\\Tenancy عشان قاعدة الـ Arch preset. 18 تست جديدة، و composer check عدّى (156 من 156)."},
         {"id":"S2-09","ticket":"P0-10","owner":"dev","size":"S","status":"todo","title":"التسجيل بيعمل workspace + عضوية owner في transaction واحدة","note":""},
         {"id":"S2-10","ticket":"P0-10","owner":"dev","size":"S","status":"todo","title":"middleware SetCurrentWorkspace بيتأكد من العضوية + مجموعة routes الداشبورد","note":""},
         {"id":"S2-11","ticket":"P0-10","owner":"dev","size":"S","status":"todo","title":"نقل الـ workspace للـ queued jobs عن طريق Context + job middleware","note":""},

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Workspace\Models;
 
+use App\Enums\Locale;
 use App\Models\User;
+use App\Support\Tenancy\WorkspaceContext;
 use Database\Factories\Modules\Workspace\Models\WorkspaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -62,6 +64,21 @@ class Workspace extends Model
     public function hasMember(User $user): bool
     {
         return $this->members()->where('user_id', $user->getKey())->exists();
+    }
+
+    /**
+     * The view of this workspace the rest of the app works with (CurrentWorkspace).
+     */
+    public function toContext(): WorkspaceContext
+    {
+        return new WorkspaceContext(
+            id: $this->id,
+            name: $this->name,
+            defaultLocale: Locale::tryFrom($this->default_locale) ?? Locale::default(),
+            timezone: $this->timezone,
+            country: $this->country,
+            currency: $this->currency,
+        );
     }
 
     /**
