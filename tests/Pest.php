@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Tests\Support\WorkspaceIsolation;
 use Tests\TestCase;
 
 /*
@@ -74,4 +76,14 @@ function renderAfterFailedSubmit(string $template, array $oldInput): string
     Route::middleware('web')->get('/_test/render', fn (): string => Blade::render($template));
 
     return (string) test()->withSession(['_old_input' => $oldInput])->get('/_test/render')->getContent();
+}
+
+/**
+ * Start an isolation check for a workspace-owned resource (Tests\Support\WorkspaceIsolation).
+ *
+ * @param  Closure(): Model  $makeRecord  runs inside the owning workspace
+ */
+function workspaceIsolation(Closure $makeRecord): WorkspaceIsolation
+{
+    return new WorkspaceIsolation(test()->target, $makeRecord);
 }
