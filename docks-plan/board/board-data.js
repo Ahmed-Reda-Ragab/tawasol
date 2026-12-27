@@ -21,8 +21,8 @@ window.BOARD = {
     { id: "S1-05", ticket: "P0-03", owner: "dev", size: "S", status: "done", title: "التأكد إن ‎composer setup‎ شغال على نسخة نظيفة (clone)", note: "على clone نظيف: composer install و ‎.env‎ و key و migrate (ملف SQLite اتعمل لوحده) و npm install و vite build نجحوا، والتستات 2/2 عدّت. في المشروع نفسه: npm install اتعمل، و package-lock.json اتضاف عشان التثبيت يتكرر بنفس النسخ (npm ci في CI)." },
     // P0-04 Quality tooling
     { id: "S1-06", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "إعداد Pint (preset laravel + strict_types) وتنسيق الكود", note: "pint.json بالـ preset بتاع laravel ومعاه declare_strict_types. اتنسق 27 ملف واتضاف strict_types في app و config و routes و database و tests. التطبيق بيقوم عادي والتستات 2/2." },
-    { id: "S1-07", ticket: "P0-04", owner: "dev", size: "S", status: "doing", title: "تثبيت Larastan (level 5) والوصول لصفر أخطاء", note: "" },
-    { id: "S1-08", ticket: "P0-04", owner: "dev", size: "S", status: "todo", title: "اختبارات Pest Arch الأساسية (presets + strict types + منع دوال الـ debug)", note: "" },
+    { id: "S1-07", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "تثبيت Larastan (level 5) والوصول لصفر أخطاء", note: "larastan/larastan v3.16 (dev). phpstan.neon على level 5 وبيحلل app و bootstrap و config و database و routes. النتيجة: 0 أخطاء." },
+    { id: "S1-08", ticket: "P0-04", owner: "dev", size: "S", status: "doing", title: "اختبارات Pest Arch الأساسية (presets + strict types + منع دوال الـ debug)", note: "" },
     { id: "S1-09", ticket: "P0-04", owner: "dev", size: "S", status: "todo", title: "سكريبتات Composer: lint / analyse / test / check", note: "" },
     { id: "S1-10", ticket: "P0-01", owner: "dev", size: "S", status: "todo", title: "قالب الـ Pull Request بقائمة Definition of Done", note: "" },
     // P0-05 CI
