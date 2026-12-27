@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Version** | 2.0 — 2026-12-27 |
+| **Version** | 2.1 — 2026-12-27 (v2.0 + the owner's decisions on market, languages, segment, stack, SEO and themes) |
 | **Supersedes** | v1: [unified-professional-platform-plan.md](unified-professional-platform-plan.md) (kept unchanged for reference) |
 | **Evaluation of v1 → v2** | [00-plan-evaluation.md](00-plan-evaluation.md) |
 | **Execution detail (phases, tickets, estimates)** | [02-implementation-roadmap.md](02-implementation-roadmap.md) |
@@ -14,19 +14,21 @@
 | **Primary product model** | Workspace → Multiple Websites → Shared Business Management |
 
 > **What changed from v1, in one paragraph:** v1's product principles are kept. v2 fixes the roadmap so that Phase 1 delivers the full core loop (publish → lead → CRM → alert), which v1 itself named the most important milestone. It also adds Arabic-first/RTL support, makes email the default notification channel, replaces the Leads/Customers split with a Contact + Lead + Submission model, and adds draft/publish snapshots, spam and abuse protection, a concrete tenancy design, stack decisions, success metrics with go/no-go gates, and a ticket-level roadmap.
+>
+> **v2.1:** the owner confirmed the market (Egypt, Arabic-first), a per-website language choice (Arabic, English or both), the segment (freelancers & consultants, then doctors, lawyers and accountants), Laravel Blade as the UI stack, SQLite locally with MySQL in production, editable SEO for every website, and a theme gallery. Appointment requests ("Book appointment") were added in Phase 3.
 
 ---
 
 ## 0. Assumptions & Decisions
 
-### 0.1 Working assumptions — confirm or correct
+### 0.1 Working assumptions
 
-| # | Assumption | Why we assume it | If wrong |
+| # | Assumption | Status | Notes |
 |---|---|---|---|
-| A1 | **Market:** Egypt first, then the wider Arabic-speaking region. Product is **Arabic-first, English fully supported**. | Product name (Tawasol / تواصل), founder language. | Drop RTL/Arabic-first priority; §10 shrinks; payment options widen. |
-| A2 | **Team:** 1 full-time developer (AI-assisted) plus founder doing product/design/interviews. | Repo and setup suggest a solo build. | Two developers ≈ 35–40% shorter calendar; split tracks after Phase 0. |
-| A3 | **Initial segment:** independent service sellers — freelancers & consultants. | See §2. | Presets, templates and section priorities change; architecture does not. |
-| A4 | **Stack:** Laravel 13, PHP 8.3+, Filament (owner dashboard + admin), Livewire/Alpine (editor), Blade + Tailwind 4 (public sites), MySQL 8, Pest 4. | Fastest path to a validated MVP for one developer; Arabic/RTL support in Filament out of the box. | See D3 alternatives. |
+| A1 | **Market:** Egypt first, then the wider Arabic-speaking region. Product is **Arabic-first, English fully supported**. Each website can be Arabic only, English only, or both. | **Confirmed** by the owner | §10 |
+| A2 | **Team:** 1 full-time developer (AI-assisted) plus the founder doing product, design and interviews. | Not yet confirmed | All estimates assume this. Two developers ≈ 35–40% shorter calendar |
+| A3 | **Segment:** independent professionals selling services. Freelancers & consultants first; doctors, lawyers and accountants as the second wave. The site works as a portfolio, CV or professional site; "Book appointment" appears when the owner enables appointments. | **Confirmed** (broadened) | §2 |
+| A4 | **Stack:** Laravel 13 + **Blade** (layouts, partials, components), Laravel Fortify for auth, Alpine.js for small interactions, Tailwind 4; **SQLite locally, MySQL 8 in CI/staging/production**; Pest 4. | **Confirmed** (Alpine.js proposed) | §12.1 |
 
 ### 0.2 Decision log
 
@@ -34,10 +36,10 @@ Status values: **Proposed** (my recommendation, awaiting your confirmation), **A
 
 | # | Decision | Recommendation | Alternatives | Needed by | Status |
 |---|---|---|---|---|---|
-| D1 | Initial customer segment | Freelancers & independent consultants selling services (designers, developers, marketers, translators, trainers/coaches), Egypt first | Tech professionals & job seekers (CV-led) | Gate A (week 4) | Proposed |
-| D2 | Languages | Arabic-first + English; RTL from day 1 in dashboard, templates, emails, Telegram | English-only MVP (cheaper now, expensive retrofit later) | Phase 0 | Proposed |
-| D3 | UI stack | **Filament panel** for the owner dashboard (auth, tenancy, tables, forms, Arabic/RTL built in) + a second Filament panel for platform admin + **custom Livewire/Alpine editor page** + **Blade/Tailwind** public sites | (b) Fully custom Livewire dashboard: more UX control, +3–5 weeks. (c) Inertia + React/Vue: richest editor, slowest for a solo dev | Phase 0 | Proposed |
-| D4 | Database | **MySQL 8 everywhere** (local via Laragon, CI, prod). Stop using SQLite for development | PostgreSQL 16 (equally valid; pick one and use it everywhere) | Phase 0 | Proposed |
+| D1 | Initial customer segment | **Wave 1:** freelancers & independent consultants selling services. **Wave 2:** doctors, lawyers and accountants. The website works as a portfolio, CV or professional site, plus CRM | Marketing still targets 1–2 professions at a time | Done | **Accepted** |
+| D2 | Languages | Arabic-first + English, RTL from day 1. **Each website: Arabic only, English only, or both** (owner's choice). The dashboard language is set separately per user | — | Done | **Accepted** |
+| D3 | UI stack | **Laravel Blade for now:** shared layouts (dashboard, auth, admin, public sites), partials and Blade components; Laravel Fortify for auth; **Alpine.js + SortableJS** for small interactions (drag-and-drop, tabs, live preview) | Livewire or Filament can be added later if needed | Done (Alpine.js: proposed) | **Accepted** |
+| D4 | Database | **SQLite locally; MySQL 8 in CI, staging and production.** CI runs the tests on MySQL to catch engine differences (§12.1) | MySQL locally too (Laragon), if differences start causing bugs | Done | **Accepted** (modified) |
 | D5 | Public website addresses | `{slug}.<sites-domain>` on a **separate registrable domain** from the dashboard `<app-domain>` | Path-based `<app-domain>/{slug}` (simpler, weaker isolation and SEO) | Phase 0 (buy domains) | Proposed |
 | D6 | Hosting | Laravel Forge + one VPS (or Laravel Cloud), Cloudflare DNS + wildcard TLS, S3-compatible storage (e.g., Cloudflare R2), transactional email provider | Shared hosting (not suitable for queues/wildcards) | Phase 0 | Proposed |
 | D7 | Notification channels for MVP | **Email (default, always available) + Telegram (optional)**; WhatsApp only if interviews show strong demand | Telegram only (v1) | Gate A | Proposed |
@@ -45,6 +47,9 @@ Status values: **Proposed** (my recommendation, awaiting your confirmation), **A
 | D9 | Website structure in MVP | **One-page websites** with anchor navigation; data model supports multi-page from day 1 | Multi-page in MVP (larger editor scope) | Phase 1 | Proposed |
 | D10 | Profile data on live sites | **Live-bound:** profile & service changes appear on all websites without republishing; layout/text changes require Publish | Snapshot everything (consistent but users must republish every site) | Phase 1 | Proposed |
 | D11 | Product name & domains | Keep "Tawasol"; check domain + trademark availability before buying | — | Phase 0 | Open |
+| D12 | Appointments ("Book appointment") | Two steps: **appointment requests** in Phase 3 (visitor picks a service and a preferred day/time; owner confirms), then **slot-based booking** with availability in Phase 5. The button and section appear only when the owner enables appointments | Full booking in the MVP (+4–5 weeks) | Phase 3 | Proposed |
+| D13 | SEO | Every website gets SEO generated automatically from the profile; the owner can edit all of it per page and per language (§5.10) | — | Done | **Accepted** |
+| D14 | Themes | The owner picks a design from a gallery of available **Themes** and customizes colors and fonts (§5.2, §5.6) | — | Done | **Accepted** |
 
 ---
 
@@ -78,14 +83,19 @@ This captures the whole promise: a published site, real inquiries, and the owner
 
 ## 2. Target Customer
 
-### 2.1 Initial segment (recommended — D1)
+### 2.1 Initial segment (D1 — accepted)
 
-**Freelancers and independent consultants who sell services:** designers, developers, marketers, translators, trainers and coaches. Egypt first.
+**Independent professionals who sell services, Egypt first, in two waves:**
+- **Wave 1 (alpha and first beta):** freelancers and consultants, such as designers, developers, marketers, translators, trainers and coaches.
+- **Wave 2 (from Phase 3):** licensed professionals: **doctors, lawyers and accountants**. They need a location, working hours and "Book appointment" from day one, so they join once appointment requests ship (§7.3).
 
-Why this segment rather than "tech professionals and job seekers":
-- The product's distinctive value is **lead → client**. Service sellers feel that pain weekly; job seekers mostly need a CV page and rarely a CRM.
-- Service sellers can attach revenue to the product and are more likely to pay.
-- Developers and designers inside this segment still get portfolio features, so little is lost.
+Depending on the preset, the website works as a **portfolio, a CV/resume or a professional site**. When the owner enables appointments, a **"Book appointment" (احجز موعدك)** button and section appear.
+
+Why service sellers first:
+- The product's distinctive value is **lead → client**. Service sellers feel that pain every week. Job seekers mostly need a CV page and rarely a CRM, and the CV preset still serves them.
+- Service sellers can tie the product to revenue, so they are more likely to pay.
+
+Focus advice: the product supports all these professions through presets, but **marketing, interviews and launch messaging should still target 1–2 professions at a time**. A message written for everyone resonates with no one.
 
 ### 2.2 Jobs to be done
 
@@ -93,12 +103,13 @@ Why this segment rather than "tech professionals and job seekers":
 2. *When inquiries arrive from my site, WhatsApp and social media,* I want them in one list *so none is forgotten.*
 3. *When I'm away from my laptop,* I want to know immediately about a new inquiry *so I reply before a competitor does.*
 4. *When a prospect goes quiet,* I want to be reminded to follow up *so I don't lose the deal.*
+5. *When a client or patient wants to book,* I want them to request an appointment from my site *so I don't spend the day on calls arranging times.*
 
-### 2.3 Later segments (enabled by presets, not by new architecture)
+### 2.3 Other segments (enabled by presets, not by new architecture)
 
-- Job seekers / employees → "Professional CV" preset
-- Trainers & coaches → Booking (Phase 5)
-- Small professional businesses → Team members (Phase 6)
+- Job seekers / employees → "Professional CV" preset (Phase 2, available from the beta)
+- Trainers & coaches → appointment requests (Phase 3), then slot booking (Phase 5)
+- Clinics and small professional firms → Team members (Phase 6)
 - Content creators → "Link-in-bio" preset (Phase 6)
 
 ---
@@ -110,7 +121,7 @@ Kept from v1:
 1. **Workspace is not a Website.** A Workspace owns business data and can contain multiple independent Websites, according to the subscription.
 2. **Professional Profile is not a Website.** Professional information is stored independently from its presentation and reused across Websites.
 3. **CRM is a core feature.** Every professional can collect and manage leads without using bookings.
-4. **Booking is optional,** enabled only when a profession needs appointments.
+4. **Booking is optional.** The "Book appointment" button appears on a website only when the owner enables appointments.
 5. **Telegram is an optional notification channel.**
 6. **The Website Builder is schema-driven.** No arbitrary user HTML, JavaScript or CSS is ever executed.
 7. **Start with a Modular Monolith.** No microservices or Kubernetes before usage justifies them.
@@ -137,7 +148,7 @@ The main business container owned by a user. It holds:
 - Websites (count limited by plan)
 - Shared CRM: Contacts, Leads, Notes, Activities, Tags
 - Services catalog
-- Follow-ups (MVP); Calendar, Tasks and Booking (later)
+- Follow-ups and appointment requests (MVP); Calendar, Tasks and slot-based Booking (later)
 - Notification channels: Email (default), Telegram (optional)
 - Plan, subscription and usage
 
@@ -146,11 +157,12 @@ The main business container owned by a user. It holds:
 A Workspace can contain multiple Websites (the data model supports many from day 1; the plan limits how many). Each Website has its own:
 - Name and slug (subdomain)
 - Preset, template and theme
-- Languages: one, or Arabic + English (bilingual from Phase 2)
+- **Language mode**, chosen by the owner: Arabic only, English only, or Arabic + English (one language from Phase 1, both from Phase 2)
 - Pages and sections (MVP: one page with anchor navigation, D9)
 - Navigation and footer
 - SEO and social-sharing settings
 - Contact and lead-capture settings (form fields, auto-reply, WhatsApp button)
+- Appointments on/off: when on, a "Book appointment" button and section appear (Phase 3)
 - Status lifecycle: `draft → published ⇄ unpublished`, plus `suspended` (set by platform admin only)
 - Published version history
 
@@ -188,11 +200,15 @@ A preset is a starting configuration: default sections and order, demo copy in A
 |---|---|
 | Freelancer Website | 1 |
 | Consultant Website | 2 |
-| Personal Portfolio / Professional CV | 2 |
-| Trainer Website | 5 (with Booking) |
+| Personal Portfolio | 2 |
+| Professional CV / Resume (with "Download CV") | 2 |
+| Custom (blank) | 2 |
+| Doctor / Clinic | 3 |
+| Lawyer / Law office | 3 |
+| Accountant | 3 |
+| Trainer / Coach | 3 (appointment requests), 5 (slots) |
 | Business Profile | 6 |
 | Link-in-bio page | 6 |
-| Custom (blank) | 2 |
 
 ### 5.2 Templates
 
@@ -202,7 +218,9 @@ A template is **not** a fixed HTML page and is **not** stored in the database. T
 - Blade components per section type and variant
 - One compiled CSS bundle (Tailwind) that reads theme values from CSS custom properties
 
-Initial templates (adjust names and style after interviews): **Minimal** (all-purpose, Phase 1), **Modern** (creative and designers, Phase 2), **Executive** (consultants, Phase 4). As in v1: three polished templates beat many incomplete ones.
+Initial templates (adjust names and style after interviews): **Minimal** (all-purpose, Phase 1), **Modern** (creative and designers, Phase 2), **Executive** (consultants, lawyers and accountants, Phase 4). As in v1: three polished templates beat many incomplete ones.
+
+**In the product UI, templates are called "Themes" (الثيمات)** (D14). The owner opens a **theme gallery**, previews each theme with their own content, and applies it with one click. Switching themes never loses content. The owner then customizes colors, fonts and other options on top (§5.6). Some themes can be marked premium (`templates.premium`).
 
 Template code must stay **backward compatible** with stored section content. A breaking change goes through a content migrator keyed by `schema_version` (§5.7).
 
@@ -213,17 +231,18 @@ Sections fall into four **binding categories**, which decide where their data co
 | Category | Data source | Sections |
 |---|---|---|
 | Content | Text and media stored on the section itself | Hero, About, Testimonials, FAQ, Gallery, CTA, Custom Content |
-| Profile-bound | Professional Profile (live) | Experience, Education, Skills, Projects, Certifications, Social Links |
+| Profile-bound | Professional Profile (live) | Experience, Education, Skills, Projects, Certifications, Social Links, Location & Working Hours |
 | Catalog-bound | Services catalog (live) | Services, Pricing |
-| Form | Writes into CRM intake | Contact, Service Inquiry, Booking (Phase 5) |
+| Form | Writes into CRM intake | Contact, Service Inquiry, Book Appointment |
 
 Release plan:
 
 | Phase | Sections |
 |---|---|
 | 1 | Hero, About, Services, Contact, Social Links/Footer (one variant each) |
-| 2 | Experience, Education, Skills, Projects, Certifications, Testimonials, FAQ, Gallery, Pricing, CTA, Custom Content; at least 2 variants for Hero, Services, Projects and Contact |
-| 5 | Booking |
+| 2 | Experience, Education, Skills, Projects, Certifications, Testimonials, FAQ, Gallery, Pricing, CTA, Custom Content; at least 2 variants for Hero, Services, Projects and Contact; "Download CV" button option on Hero/About |
+| 3 | Location & Working Hours (address, map link, hours; several locations allowed), Book Appointment (requests) |
+| 5 | Book Appointment upgraded to live available slots |
 
 "About" may optionally bind to the profile biography.
 
@@ -327,9 +346,26 @@ Rules:
 - **Local development:** browsers resolve `*.localhost` to 127.0.0.1, so `http://ahmed.localhost:8000` works with `php artisan serve` without editing the hosts file.
 - **Custom domains** come in Phase 6 (e.g., Cloudflare for SaaS or Caddy on-demand TLS).
 
-### 5.10 SEO
+### 5.10 SEO (D13: ready by default, editable by the owner)
 
-Per-page title and description; Open Graph tags and image (uploaded or generated default); canonical URL; `sitemap.xml` and `robots.txt` per site; JSON-LD (`Person` / `ProfessionalService`); `hreflang` for bilingual sites; favicon; `noindex` for unpublished sites and previews.
+Every website is SEO-ready as soon as it is created, and the owner can change everything.
+
+**Generated automatically (per language):**
+- Site title: `{name} — {headline}`; description from the first ~155 characters of the bio
+- Open Graph / social share image: the owner's uploaded image, or a theme-colored default
+- Favicon from the avatar or initials
+- Structured data (JSON-LD) built from the profile and typed by preset: `Person` + `ProfessionalService` by default, `Physician` for doctors, `Attorney` for lawyers, `AccountingService` for accountants
+- `sitemap.xml`, `robots.txt`, canonical URLs, `hreflang` when the site uses both languages, `noindex` for unpublished sites and previews
+
+**Editable by the owner:**
+- Site level: title, description, social image, favicon, an "allow search engines to index this site" toggle, and the Google Search Console verification code (a validated meta-tag value)
+- Page level: overrides for title, description and social image
+- Every field per language, with length counters and warnings
+- A **Google result preview** and a **social share preview** while editing
+
+**Release:** Phase 1 ships the auto defaults plus editing of the site title, description, social image and indexing toggle. Phase 2 adds page-level overrides, the previews, sitemap, robots, hreflang, typed JSON-LD and the Search Console field.
+
+**Technical note:** GD and Imagick don't shape Arabic text (the letters render disconnected), so social images with generated Arabic text need a shaping library or a headless-browser renderer. Until then, the default image contains no text.
 
 ### 5.11 Accessibility & Performance Budgets
 
@@ -376,12 +412,12 @@ Visitor form ─► form_submissions ─(clean)─► contacts (find or create) 
 5. `LeadCreated` is dispatched **after commit** (`ShouldDispatchAfterCommit`), so listeners never see uncommitted data.
 6. Return a localized thank-you message. Optional auto-reply email to the visitor (Phase 3).
 
-The **Sites** module owns the public endpoint and form schemas. It hands a DTO to the CRM module's public `Intake` contract. Booking (Phase 5) and manual creation use the same contract (Principle 11).
+The **Sites** module owns the public endpoint and form schemas. It hands a DTO to the CRM module's public `Intake` contract. Appointment requests (Phase 3), slot booking (Phase 5) and manual creation use the same contract (Principle 11).
 
 ### 6.3 Lead sources & attribution
 
 Kept from v1: `website_id`, `page_id`, `service_id`, `campaign_source`, `campaign_medium`, `campaign_name`.
-Added: `section_id`, `origin` (`form`, `manual`, `booking`, `import`), `referrer`, `locale`.
+Added: `section_id`, `origin` (`form`, `manual`, `appointment`, `booking`, `import`), `referrer`, `locale`.
 
 ### 6.4 Pipeline
 
@@ -416,14 +452,28 @@ v1 placed Services in Phase 4, but the Services section and the `service_id` lea
 
 Phase 3: follow-up dates on leads plus "Today / Overdue" lists and reminders. Phase 5: full tasks (due dates, reminders, linked to contacts and leads) and a calendar view. Timestamps are stored in UTC, with the relevant timezone kept for display and scheduling (v1, kept).
 
-### 7.3 Optional Booking (Phase 5, gated by Gate C)
+### 7.3 Appointment requests: "Book appointment" (Phase 3, D12)
 
-The workflow is unchanged from v1: select service → select slot → submit details → booking request → CRM contact/lead via the **same Intake contract** → owner approves or rejects → confirmed booking becomes a calendar event → notifications.
+The owner switches appointments on per website. A **"Book appointment" (احجز موعدك)** button then appears in the header, and the Book Appointment section becomes available. There is no availability engine yet:
+
+1. The visitor picks a service (optional), a preferred day and a time preference (morning / afternoon / evening, or a specific time), and enters a name, a phone number (required) and an email (optional).
+2. The request goes through the **same Intake contract**. It creates or links a contact, creates a lead with `origin = appointment`, and creates an `appointments` row with status `requested`.
+3. The owner is notified (`appointment.requested`).
+4. The owner **confirms** with a final date and time (status `confirmed`), proposes another time, or declines. The confirmation can go by email (with an `.ics` file) or through a **pre-filled WhatsApp link** to the visitor's number, which is free and needs no API.
+5. The dashboard shows an **Upcoming appointments** list. Later statuses are `completed`, `no_show` and `cancelled`.
+
+The owner sets working hours on their Location (§5.3), and the form uses them to block days when the owner is closed.
+
+**Medical safeguards:** in the Doctor preset, the form has no free-text "symptoms" field by default, the notes field asks visitors not to include medical details, and Telegram messages show only the name and the requested time (§13).
+
+### 7.4 Slot-based Booking (Phase 5, gated by Gate C)
+
+This upgrades appointment requests to real availability. The workflow is unchanged from v1: select service → select an available slot → submit details → booking request → CRM contact/lead via the same Intake contract → owner approves or rejects (or auto-confirm) → confirmed booking becomes a calendar event → notifications.
 
 Concurrency, made specific:
 - Re-check availability on the server **inside a transaction** with `SELECT … FOR UPDATE` on the owner's schedule row, and add a **unique constraint** on `(workspace_id, resource, starts_at)` for confirmed or held bookings as a backstop.
 - Short **slot holds** (for example 10 minutes) while the visitor completes the form.
-- This needs MySQL or PostgreSQL. SQLite ignores `lockForUpdate`, which is one more reason for D4.
+- Row locks need MySQL. SQLite ignores `lockForUpdate`, so the booking concurrency tests run only on MySQL in CI (D4).
 - Slots are generated in the owner's timezone and shown to the visitor in theirs.
 - Confirmation emails include an `.ics` attachment.
 
@@ -450,10 +500,11 @@ v1 listed "new lead", "new contact form submission" and "new service inquiry" as
 |---|---|---|---|---|
 | `lead.created` | A clean lead from any website form | On | On | 1 |
 | `followup.due` | A follow-up date is reached or overdue | On | On | 3 |
+| `appointment.requested` | A visitor requests an appointment | On | On | 3 |
 | `channel.failing` | Telegram delivery keeps failing (sent by email) | On (not optional) | — | 3 |
 | `billing.renewal_due` | A prepaid period is about to end | On | On | 4 |
 | `billing.payment_failed` | A recurring charge failed | On (not optional) | Off | 4 |
-| `booking.requested` / `.confirmed` / `.cancelled` | Booking lifecycle | On | On | 5 |
+| `booking.requested` / `.confirmed` / `.cancelled` | Slot-booking lifecycle | On | On | 5 |
 | `summary.daily` / `.weekly` | Digest of activity | Off | Off | 6 |
 
 ### 8.3 Message rules
@@ -478,7 +529,7 @@ v1 listed "new lead", "new contact form submission" and "new service inquiry" as
 4. Owner opens the bot and presses **Start**.
 5. Telegram sends an update with the chat and the `/start <token>` payload.
 6. The backend validates the token (hash match, not expired, not consumed), links `chat_id` to the Workspace and user that generated it, and consumes the token.
-7. The dashboard shows "Connected" (polling or a Livewire refresh).
+7. The dashboard shows "Connected" (the settings page polls the status for a short time).
 8. Owner chooses event types, sends a test message, and can disconnect or reconnect.
 
 Additional handling:
@@ -548,15 +599,16 @@ Entitlements::for($workspace)->remaining('websites.published.max');
 | `websites.published.max` | limit | 1 | 3 | 10 |
 | `storage.mb` | limit | 200 | 2,048 | 10,240 |
 | `templates.premium` | flag | — | ✓ | ✓ |
-| `locales.multiple` (bilingual sites) | flag | — | ✓ | ✓ |
+| `locales.multiple` (Arabic + English on one site) | flag | ✓ | ✓ | ✓ |
 | `branding.remove` ("Made with Tawasol" badge) | flag | — | ✓ | ✓ |
 | `notifications.telegram` | flag | ✓ | ✓ | ✓ |
 | `crm.export` | flag | — | ✓ | ✓ |
-| `booking` | flag | — | — | ✓ |
+| `appointments.requests` | flag | ✓ | ✓ | ✓ |
+| `booking.slots` (slot-based booking) | flag | — | ✓ | ✓ |
 | `custom_domain` | flag | — | — | ✓ |
 | `team.members.max` | limit | 1 | 1 | 3 |
 
-Telegram stays in Free on purpose: alerts drive the habit loop, and they cost almost nothing to run.
+Telegram stays in Free on purpose: alerts drive the habit loop, and they cost almost nothing to run. Bilingual sites and appointment requests are also proposed for every plan, because the owner treats them as basic choices. Revisit this only if pricing tests say otherwise.
 
 ### 9.3 Rules
 
@@ -587,7 +639,7 @@ Prices are not final (v1, kept). Test in interviews: local-currency pricing for 
 | Direction | `dir="rtl"`/`"ltr"` from locale. **Tailwind logical utilities only** (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`); a CI check rejects `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right` in views |
 | Fonts | Curated Arabic+Latin pairs, self-hosted |
 | Translatable content | JSON columns per locale (e.g., `spatie/laravel-translatable`) for profile, services and section content; fallback locale; "missing translation" indicators in the editor |
-| Website languages | Phase 1: one language per site (ar or en). Phase 2: bilingual sites with `/en/...` prefix, language switcher and `hreflang` |
+| Website languages | The owner chooses per site: **Arabic only, English only, or both** (D2). Phase 1: one language. Phase 2: both, with a `/en/...` (or `/ar/...`) prefix for the second language, a language switcher and `hreflang`. The dashboard language is independent of the website language |
 | Numbers & dates | Locale-aware formatting through one helper; Western digits by default (a per-site option can come later); Carbon locale for dates |
 | Timezone | Stored in UTC; workspace timezone (default `Africa/Cairo`) for display and scheduling |
 | Phone numbers | E.164 normalization (e.g., `propaganistas/laravel-phone`), default region from the workspace country |
@@ -615,7 +667,7 @@ Prices are not final (v1, kept). Test in interviews: local-currency pricing for 
 |---|---|---|
 | Identity & Workspace | `users` (+ `locale`, `timezone`, `current_workspace_id`), `workspaces`, `workspace_members` | 0 |
 | Entitlements | config-backed in Phase 0; `plans`, `plan_features` | 0 / 4 |
-| Profile | `professional_profiles`, `profile_social_links` (or JSON), `experiences`, `educations`, `skills`, `projects`, `certifications` | 1 / 2 |
+| Profile | `professional_profiles`, `profile_social_links` (or JSON), `experiences`, `educations`, `skills`, `projects`, `certifications`, `locations` (address, map link, working hours) | 1 / 2 / 3 |
 | Catalog | `services` | 1 |
 | Sites | `websites`, `website_pages`, `page_sections`, `website_versions` | 1 |
 | Sites (later) | `website_domains` | 6 |
@@ -627,7 +679,8 @@ Prices are not final (v1, kept). Test in interviews: local-currency pricing for 
 | Platform | `audit_logs`, `abuse_reports` | 1 |
 | Billing | `subscriptions`, `payments`, `billing_webhook_events` | 4 |
 | Planner | `tasks`, `task_reminders`, `calendar_events` | 5 |
-| Booking | `booking_settings`, `availability_schedules`, `availability_exceptions`, `bookings`, `booking_holds` | 5 |
+| Booking (requests) | `appointments` | 3 |
+| Booking (slots) | `booking_settings`, `availability_schedules`, `availability_exceptions`, `bookings`, `booking_holds` | 5 |
 
 Removed from v1: `templates` and `template_sections` tables (templates live in code, §5.2), `customers` (replaced by `contacts.lifecycle_stage`), `customer_*` (renamed to `crm_*`), `calendars` (one calendar per workspace until teams exist).
 
@@ -645,17 +698,19 @@ Removed from v1: `templates` and `template_sections` tables (templates live in c
 
 **`website_versions`:** `id` (ulid), `workspace_id`, `website_id`, `number`, `snapshot` (json), `published_by`, `published_at`. Unique `(website_id, number)`.
 
-**`form_submissions`:** `id` (ulid), `workspace_id`, `website_id`, `page_id`, `section_id`, `form_type` (`contact`, `service_inquiry`, `booking`), `service_id`, `payload` (encrypted json), `locale`, `utm_source`, `utm_medium`, `utm_campaign`, `referrer`, `ip_hash` (salted, rotating), `user_agent`, `spam_status` (`clean`, `suspected`, `spam`), `spam_score`, `spam_reasons` (json), `lead_id` (nullable), `processed_at`, `created_at`.
+**`form_submissions`:** `id` (ulid), `workspace_id`, `website_id`, `page_id`, `section_id`, `form_type` (`contact`, `service_inquiry`, `appointment`, `booking`), `service_id`, `payload` (encrypted json), `locale`, `utm_source`, `utm_medium`, `utm_campaign`, `referrer`, `ip_hash` (salted, rotating), `user_agent`, `spam_status` (`clean`, `suspected`, `spam`), `spam_score`, `spam_reasons` (json), `lead_id` (nullable), `processed_at`, `created_at`.
 
 **`contacts`:** `id` (ulid), `workspace_id`, `name`, `email`, `email_normalized` (index), `phone_e164` (index), `company`, `lifecycle_stage` (`lead`, `customer`), `source_website_id`, `locale`, `first_seen_at`, `last_activity_at`, `consent_at`, timestamps, `deleted_at`.
 
-**`leads`:** `id` (ulid), `workspace_id`, `contact_id`, `origin` (`form`, `manual`, `booking`, `import`), `website_id`, `page_id`, `section_id`, `service_id`, `submission_id`, `status`, `message`, `value_amount`, `currency`, `lost_reason`, `next_follow_up_at` (index), `campaign_source`, `campaign_medium`, `campaign_name`, `referrer`, `status_changed_at`, `closed_at`, timestamps, `deleted_at`. Index `(workspace_id, status, created_at)`.
+**`leads`:** `id` (ulid), `workspace_id`, `contact_id`, `origin` (`form`, `manual`, `appointment`, `booking`, `import`), `website_id`, `page_id`, `section_id`, `service_id`, `submission_id`, `status`, `message`, `value_amount`, `currency`, `lost_reason`, `next_follow_up_at` (index), `campaign_source`, `campaign_medium`, `campaign_name`, `referrer`, `status_changed_at`, `closed_at`, timestamps, `deleted_at`. Index `(workspace_id, status, created_at)`.
 
 **`crm_activities`:** `id` (ulid), `workspace_id`, `contact_id`, `lead_id`, `type` (`submission_received`, `status_changed`, `note_added`, `follow_up_set`…), `actor_type`, `actor_id`, `properties` (json), `occurred_at`.
 
 **`product_events`:** `id`, `workspace_id`, `user_id`, `name`, `properties` (json), `occurred_at`. Internal analytics for the metrics in §16.
 
 **`audit_logs`:** `id`, `workspace_id`, `user_id`, `action` (`website.published`, `channel.connected`, `workspace.exported`…), `subject_type`, `subject_id`, `properties`, `ip_hash`, `created_at`.
+
+**`appointments`** (Phase 3): `id` (ulid), `workspace_id`, `website_id`, `contact_id`, `lead_id`, `service_id`, `location_id`, `requested_date`, `requested_time_preference`, `scheduled_at` (nullable, UTC), `status` (`requested`, `confirmed`, `declined`, `cancelled`, `completed`, `no_show`), `notes` (encrypted), `confirmed_at`, timestamps. Index `(workspace_id, status, scheduled_at)`.
 
 ---
 
@@ -666,16 +721,25 @@ Removed from v1: `templates` and `template_sections` tables (templates live in c
 | Layer | Choice |
 |---|---|
 | Framework | Laravel 13, PHP 8.3+ (already installed) |
-| Owner dashboard | Filament panel (`/app`) with Workspace tenancy, Arabic default, RTL |
-| Platform admin | Second Filament panel (`/admin`), staff only |
-| Website editor | Custom Livewire + Alpine page inside the owner panel; SortableJS for drag-and-drop |
-| Public websites | Blade components + Tailwind 4 (one compiled bundle per template), stateless route group |
-| Database | MySQL 8 (local, CI, production) |
+| Owner dashboard | **Blade:** a `layouts/app` shell, partials (sidebar, topbar, flash) and a reusable UI kit of Blade components; controllers + Form Requests + Policies; Arabic by default, RTL |
+| Auth | Laravel Fortify (headless backend) + our own Blade views: register, login, email verification, password reset, 2FA |
+| Interactions | Alpine.js + SortableJS for drag-and-drop, tabs, modals and the live preview (proposed; vanilla JS is the fallback) |
+| Platform admin | Blade area at `/admin` with its own layout, staff only, 2FA required |
+| Website editor | Blade page with Alpine: section list, schema-generated settings form, preview iframe |
+| Public websites | Blade themes + Tailwind 4 (one compiled bundle per theme), stateless route group |
+| Database | **SQLite locally; MySQL 8 in CI, staging and production** (D4) |
 | Queue / cache | Database driver in MVP; Redis + Horizon when volume requires it |
 | Storage | Local in development; S3-compatible (e.g., R2) in staging/production |
 | Mail | Mailpit or log locally; a transactional provider in production (with SPF/DKIM/DMARC) |
 | Tests | Pest 4 (feature, arch and browser tests), Larastan, Pint |
 | Monitoring | Laravel Nightwatch or Sentry; uptime monitor |
+
+**Keeping SQLite (local) and MySQL (production) compatible:**
+- Use the query builder and its JSON helpers. No raw, engine-specific SQL.
+- No full-text indexes in the MVP; search with `LIKE`.
+- Keep foreign keys enabled on SQLite (Laravel's default).
+- CI and staging run on MySQL, so differences surface before production.
+- Tests that need row locks (booking) run only on MySQL.
 
 ### 12.2 Modules
 
@@ -696,7 +760,7 @@ v1 listed 18 modules up front. v2 merges them into the modules the MVP actually 
 | `Analytics` | Product events, site stats | 1 / 3 | Analytics |
 | `Platform` | Admin back-office, abuse reports, audit log | 1 | new |
 | `Planner` | Tasks, calendar, reminders | 5 | Calendar, Tasks |
-| `Booking` | Availability, holds, bookings | 5 | Booking |
+| `Booking` | Appointment requests (P3); availability, holds, bookings (P5) | 3 / 5 | Booking |
 
 The name `Catalog` avoids confusion with the `Services/` layer folder used inside every module.
 
@@ -713,12 +777,20 @@ app/
       Contracts/                # PUBLIC: interfaces other modules may call (Intake)
       DTOs/                     # PUBLIC: data contracts
       Events/                   # PUBLIC: LeadCreated, LeadStatusChanged
-      Filament/                 # resources, pages, widgets for the owner panel
       Http/Controllers|Requests/
       Jobs/  Listeners/  Models/  Policies/  Services/
       Providers/CrmServiceProvider.php
 database/migrations/            # standard location; filenames prefixed by module where useful
-resources/views/sites/templates/{template}/sections/{type}/{variant}.blade.php
+resources/views/
+  layouts/         app · guest · admin · preview        # shared layouts
+  partials/app/    sidebar · topbar · flash · breadcrumbs
+  components/ui/   button · input · select · textarea · card · table · modal · tabs · badge · empty-state
+  components/form/ locale-tabs · image-upload · repeater · seo-fields
+  auth/ dashboard/ websites/ editor/ leads/ contacts/ profile/ services/ settings/ admin/
+  sites/
+    layouts/site.blade.php                              # <head>: SEO, theme CSS variables, hreflang, JSON-LD
+    themes/{minimal,modern,executive}/layout.blade.php
+    themes/{theme}/sections/{type}/{variant}.blade.php
 lang/{ar,en}/crm.php
 tests/Feature/Crm/…  tests/Arch/ModulesTest.php  tests/Browser/…
 ```
@@ -741,18 +813,18 @@ Reading another module's data for display (for example, the leads inbox showing 
 
 - **Single database, `workspace_id` column.** No database-per-tenant.
 - `CurrentWorkspace` holds the active workspace for the request. It is set by:
-  - **Dashboard:** middleware or Filament tenancy, which reads the user's current workspace and **verifies membership**.
+  - **Dashboard:** `SetCurrentWorkspace` middleware, which reads the user's current workspace and **verifies membership**.
   - **Public sites:** host → website → workspace.
   - **Queued jobs:** Laravel's `Context` facade, whose values are captured on dispatch and restored when the job runs; job middleware re-establishes `CurrentWorkspace`.
   - **Console/admin:** an explicit `Workspace::runAs($workspace, fn () => …)`.
 - The `BelongsToWorkspace` trait adds a global scope (`where workspace_id = current`) and fills `workspace_id` on create. **With no current workspace it throws** (Principle 14). Admin code uses an explicit, audited `withoutWorkspaceScope()`.
-- Filament's own tenancy scoping covers only Filament resources. Our trait is the real security boundary.
+- The trait is the security boundary: controllers never filter by `workspace_id` by hand and never accept it from the request.
 - Route model binding goes through the scoped query, so another workspace's ID returns 404.
 - Every model has a policy. An **isolation test kit** asserts that user B cannot list, view, update or delete user A's records for every resource. An arch test asserts that every model with a `workspace_id` column uses the trait.
 
 ### 12.6 Engineering rules
 
-Kept from v1: thin controllers; Form Requests (or Filament/Livewire rules) for validation; policies for authorization; Actions for use cases; Services for domain operations; Events and Listeners for cross-module reactions; Jobs for slow or external work; DTOs for contracts; API Resources when an API exists.
+Kept from v1: thin controllers; Form Requests for validation; policies for authorization; Actions for use cases; Services for domain operations; Events and Listeners for cross-module reactions; Jobs for slow or external work; DTOs for contracts; API Resources when an API exists.
 
 Added:
 - `declare(strict_types=1)`
@@ -762,7 +834,7 @@ Added:
 
 ### 12.7 Package candidates (evaluate when the phase starts)
 
-`filament/filament`, `spatie/laravel-translatable`, `spatie/laravel-medialibrary`, `spatie/laravel-backup`, `propaganistas/laravel-phone`, an HTML sanitizer (e.g., `stevebauman/purify`), `larastan/larastan`, a QR code library (e.g., `bacon/bacon-qr-code`), `laravel/horizon` (when Redis is introduced).
+`laravel/fortify`, `spatie/laravel-translatable`, `spatie/laravel-medialibrary`, `spatie/laravel-backup`, `propaganistas/laravel-phone`, an HTML sanitizer (e.g., `stevebauman/purify`), `larastan/larastan`, a QR code library (e.g., `bacon/bacon-qr-code`), `laravel/horizon` (when Redis is introduced); npm: `alpinejs`, `sortablejs`.
 
 ---
 
@@ -794,6 +866,8 @@ Added:
 - Public forms carry a consent/notice line linking to the owner's privacy notice; `consent_at` is stored.
 - Data export (CSV/JSON) and deletion: account and workspace deletion with a grace period; contact erasure by anonymization.
 - Retention: notification deliveries 90 days, spam submissions 30 days, raw IP is never stored (salted hash only).
+- **Health data (Doctor preset):** health information counts as sensitive personal data under Egypt's PDPL. Collect as little as possible (no symptoms field by default), never put it in Telegram or email notifications, and encrypt appointment notes.
+- **Licensed professions:** doctors and lawyers may be bound by their syndicates' advertising rules. Check those rules before marketing to these professions. Their presets start conservative, with no testimonials or price claims by default.
 
 ---
 
@@ -801,7 +875,7 @@ Added:
 
 | Area | MVP practice |
 |---|---|
-| Environments | `local` (Laragon) → `staging` (production-like, test Telegram bot, test gateway) → `production` |
+| Environments | `local` (Laragon, SQLite) → `staging` (MySQL, production-like, test Telegram bot, test gateway) → `production` (MySQL) |
 | Deploy | Push to `main` → CI green → automatic deploy to staging; manual promotion to production; zero-downtime deploys |
 | Workers | Queue worker under Supervisor (or the platform equivalent); scheduler (`schedule:run`) for reminders, cleanup and stats |
 | Backups | Daily DB backups to separate storage, 30-day retention; a **restore drill** before launch and quarterly after |
@@ -820,7 +894,7 @@ Added:
 - **Browser tests (Pest 4):** signup → publish; visitor submits a form → lead in inbox; editor reorder; Telegram connect with a faked API.
 - **Resilience tests:** Telegram/mail API returns 500 or times out → the submission still succeeds and the delivery is retried.
 - **Static analysis:** Larastan (start at level 5, raise over time) and Pint in CI.
-- **CI:** GitHub Actions on every PR runs Pint `--test`, Larastan, and Pest against a MySQL service.
+- **CI:** GitHub Actions on every PR runs Pint `--test`, Larastan, and Pest against a MySQL service. Locally, Pest runs on SQLite in-memory for speed. Tests that need MySQL behavior (row locks) are grouped and run in CI only.
 - **Definition of Done:** see the roadmap §1.3.
 
 ---
@@ -850,7 +924,7 @@ Lead capture success ≥ 99.9% · notification delivery p95 < 60 s · cached pub
 |---|---|---|---|
 | **A: Discovery** | End of week 4 | 10–15 interviews done; segment confirmed (or switched); notification channel priority known; top sections and presets ranked; price range hypothesis; ≥ 10 beta sign-ups | Adjust segment, presets and channels before Phase 2 |
 | **B: Beta** | End of Phase 3 (≥ 4 weeks of private beta) | Activation, follow-up and retention targets close to §16.1; ≥ 5 beta users say they would pay the proposed price | Iterate on onboarding and the loop; **do not** start paid launch |
-| **C: Expansion** | 8–12 weeks after the paid launch | ≥ 30% of active paying workspaces request booking or work in booking-based professions | Prioritize Phase 6 items by demand instead of Booking |
+| **C: Expansion** | 8–12 weeks after the paid launch | Appointment requests are used by ≥ 30% of active workspaces, or owners name manual confirmation as a top pain | Keep appointment requests as they are; prioritize Phase 6 items by demand instead of slot booking |
 
 ---
 
@@ -861,15 +935,15 @@ Full tickets, sizes and acceptance criteria: [02-implementation-roadmap.md](02-i
 | Phase | Goal | Est. | Exit criteria |
 |---|---|---|---|
 | **Track V** (parallel) | Customer discovery & design | Weeks 1–4, then ongoing | Gate A |
-| **0: Foundation** | Repo, CI, stack, auth, Workspace tenancy, i18n/RTL, staging | ~3 weeks | A user registers (ar/en), verifies email and lands in an isolated workspace on staging; CI green |
-| **1: Core Loop** | Walking skeleton of the whole promise | ~7–8 weeks | A real user publishes a site; a real visitor's inquiry appears in the inbox; email + Telegram alerts arrive < 60 s; a Telegram outage does not affect submissions. **Alpha with 3–5 friendly users.** |
-| **2: Builder Depth & Onboarding** | Good-looking sites in minutes | ~7 weeks | Median signup → publish ≤ 20 min with test users; 2 templates × ar/en pass the QA budget; **private beta opens (10–20 users)** |
-| **3: CRM Depth & Retention** | Owners manage and follow up leads | ~4 weeks (during beta) | Pipeline, follow-ups, reminders and site stats in use; **Gate B** |
+| **0: Foundation** | Repo, CI, stack, auth, Workspace tenancy, i18n/RTL, Blade UI kit, staging | ~4 weeks | A user registers (ar/en), verifies email and lands in an isolated workspace on staging; CI green |
+| **1: Core Loop** | Walking skeleton of the whole promise | ~8 weeks | A real user publishes a site; a real visitor's inquiry appears in the inbox; email + Telegram alerts arrive < 60 s; a Telegram outage does not affect submissions. **Alpha with 3–5 friendly users.** |
+| **2: Builder Depth & Onboarding** | Good-looking sites in minutes; theme gallery; editable SEO; bilingual sites | ~8 weeks | Median signup → publish ≤ 20 min with test users; 2 themes × ar/en pass the QA budget; **beta wave 1 opens (10–20 freelancers & consultants)** |
+| **3: Professional Pack & CRM Depth** | Appointment requests and doctor/lawyer/accountant presets, then pipeline and follow-ups | ~5 weeks (during beta) | **Beta wave 2** (doctors, lawyers, accountants) onboarded; pipeline, follow-ups and reminders in use; **Gate B** |
 | **4: Monetization & Launch** | Paid plans and public launch | ~5 weeks | Customers subscribe and pay; limits and downgrades behave; legal pages live; **public launch** |
-| **5: Business Workspace** | Planner & Booking | ~6–8 weeks, after **Gate C** | A service professional manages inquiries, appointments and follow-ups in one workspace |
+| **5: Business Workspace** | Planner & slot-based Booking | ~6–8 weeks, after **Gate C** | A service professional manages inquiries, appointments and follow-ups in one workspace |
 | **6: Growth** | Prioritized by data | Ongoing | — |
 
-**Approximate calendar (solo):** alpha ≈ week 11 · private beta ≈ week 19 · paid public launch ≈ week 28 (6–7 months). With two developers ≈ 4–4.5 months.
+**Approximate calendar (solo):** alpha ≈ week 13 · beta wave 1 ≈ week 21 · beta wave 2 ≈ week 22 · paid public launch ≈ week 31 (7–8 months with buffer). With two developers ≈ 4.5–5 months. Compared with v2.0, the Blade-only stack, the editable SEO and the professional pack add about 3 weeks.
 
 ---
 
@@ -880,9 +954,11 @@ The release must prove this loop (v1, kept): **create → publish → visitor in
 **In scope**
 - Workspace and account basics, ar/en, RTL
 - Websites within plan limits (Free: 1)
-- Three templates, schema-driven builder, one-page sites, bilingual sites (Pro)
+- Three themes in a theme gallery, schema-driven builder, one-page sites, per-site language choice (Arabic, English or both)
 - Professional Profile and Services catalog with live bindings
-- Publishing with versions, SEO basics, share kit, WhatsApp click-to-chat button
+- Publishing with versions, auto-generated and owner-editable SEO, share kit, WhatsApp click-to-chat button
+- Presets: Freelancer, Consultant, Portfolio, CV/Resume (with Download CV), Doctor, Lawyer, Accountant
+- Appointment requests ("Book appointment") confirmed by the owner, with locations and working hours
 - Contact and service-inquiry forms with anti-spam
 - Core CRM: inbox, pipeline, contact timeline, notes, follow-ups, tags, export
 - Email and Telegram notifications (new lead, follow-up due)
@@ -891,7 +967,7 @@ The release must prove this loop (v1, kept): **create → publish → visitor in
 - Admin back-office, abuse reporting, legal pages
 
 **Deferred until validated** (v1 list kept, plus additions)
-Advanced booking · calendar sync · custom domains · teams · AI features · advanced analytics · multiple or complex Telegram routing · WhatsApp notifications · multi-page sites · customer files · custom pipelines · daily summaries.
+Slot-based booking · calendar sync · custom domains · teams · AI features · advanced analytics · multiple or complex Telegram routing · WhatsApp notifications · multi-page sites · customer files · custom pipelines · daily summaries.
 
 ---
 
@@ -910,15 +986,18 @@ Advanced booking · calendar sync · custom domains · teams · AI features · a
 | Local payment constraints (no recurring, gateway availability) | Medium | High | Prepaid periods + recurring; gateway interface; D8 decided early |
 | RTL/Arabic quality poor | Medium | High | Arabic-first from day 1, logical CSS check, RTL screenshot tests, native-speaker review |
 | Subscription logic scattered | Medium | Medium | Central Entitlements service from Phase 0 |
-| Solo developer bottleneck, burnout or slip | High | High | Rolling-wave plan, gates, scope cuts listed per phase, Filament to save time |
+| Solo developer bottleneck, burnout or slip | High | High | Rolling-wave plan, gates, scope cuts listed per phase, a reusable Blade UI kit built once in Phase 0 |
 | Too much infrastructure too early | Low | Medium | Modular monolith, database queue, one VPS; scale when metrics demand |
 | Legal/privacy exposure | Medium | Medium | Processor/controller terms, consent line, export/erasure, legal review before paid launch |
+| Broader segment (freelancers + doctors + lawyers + accountants) dilutes focus | Medium | High | Two waves; presets instead of profession-specific features; marketing targets 1–2 professions at a time |
+| Sensitive health data from doctors' visitors | Medium | High | Minimal form fields, no medical details in notifications, encrypted notes, legal review |
+| SQLite (local) and MySQL (production) behave differently | Medium | Medium | No engine-specific SQL; CI and staging on MySQL |
 
 ---
 
 ## 20. Immediate Next Steps
 
-1. **Confirm or correct** assumptions A1–A4 and decisions D1–D11 (§0).
+1. Confirm the remaining open items (§0): A2 (team size), the proposed decisions D5–D7 and D9–D12, and D8 (company country, which decides the payment gateway).
 2. Start **Track V** (interviews, competitor teardown, sitemap, user flows and low-fidelity wireframes) in parallel with Phase 0.
 3. Execute **Phase 0** tickets P0-01 … P0-14 from the roadmap, beginning with version control.
 4. Write ADRs for each accepted decision.
