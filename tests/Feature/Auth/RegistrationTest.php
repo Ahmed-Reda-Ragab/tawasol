@@ -69,7 +69,8 @@ it('creates no account when the workspace cannot be created', function (): void 
         }
     });
 
-    $this->post(route('register.store'), registration())->assertServerError();
+    expect(fn () => $this->withoutExceptionHandling()->post(route('register.store'), registration()))
+        ->toThrow(RuntimeException::class, 'Workspace storage is down.');
 
     expect(User::query()->exists())->toBeFalse();
     $this->assertGuest();

@@ -5,6 +5,11 @@ declare(strict_types=1);
 use App\Models\User;
 use Illuminate\Support\Facades\Notification;
 
+beforeEach(function (): void {
+    // Laravel pads every sign-in attempt to 200 ms against timing attacks; these tests make dozens.
+    config(['auth.timebox_duration' => 0]);
+});
+
 it('pauses sign-in for an account after five wrong passwords, even with the right one', function (): void {
     $this->freezeTime();
     User::factory()->create(['email' => 'mona@example.com']);
