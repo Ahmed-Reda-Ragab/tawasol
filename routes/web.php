@@ -10,6 +10,8 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\UiKitController;
+use App\Modules\Catalog\Http\Controllers\ServiceController;
+use App\Modules\Catalog\Http\Controllers\ServicePositionController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +36,10 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/photo', [ProfilePhotoController::class, 'destroy'])->name('profile.photo.destroy');
+
+    // Catalog module: the services offered, in the order websites show them.
+    Route::resource('services', ServiceController::class)->except('show');
+    Route::patch('/services/{service}/position', [ServicePositionController::class, 'update'])->name('services.position.update');
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
 

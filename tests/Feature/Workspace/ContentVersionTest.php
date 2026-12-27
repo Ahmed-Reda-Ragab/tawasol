@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Catalog\Models\Service;
 use App\Modules\Workspace\Models\Workspace;
 use Illuminate\Support\Facades\Storage;
 
@@ -46,4 +47,19 @@ it('stays put when the profile form is rejected', function (): void {
     $this->put(route('profile.update'), ['name' => ['ar' => '']])->assertSessionHasErrors('name.ar');
 
     expect(versionOf($this->workspace))->toBe($before);
+});
+
+it('moves with every change to the services catalog', function (): void {
+    $form = ['name' => ['ar' => 'شعار'], 'price_type' => 'on_request', 'currency' => 'EGP', 'is_active' => '1'];
+
+    $this->post(route('services.store'), $form)->assertSessionHasNoErrors();
+    $id = Service::withoutWorkspaceScope()->where('workspace_id', $this->workspace->id)->value('id');
+    expect(versionOf($this->workspace))->toBe(2);
+
+    $this->put(route('services.update', $id), $form);
+    $this->patch(route('services.position.update', $id), ['direction' => 'up']);
+    $this->delete(route('services.destroy', $id));
+
+    expect(versionOf($this->workspace))->toBe(5)
+        ->and(versionOf($this->bystander))->toBe(1);
 });
