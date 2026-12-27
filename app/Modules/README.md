@@ -45,7 +45,7 @@ composer lint                                                            # adds 
 ```
 
 - Always start the class path with `App/`. Without it, Laravel puts the class in its default folder (`App\Models\Modules\…`).
-- `-f` writes the factory to `database/factories/Modules/Crm/Models/LeadFactory.php`. Laravel finds it from the model's name, and finds `LeadPolicy` the same way; neither needs registering.
+- `-f` writes the factory to `database/factories/Modules/Crm/Models/LeadFactory.php`. The model finds it from its name (`Lead::factory()`), and finds `LeadPolicy` the same way. The factory cannot guess its model from a module path, so add `protected $model = Lead::class;` to it.
 - Generated files lack `declare(strict_types=1)`. `composer lint` adds it; until then the Arch suite fails on purpose.
 
 ## Where everything else goes
