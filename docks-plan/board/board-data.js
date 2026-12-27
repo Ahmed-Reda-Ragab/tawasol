@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T14:30:00+02:00",
+  updatedAt: "2026-12-27T15:00:00+02:00",
 
   sprint: {
     name: "Sprint 1",
@@ -28,7 +28,7 @@ window.BOARD = {
     // P0-05 CI
     { id: "S1-11", ticket: "P0-05", owner: "dev", size: "S", status: "done", title: "GitHub Actions CI: Pint + PHPStan + Pest على MySQL + npm build", note: "‎.github/workflows/ci.yml‎ فيه شغلين بيتنفذوا مع بعض. الأول للتنسيق والتحليل (Pint و Larastan). التاني للتستات: بيشغّل سيرفر MySQL 8.4، وبعدين npm ci و build، وبعدين Pest. بيشتغل مع كل PR ومع كل push على main/master. اتأكدت إن متغيرات الـ CI بتغلب إعداد SQLite اللي في phpunit.xml، يعني التستات هناك بتشتغل على MySQL فعلًا. أول تشغيل حقيقي هيكون بعد ما ترفع الـ repo (S1-F1)." },
     // P0-02 ADRs
-    { id: "S1-12", ticket: "P0-02", owner: "dev", size: "S", status: "todo", title: "قالب ADR وكتابة ADR-001 لحد ADR-006", note: "" },
+    { id: "S1-12", ticket: "P0-02", owner: "dev", size: "S", status: "done", title: "قالب ADR وكتابة ADR-001 لحد ADR-006", note: "في ‎docks-plan/adr/‎ فيه README فيه فهرس، وقالب، و6 قرارات. 001 لغة الداشبورد ولغة الموقع، و002 Blade و Fortify و Alpine، و003 SQLite محلي و MySQL في الـ CI والسيرفر، و006 هيكل الموديولات والـ views، ودول Accepted. أما 004 دومين منفصل للمواقع و005 الاستضافة فلسه Proposed، ومستنيين قرارك لما تشتري الدومينات (S1-F6) وقبل ما نجهز الـ staging." },
     // P0-06 Module skeleton
     { id: "S1-13", ticket: "P0-06", owner: "dev", size: "M", status: "todo", title: "أساس الموديولات: app/Modules + ModuleServiceProvider + التسجيل التلقائي", note: "" },
     { id: "S1-14", ticket: "P0-06", owner: "dev", size: "S", status: "todo", title: "موديول تجريبي (Workspace shell) بالهيكل الكامل", note: "" },
