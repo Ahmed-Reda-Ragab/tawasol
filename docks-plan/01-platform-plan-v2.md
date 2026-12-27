@@ -811,12 +811,14 @@ Reading another module's data for display (for example, the leads inbox showing 
 
 ### 12.5 Tenancy implementation (new)
 
+Built in Sprint 2 and recorded in [ADR-007](adr/007-workspace-tenancy.md), which is the reference when the two differ.
+
 - **Single database, `workspace_id` column.** No database-per-tenant.
 - `CurrentWorkspace` holds the active workspace for the request. It is set by:
   - **Dashboard:** `SetCurrentWorkspace` middleware, which reads the user's current workspace and **verifies membership**.
   - **Public sites:** host → website → workspace.
-  - **Queued jobs:** Laravel's `Context` facade, whose values are captured on dispatch and restored when the job runs; job middleware re-establishes `CurrentWorkspace`.
-  - **Console/admin:** an explicit `Workspace::runAs($workspace, fn () => …)`.
+  - **Queued jobs:** Laravel's `Context` facade, whose values are captured on dispatch and restored when the job runs; a `Context::hydrated` listener re-establishes `CurrentWorkspace` for every job, with no opt-in (ADR-007).
+  - **Console/admin:** an explicit `CurrentWorkspace::runAs($workspace, fn () => …)`.
 - The `BelongsToWorkspace` trait adds a global scope (`where workspace_id = current`) and fills `workspace_id` on create. **With no current workspace it throws** (Principle 14). Admin code uses an explicit, audited `withoutWorkspaceScope()`.
 - The trait is the security boundary: controllers never filter by `workspace_id` by hand and never accept it from the request.
 - Route model binding goes through the scoped query, so another workspace's ID returns 404.

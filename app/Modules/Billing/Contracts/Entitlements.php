@@ -23,6 +23,8 @@ interface Entitlements
     /**
      * Tell Billing how to count the usage behind a limit, so remaining() works.
      * The module that owns the data registers it (Sites counts websites…).
+     * It runs inside the workspace being measured, so it may use scoped
+     * queries such as `Website::count()`.
      *
      * @param  Closure(WorkspaceContext): int  $meter
      */

@@ -5,7 +5,9 @@ declare(strict_types=1);
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Billing\DTOs\WorkspacePlan;
 use App\Modules\Workspace\Models\Workspace;
+use App\Support\Tenancy\CurrentWorkspace;
 use App\Support\Tenancy\WorkspaceContext;
+use Tests\Fixtures\Tenancy\Note;
 
 function planOf(?Workspace $workspace = null): WorkspacePlan
 {
@@ -36,6 +38,20 @@ it('counts what is left from the owning module\'s meter, never below zero', func
     'limit reached' => [1, 0],
     'over the limit after a downgrade' => [3, 0],
 ]);
+
+it('runs the meter inside the workspace being checked, then restores the current one', function (): void {
+    $measured = Workspace::factory()->create();
+    $other = Workspace::factory()->create();
+    app(CurrentWorkspace::class)->runAs($measured->toContext(), fn (): Note => Note::query()->create(['body' => 'one']));
+    app(Entitlements::class)->meterUsing('websites.max', fn (WorkspaceContext $workspace): int => Note::query()->count());
+
+    expect(planOf($measured)->remaining('websites.max'))->toBe(0);
+
+    enterWorkspace($other);
+
+    expect(planOf($measured)->remaining('websites.max'))->toBe(0)
+        ->and(app(CurrentWorkspace::class)->id())->toBe($other->id);
+});
 
 it('treats a null limit as unlimited', function (): void {
     config(['plans.plans.free.limits' => [...config('plans.plans.free.limits'), 'websites.max' => null]]);

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Context;
 /**
  * The workspace the current request, job or command acts in (plan §12.5).
  *
- * Set by SetCurrentWorkspace in the dashboard, by RestoreWorkspaceContext in
+ * Set by SetCurrentWorkspace in the dashboard, by RestoreWorkspaceFromContext in
  * queued jobs, and by runAs() in console and admin code. Registered as a scoped
  * instance, so it never leaks from one request or job into the next.
  *

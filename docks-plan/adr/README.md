@@ -12,5 +12,6 @@ Copy [000-template.md](000-template.md) to start a new record. Number records in
 | [004](004-public-sites-on-separate-domain.md) | Public websites on `{slug}.<sites-domain>`, separate from the dashboard | Proposed | D5 |
 | [005](005-hosting.md) | Forge + one VPS, Cloudflare, S3-compatible storage | Proposed | D6 |
 | [006](006-module-and-view-layout.md) | Modules under `app/Modules`; views, lang and tests in standard locations | Accepted | §12.3 |
+| [007](007-workspace-tenancy.md) | One database, `workspace_id` on every owned row, enforced by the `BelongsToWorkspace` trait | Accepted | §12.5 |
 
 **Statuses:** `Proposed` (default we build toward; can still change cheaply), `Accepted` (confirmed by the owner), `Superseded`, `Deprecated`.

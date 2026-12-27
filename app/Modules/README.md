@@ -48,6 +48,48 @@ composer lint                                                            # adds 
 - `-f` writes the factory to `database/factories/Modules/Crm/Models/LeadFactory.php`. The model finds it from its name (`Lead::factory()`), and finds `LeadPolicy` the same way. The factory cannot guess its model from a module path, so add `protected $model = Lead::class;` to it.
 - Generated files lack `declare(strict_types=1)`. `composer lint` adds it; until then the Arch suite fails on purpose.
 
+## Workspace-owned data
+
+Most module data belongs to one workspace. The full decision is [ADR-007](../../docks-plan/adr/007-workspace-tenancy.md); this is the checklist for a new workspace-owned model.
+
+1. **Migration:** `$table->foreignUlid('workspace_id')->constrained()->cascadeOnDelete();` (indexed by the foreign key).
+2. **Model:** `use BelongsToWorkspace;` from `App\Support\Tenancy`. Do not put `workspace_id` in `$fillable`; the trait fills it on create and refuses a different value or a move.
+3. **Policy:** extend `WorkspaceRecordPolicy`. Use `withinWorkspace()` for `viewAny` and `create`, and `inCurrentWorkspace($record)` for abilities on a record. Another workspace's record is a 404, never a 403.
+4. **Routes:** inside the `['auth', 'workspace']` group in `routes/web.php`, so route model binding is already scoped.
+5. **Isolation test:** one per resource, in `tests/Feature/{Module}/`:
+
+   ```php
+   it('keeps leads inside their workspace', function (): void {
+       workspaceIsolation(fn (): Lead => Lead::factory()->create())
+           ->list(route('leads.index'), fn (Lead $lead): string => $lead->name)
+           ->view(fn (Lead $lead): string => route('leads.show', $lead))
+           ->update(fn (Lead $lead): string => route('leads.update', $lead), ['name' => 'Changed'])
+           ->delete(fn (Lead $lead): string => route('leads.destroy', $lead))
+           ->assert();
+   });
+   ```
+
+**Rules that follow from the trait:**
+
+- Never filter by `workspace_id` by hand, never read it from a request, and never use `DB::table()` on a workspace-owned table.
+- Code with no request (commands, seeders, data fixes) runs inside `app(CurrentWorkspace::class)->runAs($workspace, fn () => …)`. Without it, the query throws `MissingWorkspaceContext`; that is the point.
+- Queued jobs need nothing: the workspace they were dispatched from is restored before they run.
+- Reading across workspaces is for platform admin and system code only, through `Model::withoutWorkspaceScope()`.
+- Other modules learn about the current workspace from `CurrentWorkspace` and its `WorkspaceContext` DTO, never from the `Workspace` model.
+- A model may skip the trait only with a reason in `UNSCOPED_ON_PURPOSE` (`tests/Feature/Support/Tenancy/WorkspaceOwnedModelsTest.php`). Today that is `WorkspaceMember` alone. The test fails for any other model with a `workspace_id` column.
+- A plan limit backed by your data needs a meter. Register it in your provider's `boot()`:
+
+  ```php
+  $this->app->make(Entitlements::class)->meterUsing(
+      'websites.max',
+      fn (WorkspaceContext $workspace): int => Website::count(),
+  );
+  ```
+
+  `Entitlements` calls the meter inside the workspace being checked, so the scoped count is correct.
+
+In tests, `enterWorkspace()` (tests/Pest.php) creates a workspace and makes it current.
+
 ## Where everything else goes
 
 Only PHP classes live in the module folder. Everything else stays in Laravel's standard locations, so `make:*`, Boost and the IDE keep working:
