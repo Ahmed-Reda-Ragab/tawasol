@@ -11,13 +11,15 @@ use Illuminate\Http\RedirectResponse;
 class LocaleController extends Controller
 {
     /**
-     * Remember the language picked in the switcher for this session.
-     *
-     * Saving it to the user's profile comes with user settings (P0-09).
+     * Remember the language picked in the switcher: for this session, and as
+     * the signed-in user's dashboard language (it outranks the session in SetLocale).
      */
     public function update(UpdateLocaleRequest $request): RedirectResponse
     {
-        $request->session()->put(SetLocale::SESSION_KEY, $request->chosenLocale()->value);
+        $locale = $request->chosenLocale()->value;
+
+        $request->session()->put(SetLocale::SESSION_KEY, $locale);
+        $request->user()?->forceFill(['locale' => $locale])->save();
 
         return redirect()->back();
     }

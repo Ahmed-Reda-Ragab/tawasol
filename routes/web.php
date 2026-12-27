@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\UiKitController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,4 +23,6 @@ Route::get('/ui-kit', UiKitController::class)->name('ui-kit');
  */
 Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
 });

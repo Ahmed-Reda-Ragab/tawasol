@@ -8,6 +8,6 @@
         ['route' => 'leads.index', 'active' => 'leads.*', 'label' => __('nav.leads'), 'icon' => 'inbox'],
         ['route' => 'profile.edit', 'active' => 'profile.*', 'label' => __('nav.profile'), 'icon' => 'user'],
         ['route' => 'services.index', 'active' => 'services.*', 'label' => __('nav.services'), 'icon' => 'briefcase'],
-        ['route' => 'settings.edit', 'active' => 'settings.*', 'label' => __('nav.settings'), 'icon' => 'cog'],
+        ['route' => 'settings.account', 'active' => 'settings.*', 'label' => __('nav.settings'), 'icon' => 'cog'],
     ],
 ])

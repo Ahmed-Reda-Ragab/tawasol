@@ -17,7 +17,7 @@
     @include('partials.locale-switcher')
 
     @auth
-        <span class="hidden text-sm text-stone-600 sm:inline">{{ auth()->user()->name }}</span>
+        <a href="{{ route('settings.account') }}" class="hidden rounded-md px-2 py-1 text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-brand-600 sm:inline">{{ auth()->user()->name }}</a>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf

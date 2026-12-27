@@ -36,8 +36,8 @@ describe('app layout', function (): void {
 
         $html = (string) $this->blade('<x-layouts::app>Body</x-layouts::app>');
 
-        expect(substr_count($html, 'aria-disabled="true"'))->toBe(5)
-            ->and($html)->toContain('href="'.route('dashboard').'"', 'Websites', 'Leads', 'Profile', 'Services', 'Settings', 'Soon');
+        expect(substr_count($html, 'aria-disabled="true"'))->toBe(4)
+            ->and($html)->toContain('href="'.route('dashboard').'"', 'href="'.route('settings.account').'"', 'Websites', 'Leads', 'Profile', 'Services', 'Soon');
     });
 
     it('links a screen once its route exists and marks the current one', function (): void {
@@ -49,7 +49,7 @@ describe('app layout', function (): void {
         $html = $this->withHeader('Accept-Language', 'en')->get('/_test/websites')->getContent();
 
         expect($html)->toMatch('#<a\s+href="'.preg_quote(route('websites.index'), '#').'"\s+aria-current="page"#')
-            ->and(substr_count($html, 'aria-disabled="true"'))->toBe(4);
+            ->and(substr_count($html, 'aria-disabled="true"'))->toBe(3);
     });
 
     it('shows header actions next to the title', function (): void {
