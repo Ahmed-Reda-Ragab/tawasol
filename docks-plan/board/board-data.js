@@ -15,9 +15,9 @@ window.BOARD = {
     { id: "S1-01", ticket: "P0-01", owner: "dev", size: "S", status: "done", title: "مراجعة ‎.gitignore‎ وعمل git init", note: "الـ repo كان موجود من عندك (فرع master). اتأكدت إن مفيش ‎.env‎ ولا sqlite متسجلين، وزودت ‎.claude/settings.local.json‎ و ‎/coverage‎ للـ ‎.gitignore‎." },
     { id: "S1-02", ticket: "P0-01", owner: "dev", size: "S", status: "done", title: "أول commit: هيكل Laravel + وثائق الخطة", note: "موجودين من عندك: 931681c (laravel app) و 921e51c (plan). شغلي كله على فرع sprint-1.", commit: "931681c · 921e51c" },
     // P0-04 Quality tooling + Boost
-    { id: "S1-03", ticket: "P0-04", owner: "dev", size: "S", status: "doing", title: "تثبيت إرشادات Laravel Boost (boost:install)", note: "" },
+    { id: "S1-03", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "تثبيت إرشادات Laravel Boost (boost:install)", note: "CLAUDE.md بقى فيه 8 guidelines (Laravel 13، Pest، Pint، PHP…) و5 skills في ‎.claude/skills‎." },
     // P0-03 Local environment
-    { id: "S1-04", ticket: "P0-03", owner: "dev", size: "S", status: "todo", title: "تجهيز ‎.env.example‎ والـ ‎.env‎ المحلي (اسم Tawasol، العربي افتراضي، MySQL للسيرفر)", note: "" },
+    { id: "S1-04", ticket: "P0-03", owner: "dev", size: "S", status: "doing", title: "تجهيز ‎.env.example‎ والـ ‎.env‎ المحلي (اسم Tawasol، العربي افتراضي، MySQL للسيرفر)", note: "" },
     { id: "S1-05", ticket: "P0-03", owner: "dev", size: "S", status: "todo", title: "التأكد إن ‎composer setup‎ شغال على نسخة نظيفة (clone)", note: "" },
     // P0-04 Quality tooling
     { id: "S1-06", ticket: "P0-04", owner: "dev", size: "S", status: "todo", title: "إعداد Pint (preset laravel + strict_types) وتنسيق الكود", note: "" },
