@@ -7,6 +7,7 @@ namespace App\Modules\Sites\Providers;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
+use App\Modules\Sites\Services\SectionRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -15,6 +16,11 @@ use Illuminate\Support\ServiceProvider;
  */
 class SitesServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->singleton(SectionRegistry::class);
+    }
+
     public function boot(): void
     {
         Relation::morphMap([
