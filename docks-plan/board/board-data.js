@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T16:15:00+02:00",
+  updatedAt: "2026-12-27T16:45:00+02:00",
 
   sprint: {
     name: "Sprint 1",
@@ -35,7 +35,7 @@ window.BOARD = {
     { id: "S1-15", ticket: "P0-06", owner: "dev", size: "S", status: "done", title: "اختبارات Arch لحدود الموديولات", note: "tests/Arch/ModulesTest.php بيعمل القواعد لوحده لأي فولدر في app/Modules. فيه 3 فولدرات عامة: Contracts و DTOs و Events، وأي موديول تاني يقدر يستخدمها، وباقي الفولدرات محدش يستخدمها غير الموديول نفسه. وفيه كمان: الـ DTOs لازم readonly، والـ Contracts لازم interfaces، وقواعد الأسماء للـ controllers والـ requests والـ policies والـ jobs، و Support ممنوع يعتمد على أي موديول، وكل provider لازم يكون متسجّل. جربتها على موديولين وهميين فيهم مخالفات عن قصد، والأربع مخالفات اتمسكوا، والاستخدام المسموح عدّى." },
     { id: "S1-16", ticket: "P0-06", owner: "dev", size: "S", status: "done", title: "توثيق قواعد الموديولات (README)", note: "app/Modules/README.md فيه هيكل الموديول، والقواعد الخمسة، وأوامر make:* جاهزة لموديول جديد، وفين يتحط أي حاجة مش PHP. الأوامر دي جربتها فعلًا على موديول Crm مؤقت: الـ factory والـ policy اتلقطوا أوتوماتيك، وقواعد الـ Arch عدّت على الكود اللي اتولّد. الملاحظة الوحيدة إن الملفات اللي make:* بيعملها بتطلع من غير strict_types، و composer lint بيصلحها، وكتبت ده في الـ README." },
     // P0-07 Localization
-    { id: "S1-17", ticket: "P0-07", owner: "dev", size: "M", status: "todo", title: "ملفات الترجمة ar/en (auth, validation, passwords, pagination)", note: "" },
+    { id: "S1-17", ticket: "P0-07", owner: "dev", size: "M", status: "done", title: "ملفات الترجمة ar/en (auth, validation, passwords, pagination)", note: "الملفات الإنجليزية جت من lang:publish، والعربي كتبته كامل، وفيه كل قواعد الـ validation (حوالي 120 رسالة) وأسماء الحقول المشتركة. رسايل required و present و prohibited بقت 'حقل :attribute مطلوب' عشان الجملة تبقى صح نحويًا مع الكلمات المؤنثة زي كلمة المرور. وفيه اختبار tests/Arch/TranslationsTest.php بيتأكد إن العربي والإنجليزي فيهم نفس الملفات ونفس المفاتيح ونفس الـ placeholders. جربته بمفتاح ناقص وبـ placeholder غلط، ومسك الاتنين." },
     { id: "S1-18", ticket: "P0-07", owner: "dev", size: "S", status: "todo", title: "Middleware اللغة + اللغات المدعومة + helper للاتجاه (rtl/ltr)", note: "" },
     { id: "S1-19", ticket: "P0-07", owner: "dev", size: "S", status: "todo", title: "Helper لتنسيق التواريخ والأرقام والعملة حسب اللغة", note: "" },
     { id: "S1-20", ticket: "P0-07", owner: "dev", size: "S", status: "todo", title: "اختبار يمنع الـ CSS الفيزيائي (ml- / mr- / text-left …) في الـ views", note: "" },
