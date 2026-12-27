@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Sections;
 
 use App\Modules\Sites\Contracts\SectionType;
+use App\Modules\Sites\DTOs\SiteContext;
 
 /**
  * Derives rules and sanitizing from fields(), so a section type only declares
@@ -31,6 +32,11 @@ abstract class AbstractSectionType implements SectionType
     public function defaultBinding(): ?array
     {
         return null;
+    }
+
+    public function viewData(array $content, ?array $binding, SiteContext $site): array
+    {
+        return [];
     }
 
     public function sanitize(array $content): array

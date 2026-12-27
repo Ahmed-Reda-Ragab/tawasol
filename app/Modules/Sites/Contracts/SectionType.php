@@ -6,6 +6,7 @@ namespace App\Modules\Sites\Contracts;
 
 use App\Enums\Locale;
 use App\Modules\Sites\DTOs\Fields\Field;
+use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Enums\SectionCategory;
 
 /**
@@ -60,6 +61,15 @@ interface SectionType
      * @return array<string, mixed>|null
      */
     public function defaultBinding(): ?array;
+
+    /**
+     * Live data the section's view needs besides its content, such as the services it lists.
+     *
+     * @param  array<string, mixed>  $content  one locale's content
+     * @param  array<string, mixed>|null  $binding
+     * @return array<string, mixed>
+     */
+    public function viewData(array $content, ?array $binding, SiteContext $site): array;
 
     /**
      * Cleans validated content before it is stored (rich text is purified).

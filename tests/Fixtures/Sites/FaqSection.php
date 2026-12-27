@@ -10,6 +10,7 @@ use App\Modules\Sites\DTOs\Fields\RichTextField;
 use App\Modules\Sites\DTOs\Fields\SelectField;
 use App\Modules\Sites\DTOs\Fields\TextField;
 use App\Modules\Sites\DTOs\Fields\ToggleField;
+use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Enums\SectionCategory;
 use App\Modules\Sites\Sections\AbstractSectionType;
 
@@ -21,7 +22,33 @@ final class FaqSection extends AbstractSectionType
     /**
      * @param  list<string>  $variants
      */
-    public function __construct(private readonly array $variants = ['list']) {}
+    public function __construct(
+        private readonly array $variants = ['list'],
+        private readonly int $version = 1,
+    ) {}
+
+    public function schemaVersion(): int
+    {
+        return $this->version;
+    }
+
+    /**
+     * Version 2 renamed "heading" to "title".
+     */
+    public function upgrade(array $content, int $fromVersion): array
+    {
+        if ($fromVersion < 2 && array_key_exists('heading', $content)) {
+            $content['title'] = $content['heading'];
+            unset($content['heading']);
+        }
+
+        return $content;
+    }
+
+    public function viewData(array $content, ?array $binding, SiteContext $site): array
+    {
+        return ['owner' => $site->profile->name ?? 'nobody'];
+    }
 
     public function key(): string
     {
