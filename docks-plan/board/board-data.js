@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T15:30:00+02:00",
+  updatedAt: "2026-12-27T15:45:00+02:00",
 
   sprint: {
     name: "Sprint 1",
@@ -31,7 +31,7 @@ window.BOARD = {
     { id: "S1-12", ticket: "P0-02", owner: "dev", size: "S", status: "done", title: "قالب ADR وكتابة ADR-001 لحد ADR-006", note: "في ‎docks-plan/adr/‎ فيه README فيه فهرس، وقالب، و6 قرارات. 001 لغة الداشبورد ولغة الموقع، و002 Blade و Fortify و Alpine، و003 SQLite محلي و MySQL في الـ CI والسيرفر، و006 هيكل الموديولات والـ views، ودول Accepted. أما 004 دومين منفصل للمواقع و005 الاستضافة فلسه Proposed، ومستنيين قرارك لما تشتري الدومينات (S1-F6) وقبل ما نجهز الـ staging." },
     // P0-06 Module skeleton
     { id: "S1-13", ticket: "P0-06", owner: "dev", size: "M", status: "done", title: "أساس الموديولات: app/Modules + اكتشاف الـ listeners والـ policies أوتوماتيك", note: "سطر واحد في bootstrap/app.php بيخلي Laravel يلاقي الـ listeners جوه app/Modules/*/Listeners لوحده، والـ policies اللي في Modules/X/Policies بيلاقيها لوحده من غير أي إعداد. جربت الاتنين على موديول مؤقت ونجحوا. ما عملتش ModuleServiceProvider أساسي لأنه كان هيطلع فاضي، فكل موديول بيورث ServiceProvider العادي، والتسجيل بيحصل في bootstrap/providers.php (S1-14)." },
-    { id: "S1-14", ticket: "P0-06", owner: "dev", size: "S", status: "todo", title: "موديول تجريبي (Workspace shell) بالهيكل الكامل", note: "" },
+    { id: "S1-14", ticket: "P0-06", owner: "dev", size: "S", status: "done", title: "أول موديول: Workspace (shell) ومسجّل في bootstrap/providers.php", note: "app/Modules/Workspace/Providers/WorkspaceServiceProvider اتعمل بـ make:provider، فاتسجّل لوحده في bootstrap/providers.php. ما عملتش فولدرات فاضية: كل فولدر (Models و Actions …) هيتعمل لما يبقى فيه كود حقيقي في P0-10، والهيكل الكامل موجود في الـ README (S1-16). التطبيق بيقوم عادي، و PHPStan صفر أخطاء، والتستات عدّت." },
     { id: "S1-15", ticket: "P0-06", owner: "dev", size: "S", status: "todo", title: "اختبارات Arch لحدود الموديولات", note: "" },
     { id: "S1-16", ticket: "P0-06", owner: "dev", size: "S", status: "todo", title: "توثيق قواعد الموديولات (README)", note: "" },
     // P0-07 Localization

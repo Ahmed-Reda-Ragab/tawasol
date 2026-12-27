@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Workspace\Providers;
+
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * Workspace module: workspaces, members and the current-workspace context.
+ *
+ * Bind the module's public Contracts to their implementations in register().
+ * The tenancy core arrives with P0-10.
+ */
+class WorkspaceServiceProvider extends ServiceProvider
+{
+    /**
+     * Register the module's container bindings.
+     */
+    public function register(): void
+    {
+        //
+    }
+}
