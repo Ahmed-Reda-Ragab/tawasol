@@ -7,12 +7,14 @@ namespace App\Providers;
 use App\Models\User;
 use App\Support\Tenancy\CurrentWorkspace;
 use App\Support\Tenancy\RestoreWorkspaceFromContext;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Spatie\Translatable\Facades\Translatable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -42,6 +44,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Tawasol staff only (php artisan staff:grant); the admin area also requires two-step verification.
         Gate::define('access-admin', static fn (User $user): bool => $user->is_staff);
+
+        // Polymorphic columns (media.model_type…) store short aliases, never class names,
+        // so moving a class does not orphan rows. Each module maps its own models.
+        Relation::requireMorphMap();
+
+        // Translated content falls back to the app fallback locale, then to any language
+        // that has a value, so a dashboard list never shows a blank name (ADR-008).
+        Translatable::fallback(fallbackAny: true);
 
         // One password policy for registration, reset and change (auth.password_hint says the same).
         Password::defaults(static fn (): Password => Password::min(8)->max(255));
