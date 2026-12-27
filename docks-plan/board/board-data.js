@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T13:30:00+02:00",
+  updatedAt: "2026-12-27T14:00:00+02:00",
 
   sprint: {
     name: "Sprint 1",
@@ -24,7 +24,7 @@ window.BOARD = {
     { id: "S1-07", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "تثبيت Larastan (level 5) والوصول لصفر أخطاء", note: "larastan/larastan v3.16 (dev). phpstan.neon على level 5 وبيحلل app و bootstrap و config و database و routes. النتيجة: 0 أخطاء." },
     { id: "S1-08", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "اختبارات Pest Arch الأساسية (presets + strict types + منع دوال الـ debug)", note: "tests/Arch/PresetsTest.php فيه presets: php و security و laravel، وتست suite جديدة اسمها Arch في phpunit.xml. الـ laravel preset مستثني منه App\\Modules عشان بيتعارض مع هيكل الموديولات، وقواعد الموديولات هتتكتب في S1-15. وفيه قاعدة منفصلة بتمنع dd و dump و env و exit في كل الكود. جربتها على ملف مؤقت فيه مخالفات ومسكتها كلها." },
     { id: "S1-09", ticket: "P0-04", owner: "dev", size: "S", status: "done", title: "سكريبتات Composer: lint / analyse / test / check", note: "composer lint بيظبط التنسيق، و composer lint:check بيكشف بس من غير ما يعدّل، و composer analyse بيشغّل Larastan. أما composer check فبيشغّل الثلاثة (التنسيق والتحليل والتستات) زي الـ CI بالظبط، وده اللي تشغّله قبل أي PR. جربته على ملف متنسق غلط عن قصد ووقف عند Pint برسالة خطأ." },
-    { id: "S1-10", ticket: "P0-01", owner: "dev", size: "S", status: "doing", title: "قالب الـ Pull Request بقائمة Definition of Done", note: "" },
+    { id: "S1-10", ticket: "P0-01", owner: "dev", size: "S", status: "done", title: "قالب الـ Pull Request بقائمة Definition of Done", note: "‎.github/pull_request_template.md‎ فيه رقم التاسك، والتغيير وسببه، واتعمل test إزاي، وسكرينشوتس بالعربي والإنجليزي وعلى 375px، وكل بنود الـ DoD التسعة من الـ roadmap (§1.3). GitHub هيعرضه لوحده في أي PR جديد بعد ما الـ repo يترفع (S1-F1)." },
     // P0-05 CI
     { id: "S1-11", ticket: "P0-05", owner: "dev", size: "S", status: "todo", title: "GitHub Actions CI: Pint + PHPStan + Pest على MySQL + npm build", note: "" },
     // P0-02 ADRs
