@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\User;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Database\Eloquent\Model;
@@ -86,4 +87,16 @@ function renderAfterFailedSubmit(string $template, array $oldInput): string
 function workspaceIsolation(Closure $makeRecord): WorkspaceIsolation
 {
     return new WorkspaceIsolation(test()->target, $makeRecord);
+}
+
+/**
+ * Sign in as Tawasol staff who passes every admin check: two-step
+ * verification on and the password just confirmed (EnsureAdminAccess).
+ */
+function signInAsStaff(): User
+{
+    $staff = User::factory()->staff()->withTwoFactor()->create(['locale' => 'en']);
+    test()->actingAs($staff)->withSession(['auth.password_confirmed_at' => time()]);
+
+    return $staff;
 }

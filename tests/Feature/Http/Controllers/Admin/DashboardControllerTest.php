@@ -38,9 +38,9 @@ it('shows staff the platform counts', function (): void {
     Workspace::factory()->count(2)->create();
     User::factory()->unverified()->create(['created_at' => now()->subDays(10)]);
 
-    $this->actingAs(confirmedStaff())
-        ->withSession(['auth.password_confirmed_at' => time()])
-        ->get(route('admin.dashboard'))
+    signInAsStaff();
+
+    $this->get(route('admin.dashboard'))
         ->assertOk()
         ->assertSeeTextInOrder(['Users', '4', 'New users this week', '3', 'Confirmed their email', '3', 'Workspaces', '2']);
 });

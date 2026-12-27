@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Settings\AccountController;
@@ -40,4 +42,6 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
  */
 Route::middleware(['auth', 'admin', 'password.confirm'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', AdminDashboardController::class)->name('dashboard');
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('/workspaces', [AdminWorkspaceController::class, 'index'])->name('workspaces.index');
 });
