@@ -71,6 +71,8 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::requestPasswordResetLinkView(static fn (): View => view('auth.forgot-password'));
         Fortify::resetPasswordView(static fn (Request $request): View => view('auth.reset-password', ['request' => $request]));
         Fortify::verifyEmailView(static fn (): View => view('auth.verify-email'));
+        Fortify::confirmPasswordView(static fn (): View => view('auth.confirm-password'));
+        Fortify::twoFactorChallengeView(static fn (): View => view('auth.two-factor-challenge'));
     }
 
     /**

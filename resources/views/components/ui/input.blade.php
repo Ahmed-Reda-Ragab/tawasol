@@ -6,6 +6,7 @@
     - email, url and tel fields are left-to-right even on Arabic pages.
     - Inside <x-form.locale-panel> the field takes the panel's language and direction.
     - Extra attributes (required, placeholder, dir, x-model…) go to the <input>.
+    - bag="…" reads the error from a named error bag (Fortify uses some).
 --}}
 @aware([
     'locale' => null,
@@ -18,12 +19,13 @@
     'value' => null,
     'hint' => null,
     'id' => null,
+    'bag' => 'default',
 ])
 
 @php
     $field = new \App\Support\Forms\FieldName($name);
     $id ??= $field->id();
-    $error = ($errors ?? new \Illuminate\Support\ViewErrorBag)->first($field->key());
+    $error = ($errors ?? new \Illuminate\Support\ViewErrorBag)->getBag($bag)->first($field->key());
     $describedBy = implode(' ', array_filter([$hint ? "{$id}-hint" : null, $error ? "{$id}-error" : null]));
     $currentValue = $type === 'password' ? null : old($field->key(), $value);
     $contentLocale = $locale instanceof \App\Enums\Locale ? $locale : \App\Enums\Locale::tryFrom((string) $locale);
@@ -53,5 +55,5 @@
         <p id="{{ $id }}-hint" class="text-sm text-stone-500">{{ $hint }}</p>
     @endif
 
-    <x-ui.error :for="$name" :id="$id.'-error'" />
+    <x-ui.error :for="$name" :id="$id.'-error'" :bag="$bag" />
 </div>

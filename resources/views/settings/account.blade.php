@@ -1,4 +1,6 @@
 <x-layouts::app :title="__('settings.account.title')" :breadcrumbs="[['label' => __('nav.settings')], ['label' => __('settings.account.title')]]">
+    @include('partials.settings-nav')
+
     <form method="POST" action="{{ route('user-profile-information.update') }}">
         @csrf
         @method('PUT')
