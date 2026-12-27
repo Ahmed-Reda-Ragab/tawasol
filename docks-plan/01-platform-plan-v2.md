@@ -26,9 +26,9 @@
 | # | Assumption | Status | Notes |
 |---|---|---|---|
 | A1 | **Market:** Egypt first, then the wider Arabic-speaking region. Product is **Arabic-first, English fully supported**. Each website can be Arabic only, English only, or both. | **Confirmed** by the owner | §10 |
-| A2 | **Team:** 1 full-time developer (AI-assisted) plus the founder doing product, design and interviews. | Not yet confirmed | All estimates assume this. Two developers ≈ 35–40% shorter calendar |
+| A2 | **Team:** 1 full-time developer (AI-assisted) plus the founder doing product, design and interviews. | **Confirmed:** one developer | All estimates assume this. Two developers would mean a ≈ 35–40% shorter calendar |
 | A3 | **Segment:** independent professionals selling services. Freelancers & consultants first; doctors, lawyers and accountants as the second wave. The site works as a portfolio, CV or professional site; "Book appointment" appears when the owner enables appointments. | **Confirmed** (broadened) | §2 |
-| A4 | **Stack:** Laravel 13 + **Blade** (layouts, partials, components), Laravel Fortify for auth, Alpine.js for small interactions, Tailwind 4; **SQLite locally, MySQL 8 in CI/staging/production**; Pest 4. | **Confirmed** (Alpine.js proposed) | §12.1 |
+| A4 | **Stack:** Laravel 13 + **Blade** (layouts, partials, components), Laravel Fortify for auth, Alpine.js for small interactions, Tailwind 4; **SQLite locally, MySQL 8 in CI/staging/production**; Pest 4. | **Confirmed** | §12.1 |
 
 ### 0.2 Decision log
 
@@ -38,7 +38,7 @@ Status values: **Proposed** (my recommendation, awaiting your confirmation), **A
 |---|---|---|---|---|---|
 | D1 | Initial customer segment | **Wave 1:** freelancers & independent consultants selling services. **Wave 2:** doctors, lawyers and accountants. The website works as a portfolio, CV or professional site, plus CRM | Marketing still targets 1–2 professions at a time | Done | **Accepted** |
 | D2 | Languages | Arabic-first + English, RTL from day 1. **Each website: Arabic only, English only, or both** (owner's choice). The dashboard language is set separately per user | — | Done | **Accepted** |
-| D3 | UI stack | **Laravel Blade for now:** shared layouts (dashboard, auth, admin, public sites), partials and Blade components; Laravel Fortify for auth; **Alpine.js + SortableJS** for small interactions (drag-and-drop, tabs, live preview) | Livewire or Filament can be added later if needed | Done (Alpine.js: proposed) | **Accepted** |
+| D3 | UI stack | **Laravel Blade for now:** shared layouts (dashboard, auth, admin, public sites), partials and Blade components; Laravel Fortify for auth; **Alpine.js + SortableJS** for small interactions (drag-and-drop, tabs, live preview) | Livewire or Filament can be added later if needed | Done | **Accepted** |
 | D4 | Database | **SQLite locally; MySQL 8 in CI, staging and production.** CI runs the tests on MySQL to catch engine differences (§12.1) | MySQL locally too (Laragon), if differences start causing bugs | Done | **Accepted** (modified) |
 | D5 | Public website addresses | `{slug}.<sites-domain>` on a **separate registrable domain** from the dashboard `<app-domain>` | Path-based `<app-domain>/{slug}` (simpler, weaker isolation and SEO) | Phase 0 (buy domains) | Proposed |
 | D6 | Hosting | Laravel Forge + one VPS (or Laravel Cloud), Cloudflare DNS + wildcard TLS, S3-compatible storage (e.g., Cloudflare R2), transactional email provider | Shared hosting (not suitable for queues/wildcards) | Phase 0 | Proposed |
@@ -723,7 +723,7 @@ Removed from v1: `templates` and `template_sections` tables (templates live in c
 | Framework | Laravel 13, PHP 8.3+ (already installed) |
 | Owner dashboard | **Blade:** a `layouts/app` shell, partials (sidebar, topbar, flash) and a reusable UI kit of Blade components; controllers + Form Requests + Policies; Arabic by default, RTL |
 | Auth | Laravel Fortify (headless backend) + our own Blade views: register, login, email verification, password reset, 2FA |
-| Interactions | Alpine.js + SortableJS for drag-and-drop, tabs, modals and the live preview (proposed; vanilla JS is the fallback) |
+| Interactions | Alpine.js + SortableJS for drag-and-drop, tabs, modals and the live preview |
 | Platform admin | Blade area at `/admin` with its own layout, staff only, 2FA required |
 | Website editor | Blade page with Alpine: section list, schema-generated settings form, preview iframe |
 | Public websites | Blade themes + Tailwind 4 (one compiled bundle per theme), stateless route group |
@@ -811,12 +811,14 @@ Reading another module's data for display (for example, the leads inbox showing 
 
 ### 12.5 Tenancy implementation (new)
 
+Built in Sprint 2 and recorded in [ADR-007](adr/007-workspace-tenancy.md), which is the reference when the two differ.
+
 - **Single database, `workspace_id` column.** No database-per-tenant.
 - `CurrentWorkspace` holds the active workspace for the request. It is set by:
   - **Dashboard:** `SetCurrentWorkspace` middleware, which reads the user's current workspace and **verifies membership**.
   - **Public sites:** host → website → workspace.
-  - **Queued jobs:** Laravel's `Context` facade, whose values are captured on dispatch and restored when the job runs; job middleware re-establishes `CurrentWorkspace`.
-  - **Console/admin:** an explicit `Workspace::runAs($workspace, fn () => …)`.
+  - **Queued jobs:** Laravel's `Context` facade, whose values are captured on dispatch and restored when the job runs; a `Context::hydrated` listener re-establishes `CurrentWorkspace` for every job, with no opt-in (ADR-007).
+  - **Console/admin:** an explicit `CurrentWorkspace::runAs($workspace, fn () => …)`.
 - The `BelongsToWorkspace` trait adds a global scope (`where workspace_id = current`) and fills `workspace_id` on create. **With no current workspace it throws** (Principle 14). Admin code uses an explicit, audited `withoutWorkspaceScope()`.
 - The trait is the security boundary: controllers never filter by `workspace_id` by hand and never accept it from the request.
 - Route model binding goes through the scoped query, so another workspace's ID returns 404.
@@ -997,7 +999,7 @@ Slot-based booking · calendar sync · custom domains · teams · AI features ·
 
 ## 20. Immediate Next Steps
 
-1. Confirm the remaining open items (§0): A2 (team size), the proposed decisions D5–D7 and D9–D12, and D8 (company country, which decides the payment gateway).
+1. Remaining open items (§0): D8 (company country, which decides the payment gateway) is needed before Phase 4. The proposed decisions D5–D7 and D9–D12 stand as defaults unless the owner changes them.
 2. Start **Track V** (interviews, competitor teardown, sitemap, user flows and low-fidelity wireframes) in parallel with Phase 0.
 3. Execute **Phase 0** tickets P0-01 … P0-14 from the roadmap, beginning with version control.
 4. Write ADRs for each accepted decision.

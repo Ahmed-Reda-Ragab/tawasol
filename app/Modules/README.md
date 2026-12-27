@@ -1,0 +1,117 @@
+# Modules
+
+Domain code lives here, one folder per module (ADR-006, plan §12.2–§12.4). Shared code that every module may use lives in `app/Support`.
+
+## Layout
+
+```text
+app/Modules/{Module}/
+  Contracts/          PUBLIC  interfaces other modules may call
+  DTOs/               PUBLIC  readonly data passed across modules
+  Events/             PUBLIC  things that happened (LeadCreated…)
+  Actions/                    one use case per class (CreateLeadFromSubmission)
+  Enums/
+  Http/Controllers/           resourceful: index, show, create, store, edit, update, destroy, __invoke
+  Http/Requests/              Form Requests, suffixed Request
+  Jobs/                       queued (ShouldQueue)
+  Listeners/                  auto-discovered (bootstrap/app.php)
+  Models/                     Eloquent models
+  Policies/                   auto-discovered: Models\Lead → Policies\LeadPolicy
+  Services/                   domain operations used by Actions
+  Providers/{Module}ServiceProvider.php
+```
+
+Create a folder only when it gets its first class. Empty placeholder folders are not kept. A module may add a folder of its own for a kind of class it has many of (Sites has `Sections/`, `Presets/` and `Exceptions/`). Such a folder is private, like every layer that is not public.
+
+## The rules
+
+1. **Public vs private.** Another module may use your `Contracts`, `DTOs` and `Events`, and nothing else. Your models, actions and services are private, as are your tables. Factories, seeders and tests are the only exceptions.
+2. **Cross-module calls go through a contract.** If the leads inbox needs a website's name, `Sites` exposes a small query interface in `Sites/Contracts` and binds it in `SitesServiceProvider::register()`.
+3. **Cross-module reactions go through events.** `Crm` dispatches `LeadCreated`; `Notifications` listens. The dispatcher never knows who listens.
+4. **`App\Support` never depends on a module.** It is the shared kernel: tenancy, localization, value objects.
+5. **Every module has one provider**, extending Laravel's `ServiceProvider`, listed in `bootstrap/providers.php`.
+
+`tests/Arch/ModulesTest.php` checks all of this for every folder here, plus naming: controllers end in `Controller`, requests extend `FormRequest`, DTOs are readonly, contracts are interfaces, jobs are queued. Run it with `php artisan test --testsuite=Arch`.
+
+## Adding a module
+
+```bash
+php artisan make:provider App/Modules/Crm/Providers/CrmServiceProvider   # also registers it
+php artisan make:model App/Modules/Crm/Models/Lead -f
+php artisan make:controller App/Modules/Crm/Http/Controllers/LeadController --resource
+php artisan make:request App/Modules/Crm/Http/Requests/StoreLeadRequest
+php artisan make:policy App/Modules/Crm/Policies/LeadPolicy --model=App/Modules/Crm/Models/Lead
+composer lint                                                            # adds declare(strict_types=1) to the new files
+```
+
+- Always start the class path with `App/`. Without it, Laravel puts the class in its default folder (`App\Models\Modules\…`).
+- `-f` writes the factory to `database/factories/Modules/Crm/Models/LeadFactory.php`. The model finds it from its name (`Lead::factory()`), and finds `LeadPolicy` the same way. The factory cannot guess its model from a module path, so add `protected $model = Lead::class;` to it.
+- Generated files lack `declare(strict_types=1)`. `composer lint` adds it; until then the Arch suite fails on purpose.
+
+## Workspace-owned data
+
+Most module data belongs to one workspace. The full decision is [ADR-007](../../docks-plan/adr/007-workspace-tenancy.md); this is the checklist for a new workspace-owned model.
+
+1. **Migration:** `$table->foreignUlid('workspace_id')->constrained()->cascadeOnDelete();` (indexed by the foreign key).
+2. **Model:** `use BelongsToWorkspace;` from `App\Support\Tenancy`. Do not put `workspace_id` in `$fillable`; the trait fills it on create and refuses a different value or a move.
+3. **Policy:** extend `WorkspaceRecordPolicy`. Use `withinWorkspace()` for `viewAny` and `create`, and `inCurrentWorkspace($record)` for abilities on a record. Another workspace's record is a 404, never a 403.
+4. **Routes:** inside the `['auth', 'workspace']` group in `routes/web.php`, so route model binding is already scoped.
+5. **Isolation test:** one per resource, in `tests/Feature/{Module}/`:
+
+   ```php
+   it('keeps leads inside their workspace', function (): void {
+       workspaceIsolation(fn (): Lead => Lead::factory()->create())
+           ->list(route('leads.index'), fn (Lead $lead): string => $lead->name)
+           ->view(fn (Lead $lead): string => route('leads.show', $lead))
+           ->update(fn (Lead $lead): string => route('leads.update', $lead), ['name' => 'Changed'])
+           ->delete(fn (Lead $lead): string => route('leads.destroy', $lead))
+           ->assert();
+   });
+   ```
+
+**Rules that follow from the trait:**
+
+- Never filter by `workspace_id` by hand, never read it from a request, and never use `DB::table()` on a workspace-owned table.
+- Code with no request (commands, seeders, data fixes) runs inside `app(CurrentWorkspace::class)->runAs($workspace, fn () => …)`. Without it, the query throws `MissingWorkspaceContext`; that is the point.
+- Queued jobs need nothing: the workspace they were dispatched from is restored before they run.
+- Reading across workspaces is for platform admin and system code only, through `Model::withoutWorkspaceScope()`.
+- Other modules learn about the current workspace from `CurrentWorkspace` and its `WorkspaceContext` DTO, never from the `Workspace` model.
+- A model may skip the trait only with a reason in `UNSCOPED_ON_PURPOSE` (`tests/Feature/Support/Tenancy/WorkspaceOwnedModelsTest.php`). Today that is `WorkspaceMember` alone. The test fails for any other model with a `workspace_id` column.
+- A plan limit backed by your data needs a meter. Register it in your provider's `boot()`, once `Entitlements` is resolved, so booting does not build it on every request:
+
+  ```php
+  $this->callAfterResolving(Entitlements::class, static function (Entitlements $entitlements): void {
+      $entitlements->meterUsing('websites.max', static fn (): int => Website::query()->count());
+  });
+  ```
+
+  `Entitlements` calls the meter inside the workspace being checked, so the scoped count is correct. Check the limit in the action that creates the record, so no route can skip it (`CreateWebsite` throws `WebsiteLimitReached`).
+
+In tests, `enterWorkspace()` (tests/Pest.php) creates a workspace and makes it current.
+
+## Where everything else goes
+
+Only PHP classes live in the module folder. Everything else stays in Laravel's standard locations, so `make:*`, Boost and the IDE keep working:
+
+| What | Where |
+|---|---|
+| Routes | `routes/web.php`, grouped and commented by module |
+| Migrations | `database/migrations` |
+| Factories, seeders | `database/factories/Modules/{Module}/…`, `database/seeders` |
+| Views | `resources/views/{area}/…`, using the layouts and UI kit (ADR-006) |
+| Translations | `lang/ar/{module}.php` and `lang/en/{module}.php`, same keys in both |
+| Tests | `tests/Feature/{Module}/…` |
+
+## Sites: sections, presets and themes
+
+A website page is a list of stored sections. Each one is drawn by a **section type** (fields, rules, defaults, live data) through a **theme view** (markup). Presets decide which sections a new website starts with. Plan §5.1–§5.7 has the full design.
+
+| To add | Do this |
+|---|---|
+| A section type | A class in `Sites/Sections/` extending `AbstractSectionType`: `key()`, `category()`, `fields()`, `variants()` (default first) and `defaults()`. Override `viewData()` to read live data through another module's contract, and `defaultBinding()` for its binding. Add it to `SitesServiceProvider::SECTION_TYPES`. Field labels and default copy go in `lang/*/sections.php`. |
+| A variant | Add it to `variants()` and add a view for it in every theme. A section whose variant has no view in a theme is skipped and logged, never shown raw. |
+| A theme view | `resources/views/sites/themes/{theme}/sections/{type}/{variant}.blade.php`. It receives `$content` (one language, already upgraded), `$settings`, `$anchor`, `$site` (`SiteContext`: language, live profile, preview flag) and whatever `viewData()` returns. Words that are not content use the website language: `__('site.…', [], $site->locale->value)`. Print rich text with `<x-sites.rich-text>`, which purifies it again. |
+| A breaking field change | Bump `schemaVersion()` and convert older content in `upgrade()`. Stored sections keep their version until they are saved again. |
+| A preset | An entry in `Sites/Presets/Presets::all()` with its theme and its section keys in order. Its name, description and demo copy go in `lang/*/presets.php` under the preset key; the demo copy for a section overrides that type's defaults. |
+
+`SectionForm` turns a type's fields into the editor form (`<x-sections.form>`) with rules per website language. `SectionRenderer` draws the visible sections of a page in order. Tests: `tests/Feature/Sites/` (`SectionTypesTest` checks that every type and variant has a Minimal view).

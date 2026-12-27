@@ -1,9 +1,34 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * Design tokens for the dashboard, auth and admin interfaces.
+ * Public website themes get their own tokens (plan §5.6).
+ *
+ * brand: Tawasol teal, the primary action colour. Change the palette here,
+ * never in views: views use brand-*, not teal-*.
+ * Neutrals are Tailwind's stone; success, warning and danger use emerald,
+ * amber and red.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-brand-50: var(--color-teal-50);
+    --color-brand-100: var(--color-teal-100);
+    --color-brand-200: var(--color-teal-200);
+    --color-brand-300: var(--color-teal-300);
+    --color-brand-400: var(--color-teal-400);
+    --color-brand-500: var(--color-teal-500);
+    --color-brand-600: var(--color-teal-600);
+    --color-brand-700: var(--color-teal-700);
+    --color-brand-800: var(--color-teal-800);
+    --color-brand-900: var(--color-teal-900);
+    --color-brand-950: var(--color-teal-950);
+}
+
+/* Alpine: hide elements until Alpine has initialised them. */
+[x-cloak] {
+    display: none !important;
 }

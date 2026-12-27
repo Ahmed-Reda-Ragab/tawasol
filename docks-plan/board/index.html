@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تواصل — لوحة متابعة التنفيذ</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #f9fafb;
+    --text: #18202b;
+    --muted: #5f6b7a;
+    --line: #e3e6eb;
+    --todo: #8a94a3;
+    --doing: #2563eb;
+    --waiting: #c2410c;
+    --done: #15803d;
+    --dev: #0f766e;
+    --you: #7c3aed;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141a; --surface: #161d25; --surface-2: #1b232d; --text: #e6eaef;
+      --muted: #9aa5b3; --line: #2a3441; --shadow: none;
+      --doing: #60a5fa; --waiting: #fb923c; --done: #4ade80; --dev: #2dd4bf; --you: #a78bfa; --todo: #7d8794;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+    line-height: 1.6; font-size: 15px;
+  }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .mono { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size: .85em; }
+  .muted { color: var(--muted); }
+
+  header.top {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    padding: 18px 24px; background: var(--surface); border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 5;
+  }
+  header.top h1 { margin: 0; font-size: 1.25rem; }
+  header.top p { margin: 2px 0 0; font-size: .85rem; }
+  .actions { display: flex; gap: 12px; align-items: center; font-size: .9rem; }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--text); padding: 6px 14px; border-radius: 8px;
+  }
+  button:hover { border-color: var(--muted); }
+  button:focus-visible { outline: 2px solid var(--doing); outline-offset: 2px; }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 20px 24px 48px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+  .stat .label { font-size: .85rem; color: var(--muted); }
+  .stat .value { font-size: 1.6rem; font-weight: 700; margin-top: 2px; }
+  .stat .value small { font-size: .9rem; font-weight: 500; color: var(--muted); }
+  .bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 8px; }
+  .bar > span { display: block; height: 100%; background: var(--done); border-radius: 99px; }
+
+  nav.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  nav.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 10px 14px; color: var(--muted); }
+  nav.tabs button.active { color: var(--text); border-bottom-color: var(--doing); font-weight: 600; }
+
+  .sprint-head h2 { margin: 0 0 2px; font-size: 1.1rem; }
+  .sprint-head p { margin: 0 0 12px; color: var(--muted); }
+
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filters button.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  @media (max-width: 1000px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px)  { .board { grid-template-columns: 1fr; } main { padding: 16px; } }
+
+  .col { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; min-height: 120px; }
+  .col h3 { margin: 2px 4px 10px; font-size: .95rem; display: flex; align-items: center; gap: 8px; }
+  .col h3 .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .col h3 .count { margin-inline-start: auto; color: var(--muted); font-weight: 500; }
+  .col .empty { color: var(--muted); font-size: .85rem; padding: 8px 4px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--todo);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; box-shadow: var(--shadow);
+  }
+  .card.doing { border-inline-start-color: var(--doing); }
+  .card.waiting { border-inline-start-color: var(--waiting); }
+  .card.done { border-inline-start-color: var(--done); }
+  .card.done .title { color: var(--muted); }
+  .card .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+  .card .title { font-weight: 600; }
+  .card .note { font-size: .85rem; color: var(--muted); margin-top: 6px; white-space: pre-line; }
+  .chip { font-size: .75rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); }
+  .chip.dev { color: var(--dev); border-color: currentColor; }
+  .chip.you { color: var(--you); border-color: currentColor; }
+  .chip.id { font-weight: 700; }
+
+  .phase { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px; box-shadow: var(--shadow); overflow: hidden; }
+  .phase-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .phase-head h3 { margin: 0; font-size: 1rem; }
+  .phase-head .progress { margin-inline-start: auto; min-width: 200px; font-size: .85rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: start; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: .9rem; vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: .8rem; background: var(--surface-2); }
+  tr:last-child td { border-bottom: 0; }
+  .pill { font-size: .78rem; padding: 2px 10px; border-radius: 99px; color: #fff; white-space: nowrap; }
+  .pill.todo { background: var(--todo); } .pill.doing { background: var(--doing); }
+  .pill.waiting { background: var(--waiting); } .pill.done { background: var(--done); }
+  @media (prefers-color-scheme: dark) { .pill { color: #0f141a; } }
+
+  .sprint-picker { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sprint-picker button.active { background: var(--doing); color: #fff; border-color: var(--doing); }
+  .sprint-picker button.done::after { content: " ✓"; color: var(--done); }
+  .sprint-picker button.active.done::after { color: #fff; }
+  .plan-summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .plan-summary strong { font-size: 1.15rem; }
+  tr.current td { background: color-mix(in srgb, var(--doing) 8%, transparent); }
+  .tickets { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin-top: 18px; }
+  .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; background: var(--c); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>تواصل — لوحة متابعة التنفيذ</h1>
+    <p class="muted" id="updated"></p>
+  </div>
+  <div class="actions">
+    <label><input type="checkbox" id="auto"> تحديث تلقائي كل 30 ثانية</label>
+    <button id="reload" type="button">تحديث</button>
+  </div>
+</header>
+
+<main>
+  <section class="stats" id="stats" aria-label="ملخص"></section>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="sprint">الـ Sprints</button>
+    <button type="button" role="tab" data-tab="plan">خطة الـ sprints للإطلاق</button>
+    <button type="button" role="tab" data-tab="roadmap">خارطة الطريق كاملة</button>
+  </nav>
+
+  <section id="tab-sprint" role="tabpanel">
+    <div class="sprint-picker" id="sprint-picker" aria-label="اختار الـ sprint"></div>
+    <div class="sprint-head"><h2 id="sprint-name"></h2><p id="sprint-goal"></p></div>
+    <div class="filters" id="filters">
+      <button type="button" data-owner="all">الكل</button>
+      <button type="button" data-owner="dev">تاسكات Claude</button>
+      <button type="button" data-owner="you">تاسكاتك إنت</button>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section id="tab-plan" role="tabpanel" hidden></section>
+
+  <section id="tab-roadmap" role="tabpanel" hidden></section>
+
+  <div class="legend">
+    <span style="--c: var(--todo)">لسه</span>
+    <span style="--c: var(--doing)">شغال</span>
+    <span style="--c: var(--waiting)">مستني منك</span>
+    <span style="--c: var(--done)">خلص</span>
+  </div>
+</main>
+
+<script src="board-data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var data = window.BOARD;
+  if (!data) {
+    document.querySelector("main").textContent = "مش لاقي ملف board-data.js جنب الصفحة.";
+    return;
+  }
+
+  var STATUS = {
+    todo:    { label: "لسه",       color: "var(--todo)" },
+    doing:   { label: "شغال",      color: "var(--doing)" },
+    waiting: { label: "مستني منك", color: "var(--waiting)" },
+    done:    { label: "خلص",       color: "var(--done)" }
+  };
+  var ORDER = ["todo", "doing", "waiting", "done"];
+  var OWNER = { dev: "Claude", you: "إنت" };
+
+  // Small DOM helper: text is always set with textContent (no HTML injection).
+  function h(tag, props, children) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (key) {
+      if (key === "text") node.textContent = props[key];
+      else if (key === "class") node.className = props[key];
+      else if (key === "style") node.setAttribute("style", props[key]);
+      else node.setAttribute(key, props[key]);
+    });
+    (children || []).forEach(function (child) { if (child) node.appendChild(child); });
+    return node;
+  }
+
+  function ltr(text, extraClass) {
+    return h("span", { class: "ltr" + (extraClass ? " " + extraClass : ""), text: text });
+  }
+
+  function percent(done, total) { return total ? Math.round((done / total) * 100) : 0; }
+
+  function bar(done, total) {
+    return h("div", { class: "bar" }, [h("span", { style: "width:" + percent(done, total) + "%" })]);
+  }
+
+  var sprints = data.sprints || [];
+  var allTasks = sprints.reduce(function (list, s) { return list.concat(s.tasks); }, []);
+  var plan = data.sprintPlan || [];
+
+  function sprintById(id) {
+    return sprints.filter(function (s) { return s.id === id; })[0];
+  }
+
+  function isSprintDone(sprint) {
+    return sprint.tasks.every(function (t) { return t.status === "done"; }) ||
+      (sprint.id !== data.currentSprint && sprint.tasks.filter(function (t) { return t.owner === "dev"; })
+        .every(function (t) { return t.status === "done"; }));
+  }
+
+  function ticketStatus(ticket) {
+    var tasks = allTasks.filter(function (t) { return t.ticket === ticket.id; });
+    if (!tasks.length) return ticket.status || "todo";
+    var open = tasks.filter(function (t) { return t.status !== "done"; });
+    if (!open.length) return "done";
+    if (open.every(function (t) { return t.status === "waiting"; })) return "waiting";
+    if (tasks.some(function (t) { return t.status === "doing" || t.status === "done"; })) return "doing";
+    return "todo";
+  }
+
+  // ---- Header -------------------------------------------------------------
+  var updated = new Date(data.updatedAt);
+  document.getElementById("updated").textContent =
+    "آخر تحديث: " + (isNaN(updated) ? data.updatedAt : updated.toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }));
+
+  document.getElementById("reload").addEventListener("click", function () { location.reload(); });
+
+  var auto = document.getElementById("auto");
+  auto.checked = localStorage.getItem("tawasol-board-auto") === "1";
+  var timer = null;
+  function applyAuto() {
+    clearInterval(timer);
+    if (auto.checked) timer = setInterval(function () { location.reload(); }, 30000);
+  }
+  auto.addEventListener("change", function () {
+    localStorage.setItem("tawasol-board-auto", auto.checked ? "1" : "0");
+    applyAuto();
+  });
+  applyAuto();
+
+  // ---- Selected sprint ----------------------------------------------------
+  var selectedId = localStorage.getItem("tawasol-board-sprint");
+  if (!sprintById(selectedId) || localStorage.getItem("tawasol-board-sprint-seen") !== data.currentSprint) {
+    selectedId = data.currentSprint;
+    localStorage.setItem("tawasol-board-sprint-seen", data.currentSprint);
+  }
+
+  function count(list, status) { return list.filter(function (t) { return t.status === status; }).length; }
+
+  function stat(label, done, total, extra) {
+    return h("div", { class: "stat" }, [
+      h("div", { class: "label", text: label }),
+      h("div", { class: "value" }, [
+        document.createTextNode(String(done)),
+        h("small", { text: " / " + total + " (" + percent(done, total) + "%)" })
+      ]),
+      bar(done, total),
+      extra || null
+    ]);
+  }
+
+  // ---- Stats --------------------------------------------------------------
+  function renderStats() {
+    var sprint = sprintById(selectedId);
+    var devTasks = sprint.tasks.filter(function (t) { return t.owner === "dev"; });
+    var yourTasks = sprint.tasks.filter(function (t) { return t.owner === "you"; });
+    var ticketsDone = data.tickets.filter(function (t) { return ticketStatus(t) === "done"; }).length;
+    var current = allTasks.filter(function (t) { return t.status === "doing"; });
+    var waiting = allTasks.filter(function (t) { return t.status === "waiting"; });
+    var sprintsDone = sprints.filter(isSprintDone).length;
+
+    var stats = document.getElementById("stats");
+    stats.textContent = "";
+    stats.appendChild(stat("تاسكات Claude في " + sprint.name, count(devTasks, "done"), devTasks.length));
+    stats.appendChild(stat("تاسكاتك في " + sprint.name, count(yourTasks, "done"), yourTasks.length));
+    stats.appendChild(stat("الـ sprints للإطلاق المدفوع", sprintsDone, plan.length || sprints.length));
+    stats.appendChild(stat("تذاكر خارطة الطريق", ticketsDone, data.tickets.length));
+    stats.appendChild(h("div", { class: "stat" }, [
+      h("div", { class: "label", text: "شغال دلوقتي" }),
+      h("div", { class: "title", style: "font-weight:600;margin-top:4px" }, [
+        current.length ? ltr(current.map(function (t) { return t.id; }).join("، "), "mono") : document.createTextNode("—")
+      ]),
+      h("div", { class: "label", style: "margin-top:6px", text: waiting.length ? "مستني منك: " + waiting.length : "مفيش حاجة مستنياك" })
+    ]));
+  }
+
+  // ---- Sprint board -------------------------------------------------------
+  var ownerFilter = localStorage.getItem("tawasol-board-owner") || "all";
+
+  function card(task) {
+    var meta = h("div", { class: "meta" }, [
+      h("span", { class: "chip id" }, [ltr(task.id, "mono")]),
+      h("span", { class: "chip" }, [ltr(task.ticket, "mono")]),
+      h("span", { class: "chip", text: task.size }),
+      h("span", { class: "chip " + task.owner, text: OWNER[task.owner] || task.owner })
+    ]);
+    var children = [meta, h("div", { class: "title", text: task.title })];
+    if (task.note) children.push(h("div", { class: "note", text: task.note }));
+    if (task.commit) children.push(h("div", { class: "note" }, [document.createTextNode("commit: "), ltr(task.commit, "mono")]));
+    return h("article", { class: "card " + task.status }, children);
+  }
+
+  function renderPicker() {
+    var picker = document.getElementById("sprint-picker");
+    picker.textContent = "";
+    sprints.forEach(function (s) {
+      var button = h("button", {
+        type: "button",
+        class: (s.id === selectedId ? "active " : "") + (isSprintDone(s) ? "done" : ""),
+        "aria-pressed": s.id === selectedId ? "true" : "false",
+        text: s.name + (s.id === data.currentSprint ? " (الحالي)" : "")
+      });
+      button.addEventListener("click", function () {
+        selectedId = s.id;
+        localStorage.setItem("tawasol-board-sprint", selectedId);
+        renderSprint();
+      });
+      picker.appendChild(button);
+    });
+  }
+
+  function renderBoard() {
+    var sprint = sprintById(selectedId);
+    var board = document.getElementById("board");
+    board.textContent = "";
+    var tasks = sprint.tasks.filter(function (t) { return ownerFilter === "all" || t.owner === ownerFilter; });
+    ORDER.forEach(function (status) {
+      var items = tasks.filter(function (t) { return t.status === status; });
+      var col = h("section", { class: "col", "aria-label": STATUS[status].label }, [
+        h("h3", {}, [
+          h("span", { class: "dot", style: "background:" + STATUS[status].color }),
+          document.createTextNode(STATUS[status].label),
+          h("span", { class: "count", text: String(items.length) })
+        ])
+      ]);
+      if (!items.length) col.appendChild(h("div", { class: "empty", text: "مفيش" }));
+      items.forEach(function (t) { col.appendChild(card(t)); });
+      board.appendChild(col);
+    });
+    document.querySelectorAll("#filters button").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-owner") === ownerFilter);
+    });
+  }
+
+  function renderSprint() {
+    var sprint = sprintById(selectedId);
+    document.getElementById("sprint-name").textContent = sprint.name + " · " + sprint.start + " → " + sprint.end;
+    document.getElementById("sprint-goal").textContent = sprint.goal;
+    renderPicker();
+    renderStats();
+    renderBoard();
+  }
+
+  document.querySelectorAll("#filters button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      ownerFilter = b.getAttribute("data-owner");
+      localStorage.setItem("tawasol-board-owner", ownerFilter);
+      renderBoard();
+    });
+  });
+  renderSprint();
+
+  // ---- Sprint plan --------------------------------------------------------
+  function renderPlan() {
+    var root = document.getElementById("tab-plan");
+    root.textContent = "";
+    var totalDays = plan.reduce(function (sum, p) { return sum + p.days; }, 0);
+    var done = plan.filter(function (p) { var s = sprintById(p.id); return s && isSprintDone(s); }).length;
+    var phaseName = {};
+    data.phases.forEach(function (p) { phaseName[p.id] = p.name; });
+
+    root.appendChild(h("div", { class: "plan-summary" }, [
+      h("strong", { text: plan.length + " sprint للإطلاق المدفوع" }),
+      h("div", { class: "muted", text:
+        "كل sprint أسبوعين (حوالي 10 أيام شغل). المجموع حوالي " + Math.round(totalDays) + " يوم شغل، يعني حوالي " +
+        plan.length * 2 + " أسبوع. خلص " + done + "، وفاضل " + (plan.length - done) + ". التقديرات ممكن تزيد أو تقل 30% لحد ما نعاير في آخر المرحلة 0، وبعد الإطلاق المرحلة 5 و 6 بتتخطط حسب الداتا."
+      }),
+      bar(done, plan.length)
+    ]));
+
+    var rows = plan.map(function (p) {
+      var sprint = sprintById(p.id);
+      var status = sprint ? (isSprintDone(sprint) ? "done" : (p.id === data.currentSprint ? "doing" : "todo")) : "todo";
+      var label = { done: "خلص", doing: "الحالي", todo: "جاي" }[status];
+      return h("tr", { class: p.id === data.currentSprint ? "current" : "" }, [
+        h("td", {}, [ltr(p.id, "mono")]),
+        h("td", { text: phaseName[p.phase] || p.phase }),
+        h("td", { text: p.focus }),
+        h("td", {}, [h("div", { class: "tickets" }, p.tickets.map(function (id) {
+          return h("span", { class: "chip" }, [ltr(id, "mono")]);
+        }))]),
+        h("td", {}, [ltr(String(p.days))]),
+        h("td", { text: p.milestone || "—" }),
+        h("td", {}, [h("span", { class: "pill " + status, text: label })])
+      ]);
+    });
+
+    root.appendChild(h("section", { class: "phase" }, [
+      h("table", {}, [
+        h("thead", {}, [h("tr", {}, [
+          h("th", { text: "الـ Sprint" }), h("th", { text: "المرحلة" }), h("th", { text: "التركيز" }),
+          h("th", { text: "التذاكر" }), h("th", { text: "أيام شغل" }), h("th", { text: "محطة" }), h("th", { text: "الحالة" })
+        ])]),
+        h("tbody", {}, rows)
+      ])
+    ]));
+  }
+  renderPlan();
+
+  // ---- Roadmap ------------------------------------------------------------
+  function renderRoadmap() {
+    var root = document.getElementById("tab-roadmap");
+    root.textContent = "";
+    data.phases.forEach(function (phase) {
+      var tickets = data.tickets.filter(function (t) { return t.phase === phase.id; });
+      var done = tickets.filter(function (t) { return ticketStatus(t) === "done"; }).length;
+      var rows = tickets.map(function (t) {
+        var status = ticketStatus(t);
+        var tasks = allTasks.filter(function (x) { return x.ticket === t.id; });
+        return h("tr", {}, [
+          h("td", {}, [ltr(t.id, "mono")]),
+          h("td", {}, [ltr(t.title)]),
+          h("td", { text: t.size }),
+          h("td", { text: tasks.length ? tasks.filter(function (x) { return x.status === "done"; }).length + " / " + tasks.length : "—" }),
+          h("td", {}, [h("span", { class: "pill " + status, text: STATUS[status].label })])
+        ]);
+      });
+      root.appendChild(h("section", { class: "phase" }, [
+        h("div", { class: "phase-head" }, [
+          h("h3", { text: phase.name }),
+          h("div", { class: "progress" }, [
+            document.createTextNode(done + " / " + tickets.length + " تذكرة خلصت"),
+            bar(done, tickets.length)
+          ])
+        ]),
+        h("table", {}, [
+          h("thead", {}, [h("tr", {}, [
+            h("th", { text: "التذكرة" }), h("th", { text: "العنوان" }), h("th", { text: "الحجم" }),
+            h("th", { text: "التاسكات" }), h("th", { text: "الحالة" })
+          ])]),
+          h("tbody", {}, rows)
+        ])
+      ]));
+    });
+  }
+  renderRoadmap();
+
+  // ---- Tabs ---------------------------------------------------------------
+  var TABS = ["sprint", "plan", "roadmap"];
+  function showTab(name) {
+    document.querySelectorAll("nav.tabs button").forEach(function (b) {
+      var active = b.getAttribute("data-tab") === name;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    TABS.forEach(function (tab) { document.getElementById("tab-" + tab).hidden = name !== tab; });
+  }
+  document.querySelectorAll("nav.tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var name = b.getAttribute("data-tab");
+      history.replaceState(null, "", "#" + name);
+      showTab(name);
+    });
+  });
+  var initial = location.hash.replace("#", "");
+  showTab(TABS.indexOf(initial) >= 0 ? initial : "sprint");
+})();
+</script>
+</body>
+</html>

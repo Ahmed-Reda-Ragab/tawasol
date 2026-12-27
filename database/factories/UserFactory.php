@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 
 /**
  * @extends Factory<User>
@@ -40,6 +43,28 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Tawasol staff (admin area access).
+     */
+    public function staff(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_staff' => true,
+        ]);
+    }
+
+    /**
+     * Two-step verification turned on and confirmed.
+     */
+    public function withTwoFactor(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'two_factor_secret' => encrypt(app(TwoFactorAuthenticationProvider::class)->generateSecretKey()),
+            'two_factor_recovery_codes' => encrypt((string) json_encode(['recovery-code-one', 'recovery-code-two'])),
+            'two_factor_confirmed_at' => now(),
         ]);
     }
 }

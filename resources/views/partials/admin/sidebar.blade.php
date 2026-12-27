@@ -1,0 +1,19 @@
+{{-- Platform admin navigation (roadmap P0-14). --}}
+@include('partials.nav-list', [
+    'label' => __('nav.admin.main'),
+    'variant' => 'admin',
+    'items' => [
+        ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'label' => __('nav.admin.overview'), 'icon' => 'chart'],
+        ['route' => 'admin.users.index', 'active' => 'admin.users.*', 'label' => __('nav.admin.users'), 'icon' => 'users'],
+        ['route' => 'admin.workspaces.index', 'active' => 'admin.workspaces.*', 'label' => __('nav.admin.workspaces'), 'icon' => 'building'],
+    ],
+])
+
+@if (\Illuminate\Support\Facades\Route::has('dashboard'))
+    <div class="border-t border-white/10 px-3 py-4">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-stone-300 hover:bg-white/5 hover:text-white">
+            <x-ui.icon name="chevron-start" class="size-4" />
+            {{ __('nav.admin.back_to_dashboard') }}
+        </a>
+    </div>
+@endif

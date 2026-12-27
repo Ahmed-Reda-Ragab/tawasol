@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Sites\Actions;
+
+use App\Enums\Locale;
+use App\Modules\Billing\Contracts\Entitlements;
+use App\Modules\Sites\DTOs\Preset;
+use App\Modules\Sites\Exceptions\WebsiteLimitReached;
+use App\Modules\Sites\Models\PageSection;
+use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Models\WebsitePage;
+use App\Modules\Sites\Services\SectionRegistry;
+use App\Support\Tenancy\CurrentWorkspace;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Creates a draft website from a preset (P1-06): a home page with the preset's
+ * sections, each starting with its demo copy in every website language.
+ */
+final class CreateWebsite
+{
+    public function __construct(
+        private readonly SectionRegistry $sections,
+        private readonly Entitlements $entitlements,
+        private readonly CurrentWorkspace $current,
+    ) {}
+
+    /**
+     * @param  list<Locale>  $locales  the website's languages, its default first
+     *
+     * @throws WebsiteLimitReached
+     */
+    public function handle(string $name, Preset $preset, array $locales): Website
+    {
+        if ($this->entitlements->for($this->current->require())->remaining('websites.max') === 0) {
+            throw WebsiteLimitReached::create();
+        }
+
+        return DB::transaction(function () use ($name, $preset, $locales): Website {
+            $website = Website::create([
+                'name' => $name,
+                'slug' => $this->provisionalSlug(),
+                'preset_key' => $preset->key,
+                'template_key' => $preset->template,
+                'default_locale' => $locales[0],
+                'locales' => array_map(static fn (Locale $locale): string => $locale->value, $locales),
+            ]);
+
+            $home = $website->pages()->create([
+                'key' => WebsitePage::HOME,
+                'title' => collect($locales)->mapWithKeys(static fn (Locale $locale): array => [
+                    $locale->value => __('websites.pages.home', [], $locale->value),
+                ])->all(),
+                'sort_order' => 0,
+            ]);
+
+            foreach ($preset->sections as $position => $key) {
+                $type = $this->sections->find($key);
+
+                if ($type === null) {
+                    continue;
+                }
+
+                $section = new PageSection([
+                    'type' => $type->key(),
+                    'variant' => $type->variants()[0],
+                    'schema_version' => $type->schemaVersion(),
+                    'content' => collect($locales)->mapWithKeys(static fn (Locale $locale): array => [
+                        $locale->value => $preset->content($type, $locale),
+                    ])->all(),
+                    'binding' => $type->defaultBinding(),
+                    'is_visible' => true,
+                    'sort_order' => ($position + 1) * 10,
+                ]);
+                $section->website_id = $website->id;
+                $section->page_id = $home->id;
+                $section->save();
+            }
+
+            return $website;
+        });
+    }
+
+    /**
+     * A unique placeholder address; the owner picks the real one when publishing (P1-09).
+     */
+    private function provisionalSlug(): string
+    {
+        do {
+            $slug = 'site-'.Str::lower(Str::random(8));
+        } while (Website::withoutWorkspaceScope()->withTrashed()->where('slug', $slug)->exists());
+
+        return $slug;
+    }
+}

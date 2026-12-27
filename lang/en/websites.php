@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'Websites',
+    'intro' => 'Your professional websites. Each one shows your profile and services, and updates when you change them.',
+    'new' => 'New website',
+    'create_title' => 'New website',
+
+    'fields' => [
+        'name' => 'website name',
+        'languages' => 'website language',
+        'preset' => 'starting point',
+    ],
+
+    'hints' => [
+        'name' => 'Only for finding it in your dashboard; visitors do not see it.',
+        'languages' => 'The website opens in the first language. You can write its content in one language or two.',
+    ],
+
+    'languages' => [
+        'ar' => 'Arabic only',
+        'en' => 'English only',
+        'ar_en' => 'Arabic and English (Arabic first)',
+        'en_ar' => 'English and Arabic (English first)',
+    ],
+
+    'status' => [
+        'draft' => 'Draft',
+        'published' => 'Published',
+        'unpublished' => 'Unpublished',
+        'suspended' => 'Suspended',
+    ],
+
+    'pages' => [
+        'home' => 'Home',
+    ],
+
+    'list' => [
+        'caption' => 'Your websites',
+        'website' => 'Website',
+        'languages' => 'Languages',
+        'status' => 'Status',
+        'created' => 'Created',
+        'open' => 'Open',
+    ],
+
+    'empty' => [
+        'title' => 'No websites yet',
+        'body' => 'Create your first website in a minute: pick its language and we build it from your profile and services.',
+    ],
+
+    'remaining' => '{0} You have reached your plan\'s website limit.|{1} You can create 1 more website on your plan.|[2,*] You can create :count more websites on your plan.',
+    'limit_reached' => 'You have reached your plan\'s website limit. Delete a website or upgrade your plan to create a new one.',
+
+    'create' => [
+        'preset_intro' => 'Your website starts with ready sections and copy that you can change later.',
+        'sections' => 'Sections: :list',
+        'separator' => ', ',
+        'submit' => 'Create website',
+    ],
+
+    'show' => [
+        'details' => 'Website details',
+        'address' => 'Address',
+        'address_pending' => 'You choose your website address when you publish.',
+        'theme' => 'Theme',
+        'languages' => 'Languages',
+        'preset' => 'Started from',
+        'preview' => 'Preview',
+        'preview_in' => 'Preview in :language',
+        'sections' => 'Home page sections',
+        'sections_intro' => 'The section editor arrives soon. Until then the website shows these sections in this order.',
+        'hidden' => 'Hidden',
+        'rename' => 'Rename',
+        'save' => 'Save name',
+        'danger' => 'Delete website',
+        'danger_intro' => 'The website disappears from your dashboard. Your profile and services stay as they are.',
+    ],
+
+    'themes' => [
+        'minimal' => 'Minimal',
+    ],
+
+    'delete' => 'Delete website',
+    'delete_confirm' => 'Delete “:name”? Your profile and services stay as they are.',
+    'cancel' => 'Cancel',
+
+    'preview' => [
+        'banner' => 'Draft preview. Visitors do not see this.',
+        'back' => 'Back to website',
+        'language' => 'Preview language',
+    ],
+
+    'status_messages' => [
+        'created' => 'Your website is ready. This is its preview, built from your profile and services.',
+        'renamed' => 'The new name is saved.',
+        'deleted' => '“:name” is deleted.',
+    ],
+];

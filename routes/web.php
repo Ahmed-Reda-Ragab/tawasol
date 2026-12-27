@@ -1,7 +1,66 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Settings\AccountController;
+use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Controllers\UiKitController;
+use App\Modules\Catalog\Http\Controllers\ServiceController;
+use App\Modules\Catalog\Http\Controllers\ServicePositionController;
+use App\Modules\Profile\Http\Controllers\ProfileController;
+use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
+use App\Modules\Sites\Http\Controllers\WebsiteController;
+use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+/*
+ * Public pages. Signed-in users are sent on to their dashboard.
+ */
+Route::view('/', 'welcome')->middleware('guest')->name('home');
+
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+
+Route::get('/ui-kit', UiKitController::class)->name('ui-kit');
+
+/*
+ * Owner dashboard: signed in and inside their workspace (SetCurrentWorkspace).
+ * Authentication screens and actions are registered by Fortify.
+ */
+Route::middleware(['auth', 'workspace'])->group(function (): void {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // Profile module: one professional profile per workspace.
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/photo', [ProfilePhotoController::class, 'destroy'])->name('profile.photo.destroy');
+
+    // Catalog module: the services offered, in the order websites show them.
+    Route::resource('services', ServiceController::class)->except('show');
+    Route::patch('/services/{service}/position', [ServicePositionController::class, 'update'])->name('services.position.update');
+
+    // Sites module: websites built from presets; the draft preview is for the owner only.
+    Route::resource('websites', WebsiteController::class)->except('edit');
+    Route::get('/websites/{website}/preview', WebsitePreviewController::class)->name('websites.preview');
+
+    Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
+
+    // Asks for the password first, so the two-step actions it posts to are confirmed.
+    Route::get('/settings/security', [SecurityController::class, 'edit'])
+        ->middleware('password.confirm')
+        ->name('settings.security');
+});
+
+/*
+ * Admin area for Tawasol staff (EnsureAdminAccess: staff + two-step verification,
+ * 404 for everyone else). Asks for the password again every few hours.
+ */
+Route::middleware(['auth', 'admin', 'password.confirm'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/', AdminDashboardController::class)->name('dashboard');
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('/workspaces', [AdminWorkspaceController::class, 'index'])->name('workspaces.index');
 });

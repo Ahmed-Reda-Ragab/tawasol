@@ -1,6 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Models\User;
+use App\Modules\Workspace\Models\Workspace;
+use App\Support\Tenancy\CurrentWorkspace;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
+use Tests\Support\WorkspaceIsolation;
 use Tests\TestCase;
 
 /*
@@ -15,7 +24,7 @@ use Tests\TestCase;
 */
 
 pest()->extend(TestCase::class)
- // ->use(RefreshDatabase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
 /*
@@ -44,7 +53,50 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Makes the given workspace (or a new one) current for the rest of the test,
+ * the way SetCurrentWorkspace does for a dashboard request.
+ */
+function enterWorkspace(?Workspace $workspace = null): Workspace
 {
-    // ..
+    $workspace ??= Workspace::factory()->create();
+
+    app(CurrentWorkspace::class)->set($workspace->toContext());
+
+    return $workspace;
+}
+
+/**
+ * Renders a Blade template during a real web request whose session holds the
+ * input of a failed submit, the way old() sees it after a validation redirect.
+ *
+ * @param  array<string, mixed>  $oldInput
+ */
+function renderAfterFailedSubmit(string $template, array $oldInput): string
+{
+    Route::middleware('web')->get('/_test/render', fn (): string => Blade::render($template));
+
+    return (string) test()->withSession(['_old_input' => $oldInput])->get('/_test/render')->getContent();
+}
+
+/**
+ * Start an isolation check for a workspace-owned resource (Tests\Support\WorkspaceIsolation).
+ *
+ * @param  Closure(): Model  $makeRecord  runs inside the owning workspace
+ */
+function workspaceIsolation(Closure $makeRecord): WorkspaceIsolation
+{
+    return new WorkspaceIsolation(test()->target, $makeRecord);
+}
+
+/**
+ * Sign in as Tawasol staff who passes every admin check: two-step
+ * verification on and the password just confirmed (EnsureAdminAccess).
+ */
+function signInAsStaff(): User
+{
+    $staff = User::factory()->staff()->withTwoFactor()->create(['locale' => 'en']);
+    test()->actingAs($staff)->withSession(['auth.password_confirmed_at' => time()]);
+
+    return $staff;
 }

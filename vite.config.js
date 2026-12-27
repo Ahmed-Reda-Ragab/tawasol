@@ -8,9 +8,14 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
+            // IBM Plex Sans Arabic covers Arabic and Latin with one design.
+            // The plugin downloads the files at build time and serves them
+            // from public/build, so no request goes to a font CDN.
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('IBM Plex Sans Arabic', {
+                    weights: [400, 500, 600, 700],
+                    subsets: ['arabic', 'latin'],
+                    preload: [{ weight: 400 }, { weight: 600 }],
                 }),
             ],
         }),
