@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T17:15:00+02:00",
+  updatedAt: "2026-12-27T17:30:00+02:00",
 
   sprint: {
     name: "Sprint 1",
@@ -37,7 +37,7 @@ window.BOARD = {
     // P0-07 Localization
     { id: "S1-17", ticket: "P0-07", owner: "dev", size: "M", status: "done", title: "ملفات الترجمة ar/en (auth, validation, passwords, pagination)", note: "الملفات الإنجليزية جت من lang:publish، والعربي كتبته كامل، وفيه كل قواعد الـ validation (حوالي 120 رسالة) وأسماء الحقول المشتركة. رسايل required و present و prohibited بقت 'حقل :attribute مطلوب' عشان الجملة تبقى صح نحويًا مع الكلمات المؤنثة زي كلمة المرور. وفيه اختبار tests/Arch/TranslationsTest.php بيتأكد إن العربي والإنجليزي فيهم نفس الملفات ونفس المفاتيح ونفس الـ placeholders. جربته بمفتاح ناقص وبـ placeholder غلط، ومسك الاتنين." },
     { id: "S1-18", ticket: "P0-07", owner: "dev", size: "S", status: "done", title: "Middleware اللغة + اللغات المدعومة + helper للاتجاه (rtl/ltr)", note: "اللغات المدعومة في enum اسمه App\\Enums\\Locale، وفيه direction() بترجع rtl أو ltr، و nativeName()، و current(). الـ middleware اسمه SetLocale وبيختار اللغة بالترتيب ده: اللغة اللي المستخدم محددها في حسابه (هتشتغل في P0-09 عن طريق HasLocalePreference)، وبعدها اللغة اللي اختارها من زرار اللغة، وبعدها لغة المتصفح، ولو مفيش يبقى عربي. والـ route بتاع زرار اللغة اسمه POST /locale (locale.update). عليهم 12 اختبار بيغطوا كل الحالات، ومنها رسايل الخطأ بالعربي والإنجليزي. ملحوظة للتستات اللي جاية: Symfony بيبعت Accept-Language: en-us لوحده في كل request، فأي اختبار بيعتمد على اللغة لازم يحدد الهيدر." },
-    { id: "S1-19", ticket: "P0-07", owner: "dev", size: "S", status: "todo", title: "Helper لتنسيق التواريخ والأرقام والعملة حسب اللغة", note: "" },
+    { id: "S1-19", ticket: "P0-07", owner: "dev", size: "S", status: "done", title: "Helper لتنسيق التواريخ والأرقام والعملة حسب اللغة", note: "App\\Support\\Localization\\LocalizedFormatter فيه 5 دوال: number، و money (بياخد المبلغ بأصغر وحدة، يعني قروش، وبيعرف عدد الكسور لكل عملة: EGP 2 و JPY 0 و KWD 3)، و date، و dateTime، و relative اللي بتطلع حاجات زي 'منذ 5 دقائق'. الأرقام بتطلع إنجليزي (1,500.50) في اللغتين، والتواريخ بتتحول لتوقيت القاهرة لحد ما كل workspace يبقى ليه توقيته في P0-10. عليه 15 اختبار. اختبارات العملة بتتأكد من الأرقام بس مش النص كله، لأن رمز العملة والعلامات الخفية بيختلفوا من نسخة ICU لنسخة، وده كان هيفشّل الـ CI." },
     { id: "S1-20", ticket: "P0-07", owner: "dev", size: "S", status: "todo", title: "اختبار يمنع الـ CSS الفيزيائي (ml- / mr- / text-left …) في الـ views", note: "" },
     // P0-08 Dashboard layouts & UI kit
     { id: "S1-21", ticket: "P0-08", owner: "dev", size: "S", status: "todo", title: "أساس الواجهة: Alpine.js + ألوان البراند + خط عربي/لاتيني", note: "" },
