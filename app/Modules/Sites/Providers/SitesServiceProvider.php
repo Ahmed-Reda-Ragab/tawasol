@@ -8,11 +8,13 @@ use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
+use App\Modules\Sites\Presets\Presets;
 use App\Modules\Sites\Sections\AboutSection;
 use App\Modules\Sites\Sections\ContactSection;
 use App\Modules\Sites\Sections\HeroSection;
 use App\Modules\Sites\Sections\ServicesSection;
 use App\Modules\Sites\Sections\SocialSection;
+use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -43,6 +45,16 @@ class SitesServiceProvider extends ServiceProvider
 
             foreach (self::SECTION_TYPES as $type) {
                 $registry->register($app->make($type));
+            }
+
+            return $registry;
+        });
+
+        $this->app->singleton(PresetRegistry::class, function (Application $app): PresetRegistry {
+            $registry = new PresetRegistry($app->make(SectionRegistry::class));
+
+            foreach (Presets::all() as $preset) {
+                $registry->register($preset);
             }
 
             return $registry;
