@@ -29,6 +29,14 @@ final readonly class LocalizedFormatter
     ) {}
 
     /**
+     * The language this formatter writes in.
+     */
+    public function locale(): Locale
+    {
+        return $this->locale;
+    }
+
+    /**
      * A formatter for the current request's locale and time zone.
      */
     public static function current(): self

@@ -23,8 +23,9 @@ enum SocialPlatform: string
 
     /**
      * The platform's name as shown to people; brand names are not translated.
+     * Pass the page language when it may differ from the app's (public websites).
      */
-    public function label(): string
+    public function label(?string $locale = null): string
     {
         return match ($this) {
             self::LinkedIn => 'LinkedIn',
@@ -36,7 +37,7 @@ enum SocialPlatform: string
             self::GitHub => 'GitHub',
             self::Behance => 'Behance',
             self::Dribbble => 'Dribbble',
-            self::Website => __('profile.social.website'),
+            self::Website => __('profile.social.website', [], $locale),
         };
     }
 

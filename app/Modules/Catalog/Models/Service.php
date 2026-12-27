@@ -49,7 +49,7 @@ class Service extends Model implements TranslatedContent
     public array $translatable = ['name', 'summary', 'description'];
 
     /**
-     * The price as visitors read it, or null when it is hidden.
+     * The price as visitors read it, in the formatter's language, or null when it is hidden.
      */
     public function formattedPrice(?LocalizedFormatter $format = null): ?string
     {
@@ -58,11 +58,13 @@ class Service extends Model implements TranslatedContent
             ? $format->money($this->price_amount, $this->currency)
             : null;
 
+        $language = $format->locale()->value;
+
         return match ($this->price_type) {
             PriceType::Fixed => $amount,
-            PriceType::StartingAt => __('services.price.starting_at', ['amount' => $amount]),
-            PriceType::Hourly => __('services.price.hourly', ['amount' => $amount]),
-            PriceType::OnRequest => __('services.price.on_request'),
+            PriceType::StartingAt => __('services.price.starting_at', ['amount' => $amount], $language),
+            PriceType::Hourly => __('services.price.hourly', ['amount' => $amount], $language),
+            PriceType::OnRequest => __('services.price.on_request', [], $language),
             PriceType::Hidden => null,
         };
     }
