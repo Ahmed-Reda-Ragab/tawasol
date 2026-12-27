@@ -41,6 +41,32 @@ final class Translations
     }
 
     /**
+     * Readable names for the per-locale keys in validation messages: "name.en" → "Name (English)".
+     *
+     * @return array<string, string>
+     */
+    public static function attributes(string $field, string $label): array
+    {
+        $names = [];
+
+        foreach (Locale::cases() as $locale) {
+            $names["{$field}.{$locale->value}"] = "{$label} ({$locale->nativeName()})";
+        }
+
+        return $names;
+    }
+
+    /**
+     * Supported languages with the given one first, for ordering language tabs.
+     *
+     * @return list<Locale>
+     */
+    public static function startingWith(Locale $first): array
+    {
+        return [$first, ...array_values(array_filter(Locale::cases(), static fn (Locale $locale): bool => $locale !== $first))];
+    }
+
+    /**
      * The languages that have a value, without blanks, ready for replaceTranslations().
      *
      * @param  array<string, mixed>|null  $values

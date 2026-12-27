@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Profile\Actions;
+
+use App\Modules\Profile\Models\ProfessionalProfile;
+use App\Support\Localization\Translations;
+use Illuminate\Http\UploadedFile;
+
+/**
+ * Saves the profile form: translated fields without blank languages, public
+ * contact details, and a new photo when one was chosen.
+ */
+final class UpdateProfile
+{
+    /**
+     * @param  array<string, mixed>  $input  validated UpdateProfileRequest data
+     */
+    public function handle(ProfessionalProfile $profile, array $input, ?UploadedFile $photo = null): ProfessionalProfile
+    {
+        foreach ($profile->translatable as $field) {
+            /** @var array<string, mixed>|null $values */
+            $values = $input[$field] ?? null;
+            $profile->replaceTranslations($field, Translations::filled($values));
+        }
+
+        $profile->fill([
+            'public_email' => $input['public_email'] ?? null,
+            'public_phone' => $input['public_phone'] ?? null,
+        ])->save();
+
+        if ($photo !== null) {
+            $profile->addMedia($photo)->toMediaCollection(ProfessionalProfile::AVATAR);
+        }
+
+        return $profile;
+    }
+}

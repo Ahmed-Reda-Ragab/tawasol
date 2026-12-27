@@ -10,6 +10,8 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\UiKitController;
+use App\Modules\Profile\Http\Controllers\ProfileController;
+use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,6 +29,11 @@ Route::get('/ui-kit', UiKitController::class)->name('ui-kit');
  */
 Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // Profile module: one professional profile per workspace.
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/photo', [ProfilePhotoController::class, 'destroy'])->name('profile.photo.destroy');
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
 
