@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T17:36:32+02:00",
+  updatedAt: "2026-12-27T17:38:54+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S2",
@@ -63,7 +63,7 @@ window.BOARD = {
         {"id":"S2-12","ticket":"P0-10","owner":"dev","size":"S","status":"done","title":"Base policy + route binding بيرجّع 404 لبيانات workspace تاني + توقيت الـ workspace في التنسيق","note":"WorkspaceRecordPolicy بقى أساس الـ policies بتاعة أي موديل تبع workspace. ده قفل تاني بعد الـ scope للسجلات اللي بتتجاب من غيره (jobs أو كود الأدمن). وسجل workspace تاني بيرجع 404 مش 403، عشان ما نكشفش إنه موجود. الـ route binding بيرجع 404 لسجل workspace تاني، وده اتعمل واتجرب في S2-10. والتواريخ في LocalizedFormatter::current() بقت بتوقيت المستخدم، ولو مالوش فبتوقيت الـ workspace، ولو مفيش فبتوقيت القاهرة. 6 تستات جديدة."},
         {"id":"S2-13","ticket":"P0-10","owner":"dev","size":"S","status":"done","title":"صفحة الداشبورد الرئيسية + توجيه المستخدم المسجّل من / للداشبورد","note":"صفحة /dashboard بقت موجودة: بترحّب بصاحب الحساب باسمه، وبتوضّح هو في أنهي workspace، وفيها empty state بيقول إن زيارات الموقع واستفسارات العملاء هتظهر هنا بعد النشر. الصفحة جوه مجموعة routes الداشبورد (auth + workspace). الزوار اللي مش مسجّلين بيتحوّلوا لتسجيل الدخول، والمستخدم المسجّل لو فتح / بيتحوّل للداشبورد. لينك \"الرئيسية\" في الـ sidebar بقى شغال بدل \"قريبًا\". 4 تستات جديدة، وحدّثت تستات الـ layout عشان عدد العناصر اللي \"قريبًا\" بقى 5."},
         {"id":"S2-14","ticket":"P0-11","owner":"dev","size":"S","status":"done","title":"أداة اختبار العزل (مستخدم B ما يشوفش ولا يعدّل بيانات A) + اختبار ليها نفسها","note":"أداة workspaceIsolation() في التستات: بتدّيها السجل والـ routes (list / view / update / delete)، وهي بتعمل workspace A و B. بتتأكد الأول إن صاحب A يقدر يوصل للسجل، عشان route بيرجع 404 لكل الناس ما يعدّيش التست بالغلط. بعدها بتتأكد إن صاحب B ما يشوفش السجل في القايمة، وبياخد 403 أو 404 على كل route، والسجل بيفضل زي ما هو. وليها 6 تستات لنفسها: بتعدّي مع resource معزول، وبتعدّي لو الـ policy مسك سجل اتجاب من غير scope، وبتفشل مع كل نوع تسريب (قايمة، فتح، تعديل) ومع route مكسور. كل موديول هيستخدمها من P1 وطالع."},
-        {"id":"S2-15","ticket":"P0-11","owner":"dev","size":"S","status":"todo","title":"اختبار: أي موديل فيه workspace_id لازم يستخدم BelongsToWorkspace","note":""},
+        {"id":"S2-15","ticket":"P0-11","owner":"dev","size":"S","status":"done","title":"اختبار: أي موديل فيه workspace_id لازم يستخدم BelongsToWorkspace","note":"تست بيلف على كل الموديلات في app/Models و app/Modules/*/Models. أي موديل جدوله فيه عمود workspace_id ومش بيستخدم BelongsToWorkspace بيفشّل الـ build، فنسيان الـ trait مستحيل يعدّي ويسرّب بيانات. WorkspaceMember مستثنى ومكتوب جنبه السبب: العضويات بتتقري قبل ما يبقى فيه workspace حالي. وفيه موديل تجريبي ناسي الـ trait، والتست بيتأكد إنه بيتمسك فعلًا."},
         {"id":"S2-16","ticket":"P0-12","owner":"dev","size":"S","status":"todo","title":"موديول Billing: الباقات في config + خدمة Entitlements (allows / limit / remaining)","note":""},
         {"id":"S2-17","ticket":"P0-14","owner":"dev","size":"S","status":"todo","title":"صلاحية staff + أمر artisan لمنحها + gate للأدمن","note":""},
         {"id":"S2-18","ticket":"P0-14","owner":"dev","size":"M","status":"todo","title":"تفعيل 2FA من الإعدادات (QR، تأكيد، recovery codes) + شاشة كود الـ 2FA عند الدخول","note":""},
