@@ -1,0 +1,173 @@
+// Tawasol — board data. Claude updates this file as work progresses.
+// Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
+window.BOARD = {
+  updatedAt: "2026-12-27T00:00:00+02:00",
+
+  sprint: {
+    name: "Sprint 1",
+    goal: "المشروع تحت git و CI، والموديولات والترجمة جاهزين، وواجهة الداشبورد بـ Blade شغالة عربي (RTL) وإنجليزي.",
+    start: "2026-12-27",
+    end: "2027-01-09"
+  },
+
+  tasks: [
+    // P0-01 Version control
+    { id: "S1-01", ticket: "P0-01", owner: "dev", size: "S", status: "done", title: "مراجعة ‎.gitignore‎ وعمل git init", note: "الـ repo كان موجود من عندك (فرع master). اتأكدت إن مفيش ‎.env‎ ولا sqlite متسجلين، وزودت ‎.claude/settings.local.json‎ و ‎/coverage‎ للـ ‎.gitignore‎." },
+    { id: "S1-02", ticket: "P0-01", owner: "dev", size: "S", status: "done", title: "أول commit: هيكل Laravel + وثائق الخطة", note: "موجودين من عندك: 931681c (laravel app) و 921e51c (plan). شغلي كله على فرع sprint-1.", commit: "931681c · 921e51c" },
+    // P0-04 Quality tooling + Boost
+    { id: "S1-03", ticket: "P0-04", owner: "dev", size: "S", status: "doing", title: "تثبيت إرشادات Laravel Boost (boost:install)", note: "" },
+    // P0-03 Local environment
+    { id: "S1-04", ticket: "P0-03", owner: "dev", size: "S", status: "todo", title: "تجهيز ‎.env.example‎ والـ ‎.env‎ المحلي (اسم Tawasol، العربي افتراضي، MySQL للسيرفر)", note: "" },
+    { id: "S1-05", ticket: "P0-03", owner: "dev", size: "S", status: "todo", title: "التأكد إن ‎composer setup‎ شغال على نسخة نظيفة (clone)", note: "" },
+    // P0-04 Quality tooling
+    { id: "S1-06", ticket: "P0-04", owner: "dev", size: "S", status: "todo", title: "إعداد Pint (preset laravel + strict_types) وتنسيق الكود", note: "" },
+    { id: "S1-07", ticket: "P0-04", owner: "dev", size: "S", status: "todo", title: "تثبيت Larastan (level 5) والوصول لصفر أخطاء", note: "" },
+    { id: "S1-08", ticket: "P0-04", owner: "dev", size: "S", status: "todo", title: "اختبارات Pest Arch الأساسية (presets + strict types + منع دوال الـ debug)", note: "" },
+    { id: "S1-09", ticket: "P0-04", owner: "dev", size: "S", status: "todo", title: "سكريبتات Composer: lint / analyse / test / check", note: "" },
+    { id: "S1-10", ticket: "P0-01", owner: "dev", size: "S", status: "todo", title: "قالب الـ Pull Request بقائمة Definition of Done", note: "" },
+    // P0-05 CI
+    { id: "S1-11", ticket: "P0-05", owner: "dev", size: "S", status: "todo", title: "GitHub Actions CI: Pint + PHPStan + Pest على MySQL + npm build", note: "" },
+    // P0-02 ADRs
+    { id: "S1-12", ticket: "P0-02", owner: "dev", size: "S", status: "todo", title: "قالب ADR وكتابة ADR-001 لحد ADR-006", note: "" },
+    // P0-06 Module skeleton
+    { id: "S1-13", ticket: "P0-06", owner: "dev", size: "M", status: "todo", title: "أساس الموديولات: app/Modules + ModuleServiceProvider + التسجيل التلقائي", note: "" },
+    { id: "S1-14", ticket: "P0-06", owner: "dev", size: "S", status: "todo", title: "موديول تجريبي (Workspace shell) بالهيكل الكامل", note: "" },
+    { id: "S1-15", ticket: "P0-06", owner: "dev", size: "S", status: "todo", title: "اختبارات Arch لحدود الموديولات", note: "" },
+    { id: "S1-16", ticket: "P0-06", owner: "dev", size: "S", status: "todo", title: "توثيق قواعد الموديولات (README)", note: "" },
+    // P0-07 Localization
+    { id: "S1-17", ticket: "P0-07", owner: "dev", size: "M", status: "todo", title: "ملفات الترجمة ar/en (auth, validation, passwords, pagination)", note: "" },
+    { id: "S1-18", ticket: "P0-07", owner: "dev", size: "S", status: "todo", title: "Middleware اللغة + اللغات المدعومة + helper للاتجاه (rtl/ltr)", note: "" },
+    { id: "S1-19", ticket: "P0-07", owner: "dev", size: "S", status: "todo", title: "Helper لتنسيق التواريخ والأرقام والعملة حسب اللغة", note: "" },
+    { id: "S1-20", ticket: "P0-07", owner: "dev", size: "S", status: "todo", title: "اختبار يمنع الـ CSS الفيزيائي (ml- / mr- / text-left …) في الـ views", note: "" },
+    // P0-08 Dashboard layouts & UI kit
+    { id: "S1-21", ticket: "P0-08", owner: "dev", size: "S", status: "todo", title: "أساس الواجهة: Alpine.js + ألوان البراند + خط عربي/لاتيني", note: "" },
+    { id: "S1-22", ticket: "P0-08", owner: "dev", size: "M", status: "todo", title: "الـ Layouts والـ partials (app / guest / admin / preview)", note: "" },
+    { id: "S1-23", ticket: "P0-08", owner: "dev", size: "M", status: "todo", title: "مكونات UI (1): button, input, select, textarea, error, card, badge", note: "" },
+    { id: "S1-24", ticket: "P0-08", owner: "dev", size: "M", status: "todo", title: "مكونات UI (2): table, modal, tabs, empty-state, pagination, locale-tabs", note: "" },
+    { id: "S1-25", ticket: "P0-08", owner: "dev", size: "S", status: "todo", title: "صفحة عرض الـ UI kit (محلي فقط) + اختبارات render عربي/إنجليزي", note: "" },
+
+    // Your tasks (founder)
+    { id: "S1-F1", ticket: "P0-01", owner: "you", size: "S", status: "todo", title: "إنشاء repo على GitHub (private) + push + حماية فرع main", note: "محتاج حسابك على GitHub؛ هبعتلك الأوامر جاهزة." },
+    { id: "S1-F2", ticket: "V-01", owner: "you", size: "S", status: "todo", title: "ICP لكل موجة + سكريبت المقابلات بالعربي", note: "الأسئلة جاهزة في الـ roadmap §3.1" },
+    { id: "S1-F3", ticket: "V-02", owner: "you", size: "M", status: "todo", title: "بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)", note: "" },
+    { id: "S1-F4", ticket: "V-03", owner: "you", size: "S", status: "todo", title: "تحليل المنافسين (5–8 بدائل)", note: "" },
+    { id: "S1-F5", ticket: "V-04", owner: "you", size: "S", status: "todo", title: "Sitemap و 5 user flows", note: "" },
+    { id: "S1-F6", ticket: "P0-15", owner: "you", size: "S", status: "todo", title: "الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل", note: "" }
+  ],
+
+  // Roadmap tickets. A ticket's status is computed from its sprint tasks when it has any;
+  // otherwise the status here is used.
+  phases: [
+    { id: "V",  name: "Track V — الاكتشاف والتصميم (عليك)" },
+    { id: "P0", name: "المرحلة 0 — الأساس" },
+    { id: "P1", name: "المرحلة 1 — الدورة الكاملة (Core Loop)" },
+    { id: "P2", name: "المرحلة 2 — عمق الـ Builder والـ Onboarding" },
+    { id: "P3", name: "المرحلة 3 — باقة المهن وعمق الـ CRM" },
+    { id: "P4", name: "المرحلة 4 — الاشتراكات والإطلاق" }
+  ],
+
+  tickets: [
+    { id: "V-01", phase: "V", size: "S", title: "ICP & interview script (Arabic)" },
+    { id: "V-02", phase: "V", size: "M", title: "12–16 customer interviews" },
+    { id: "V-03", phase: "V", size: "S", title: "Competitor teardown" },
+    { id: "V-04", phase: "V", size: "S", title: "Sitemap & 5 user flows" },
+    { id: "V-05", phase: "V", size: "M", title: "Low-fidelity wireframes" },
+    { id: "V-06", phase: "V", size: "M", title: "Visual design: theme \"Minimal\"" },
+    { id: "V-07", phase: "V", size: "S", title: "Waitlist & beta list" },
+    { id: "V-08", phase: "V", size: "S", title: "Gate A review" },
+    { id: "V-09", phase: "V", size: "M", title: "Preset demo copy (ar/en)" },
+
+    { id: "P0-01", phase: "P0", size: "S", title: "Version control" },
+    { id: "P0-02", phase: "P0", size: "S", title: "ADRs for accepted decisions" },
+    { id: "P0-03", phase: "P0", size: "S", title: "Local environment" },
+    { id: "P0-04", phase: "P0", size: "S", title: "Quality tooling + Boost" },
+    { id: "P0-05", phase: "P0", size: "S", title: "CI pipeline" },
+    { id: "P0-06", phase: "P0", size: "M", title: "Module skeleton" },
+    { id: "P0-07", phase: "P0", size: "M", title: "Localization foundation" },
+    { id: "P0-08", phase: "P0", size: "L", title: "Dashboard layouts & Blade UI kit" },
+    { id: "P0-09", phase: "P0", size: "M", title: "Auth flows (Fortify + Blade)" },
+    { id: "P0-10", phase: "P0", size: "L", title: "Workspace & tenancy core" },
+    { id: "P0-11", phase: "P0", size: "S", title: "Isolation test kit" },
+    { id: "P0-12", phase: "P0", size: "S", title: "Entitlements foundation" },
+    { id: "P0-13", phase: "P0", size: "M", title: "Staging environment" },
+    { id: "P0-14", phase: "P0", size: "M", title: "Admin area skeleton" },
+    { id: "P0-15", phase: "P0", size: "S", title: "External accounts (founder)" },
+
+    { id: "P1-01", phase: "P1", size: "M", title: "Professional Profile basics" },
+    { id: "P1-02", phase: "P1", size: "M", title: "Services catalog basics" },
+    { id: "P1-03", phase: "P1", size: "L", title: "Section framework" },
+    { id: "P1-04", phase: "P1", size: "M", title: "Five section types" },
+    { id: "P1-05", phase: "P1", size: "L", title: "Theme #1 \"Minimal\"" },
+    { id: "P1-06", phase: "P1", size: "M", title: "Website CRUD + Freelancer preset" },
+    { id: "P1-07", phase: "P1", size: "L", title: "Editor v0" },
+    { id: "P1-08", phase: "P1", size: "S", title: "Theme v0" },
+    { id: "P1-09", phase: "P1", size: "M", title: "Publishing & versions" },
+    { id: "P1-10", phase: "P1", size: "L", title: "Public delivery" },
+    { id: "P1-24", phase: "P1", size: "S", title: "SEO settings v0" },
+    { id: "P1-11", phase: "P1", size: "M", title: "Form intake endpoint" },
+    { id: "P1-12", phase: "P1", size: "M", title: "CRM core + Intake" },
+    { id: "P1-13", phase: "P1", size: "M", title: "Leads inbox v0" },
+    { id: "P1-14", phase: "P1", size: "M", title: "Notifications core + email" },
+    { id: "P1-15", phase: "P1", size: "S", title: "Dogfood on staging" },
+    { id: "P1-16", phase: "P1", size: "L", title: "Telegram connection" },
+    { id: "P1-17", phase: "P1", size: "S", title: "Telegram new-lead message" },
+    { id: "P1-18", phase: "P1", size: "S", title: "Notification settings v0" },
+    { id: "P1-19", phase: "P1", size: "S", title: "Product events" },
+    { id: "P1-20", phase: "P1", size: "M", title: "Admin v0" },
+    { id: "P1-21", phase: "P1", size: "S", title: "Abuse basics" },
+    { id: "P1-22", phase: "P1", size: "M", title: "End-to-end & resilience tests" },
+    { id: "P1-23", phase: "P1", size: "M", title: "Production + alpha" },
+
+    { id: "P2-01", phase: "P2", size: "L", title: "Editor v1" },
+    { id: "P2-02", phase: "P2", size: "L", title: "Profile expansion" },
+    { id: "P2-03", phase: "P2", size: "M", title: "Media module" },
+    { id: "P2-04", phase: "P2", size: "L", title: "Profile-bound sections" },
+    { id: "P2-05", phase: "P2", size: "L", title: "Content & catalog sections" },
+    { id: "P2-06", phase: "P2", size: "M", title: "Variants" },
+    { id: "P2-07", phase: "P2", size: "L", title: "Theme #2 \"Modern\"" },
+    { id: "P2-08", phase: "P2", size: "M", title: "Theme v1" },
+    { id: "P2-09", phase: "P2", size: "L", title: "Bilingual websites" },
+    { id: "P2-10", phase: "P2", size: "L", title: "SEO pack" },
+    { id: "P2-11", phase: "P2", size: "M", title: "Presets" },
+    { id: "P2-12", phase: "P2", size: "L", title: "Onboarding wizard" },
+    { id: "P2-13", phase: "P2", size: "S", title: "Share kit" },
+    { id: "P2-14", phase: "P2", size: "S", title: "WhatsApp click-to-chat" },
+    { id: "P2-15", phase: "P2", size: "M", title: "Theme QA pass" },
+    { id: "P2-16", phase: "P2", size: "S", title: "Private beta ops" },
+    { id: "P2-17", phase: "P2", size: "S", title: "Theme gallery" },
+    { id: "P2-18", phase: "P2", size: "S", title: "Download CV" },
+
+    { id: "P3-15", phase: "P3", size: "M", title: "Locations & working hours" },
+    { id: "P3-16", phase: "P3", size: "L", title: "Appointment requests (\"Book appointment\")" },
+    { id: "P3-17", phase: "P3", size: "M", title: "Professional presets" },
+    { id: "P3-01", phase: "P3", size: "M", title: "Leads list v1" },
+    { id: "P3-02", phase: "P3", size: "M", title: "Pipeline board" },
+    { id: "P3-03", phase: "P3", size: "L", title: "Contact page" },
+    { id: "P3-04", phase: "P3", size: "S", title: "Notes" },
+    { id: "P3-05", phase: "P3", size: "M", title: "Follow-ups & reminders" },
+    { id: "P3-06", phase: "P3", size: "S", title: "Manual creation" },
+    { id: "P3-07", phase: "P3", size: "S", title: "Tags" },
+    { id: "P3-08", phase: "P3", size: "S", title: "Spam folder" },
+    { id: "P3-09", phase: "P3", size: "S", title: "Visitor auto-reply" },
+    { id: "P3-10", phase: "P3", size: "M", title: "Notification preferences v1 & delivery log" },
+    { id: "P3-11", phase: "P3", size: "M", title: "Site analytics v0" },
+    { id: "P3-12", phase: "P3", size: "M", title: "Owner dashboard home" },
+    { id: "P3-13", phase: "P3", size: "M", title: "Data portability & deletion" },
+    { id: "P3-14", phase: "P3", size: "S", title: "Beta learning loop" },
+
+    { id: "P4-01", phase: "P4", size: "S", title: "Gateway decision (D8)" },
+    { id: "P4-02", phase: "P4", size: "L", title: "Gateway integration" },
+    { id: "P4-03", phase: "P4", size: "L", title: "Plans & subscription lifecycle" },
+    { id: "P4-04", phase: "P4", size: "M", title: "Entitlement enforcement & usage meters" },
+    { id: "P4-05", phase: "P4", size: "M", title: "Downgrade & expiry" },
+    { id: "P4-06", phase: "P4", size: "M", title: "Billing UI" },
+    { id: "P4-07", phase: "P4", size: "S", title: "Admin billing tools" },
+    { id: "P4-08", phase: "P4", size: "S", title: "Multi-website enablement" },
+    { id: "P4-09", phase: "P4", size: "S", title: "\"Made with Tawasol\" badge" },
+    { id: "P4-10", phase: "P4", size: "L", title: "Theme #3 \"Executive\"" },
+    { id: "P4-11", phase: "P4", size: "M", title: "Legal & trust" },
+    { id: "P4-12", phase: "P4", size: "M", title: "Marketing site, pricing & help" },
+    { id: "P4-13", phase: "P4", size: "L", title: "Production hardening" },
+    { id: "P4-14", phase: "P4", size: "S", title: "Launch" }
+  ]
+};

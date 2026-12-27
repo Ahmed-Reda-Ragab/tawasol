@@ -301,6 +301,8 @@ Total to paid launch: **≈150 dev-days ≈ 30 weeks**, so plan for **7–8 mont
 | 8 | P0-08 Dashboard layouts & Blade UI kit | L |
 | Founder | V-01, V-02 (start), V-03, V-04, P0-15 | — |
 
+The task-level breakdown and live status are on the local board: [board/index.html](board/index.html) (data in `board/board-data.js`).
+
 ≈ 10 dev-days. **Sprint 2:** P0-09 auth (Fortify), P0-10 tenancy core, P0-11, P0-12, P0-14, P0-13 staging, then start P1-01.
 
 ---
