@@ -3,7 +3,7 @@
         @csrf
 
         <x-ui.card>
-            <div class="flex flex-col gap-5 p-5">
+            <div class="flex flex-col gap-5">
                 <x-ui.input name="name" :label="__('websites.fields.name')" :hint="__('websites.hints.name')" required maxlength="120" autofocus />
 
                 <x-ui.select

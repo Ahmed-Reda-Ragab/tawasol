@@ -1,5 +1,6 @@
 {{--
-    Data table that scrolls sideways on small screens.
+    Data table that scrolls sideways on small screens. The wrapper is relative so
+    screen-reader-only text in cells is clipped with the table instead of widening the page.
 
     <x-ui.table :caption="__('…')">
         <x-slot:head>
@@ -14,7 +15,7 @@
     'caption' => null,
 ])
 
-<div class="overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-xs">
+<div class="relative overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-xs">
     <table {{ $attributes->class('min-w-full divide-y divide-stone-200 text-sm') }}>
         @if (filled($caption))
             <caption class="sr-only">{{ $caption }}</caption>

@@ -21,7 +21,7 @@ app/Modules/{Module}/
   Providers/{Module}ServiceProvider.php
 ```
 
-Create a folder only when it gets its first class. Empty placeholder folders are not kept.
+Create a folder only when it gets its first class. Empty placeholder folders are not kept. A module may add a folder of its own for a kind of class it has many of (Sites has `Sections/`, `Presets/` and `Exceptions/`). Such a folder is private, like every layer that is not public.
 
 ## The rules
 
@@ -77,16 +77,15 @@ Most module data belongs to one workspace. The full decision is [ADR-007](../../
 - Reading across workspaces is for platform admin and system code only, through `Model::withoutWorkspaceScope()`.
 - Other modules learn about the current workspace from `CurrentWorkspace` and its `WorkspaceContext` DTO, never from the `Workspace` model.
 - A model may skip the trait only with a reason in `UNSCOPED_ON_PURPOSE` (`tests/Feature/Support/Tenancy/WorkspaceOwnedModelsTest.php`). Today that is `WorkspaceMember` alone. The test fails for any other model with a `workspace_id` column.
-- A plan limit backed by your data needs a meter. Register it in your provider's `boot()`:
+- A plan limit backed by your data needs a meter. Register it in your provider's `boot()`, once `Entitlements` is resolved, so booting does not build it on every request:
 
   ```php
-  $this->app->make(Entitlements::class)->meterUsing(
-      'websites.max',
-      fn (WorkspaceContext $workspace): int => Website::count(),
-  );
+  $this->callAfterResolving(Entitlements::class, static function (Entitlements $entitlements): void {
+      $entitlements->meterUsing('websites.max', static fn (): int => Website::query()->count());
+  });
   ```
 
-  `Entitlements` calls the meter inside the workspace being checked, so the scoped count is correct.
+  `Entitlements` calls the meter inside the workspace being checked, so the scoped count is correct. Check the limit in the action that creates the record, so no route can skip it (`CreateWebsite` throws `WebsiteLimitReached`).
 
 In tests, `enterWorkspace()` (tests/Pest.php) creates a workspace and makes it current.
 
@@ -102,3 +101,17 @@ Only PHP classes live in the module folder. Everything else stays in Laravel's s
 | Views | `resources/views/{area}/…`, using the layouts and UI kit (ADR-006) |
 | Translations | `lang/ar/{module}.php` and `lang/en/{module}.php`, same keys in both |
 | Tests | `tests/Feature/{Module}/…` |
+
+## Sites: sections, presets and themes
+
+A website page is a list of stored sections. Each one is drawn by a **section type** (fields, rules, defaults, live data) through a **theme view** (markup). Presets decide which sections a new website starts with. Plan §5.1–§5.7 has the full design.
+
+| To add | Do this |
+|---|---|
+| A section type | A class in `Sites/Sections/` extending `AbstractSectionType`: `key()`, `category()`, `fields()`, `variants()` (default first) and `defaults()`. Override `viewData()` to read live data through another module's contract, and `defaultBinding()` for its binding. Add it to `SitesServiceProvider::SECTION_TYPES`. Field labels and default copy go in `lang/*/sections.php`. |
+| A variant | Add it to `variants()` and add a view for it in every theme. A section whose variant has no view in a theme is skipped and logged, never shown raw. |
+| A theme view | `resources/views/sites/themes/{theme}/sections/{type}/{variant}.blade.php`. It receives `$content` (one language, already upgraded), `$settings`, `$anchor`, `$site` (`SiteContext`: language, live profile, preview flag) and whatever `viewData()` returns. Words that are not content use the website language: `__('site.…', [], $site->locale->value)`. Print rich text with `<x-sites.rich-text>`, which purifies it again. |
+| A breaking field change | Bump `schemaVersion()` and convert older content in `upgrade()`. Stored sections keep their version until they are saved again. |
+| A preset | An entry in `Sites/Presets/Presets::all()` with its theme and its section keys in order. Its name, description and demo copy go in `lang/*/presets.php` under the preset key; the demo copy for a section overrides that type's defaults. |
+
+`SectionForm` turns a type's fields into the editor form (`<x-sections.form>`) with rules per website language. `SectionRenderer` draws the visible sections of a page in order. Tests: `tests/Feature/Sites/` (`SectionTypesTest` checks that every type and variant has a Minimal view).

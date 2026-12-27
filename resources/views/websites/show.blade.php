@@ -8,7 +8,7 @@
             <x-ui.card :title="__('websites.show.sections')" :description="__('websites.show.sections_intro')">
                 <ol class="divide-y divide-stone-200">
                     @foreach ($sections as $section)
-                        <li class="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                        <li class="flex items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0">
                             <span class="flex items-center gap-3">
                                 <span class="w-5 text-stone-400 tabular-nums">{{ $loop->iteration }}</span>
                                 <span class="font-medium text-stone-900">{{ __('sections.types.'.$section->type) }}</span>
@@ -22,7 +22,7 @@
             </x-ui.card>
 
             <x-ui.card :title="__('websites.show.rename')">
-                <form method="POST" action="{{ route('websites.update', $website) }}" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
+                <form method="POST" action="{{ route('websites.update', $website) }}" class="flex flex-col gap-4 sm:flex-row sm:items-end">
                     @csrf
                     @method('PUT')
                     <div class="flex-1">
@@ -35,7 +35,7 @@
 
         <div class="flex flex-col gap-6">
             <x-ui.card :title="__('websites.show.details')">
-                <dl class="flex flex-col gap-4 p-5 text-sm">
+                <dl class="flex flex-col gap-4 text-sm">
                     <div class="flex flex-col gap-1">
                         <dt class="text-stone-500">{{ __('websites.list.status') }}</dt>
                         <dd><x-ui.badge :color="$website->status->color()">{{ $website->status->label() }}</x-ui.badge></dd>
@@ -68,9 +68,7 @@
             </x-ui.card>
 
             <x-ui.card :title="__('websites.show.danger')" :description="__('websites.show.danger_intro')">
-                <div class="p-5">
-                    <x-ui.button variant="secondary" class="text-red-700" x-on:click="$dispatch('open-modal', 'delete-website')">{{ __('websites.delete') }}</x-ui.button>
-                </div>
+                <x-ui.button variant="secondary" class="text-red-700" x-on:click="$dispatch('open-modal', 'delete-website')">{{ __('websites.delete') }}</x-ui.button>
             </x-ui.card>
         </div>
     </div>
