@@ -112,6 +112,15 @@
   .pill.waiting { background: var(--waiting); } .pill.done { background: var(--done); }
   @media (prefers-color-scheme: dark) { .pill { color: #0f141a; } }
 
+  .sprint-picker { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sprint-picker button.active { background: var(--doing); color: #fff; border-color: var(--doing); }
+  .sprint-picker button.done::after { content: " ✓"; color: var(--done); }
+  .sprint-picker button.active.done::after { color: #fff; }
+  .plan-summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .plan-summary strong { font-size: 1.15rem; }
+  tr.current td { background: color-mix(in srgb, var(--doing) 8%, transparent); }
+  .tickets { display: flex; flex-wrap: wrap; gap: 4px; }
+
   .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin-top: 18px; }
   .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; background: var(--c); }
 </style>
@@ -132,11 +141,13 @@
   <section class="stats" id="stats" aria-label="ملخص"></section>
 
   <nav class="tabs" role="tablist">
-    <button type="button" role="tab" data-tab="sprint">الـ Sprint الحالي</button>
+    <button type="button" role="tab" data-tab="sprint">الـ Sprints</button>
+    <button type="button" role="tab" data-tab="plan">خطة الـ sprints للإطلاق</button>
     <button type="button" role="tab" data-tab="roadmap">خارطة الطريق كاملة</button>
   </nav>
 
   <section id="tab-sprint" role="tabpanel">
+    <div class="sprint-picker" id="sprint-picker" aria-label="اختار الـ sprint"></div>
     <div class="sprint-head"><h2 id="sprint-name"></h2><p id="sprint-goal"></p></div>
     <div class="filters" id="filters">
       <button type="button" data-owner="all">الكل</button>
@@ -145,6 +156,8 @@
     </div>
     <div class="board" id="board"></div>
   </section>
+
+  <section id="tab-plan" role="tabpanel" hidden></section>
 
   <section id="tab-roadmap" role="tabpanel" hidden></section>
 
@@ -199,8 +212,22 @@
     return h("div", { class: "bar" }, [h("span", { style: "width:" + percent(done, total) + "%" })]);
   }
 
+  var sprints = data.sprints || [];
+  var allTasks = sprints.reduce(function (list, s) { return list.concat(s.tasks); }, []);
+  var plan = data.sprintPlan || [];
+
+  function sprintById(id) {
+    return sprints.filter(function (s) { return s.id === id; })[0];
+  }
+
+  function isSprintDone(sprint) {
+    return sprint.tasks.every(function (t) { return t.status === "done"; }) ||
+      (sprint.id !== data.currentSprint && sprint.tasks.filter(function (t) { return t.owner === "dev"; })
+        .every(function (t) { return t.status === "done"; }));
+  }
+
   function ticketStatus(ticket) {
-    var tasks = data.tasks.filter(function (t) { return t.ticket === ticket.id; });
+    var tasks = allTasks.filter(function (t) { return t.ticket === ticket.id; });
     if (!tasks.length) return ticket.status || "todo";
     var open = tasks.filter(function (t) { return t.status !== "done"; });
     if (!open.length) return "done";
@@ -229,13 +256,14 @@
   });
   applyAuto();
 
-  // ---- Stats --------------------------------------------------------------
+  // ---- Selected sprint ----------------------------------------------------
+  var selectedId = localStorage.getItem("tawasol-board-sprint");
+  if (!sprintById(selectedId) || localStorage.getItem("tawasol-board-sprint-seen") !== data.currentSprint) {
+    selectedId = data.currentSprint;
+    localStorage.setItem("tawasol-board-sprint-seen", data.currentSprint);
+  }
+
   function count(list, status) { return list.filter(function (t) { return t.status === status; }).length; }
-  var devTasks = data.tasks.filter(function (t) { return t.owner === "dev"; });
-  var yourTasks = data.tasks.filter(function (t) { return t.owner === "you"; });
-  var ticketsDone = data.tickets.filter(function (t) { return ticketStatus(t) === "done"; }).length;
-  var current = data.tasks.filter(function (t) { return t.status === "doing"; });
-  var waiting = data.tasks.filter(function (t) { return t.status === "waiting"; });
 
   function stat(label, done, total, extra) {
     return h("div", { class: "stat" }, [
@@ -249,23 +277,32 @@
     ]);
   }
 
-  var stats = document.getElementById("stats");
-  stats.appendChild(stat("تاسكات Claude في الـ sprint", count(devTasks, "done"), devTasks.length));
-  stats.appendChild(stat("تاسكاتك في الـ sprint", count(yourTasks, "done"), yourTasks.length));
-  stats.appendChild(stat("تذاكر خارطة الطريق", ticketsDone, data.tickets.length));
-  stats.appendChild(h("div", { class: "stat" }, [
-    h("div", { class: "label", text: "شغال دلوقتي" }),
-    h("div", { class: "title", style: "font-weight:600;margin-top:4px" }, [
-      current.length ? ltr(current.map(function (t) { return t.id; }).join("، "), "mono") : document.createTextNode("—")
-    ]),
-    h("div", { class: "label", style: "margin-top:6px", text: waiting.length ? "مستني منك: " + waiting.length : "مفيش حاجة مستنياك" })
-  ]));
+  // ---- Stats --------------------------------------------------------------
+  function renderStats() {
+    var sprint = sprintById(selectedId);
+    var devTasks = sprint.tasks.filter(function (t) { return t.owner === "dev"; });
+    var yourTasks = sprint.tasks.filter(function (t) { return t.owner === "you"; });
+    var ticketsDone = data.tickets.filter(function (t) { return ticketStatus(t) === "done"; }).length;
+    var current = allTasks.filter(function (t) { return t.status === "doing"; });
+    var waiting = allTasks.filter(function (t) { return t.status === "waiting"; });
+    var sprintsDone = sprints.filter(isSprintDone).length;
+
+    var stats = document.getElementById("stats");
+    stats.textContent = "";
+    stats.appendChild(stat("تاسكات Claude في " + sprint.name, count(devTasks, "done"), devTasks.length));
+    stats.appendChild(stat("تاسكاتك في " + sprint.name, count(yourTasks, "done"), yourTasks.length));
+    stats.appendChild(stat("الـ sprints للإطلاق المدفوع", sprintsDone, plan.length || sprints.length));
+    stats.appendChild(stat("تذاكر خارطة الطريق", ticketsDone, data.tickets.length));
+    stats.appendChild(h("div", { class: "stat" }, [
+      h("div", { class: "label", text: "شغال دلوقتي" }),
+      h("div", { class: "title", style: "font-weight:600;margin-top:4px" }, [
+        current.length ? ltr(current.map(function (t) { return t.id; }).join("، "), "mono") : document.createTextNode("—")
+      ]),
+      h("div", { class: "label", style: "margin-top:6px", text: waiting.length ? "مستني منك: " + waiting.length : "مفيش حاجة مستنياك" })
+    ]));
+  }
 
   // ---- Sprint board -------------------------------------------------------
-  document.getElementById("sprint-name").textContent =
-    data.sprint.name + " · " + data.sprint.start + " → " + data.sprint.end;
-  document.getElementById("sprint-goal").textContent = data.sprint.goal;
-
   var ownerFilter = localStorage.getItem("tawasol-board-owner") || "all";
 
   function card(task) {
@@ -281,10 +318,30 @@
     return h("article", { class: "card " + task.status }, children);
   }
 
+  function renderPicker() {
+    var picker = document.getElementById("sprint-picker");
+    picker.textContent = "";
+    sprints.forEach(function (s) {
+      var button = h("button", {
+        type: "button",
+        class: (s.id === selectedId ? "active " : "") + (isSprintDone(s) ? "done" : ""),
+        "aria-pressed": s.id === selectedId ? "true" : "false",
+        text: s.name + (s.id === data.currentSprint ? " (الحالي)" : "")
+      });
+      button.addEventListener("click", function () {
+        selectedId = s.id;
+        localStorage.setItem("tawasol-board-sprint", selectedId);
+        renderSprint();
+      });
+      picker.appendChild(button);
+    });
+  }
+
   function renderBoard() {
+    var sprint = sprintById(selectedId);
     var board = document.getElementById("board");
     board.textContent = "";
-    var tasks = data.tasks.filter(function (t) { return ownerFilter === "all" || t.owner === ownerFilter; });
+    var tasks = sprint.tasks.filter(function (t) { return ownerFilter === "all" || t.owner === ownerFilter; });
     ORDER.forEach(function (status) {
       var items = tasks.filter(function (t) { return t.status === status; });
       var col = h("section", { class: "col", "aria-label": STATUS[status].label }, [
@@ -303,6 +360,15 @@
     });
   }
 
+  function renderSprint() {
+    var sprint = sprintById(selectedId);
+    document.getElementById("sprint-name").textContent = sprint.name + " · " + sprint.start + " → " + sprint.end;
+    document.getElementById("sprint-goal").textContent = sprint.goal;
+    renderPicker();
+    renderStats();
+    renderBoard();
+  }
+
   document.querySelectorAll("#filters button").forEach(function (b) {
     b.addEventListener("click", function () {
       ownerFilter = b.getAttribute("data-owner");
@@ -310,7 +376,54 @@
       renderBoard();
     });
   });
-  renderBoard();
+  renderSprint();
+
+  // ---- Sprint plan --------------------------------------------------------
+  function renderPlan() {
+    var root = document.getElementById("tab-plan");
+    root.textContent = "";
+    var totalDays = plan.reduce(function (sum, p) { return sum + p.days; }, 0);
+    var done = plan.filter(function (p) { var s = sprintById(p.id); return s && isSprintDone(s); }).length;
+    var phaseName = {};
+    data.phases.forEach(function (p) { phaseName[p.id] = p.name; });
+
+    root.appendChild(h("div", { class: "plan-summary" }, [
+      h("strong", { text: plan.length + " sprint للإطلاق المدفوع" }),
+      h("div", { class: "muted", text:
+        "كل sprint أسبوعين (حوالي 10 أيام شغل). المجموع حوالي " + Math.round(totalDays) + " يوم شغل، يعني حوالي " +
+        plan.length * 2 + " أسبوع. خلص " + done + "، وفاضل " + (plan.length - done) + ". التقديرات ممكن تزيد أو تقل 30% لحد ما نعاير في آخر المرحلة 0، وبعد الإطلاق المرحلة 5 و 6 بتتخطط حسب الداتا."
+      }),
+      bar(done, plan.length)
+    ]));
+
+    var rows = plan.map(function (p) {
+      var sprint = sprintById(p.id);
+      var status = sprint ? (isSprintDone(sprint) ? "done" : (p.id === data.currentSprint ? "doing" : "todo")) : "todo";
+      var label = { done: "خلص", doing: "الحالي", todo: "جاي" }[status];
+      return h("tr", { class: p.id === data.currentSprint ? "current" : "" }, [
+        h("td", {}, [ltr(p.id, "mono")]),
+        h("td", { text: phaseName[p.phase] || p.phase }),
+        h("td", { text: p.focus }),
+        h("td", {}, [h("div", { class: "tickets" }, p.tickets.map(function (id) {
+          return h("span", { class: "chip" }, [ltr(id, "mono")]);
+        }))]),
+        h("td", {}, [ltr(String(p.days))]),
+        h("td", { text: p.milestone || "—" }),
+        h("td", {}, [h("span", { class: "pill " + status, text: label })])
+      ]);
+    });
+
+    root.appendChild(h("section", { class: "phase" }, [
+      h("table", {}, [
+        h("thead", {}, [h("tr", {}, [
+          h("th", { text: "الـ Sprint" }), h("th", { text: "المرحلة" }), h("th", { text: "التركيز" }),
+          h("th", { text: "التذاكر" }), h("th", { text: "أيام شغل" }), h("th", { text: "محطة" }), h("th", { text: "الحالة" })
+        ])]),
+        h("tbody", {}, rows)
+      ])
+    ]));
+  }
+  renderPlan();
 
   // ---- Roadmap ------------------------------------------------------------
   function renderRoadmap() {
@@ -321,7 +434,7 @@
       var done = tickets.filter(function (t) { return ticketStatus(t) === "done"; }).length;
       var rows = tickets.map(function (t) {
         var status = ticketStatus(t);
-        var tasks = data.tasks.filter(function (x) { return x.ticket === t.id; });
+        var tasks = allTasks.filter(function (x) { return x.ticket === t.id; });
         return h("tr", {}, [
           h("td", {}, [ltr(t.id, "mono")]),
           h("td", {}, [ltr(t.title)]),
@@ -351,14 +464,14 @@
   renderRoadmap();
 
   // ---- Tabs ---------------------------------------------------------------
+  var TABS = ["sprint", "plan", "roadmap"];
   function showTab(name) {
     document.querySelectorAll("nav.tabs button").forEach(function (b) {
       var active = b.getAttribute("data-tab") === name;
       b.classList.toggle("active", active);
       b.setAttribute("aria-selected", active ? "true" : "false");
     });
-    document.getElementById("tab-sprint").hidden = name !== "sprint";
-    document.getElementById("tab-roadmap").hidden = name !== "roadmap";
+    TABS.forEach(function (tab) { document.getElementById("tab-" + tab).hidden = name !== tab; });
   }
   document.querySelectorAll("nav.tabs button").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -367,7 +480,8 @@
       showTab(name);
     });
   });
-  showTab(location.hash === "#roadmap" ? "roadmap" : "sprint");
+  var initial = location.hash.replace("#", "");
+  showTab(TABS.indexOf(initial) >= 0 ? initial : "sprint");
 })();
 </script>
 </body>
