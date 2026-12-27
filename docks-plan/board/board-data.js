@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T17:45:00+02:00",
+  updatedAt: "2026-12-27T18:00:00+02:00",
 
   sprint: {
     name: "Sprint 1",
@@ -40,7 +40,7 @@ window.BOARD = {
     { id: "S1-19", ticket: "P0-07", owner: "dev", size: "S", status: "done", title: "Helper لتنسيق التواريخ والأرقام والعملة حسب اللغة", note: "App\\Support\\Localization\\LocalizedFormatter فيه 5 دوال: number، و money (بياخد المبلغ بأصغر وحدة، يعني قروش، وبيعرف عدد الكسور لكل عملة: EGP 2 و JPY 0 و KWD 3)، و date، و dateTime، و relative اللي بتطلع حاجات زي 'منذ 5 دقائق'. الأرقام بتطلع إنجليزي (1,500.50) في اللغتين، والتواريخ بتتحول لتوقيت القاهرة لحد ما كل workspace يبقى ليه توقيته في P0-10. عليه 15 اختبار. اختبارات العملة بتتأكد من الأرقام بس مش النص كله، لأن رمز العملة والعلامات الخفية بيختلفوا من نسخة ICU لنسخة، وده كان هيفشّل الـ CI." },
     { id: "S1-20", ticket: "P0-07", owner: "dev", size: "S", status: "done", title: "اختبار يمنع الـ CSS الفيزيائي (ml- / mr- / text-left …) في الـ views", note: "tests/Arch/LogicalCssTest.php بيدور في كل ملفات resources/views و resources/js على أي كلاس فيزيائي، زي ml و mr و pl و pr و left و right و text-left و float و border-l و rounded-tl، حتى لو قدامه variant زي md: أو hover:. ولو لقى حاجة بيكتب الملف ورقم السطر. الاستثناء الوحيد إن الكلاس يكون مكتوب بـ rtl: أو ltr: قدامه، لأن ده تخصيص مقصود. جربته على 7 مخالفات و12 كلاس سليم، ومسك السبعة ومسكش ولا كلاس سليم. صفحة welcome الافتراضية كان فيها 13 مخالفة، فاستبدلتها بصفحة بسيطة بالعربي والإنجليزي، ونصوصها في lang/*/welcome.php." },
     // P0-08 Dashboard layouts & UI kit
-    { id: "S1-21", ticket: "P0-08", owner: "dev", size: "S", status: "todo", title: "أساس الواجهة: Alpine.js + ألوان البراند + خط عربي/لاتيني", note: "" },
+    { id: "S1-21", ticket: "P0-08", owner: "dev", size: "S", status: "done", title: "أساس الواجهة: Alpine.js + ألوان البراند + خط عربي/لاتيني", note: "اتثبت Alpine.js 3.17 (dev dependency، وده اللي وافقت عليه) واتشغّل في app.js. اللون الأساسي (brand) teal، ومتعرّف في app.css. الـ views بتستخدم brand-* مش teal-*، فلو حبيت تغيّر اللون بتغيّره في مكان واحد. الخط IBM Plex Sans Arabic، وفيه عربي ولاتيني بنفس التصميم. ملفاته بتتنزّل وقت الـ build وبتتحفظ في public/build (self-hosted زي ما الخطة طالبة)، و4 ملفات بس بتتعمل لها preload. الـ build نجح، والتستات 52 من 52." },
     { id: "S1-22", ticket: "P0-08", owner: "dev", size: "M", status: "todo", title: "الـ Layouts والـ partials (app / guest / admin / preview)", note: "" },
     { id: "S1-23", ticket: "P0-08", owner: "dev", size: "M", status: "todo", title: "مكونات UI (1): button, input, select, textarea, error, card, badge", note: "" },
     { id: "S1-24", ticket: "P0-08", owner: "dev", size: "M", status: "todo", title: "مكونات UI (2): table, modal, tabs, empty-state, pagination, locale-tabs", note: "" },
