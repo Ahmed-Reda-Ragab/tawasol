@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Billing\Contracts\Entitlements;
+use App\Modules\Billing\DTOs\WorkspacePlan;
+use App\Modules\Workspace\Models\Workspace;
+use App\Support\Tenancy\WorkspaceContext;
+
+function planOf(?Workspace $workspace = null): WorkspacePlan
+{
+    return app(Entitlements::class)->for(($workspace ?? Workspace::factory()->create())->toContext());
+}
+
+it('puts every workspace on the free plan for now', function (): void {
+    $plan = planOf();
+
+    expect($plan->plan)->toBe('free')
+        ->and($plan->allows('locales.multiple'))->toBeTrue()
+        ->and($plan->allows('appointments.requests'))->toBeTrue()
+        ->and($plan->allows('branding.remove'))->toBeFalse()
+        ->and($plan->allows('custom_domain'))->toBeFalse()
+        ->and($plan->limit('websites.max'))->toBe(1);
+});
+
+it('counts what is left from the owning module\'s meter, never below zero', function (int $used, int $remaining): void {
+    $workspace = Workspace::factory()->create();
+    app(Entitlements::class)->meterUsing(
+        'websites.max',
+        fn (WorkspaceContext $measured): int => $measured->id === $workspace->id ? $used : 99,
+    );
+
+    expect(planOf($workspace)->remaining('websites.max'))->toBe($remaining);
+})->with([
+    'none used' => [0, 1],
+    'limit reached' => [1, 0],
+    'over the limit after a downgrade' => [3, 0],
+]);
+
+it('treats a null limit as unlimited', function (): void {
+    config(['plans.plans.free.limits' => [...config('plans.plans.free.limits'), 'websites.max' => null]]);
+
+    expect(planOf()->limit('websites.max'))->toBeNull()
+        ->and(planOf()->remaining('websites.max'))->toBeNull();
+});
+
+it('refuses keys the plans do not define, so a typo cannot allow or deny silently', function (Closure $ask): void {
+    $ask(planOf());
+})->throws(InvalidArgumentException::class)->with([
+    'feature' => [fn ($plan) => $plan->allows('branding.removed')],
+    'limit' => [fn ($plan) => $plan->limit('websites')],
+    'limit asked as a feature' => [fn ($plan) => $plan->allows('websites.max')],
+]);
+
+it('says which meter is missing when a limit has none yet', function (): void {
+    planOf()->remaining('storage.mb');
+})->throws(LogicException::class, 'No usage meter for plan limit [storage.mb]');
+
+it('defines the same features and limits in every plan', function (): void {
+    $plans = config('plans.plans');
+    $shape = fn (array $plan): array => [array_keys($plan['features']), array_keys($plan['limits'])];
+
+    expect(array_key_exists(config('plans.default'), $plans))->toBeTrue();
+
+    foreach ($plans as $name => $plan) {
+        expect($shape($plan))->toBe($shape($plans['free']), "Plan [{$name}] differs from the free plan.");
+    }
+});
