@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /*
@@ -46,7 +48,15 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Renders a Blade template during a real web request whose session holds the
+ * input of a failed submit, the way old() sees it after a validation redirect.
+ *
+ * @param  array<string, mixed>  $oldInput
+ */
+function renderAfterFailedSubmit(string $template, array $oldInput): string
 {
-    // ..
+    Route::middleware('web')->get('/_test/render', fn (): string => Blade::render($template));
+
+    return (string) test()->withSession(['_old_input' => $oldInput])->get('/_test/render')->getContent();
 }

@@ -50,7 +50,12 @@ test('views and scripts use logical CSS utilities only', function () use ($physi
     $violations = [];
 
     foreach ($filesToScan() as $path) {
-        $contents = (string) file_get_contents($path);
+        // Blade comments are prose, not markup; blank them but keep line numbers.
+        $contents = (string) preg_replace_callback(
+            '/\{\{--.*?--\}\}/s',
+            static fn (array $comment): string => str_repeat("\n", substr_count($comment[0], "\n")),
+            (string) file_get_contents($path),
+        );
 
         preg_match_all($physicalUtility, $contents, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
