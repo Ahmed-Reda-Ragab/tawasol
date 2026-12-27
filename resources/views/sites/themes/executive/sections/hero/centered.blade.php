@@ -1,0 +1,41 @@
+{{-- Executive · Hero. Serif name beside a framed portrait. --}}
+@php
+    $title = filled($content['title'] ?? null) ? $content['title'] : $site->profile?->name;
+    $subtitle = filled($content['subtitle'] ?? null) ? $content['subtitle'] : $site->profile?->headline;
+    $showPhoto = ($content['show_photo'] ?? false) && $site->profile !== null;
+@endphp
+
+<section id="{{ $anchor }}" class="px-6 py-20 sm:py-28">
+    <div @class(['mx-auto grid max-w-6xl items-center gap-16', 'lg:grid-cols-12' => $showPhoto])>
+        <div @class(['flex flex-col gap-7', 'lg:col-span-7' => $showPhoto, 'mx-auto max-w-3xl items-center text-center' => ! $showPhoto])>
+            @if (filled($site->profile?->location))
+                <p class="flex items-center gap-3 text-sm font-semibold text-accent">
+                    <span class="h-px w-10 bg-accent"></span>
+                    {{ $site->profile->location }}
+                </p>
+            @endif
+
+            @if (filled($title))
+                <h1 class="font-heading text-5xl leading-tight font-bold text-balance text-primary sm:text-6xl">{{ $title }}</h1>
+            @endif
+
+            @if (filled($subtitle))
+                <p class="max-w-xl text-xl leading-relaxed text-pretty text-muted">{{ $subtitle }}</p>
+            @endif
+
+            @if (filled($content['button_label'] ?? null))
+                <a href="#contact" class="inline-flex w-fit items-center gap-3 rounded-site bg-primary px-8 py-4 text-sm font-semibold text-on-primary shadow-sm transition hover:bg-primary/90">
+                    {{ $content['button_label'] }}
+                    <span class="h-px w-6 bg-accent"></span>
+                </a>
+            @endif
+        </div>
+
+        @if ($showPhoto)
+            <div class="relative mx-auto w-[calc(100%-1rem)] max-w-sm lg:col-span-5">
+                <div aria-hidden="true" class="absolute inset-0 translate-x-4 translate-y-4 border border-accent rtl:-translate-x-4"></div>
+                @include('sites.partials.avatar', ['class' => 'relative aspect-[4/5] w-full bg-surface shadow-xl shadow-primary/10', 'initialClass' => 'text-8xl'])
+            </div>
+        @endif
+    </div>
+</section>

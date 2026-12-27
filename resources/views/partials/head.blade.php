@@ -6,5 +6,5 @@
     <meta name="robots" content="noindex, nofollow">
 @endif
 <title>@if (filled($title ?? null)){{ $title }} · @endif{{ __('ui.app_name') }}</title>
-@fonts
+@fonts('ibm-plex-sans-arabic')
 @vite(['resources/css/app.css', 'resources/js/app.js'])

@@ -1,33 +1,37 @@
-{{-- Minimal · Services · cards. Lists the catalog's active services ($services, ServiceCard[]). --}}
+{{-- Minimal · Services. A quiet list with prices at the end of each row. --}}
 @if ($services !== [] || $site->preview)
-    <section id="{{ $anchor }}" class="px-6 py-16 sm:py-20">
-        <div class="mx-auto flex max-w-5xl flex-col gap-8">
-            <div class="flex flex-col gap-3">
+    <section id="{{ $anchor }}" class="scroll-mt-16 px-6 py-16 sm:py-20">
+        <div class="mx-auto grid max-w-5xl gap-6 border-t border-line pt-12 md:grid-cols-12 md:gap-10">
+            <div class="flex flex-col gap-3 md:col-span-4">
                 @if (filled($content['title'] ?? null))
-                    <h2 class="text-3xl font-bold text-stone-900">{{ $content['title'] }}</h2>
+                    <h2 class="font-heading text-sm font-semibold text-primary">{{ $content['title'] }}</h2>
                 @endif
                 @if (filled($content['intro'] ?? null))
-                    <p class="max-w-2xl text-lg text-stone-600">{{ $content['intro'] }}</p>
+                    <p class="leading-relaxed text-muted">{{ $content['intro'] }}</p>
                 @endif
             </div>
 
-            @if ($services === [])
-                <p class="rounded-lg border border-dashed border-stone-300 p-4 text-stone-500">{{ __('site.preview.no_services', [], $site->locale->value) }}</p>
-            @else
-                <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($services as $service)
-                        <li class="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-6 shadow-xs">
-                            <h3 class="text-lg font-semibold text-stone-900">{{ $service->name }}</h3>
-                            @if (filled($service->summary))
-                                <p class="text-stone-600">{{ $service->summary }}</p>
-                            @endif
-                            @if (($content['show_prices'] ?? false) && filled($service->price))
-                                <p class="mt-auto pt-2 font-semibold text-brand-700">{{ $service->price }}</p>
-                            @endif
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
+            <div class="md:col-span-8">
+                @if ($services === [])
+                    <p class="rounded-site border border-dashed border-line p-4 text-muted">{{ __('site.preview.no_services', [], $site->locale->value) }}</p>
+                @else
+                    <ul class="divide-y divide-line border-y border-line">
+                        @foreach ($services as $service)
+                            <li class="flex flex-col gap-2 py-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-10">
+                                <div class="flex flex-col gap-1.5">
+                                    <h3 class="font-heading text-lg font-semibold">{{ $service->name }}</h3>
+                                    @if (filled($service->summary))
+                                        <p class="leading-relaxed text-muted">{{ $service->summary }}</p>
+                                    @endif
+                                </div>
+                                @if (($content['show_prices'] ?? false) && filled($service->price))
+                                    <p class="shrink-0 font-medium text-primary">{{ $service->price }}</p>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
         </div>
     </section>
 @endif

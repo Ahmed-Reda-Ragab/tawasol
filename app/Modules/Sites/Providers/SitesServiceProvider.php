@@ -17,6 +17,8 @@ use App\Modules\Sites\Sections\ServicesSection;
 use App\Modules\Sites\Sections\SocialSection;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
+use App\Modules\Sites\Services\ThemeRegistry;
+use App\Modules\Sites\Themes\Themes;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -46,6 +48,16 @@ class SitesServiceProvider extends ServiceProvider
 
             foreach (self::SECTION_TYPES as $type) {
                 $registry->register($app->make($type));
+            }
+
+            return $registry;
+        });
+
+        $this->app->singleton(ThemeRegistry::class, static function (): ThemeRegistry {
+            $registry = new ThemeRegistry;
+
+            foreach (Themes::all() as $theme) {
+                $registry->register($theme);
             }
 
             return $registry;

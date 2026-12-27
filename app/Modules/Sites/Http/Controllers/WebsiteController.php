@@ -14,6 +14,7 @@ use App\Modules\Sites\Http\Requests\UpdateWebsiteRequest;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
+use App\Modules\Sites\Services\ThemeRegistry;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\RedirectResponse;
@@ -69,7 +70,7 @@ class WebsiteController extends Controller
         return to_route('websites.show', $website)->with('status', __('websites.status_messages.created'));
     }
 
-    public function show(Website $website, SectionRegistry $sections, PresetRegistry $presets): View
+    public function show(Website $website, SectionRegistry $sections, PresetRegistry $presets, ThemeRegistry $themes): View
     {
         Gate::authorize('view', $website);
 
@@ -80,6 +81,7 @@ class WebsiteController extends Controller
             'sections' => $home->sections ?? collect(),
             'sectionTypes' => $sections,
             'preset' => $presets->find($website->preset_key),
+            'theme' => $themes->findOrDefault($website->template_key),
         ]);
     }
 

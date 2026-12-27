@@ -6,6 +6,11 @@ declare(strict_types=1);
  * Words on the public websites. They follow the website's language, not the dashboard's.
  */
 return [
+    'nav' => [
+        'about' => 'نبذة',
+        'services' => 'الخدمات',
+        'contact' => 'تواصل',
+    ],
     'contact' => [
         'name' => 'الاسم',
         'email' => 'البريد الإلكتروني',

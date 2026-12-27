@@ -66,6 +66,7 @@ return [
         'address' => 'Address',
         'address_pending' => 'You choose your website address when you publish.',
         'theme' => 'Theme',
+        'change_theme' => 'Change theme',
         'languages' => 'Languages',
         'preset' => 'Started from',
         'preview' => 'Preview',
@@ -79,8 +80,13 @@ return [
         'danger_intro' => 'The website disappears from your dashboard. Your profile and services stay as they are.',
     ],
 
-    'themes' => [
-        'minimal' => 'Minimal',
+    'themes_page' => [
+        'title' => 'Themes',
+        'intro' => 'Choose how your website looks. Your content stays the same in every theme, and you can switch at any time.',
+        'current' => 'Current theme',
+        'preview' => 'Preview with your content',
+        'apply' => 'Use this theme',
+        'frame' => 'Small preview of the :theme theme',
     ],
 
     'delete' => 'Delete website',
@@ -90,6 +96,8 @@ return [
     'preview' => [
         'banner' => 'Draft preview. Visitors do not see this.',
         'back' => 'Back to website',
+        'trying' => 'Trying the “:theme” theme on your content. Visitors do not see this.',
+        'back_to_themes' => 'Back to themes',
         'language' => 'Preview language',
     ],
 
@@ -97,5 +105,6 @@ return [
         'created' => 'Your website is ready. This is its preview, built from your profile and services.',
         'renamed' => 'The new name is saved.',
         'deleted' => '“:name” is deleted.',
+        'theme_applied' => 'Your website now uses the “:theme” theme.',
     ],
 ];
