@@ -36,20 +36,24 @@ describe('app layout', function (): void {
 
         $html = (string) $this->blade('<x-layouts::app>Body</x-layouts::app>');
 
-        expect(substr_count($html, 'aria-disabled="true"'))->toBe(4)
-            ->and($html)->toContain('href="'.route('dashboard').'"', 'href="'.route('settings.account').'"', 'Websites', 'Leads', 'Profile', 'Services', 'Soon');
+        // Leads arrives in Sprint 5 (P1-13); Profile exists since Sprint 3.
+        expect($html)->toMatch('#<span\s+aria-disabled="true"[^>]*>.*?<span>Leads</span>.*?Soon#s')
+            ->toContain('href="'.route('dashboard').'"', 'href="'.route('profile.edit').'"', 'href="'.route('settings.account').'"')
+            ->not->toMatch('#<span\s+aria-disabled="true"[^>]*>(?:(?!</li>).)*<span>Profile</span>#s');
     });
 
     it('links a screen once its route exists and marks the current one', function (): void {
+        expect(Route::has('leads.index'))->toBeFalse();
+
         Route::middleware('web')
-            ->get('/_test/websites', fn (): string => Blade::render('<x-layouts::app>Body</x-layouts::app>'))
-            ->name('websites.index');
+            ->get('/_test/leads', fn (): string => Blade::render('<x-layouts::app>Body</x-layouts::app>'))
+            ->name('leads.index');
         app('router')->getRoutes()->refreshNameLookups();
 
-        $html = $this->withHeader('Accept-Language', 'en')->get('/_test/websites')->getContent();
+        $html = $this->withHeader('Accept-Language', 'en')->get('/_test/leads')->getContent();
 
-        expect($html)->toMatch('#<a\s+href="'.preg_quote(route('websites.index'), '#').'"\s+aria-current="page"#')
-            ->and(substr_count($html, 'aria-disabled="true"'))->toBe(3);
+        expect($html)->toMatch('#<a\s+href="'.preg_quote(route('leads.index'), '#').'"\s+aria-current="page"#')
+            ->not->toMatch('#<span\s+aria-disabled="true"[^>]*>(?:(?!</li>).)*<span>Leads</span>#s');
     });
 
     it('shows header actions next to the title', function (): void {
