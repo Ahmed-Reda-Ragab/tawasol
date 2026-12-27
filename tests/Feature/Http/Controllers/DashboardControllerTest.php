@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Workspace\Models\Workspace;
 
-it('greets the owner inside their workspace in their language', function (string $locale, string $greeting): void {
+it('greets the owner inside their workspace in their language', function (string $locale, string $greeting, string $emptyState): void {
     $workspace = Workspace::factory()->create(['name' => 'Studio Mona']);
     $owner = $workspace->owner;
     $owner->forceFill(['name' => 'Mona', 'locale' => $locale])->save();
@@ -14,10 +14,11 @@ it('greets the owner inside their workspace in their language', function (string
         ->assertOk()
         ->assertSeeText($greeting)
         ->assertSeeText('Studio Mona')
+        ->assertSeeText($emptyState)
         ->assertSee('aria-current="page"', false);
 })->with([
-    'Arabic' => ['ar', 'أهلًا، Mona'],
-    'English' => ['en', 'Welcome, Mona'],
+    'Arabic' => ['ar', 'أهلًا، Mona', 'لا يوجد نشاط بعد'],
+    'English' => ['en', 'Welcome, Mona', 'No activity yet'],
 ]);
 
 it('keeps guests out of the dashboard', function (): void {
