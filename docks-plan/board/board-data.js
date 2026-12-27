@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-27T22:00:00+02:00",
+  updatedAt: "2026-12-27T16:46:22+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S2",
@@ -49,7 +49,7 @@ window.BOARD = {
       start: "2026-12-28",
       end: "2027-01-10",
       tasks: [
-        {"id":"S2-01","ticket":"P0-09","owner":"dev","size":"S","status":"todo","title":"تثبيت Fortify وتفعيل الـ features + أعمدة locale و timezone للمستخدم","note":""},
+        {"id":"S2-01","ticket":"P0-09","owner":"dev","size":"S","status":"done","title":"تثبيت Fortify وتفعيل الـ features + أعمدة locale و timezone للمستخدم","note":"اتثبت Fortify 1.45. المفعّل: التسجيل، واسترجاع كلمة السر، وتأكيد الإيميل، وتعديل البيانات، وتغيير كلمة السر، و2FA (لازم يتأكد بكود، وبيطلب كلمة السر قبل أي تعديل). ميزة الـ passkeys اللي Fortify بيجيبها معاه اتقفلت ومسحت الـ migration بتاعها، لأنها مش في الخطة. بعد الدخول المستخدم بيروح على /dashboard. المستخدم بقى عنده عمودين locale و timezone، ولو اختار لغة، الداشبورد والإيميلات اللي بتروحله بتبقى بيها. وأخطاء الـ validation في فورمات Fortify بقت في الـ error bag الافتراضي، عشان مكونات الفورم تعرضها جنب الحقول. واتفعّل RefreshDatabase في كل الـ Feature tests."},
         {"id":"S2-02","ticket":"P0-09","owner":"dev","size":"M","status":"todo","title":"شاشات التسجيل والدخول والخروج بالـ guest layout","note":""},
         {"id":"S2-03","ticket":"P0-09","owner":"dev","size":"S","status":"todo","title":"نسيت كلمة السر وإعادة تعيينها + إيميل مترجم","note":""},
         {"id":"S2-04","ticket":"P0-09","owner":"dev","size":"S","status":"todo","title":"تأكيد الإيميل: شاشة التنبيه، إعادة الإرسال، وشريط تنبيه في الداشبورد","note":""},

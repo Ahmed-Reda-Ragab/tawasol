@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
-use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Support\Facades\Route;
 
 beforeEach(function (): void {
@@ -48,18 +47,21 @@ it('ignores an unsupported language stored in the session', function (): void {
         ->assertContent('en');
 });
 
-it('prefers the signed-in user\'s language over the switcher and the browser', function (): void {
-    $user = new class extends User implements HasLocalePreference
-    {
-        public function preferredLocale(): string
-        {
-            return 'en';
-        }
-    };
-
-    $this->actingAs($user)
+it('prefers the signed-in user\'s saved language over the switcher and the browser', function (): void {
+    $this->actingAs(User::factory()->create(['locale' => 'en']))
         ->withSession([SetLocale::SESSION_KEY => 'ar'])
         ->withHeader('Accept-Language', 'ar-EG')
         ->get('/_test/locale')
         ->assertContent('en');
 });
+
+it('falls back to the switcher when the signed-in user has not chosen a language', function (?string $savedLocale): void {
+    $this->actingAs(User::factory()->create(['locale' => $savedLocale]))
+        ->withSession([SetLocale::SESSION_KEY => 'en'])
+        ->withHeader('Accept-Language', 'ar-EG')
+        ->get('/_test/locale')
+        ->assertContent('en');
+})->with([
+    'nothing saved' => [null],
+    'unsupported language saved' => ['fr'],
+]);
