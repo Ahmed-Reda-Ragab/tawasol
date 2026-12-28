@@ -69,8 +69,10 @@ it('refuses keys the plans do not define, so a typo cannot allow or deny silentl
 ]);
 
 it('says which meter is missing when a limit has none yet', function (): void {
-    planOf()->remaining('storage.mb');
-})->throws(LogicException::class, 'No usage meter for plan limit [storage.mb]');
+    config(['plans.plans.free.limits' => [...config('plans.plans.free.limits'), 'reports.max' => 5]]);
+
+    planOf()->remaining('reports.max');
+})->throws(LogicException::class, 'No usage meter for plan limit [reports.max]');
 
 it('defines the same features and limits in every plan', function (): void {
     $plans = config('plans.plans');
