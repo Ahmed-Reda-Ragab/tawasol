@@ -1,5 +1,6 @@
 <x-layouts::app :title="$website->name" :breadcrumbs="[['label' => __('websites.title'), 'url' => route('websites.index')], ['label' => $website->name]]">
     <x-slot:actions>
+        <x-ui.button variant="secondary" :href="route('websites.themes', $website)">{{ __('websites.show.change_theme') }}</x-ui.button>
         <x-ui.button :href="route('websites.preview', $website)" target="_blank" icon="eye">{{ __('websites.show.preview') }}</x-ui.button>
     </x-slot:actions>
 
@@ -56,7 +57,10 @@
                     </div>
                     <div class="flex flex-col gap-1">
                         <dt class="text-stone-500">{{ __('websites.show.theme') }}</dt>
-                        <dd class="text-stone-700">{{ __('websites.themes.'.$website->template_key) }}</dd>
+                        <dd class="flex flex-wrap items-center gap-x-3 gap-y-1 text-stone-700">
+                            {{ $theme->name() }}
+                            <a href="{{ route('websites.themes', $website) }}" class="font-medium text-brand-700 hover:underline">{{ __('websites.show.change_theme') }}</a>
+                        </dd>
                     </div>
                     @if ($preset)
                         <div class="flex flex-col gap-1">

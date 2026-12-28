@@ -109,3 +109,50 @@ it('never shows another workspace\'s profile or services, even when a binding na
         ->assertDontSee('Someone Else')
         ->assertDontSee('Foreign service');
 });
+
+it('dresses the draft in the website\'s theme', function (string $key, string $primary): void {
+    $website = previewedWebsite('ar');
+    app(CurrentWorkspace::class)->runAs($this->workspace->toContext(), fn () => $website->update(['template_key' => $key]));
+
+    $this->get(route('websites.preview', $website))
+        ->assertOk()
+        ->assertSee('--site-primary: '.$primary, false)
+        ->assertDontSee(__('websites.preview.back_to_themes'));
+})->with([
+    'Minimal' => ['minimal', '#0f766e'],
+    'Modern' => ['modern', '#8b5cf6'],
+    'Executive' => ['executive', '#1e3a5f'],
+    'vCard' => ['vcard', '#2563eb'],
+]);
+
+it('tries another theme on the same content without applying it', function (): void {
+    $website = previewedWebsite('ar_en');
+
+    $this->get(route('websites.preview', ['website' => $website, 'theme' => 'modern', 'lang' => 'en']))
+        ->assertOk()
+        ->assertSee('--site-primary: #8b5cf6', false)
+        ->assertSee('Sara Mansour')
+        ->assertSee(__('websites.preview.trying', ['theme' => __('themes.modern.name')]))
+        ->assertSee('action="'.route('websites.theme.update', $website).'"', false)
+        ->assertSee(route('websites.preview', ['website' => $website, 'theme' => 'modern', 'lang' => 'ar']));
+
+    expect($website->fresh()->template_key)->toBe('minimal');
+});
+
+it('shows the current theme when asked for one that does not exist', function (): void {
+    $this->get(route('websites.preview', ['website' => previewedWebsite('ar'), 'theme' => 'brutalist']))
+        ->assertOk()
+        ->assertSee('--site-primary: #0f766e', false)
+        ->assertDontSee(__('websites.preview.back_to_themes'));
+});
+
+it('drops the owner bar when the gallery embeds the preview', function (): void {
+    $website = previewedWebsite('ar');
+
+    $this->get(route('websites.preview', ['website' => $website, 'theme' => 'vcard', 'embed' => 1]))
+        ->assertOk()
+        ->assertSee('سارة منصور')
+        ->assertDontSee(__('websites.preview.banner'))
+        ->assertDontSee(__('websites.preview.trying', ['theme' => __('themes.vcard.name')]))
+        ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+});

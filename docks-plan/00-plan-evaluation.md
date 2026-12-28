@@ -185,3 +185,52 @@ v2 keeps every strength of v1, fixes those three problems, and adds the missing 
 | 3 | MVP scope discipline | 9 | 8 | The broader segment and new features add ~14 dev-days. Mitigated by the two waves and by appointment requests instead of full booking |
 | 8 | Localization & market fit | 8 | 9 | Market and per-site language modes confirmed by the owner; professional presets and appointments match local demand |
 | | **Overall** | **84** | **84** | |
+
+## 9. Update after the builder re-cut (v2.2, 2026-12-28)
+
+**What the owner asked for:**
+- After seeing the first themes, the owner asked for a builder that clients can really shape:
+  - pick a theme and sections;
+  - add images, captions and galleries;
+  - change the look.
+- Plus interactive sections: contact, call-back, service request, consultation, WhatsApp, and later booking.
+- The owner also proposed building on a downloaded commercial template. That was declined:
+  - its ThemeForest licence forbids use in a site builder;
+  - the copy on disk came from a site that distributes unlicensed copies.
+  
+  The Tech theme is an original design in the same genre instead (D17).
+
+| Decision | Effect on the plan |
+|---|---|
+| D15 look layers (theme, site style, section variant, section tone; up/down reordering) | Editor v0 grows into the three-panel editor; style panel and tones move into Phase 1; no SortableJS |
+| Images and galleries | A per-website media library (part of P2-03) moves into Phase 1 |
+| 11 more section types and the Tech theme (D17) | P1-31 … P1-38; Testimonials, FAQ, Gallery and CTA leave P2-05 |
+| D16 interactive forms with up to 5 custom questions | Form framework and five form sections in S8 (P1-39 … P1-45); intake reads the form schema from the published snapshot; Book Appointment stays in Phase 3 on the same framework |
+
+**Effect on the estimate:** ≈150 → ≈168 dev-days.
+- 15 → 17 sprints.
+- Alpha ≈ week 13 → 19.
+- Paid launch ≈ week 31 → 35.
+- Phase 1 grows by about 31 dev-days. Phases 2 and 4 shrink by about 13.5, because their themes, gallery, media, variants and WhatsApp work moved earlier.
+
+**New risks:**
+- **The alpha is six weeks later.** Real users and the first real lead come later, so Gate B evidence also comes later. Mitigation:
+  - S7 publishes real sites;
+  - S8 delivers the first real lead;
+  - the founder's own site can be dogfooded from S8.
+- **Scope creep in the builder.** Mitigations:
+  - no free positioning and no per-section spacing or fonts (D15);
+  - the Phase 1 cut list now starts with builder extras (the steps variant, Logos, custom questions).
+- **Five themes to maintain.** Mitigations:
+  - shared section views keep every theme working by default;
+  - themes only override their signature sections;
+  - the P2-15 QA budget now covers all five.
+
+**Score changes:**
+
+| # | Criterion | v2.1 | v2.2 | Why |
+|---|---|:---:|:---:|---|
+| 3 | MVP scope discipline | 8 | 7 | About 18 more dev-days before the alpha; the new cut list protects the core loop |
+| | **Overall** | **84** | **83** | |
+
+The other criteria do not change. The builder work (shared section views, schema-driven forms, intake reading the published schema) stays inside the architecture of §5.7 and §6.2, so it keeps its score. The gain is in product fit for the first users, which this scorecard does not measure until Gate A interviews confirm it.

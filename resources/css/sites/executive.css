@@ -1,0 +1,33 @@
+/*
+ * executive theme bundle (plan §5.6). Only this theme's views and the shared site views
+ * are scanned, so the CSS stays small. Colours, fonts and radius come from CSS
+ * variables printed by sites/page.blade.php from the theme's validated tokens.
+ */
+@import 'tailwindcss' source(none);
+
+@source '../../views/sites/themes/executive';
+@source '../../views/sites/page.blade.php';
+@source '../../views/sites/partials';
+@source '../../views/components/sites';
+
+@theme inline {
+    --color-primary: var(--site-primary);
+    --color-on-primary: var(--site-on-primary);
+    --color-accent: var(--site-accent);
+    --color-page: var(--site-bg);
+    --color-surface: var(--site-surface);
+    --color-ink: var(--site-ink);
+    --color-muted: var(--site-muted);
+    --color-line: var(--site-line);
+    --font-body: var(--site-font-body);
+    --font-heading: var(--site-font-heading);
+    --radius-site: var(--site-radius);
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+}

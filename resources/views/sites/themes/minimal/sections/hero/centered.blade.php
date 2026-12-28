@@ -1,30 +1,34 @@
-{{--
-    Minimal · Hero · centered. Empty title and subtitle fall back to the live profile.
-    Styled with the dashboard bundle until the Minimal theme's own CSS arrives (P1-05).
---}}
+{{-- Minimal · Hero. Empty title and subtitle fall back to the live profile. --}}
 @php
     $title = filled($content['title'] ?? null) ? $content['title'] : $site->profile?->name;
     $subtitle = filled($content['subtitle'] ?? null) ? $content['subtitle'] : $site->profile?->headline;
-    $photo = ($content['show_photo'] ?? false) ? $site->profile?->avatarUrl : null;
 @endphp
 
-<section id="{{ $anchor }}" class="px-6 py-20 sm:py-28">
-    <div class="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
-        @if ($photo)
-            <img src="{{ $photo }}" alt="{{ $site->profile?->name }}" width="128" height="128" class="size-32 rounded-full object-cover shadow-sm">
+<section id="{{ $anchor }}" class="px-6 pt-20 pb-24 sm:pt-28 sm:pb-32">
+    <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
+        @if ($content['show_photo'] ?? false)
+            @include('sites.partials.avatar', ['class' => 'size-28 rounded-full ring-1 ring-line ring-offset-4 ring-offset-page', 'initialClass' => 'text-4xl'])
+        @endif
+
+        @if (filled($site->profile?->location))
+            <p class="mt-8 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
+                <span class="size-1.5 rounded-full bg-primary"></span>
+                {{ $site->profile->location }}
+            </p>
         @endif
 
         @if (filled($title))
-            <h1 class="text-4xl font-bold text-balance text-stone-900 sm:text-5xl">{{ $title }}</h1>
+            <h1 class="mt-6 font-heading text-4xl leading-tight font-semibold text-balance sm:text-6xl">{{ $title }}</h1>
         @endif
 
         @if (filled($subtitle))
-            <p class="max-w-2xl text-lg text-pretty text-stone-600 sm:text-xl">{{ $subtitle }}</p>
+            <p class="mt-5 max-w-xl text-lg leading-relaxed text-pretty text-muted sm:text-xl">{{ $subtitle }}</p>
         @endif
 
         @if (filled($content['button_label'] ?? null))
-            <a href="#contact" class="rounded-lg bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+            <a href="#contact" class="mt-10 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 {{ $content['button_label'] }}
+                <svg class="size-4 rtl:-scale-x-100" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
             </a>
         @endif
     </div>

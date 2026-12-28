@@ -26,6 +26,19 @@
     --color-brand-800: var(--color-teal-800);
     --color-brand-900: var(--color-teal-900);
     --color-brand-950: var(--color-teal-950);
+
+    /* Marketing pages: a slow drift for floating cards (used behind motion-safe:). */
+    --animate-float: float 6s ease-in-out infinite;
+
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-8px);
+        }
+    }
 }
 
 /* Alpine: hide elements until Alpine has initialised them. */

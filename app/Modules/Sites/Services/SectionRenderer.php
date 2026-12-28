@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Services;
 
 use App\Modules\Sites\Contracts\SectionType;
+use App\Modules\Sites\DTOs\RenderedSection;
 use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Models\PageSection;
 use Illuminate\Contracts\View\Factory as ViewFactory;
@@ -26,21 +27,42 @@ final class SectionRenderer
     ) {}
 
     /**
-     * The visible sections in their stored order.
+     * The visible sections in their stored order, as one block of HTML.
      *
      * @param  iterable<PageSection>  $sections
      */
     public function renderPage(string $template, iterable $sections, SiteContext $site): HtmlString
     {
-        $html = '';
+        return new HtmlString(implode('', array_map(
+            static fn (RenderedSection $section): string => $section->html->toHtml(),
+            $this->renderSections($template, $sections, $site),
+        )));
+    }
+
+    /**
+     * The visible sections in their stored order, each drawn separately so a theme
+     * layout can arrange them. Sections that cannot be rendered are left out.
+     *
+     * @param  iterable<PageSection>  $sections
+     * @return list<RenderedSection>
+     */
+    public function renderSections(string $template, iterable $sections, SiteContext $site): array
+    {
+        $rendered = [];
 
         foreach ($sections as $section) {
-            if ($section->is_visible) {
-                $html .= $this->render($template, $section, $site)?->toHtml() ?? '';
+            if (! $section->is_visible) {
+                continue;
+            }
+
+            $html = $this->render($template, $section, $site);
+
+            if ($html !== null && trim($html->toHtml()) !== '') {
+                $rendered[] = new RenderedSection($section->type, $section->type, $html);
             }
         }
 
-        return new HtmlString($html);
+        return $rendered;
     }
 
     public function render(string $template, PageSection $section, SiteContext $site): ?HtmlString

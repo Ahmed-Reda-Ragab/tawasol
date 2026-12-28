@@ -16,6 +16,7 @@ use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
 use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
+use App\Modules\Sites\Http\Controllers\WebsiteThemeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -46,6 +47,8 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // Sites module: websites built from presets; the draft preview is for the owner only.
     Route::resource('websites', WebsiteController::class)->except('edit');
     Route::get('/websites/{website}/preview', WebsitePreviewController::class)->name('websites.preview');
+    Route::get('/websites/{website}/themes', [WebsiteThemeController::class, 'index'])->name('websites.themes');
+    Route::put('/websites/{website}/theme', [WebsiteThemeController::class, 'update'])->name('websites.theme.update');
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
 
