@@ -96,13 +96,14 @@ final class ImageSet
             return null;
         }
 
-        $src = $renditions['md'] ?? end($renditions);
+        $largest = end($renditions);
+        $src = $renditions['md'] ?? $largest;
 
         $srcset = collect($renditions)
             ->unique('width')
             ->map(static fn (array $rendition): string => $rendition['url'].' '.$rendition['width'].'w')
             ->implode(', ');
 
-        return new SiteImage((string) $media->uuid, $src['url'], $srcset, $src['width'], $src['height']);
+        return new SiteImage((string) $media->uuid, $src['url'], $srcset, $src['width'], $src['height'], $largest['url']);
     }
 }
