@@ -15,6 +15,7 @@ use App\Modules\Sites\Sections\ContactSection;
 use App\Modules\Sites\Sections\HeroSection;
 use App\Modules\Sites\Sections\ServicesSection;
 use App\Modules\Sites\Sections\SocialSection;
+use App\Modules\Sites\Services\ImageSet;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Sites\Services\ThemeRegistry;
@@ -75,6 +76,8 @@ class SitesServiceProvider extends ServiceProvider
 
             return $registry;
         });
+
+        $this->app->scoped(ImageSet::class);
     }
 
     public function boot(): void
