@@ -23,6 +23,9 @@ return [
         'show_email' => 'show email',
         'show_phone' => 'show phone',
         'note' => 'closing line',
+        'image' => 'image',
+        'caption' => 'caption',
+        'alt' => 'image description',
     ],
 
     'hints' => [
@@ -48,4 +51,5 @@ return [
     'image_coming' => 'Image upload arrives with the website editor.',
     'add_item' => 'Add an item',
     'remove_item' => 'Remove item',
+    'item_field' => ':field in item :position',
 ];
