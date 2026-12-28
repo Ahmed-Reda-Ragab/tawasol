@@ -7,6 +7,7 @@ use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Modules\Sites\Themes\Themes;
+use App\Support\Color\Contrast;
 use Illuminate\Support\Str;
 
 /**
@@ -97,6 +98,26 @@ it('re-maps the colours for every tone but the default in the section wrapper st
         expect(str_contains($css, "[data-tone='{$tone->value}'] {"))->toBe($tone !== SectionTone::Default, $tone->value);
     }
 });
+
+it('keeps every text colour of the brand tone at AA on its page and cards, in every theme and palette', function (Theme $theme): void {
+    $css = (string) file_get_contents(resource_path('css/sites/_section.css'));
+    preg_match("/\[data-tone='brand'\] \{(.*?)\}/s", $css, $block);
+    preg_match_all('/--site-([a-z-]+): var\(--site-base-([a-z-]+)\);/', $block[1] ?? '', $plain, PREG_SET_ORDER);
+    $tokens = array_column($plain, 2, 1);
+
+    expect($tokens)->toHaveKeys(['bg', 'surface', 'ink', 'muted', 'accent']);
+
+    foreach ([null, ...array_keys($theme->palettes)] as $palette) {
+        $colors = ($palette === null ? $theme : $theme->withOverrides(['palette' => $palette]))->colors;
+
+        foreach (['ink', 'muted', 'accent'] as $text) {
+            foreach (['bg', 'surface'] as $background) {
+                expect(Contrast::ratio($colors[$tokens[$text]], $colors[$tokens[$background]]))
+                    ->toBeGreaterThanOrEqual(Contrast::AA_TEXT, "{$theme->key}.".($palette ?? 'default').": {$text} on {$background}");
+            }
+        }
+    }
+})->with(fn (): array => Themes::all());
 
 it('loads each font once, even when headings and body share it', function (): void {
     expect(makeTheme(['fonts' => ['heading' => 'amiri', 'body' => 'amiri']])->fontAliases())->toBe(['amiri'])

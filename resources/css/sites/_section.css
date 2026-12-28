@@ -34,16 +34,21 @@
         --site-accent: color-mix(in oklab, var(--site-base-accent) 75%, var(--site-base-bg));
     }
 
+    /*
+     * On-primary is only promised 4.5:1 on the primary, so every text colour here is on-primary
+     * itself and cards keep the primary, set apart by their line: any tint would drop small
+     * text below AA (Modern's own purple reaches only 4.6:1 with white).
+     */
     [data-tone='brand'] {
         --site-bg: var(--site-base-primary);
         --site-ink: var(--site-base-on-primary);
-        --site-surface: color-mix(in oklab, var(--site-base-on-primary) 12%, var(--site-base-primary));
-        --site-muted: color-mix(in oklab, var(--site-base-on-primary) 75%, var(--site-base-primary));
+        --site-surface: var(--site-base-primary);
+        --site-muted: var(--site-base-on-primary);
         --site-line: color-mix(in oklab, var(--site-base-on-primary) 25%, var(--site-base-primary));
-        /* Swapped, so buttons stay visible on the primary page; the accent moves toward the new text colour. */
+        /* Swapped, so buttons stay visible on the primary page. */
         --site-primary: var(--site-base-on-primary);
         --site-on-primary: var(--site-base-primary);
-        --site-accent: color-mix(in oklab, var(--site-base-accent) 50%, var(--site-base-on-primary));
+        --site-accent: var(--site-base-on-primary);
     }
 
     [data-tone='alt'],
