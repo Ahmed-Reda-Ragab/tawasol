@@ -32,8 +32,17 @@ final readonly class FormSchema
     /** The hidden input with the language the visitor saw the form in. */
     public const string LOCALE_INPUT = 'locale';
 
-    /** The hidden input that carries the signed form token, once the endpoint issues one (P1-11). */
+    /** The hidden input that carries the signed form token (P1-11, FormTokens). */
     public const string TOKEN_INPUT = 'form_token';
+
+    /**
+     * The honeypot: an input hidden from people that bots fill in (P1-11). A form sent with
+     * it filled is kept as spam and answered like any other.
+     */
+    public const string HONEYPOT_INPUT = 'homepage';
+
+    /** The error key of messages about the whole form rather than one input (P1-11). */
+    public const string FORM_ERROR = 'form';
 
     /**
      * The session flash the endpoint sets after a submit without JavaScript:

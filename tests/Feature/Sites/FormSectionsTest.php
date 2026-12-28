@@ -17,6 +17,7 @@ use App\Modules\Sites\Services\SectionRenderer;
 use App\Modules\Sites\Services\WhatsAppSummary;
 use App\Modules\Sites\Themes\Themes;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 
 /*
@@ -154,20 +155,19 @@ it('disables the button in the draft preview and says forms work once the websit
         ->and(preg_match('/<button type="submit" disabled/', $html))->toBe(1);
 })->with('form section layouts')->with('form section themes');
 
-it('keeps the button disabled on a public page until the intake endpoint exists', function (): void {
+it('keeps the button disabled when the page is not on a website address', function (): void {
     $html = formSectionHtml('minimal', 'callback', 'card', Locale::English);
 
     expect($html)->toContain('action="#"')->not->toContain('once the website is published')
         ->and(preg_match('/<button type="submit" disabled/', $html))->toBe(1);
 });
 
-it('posts to the intake endpoint once its route exists, with the button enabled', function (): void {
-    Route::post('/_test/forms', fn (): string => 'ok')->name('site.forms.store');
-    app('router')->getRoutes()->refreshNameLookups();
+it('posts to the intake endpoint of the website address, with the button enabled', function (): void {
+    URL::defaults(['site' => 'sara']);
 
     $html = formSectionHtml('minimal', 'callback', 'card', Locale::English);
 
-    expect($html)->toContain('action="'.url('/_test/forms').'"')
+    expect($html)->toContain('action="/forms"')
         ->and(preg_match('/<button type="submit" disabled/', $html))->toBe(0)
         ->and(formSectionHtml('minimal', 'callback', 'card', Locale::English, preview: true))->toMatch('/<button type="submit" disabled/');
 });

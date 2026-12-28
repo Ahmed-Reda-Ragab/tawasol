@@ -29,15 +29,18 @@ use App\Modules\Sites\Sections\TestimonialsSection;
 use App\Modules\Sites\Services\FormSchemas;
 use App\Modules\Sites\Services\ImageSet;
 use App\Modules\Sites\Services\PresetRegistry;
+use App\Modules\Sites\Services\PublicSitePage;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Modules\Sites\Themes\Themes;
+use App\Support\Privacy\IpHash;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Sites module: websites, pages, sections, presets, themes and rendering (plan §5).
@@ -113,10 +116,33 @@ class SitesServiceProvider extends ServiceProvider
         RateLimiter::for('website-media', static fn (Request $request): Limit => Limit::perMinute(30)
             ->by((string) $request->user()?->getAuthIdentifier()));
 
+        $this->publicLimits();
+
         Relation::morphMap([
             'website' => Website::class,
             'website_page' => WebsitePage::class,
             'page_section' => PageSection::class,
         ]);
+    }
+
+    /**
+     * Rate limits of the public endpoints (P1-11), per visitor (a hash of the IP) and
+     * per website (its address), from config sites.forms.limits. A refused
+     * request gets 429 with a localized message, or the status page without JavaScript.
+     */
+    private function publicLimits(): void
+    {
+        $refuse = static fn (Request $request, array $headers): Response => app(PublicSitePage::class)->refuse($request, 'too_many', 429, $headers);
+
+        RateLimiter::for('site-forms', static function (Request $request) use ($refuse): array {
+            $visitor = (string) IpHash::of($request->ip());
+            $website = (string) $request->route('site');
+
+            return [
+                Limit::perMinute((int) config('sites.forms.limits.visitor_per_minute', 6))->by('visitor:'.$visitor)->response($refuse),
+                Limit::perHour((int) config('sites.forms.limits.visitor_per_hour', 30))->by('visitor-hour:'.$visitor)->response($refuse),
+                Limit::perHour((int) config('sites.forms.limits.website_per_hour', 200))->by('website:'.$website)->response($refuse),
+            ];
+        });
     }
 }

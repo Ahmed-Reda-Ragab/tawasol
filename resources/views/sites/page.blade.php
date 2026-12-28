@@ -39,6 +39,9 @@
         @fonts($theme->fontAliases())
         <style>{!! $theme->cssVariables() !!}</style>
         @vite([$theme->stylesheet(), 'resources/js/site.js'])
+        @if (collect($sections)->contains(fn ($section): bool => str_contains($section->html->toHtml(), 'class="cf-turnstile"')))
+            <script src="{{ \App\Modules\Sites\Services\Turnstile::SCRIPT }}" async defer></script>
+        @endif
     </head>
     <body class="min-h-screen bg-page font-body text-ink antialiased">
         @if ($previewBar)

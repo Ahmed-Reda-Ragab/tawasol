@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Sites\Http\Middleware;
 
+use App\Modules\Sites\Services\Turnstile;
 use Closure;
 use Illuminate\Foundation\Vite;
 use Illuminate\Http\Request;
+use Illuminate\Routing\UrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -15,7 +17,10 @@ use Symfony\Component\HttpFoundation\Response;
  * - The group has no session, cookie or CSRF middleware; any cookie that still slips
  *   into a response is dropped, so pages stay cacheable and user content never shares
  *   cookies with the dashboard (ADR-004).
- * - Security headers, with a CSP that allows the theme's own assets and images only.
+ * - Security headers, with a CSP that allows the theme's own assets and images only
+ *   (and Cloudflare Turnstile's script and frame when it is on).
+ * - The website's {site} becomes the default for URLs of the site routes, so a view can
+ *   print route('sites.forms.store') without knowing the address.
  *
  * Assets load from the website's own host, which this app serves from the same public/
  * folder (or from ASSET_URL when one is set, such as a CDN). Module scripts and fonts
@@ -24,10 +29,20 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class ServePublicSite
 {
-    public function __construct(private readonly Vite $vite) {}
+    public function __construct(
+        private readonly Vite $vite,
+        private readonly UrlGenerator $urls,
+        private readonly Turnstile $turnstile,
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {
+        $site = $request->route('site');
+
+        if (is_string($site)) {
+            $this->urls->defaults(['site' => $site]);
+        }
+
         /** @var Response $response */
         $response = $next($request);
 
@@ -49,25 +64,28 @@ final class ServePublicSite
     /**
      * Scripts, styles and fonts from the site itself or ASSET_URL (Alpine needs 'unsafe-eval',
      * the theme's CSS variables an inline style); images also from the public disk. No
-     * plugins, no framing, no base tag, and forms post to the website itself.
+     * plugins, no framing, no base tag, and forms post to the website itself. With
+     * Turnstile on, its script and its challenge frame come from Cloudflare.
      */
     private function contentSecurityPolicy(): string
     {
         $assets = implode(' ', array_unique(array_filter(["'self'", $this->origin(config('app.asset_url'))])));
         $images = implode(' ', array_unique(array_filter([$assets, $this->origin(config('filesystems.disks.public.url'))])));
+        $challenge = $this->turnstile->enabled() ? ' '.Turnstile::ORIGIN : '';
 
-        return implode('; ', [
+        return implode('; ', array_filter([
             "default-src 'none'",
-            "script-src {$assets} 'unsafe-eval'",
+            "script-src {$assets}{$challenge} 'unsafe-eval'",
             "style-src {$assets} 'unsafe-inline'",
             "font-src {$assets}",
             "img-src {$images} data:",
             "connect-src 'self'",
+            $challenge !== '' ? 'frame-src'.$challenge : null,
             "form-action 'self'",
             "base-uri 'none'",
             "object-src 'none'",
             "frame-ancestors 'none'",
-        ]);
+        ]));
     }
 
     /**

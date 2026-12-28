@@ -7,6 +7,8 @@ namespace App\Modules\Sites\Http\Controllers;
 use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Modules\Sites\Enums\WebsiteStatus;
+use App\Modules\Sites\Services\FormResults;
+use App\Modules\Sites\Services\FormTokens;
 use App\Modules\Sites\Services\PublicSitePage;
 use App\Modules\Sites\Services\PublicSites;
 use App\Modules\Sites\Services\SiteAddress;
@@ -23,10 +25,15 @@ use Illuminate\Http\Response;
  * Not the website: an unknown address or language is a 404, a website that is not
  * published a branded 404, and a suspended one 410 Gone, so search engines drop it
  * (plan §13: a neutral "unavailable" page). All of them are localized and noindex.
+ *
+ * Every form gets a fresh signed token in each response (FormTokens::stamp); the ETag is
+ * taken before, so it still matches while the page is unchanged. After a form sent
+ * without JavaScript, ?form_result={key} draws the page once with its outcome, uncached
+ * and never stored by the browser (FormResults).
  */
 class PublicSiteController extends Controller
 {
-    public function show(Request $request, PublicSites $sites, PublicSitePage $pages, string $site, ?string $locale = null): Response|RedirectResponse
+    public function show(Request $request, PublicSites $sites, PublicSitePage $pages, FormTokens $tokens, FormResults $results, string $site, ?string $locale = null): Response|RedirectResponse
     {
         $website = $sites->find($site);
         $preferred = Locale::tryFrom((string) $request->getPreferredLanguage(Locale::codes())) ?? Locale::default();
@@ -65,9 +72,18 @@ class PublicSiteController extends Controller
         }
 
         app()->setLocale($requested->value);
+        $result = $results->pull($request->query(FormResults::QUERY), $website->id);
+
+        if ($result !== null) {
+            return response($tokens->stamp($pages->htmlWithResult($website, $requested, $result, $request), $website->id, ready: true))
+                ->header('Content-Type', 'text/html; charset=UTF-8')
+                ->header('Cache-Control', 'no-store, private')
+                ->header('X-Robots-Tag', 'noindex');
+        }
+
         $html = $pages->html($website, (int) $number, $requested, $contentVersion, $request);
 
-        $response = response($html)->header('Content-Type', 'text/html; charset=UTF-8');
+        $response = response($tokens->stamp($html, $website->id))->header('Content-Type', 'text/html; charset=UTF-8');
         $response->setCache(['public' => true, 'max_age' => 60, 'etag' => hash('xxh128', $html)]);
 
         if (! $facts['index']) {

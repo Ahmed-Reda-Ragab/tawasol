@@ -37,4 +37,36 @@ return [
         'ttl' => (int) env('SITES_CACHE_TTL', 600),
     ],
 
+    /*
+     * The forms on public websites (P1-11, plan §6.2) and the WhatsApp clicks (P1-44).
+     *
+     * - token: every form carries a token signed with the app key for the website, the
+     *   section and the time the page was served. A form sent sooner than min_seconds is
+     *   kept as spam; a token older than max_age seconds asks the visitor to send again.
+     * - rate limits: per visitor (a hash of the IP) and per website, each a number of
+     *   requests per minute or per hour.
+     * - max_bytes: a bigger request body is refused with 413 before anything else runs.
+     * - result_ttl: how long the outcome of a form sent without JavaScript waits, in the
+     *   cache, for the page the visitor is sent back to.
+     */
+    'forms' => [
+        'token' => [
+            'min_seconds' => (int) env('SITES_FORM_MIN_SECONDS', 3),
+            'max_age' => (int) env('SITES_FORM_TOKEN_MAX_AGE', 86400),
+        ],
+        'limits' => [
+            'visitor_per_minute' => (int) env('SITES_FORM_VISITOR_PER_MINUTE', 6),
+            'visitor_per_hour' => (int) env('SITES_FORM_VISITOR_PER_HOUR', 30),
+            'website_per_hour' => (int) env('SITES_FORM_WEBSITE_PER_HOUR', 200),
+        ],
+        'max_bytes' => (int) env('SITES_FORM_MAX_BYTES', 32768),
+        'result_ttl' => 600,
+    ],
+
+    'clicks' => [
+        'visitor_per_minute' => (int) env('SITES_CLICK_VISITOR_PER_MINUTE', 20),
+        'website_per_hour' => (int) env('SITES_CLICK_WEBSITE_PER_HOUR', 1000),
+        'max_bytes' => 2048,
+    ],
+
 ];

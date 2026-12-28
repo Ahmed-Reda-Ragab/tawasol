@@ -122,10 +122,11 @@ it('publishes the draft as version 1, then as version 2 on update', function ():
         ->and(WebsiteVersion::withoutWorkspaceScope()->count())->toBe(2);
 });
 
-it('snapshots what the public site needs: visible sections, their images and a place for forms', function (): void {
+it('snapshots what the public site needs: visible sections, their images and their forms', function (): void {
     $website = publishableWebsite('ar_en');
     $image = publishableHeroImage($website);
     $hero = publishableSection($website, 'hero');
+    $contact = publishableSection($website, 'contact');
     inPublishingWorkspace(fn (): bool => publishableSection($website, 'social')->update(['is_visible' => false]));
 
     $this->post(route('websites.publication.store', $website))->assertSessionHasNoErrors();
@@ -141,7 +142,6 @@ it('snapshots what the public site needs: visible sections, their images and a p
             'default_locale' => 'ar',
             'locales' => ['ar', 'en'],
             'images' => [$image->uuid],
-            'form_schemas' => [],
         ])
         ->toHaveKeys(['style', 'settings', 'seo.title.ar', 'seo.title.en'])
         ->and(array_column($sections, 'type'))->toBe(['hero', 'about', 'services', 'contact'])
@@ -151,7 +151,9 @@ it('snapshots what the public site needs: visible sections, their images and a p
             'schema_version' => $hero->schema_version,
             'sort_order' => $hero->sort_order,
         ])
-        ->and($sections[0]['content']['ar']['image'])->toBe($image->uuid);
+        ->and($sections[0]['content']['ar']['image'])->toBe($image->uuid)
+        ->and(array_keys($snapshot['form_schemas']))->toBe([$contact->id])
+        ->and($snapshot['form_schemas'][$contact->id])->toMatchArray(['form_type' => 'contact', 'section_id' => $contact->id, 'locales' => ['ar', 'en']]);
 });
 
 it('refuses to publish while a check fails, and lists the problem', function (Closure $break, string $code): void {

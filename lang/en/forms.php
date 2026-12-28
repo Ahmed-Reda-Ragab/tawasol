@@ -83,4 +83,13 @@ return [
             'consultation' => 'consultation request',
         ],
     ],
+
+    'sending' => 'Sending…',
+
+    'errors' => [
+        'expired' => 'This page has been open for a long time. Please send your request again.',
+        'challenge' => 'Please confirm that you are not a robot, then send again.',
+        'failed' => 'Your request could not be sent just now. Please try again in a moment.',
+        'network' => 'Your request could not be sent. Check your connection and try again.',
+    ],
 ];
