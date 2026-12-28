@@ -104,6 +104,10 @@ return [
         'services' => 'Your services and prices, always in step with your services list.',
         'contact' => 'A form visitors use to send you a message.',
         'social' => 'Your social links and a closing line at the bottom of the page.',
+        'features' => 'A few reasons to choose you, each with an icon.',
+        'stats' => 'Big numbers that show your experience, such as projects delivered.',
+        'cta' => 'A short invitation with one button that turns visitors into clients.',
+        'faq' => 'Answers to the questions clients ask most often.',
     ],
 
     'variants' => [
@@ -118,6 +122,10 @@ return [
         'grid' => 'Grid',
         'form' => 'Form',
         'footer' => 'Footer',
+        'accordion' => 'Expandable list',
+        'columns' => 'Two columns',
+        'band' => 'Full-width band',
+        'boxed' => 'Card',
     ],
 
     'status' => [

@@ -26,5 +26,6 @@ return [
         'no_services' => 'Add your services on the Services page to show them here.',
         'no_links' => 'Add your links in your Profile to show them here.',
         'no_about' => 'Write an introduction here or in your Profile.',
+        'no_items' => 'Add items in the editor to show this section.',
     ],
 ];
