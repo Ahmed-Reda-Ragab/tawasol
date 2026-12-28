@@ -1,12 +1,17 @@
 <x-layouts::app :title="$website->name" :breadcrumbs="[['label' => __('websites.title'), 'url' => route('websites.index')], ['label' => $website->name]]">
     <x-slot:actions>
         <x-ui.button variant="secondary" :href="route('websites.themes', $website)">{{ __('websites.show.change_theme') }}</x-ui.button>
-        <x-ui.button :href="route('websites.preview', $website)" target="_blank" icon="eye">{{ __('websites.show.preview') }}</x-ui.button>
+        <x-ui.button variant="secondary" :href="route('websites.preview', $website)" target="_blank" icon="eye">{{ __('websites.show.preview') }}</x-ui.button>
+        <x-ui.button :href="route('websites.sections.index', $website)" icon="pencil-square">{{ __('websites.show.edit') }}</x-ui.button>
     </x-slot:actions>
 
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="flex flex-col gap-6 lg:col-span-2">
             <x-ui.card :title="__('websites.show.sections')" :description="__('websites.show.sections_intro')">
+                <x-slot:actions>
+                    <x-ui.button variant="secondary" size="sm" :href="route('websites.sections.index', $website)" icon="pencil-square">{{ __('websites.show.edit_sections') }}</x-ui.button>
+                </x-slot:actions>
+
                 <ol class="divide-y divide-stone-200">
                     @foreach ($sections as $section)
                         <li class="flex items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0">

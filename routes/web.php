@@ -14,9 +14,12 @@ use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
+use App\Modules\Sites\Http\Controllers\SectionCopyController;
+use App\Modules\Sites\Http\Controllers\SectionPositionController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
 use App\Modules\Sites\Http\Controllers\WebsiteMediaController;
 use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
+use App\Modules\Sites\Http\Controllers\WebsiteSectionController;
 use App\Modules\Sites\Http\Controllers\WebsiteThemeController;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +58,16 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/websites/{website}/media', [WebsiteMediaController::class, 'index'])->name('websites.media.index');
     Route::post('/websites/{website}/media', [WebsiteMediaController::class, 'store'])->middleware('throttle:website-media')->name('websites.media.store');
     Route::delete('/websites/{website}/media/{media}', [WebsiteMediaController::class, 'destroy'])->whereUuid('media')->name('websites.media.destroy');
+
+    // The section editor (P1-07). Scoped bindings: a section of another website is a 404.
+    Route::scopeBindings()->group(function (): void {
+        Route::get('/websites/{website}/sections', [WebsiteSectionController::class, 'index'])->name('websites.sections.index');
+        Route::post('/websites/{website}/sections', [WebsiteSectionController::class, 'store'])->name('websites.sections.store');
+        Route::put('/websites/{website}/sections/{section}', [WebsiteSectionController::class, 'update'])->name('websites.sections.update');
+        Route::delete('/websites/{website}/sections/{section}', [WebsiteSectionController::class, 'destroy'])->name('websites.sections.destroy');
+        Route::put('/websites/{website}/sections/{section}/position', [SectionPositionController::class, 'update'])->name('websites.sections.position');
+        Route::post('/websites/{website}/sections/{section}/copy', [SectionCopyController::class, 'store'])->name('websites.sections.copy');
+    });
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
 
