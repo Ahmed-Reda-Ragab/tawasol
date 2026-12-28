@@ -29,7 +29,7 @@
                         <h2 class="font-heading text-3xl font-bold text-balance sm:text-4xl" dir="auto">{{ $content['title'] }}</h2>
                     @endif
                     @if (filled($content['text'] ?? null))
-                        <p class="max-w-2xl text-lg leading-relaxed whitespace-pre-line text-on-primary/90" dir="auto">{{ $content['text'] }}</p>
+                        <p class="max-w-2xl text-lg leading-relaxed whitespace-pre-line text-on-primary" dir="auto">{{ $content['text'] }}</p>
                     @endif
                     @if ($hasButton)
                         <x-sites.link :href="$content['button_url']" class="mt-2 inline-flex items-center gap-2 rounded-site bg-on-primary px-7 py-3.5 text-sm font-semibold text-primary shadow-lg shadow-black/15 transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary">

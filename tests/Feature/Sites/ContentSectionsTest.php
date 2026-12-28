@@ -135,6 +135,23 @@ describe('hero', function (): void {
             ->not->toContain('javascript:', 'See my services');
     })->with(['centered', 'split', 'cover'])->with('content section themes');
 
+    it('prints the eyebrow in the accent shade made for small text', function (string $variant, string $theme): void {
+        preg_match('#<p class="([^"]*)"[^>]*>\s*(<span aria-hidden="true"[^>]*></span>\s*)?(<span dir="auto">)?Let’s work together#u', contentSectionHtml($theme, 'hero', $variant, Locale::English), $eyebrow);
+
+        expect($eyebrow[1] ?? '')->toContain('text-accent-ink');
+    })->with([
+        'centered' => ['centered', 'without-views'],
+        'split' => ['split', 'without-views'],
+        'split in Minimal' => ['split', 'minimal'],
+        'centered in Modern' => ['centered', 'modern'],
+    ]);
+
+    it('runs the Modern gradients from the start side in both directions', function (Locale $locale): void {
+        expect(contentSectionHtml('modern', 'hero', 'centered', $locale))
+            ->toContain('rounded-full bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent')
+            ->not->toMatch('/bg-linear-to-r (?!rtl:bg-linear-to-l)/');
+    })->with('content section languages');
+
     it('loads the image of the split and cover layouts eagerly, with its alt text', function (string $variant): void {
         $uuid = contentSectionImage();
 
@@ -167,6 +184,14 @@ describe('services', function (): void {
             ->and(contentSectionHtml($theme, 'services', 'icons', Locale::English, ['show_prices' => false]))->not->toContain('From')
             ->and(contentSectionHtml($theme, 'services', 'icons', Locale::English, ['show_prices' => false]))->toContain('Logo design');
     })->with('content section themes');
+
+    it('prints the small Modern labels, the about title and the service numbers, in the accent shade made for text', function (): void {
+        ProfessionalProfile::factory()->create();
+        Service::factory()->create(['name' => ['en' => 'Logo design']]);
+
+        expect(contentSectionHtml('modern', 'about', 'text', Locale::English))->toContain('font-heading text-sm font-semibold text-accent-ink')
+            ->and(contentSectionHtml('modern', 'services', 'cards', Locale::English))->toContain('font-heading text-sm font-semibold text-accent-ink tabular-nums');
+    });
 });
 
 describe('images', function (): void {
@@ -222,6 +247,14 @@ describe('stats', function (): void {
         expect($html)->toContain('<bdi>1,500+</bdi>', '<bdi>4.9/5</bdi>', 'Projects', 'Rating')
             ->not->toContain('Not a number');
     })->with(['band', 'cards'])->with('content section languages');
+
+    it('spaces a word before or after the number, but keeps a sign attached', function (string $variant): void {
+        expect(contentSectionHtml('without-views', 'stats', $variant, Locale::Arabic, ['items' => [
+            ['number' => 10, 'prefix' => '', 'suffix' => 'سنوات', 'label' => 'من الخبرة'],
+            ['number' => 2.5, 'prefix' => 'أكثر من', 'suffix' => 'مليون', 'label' => 'مستخدم'],
+            ['number' => 40, 'prefix' => '$', 'suffix' => 'K+', 'label' => 'وفّرها العملاء'],
+        ]]))->toContain('<bdi>10 سنوات</bdi>', '<bdi>أكثر من 2.5 مليون</bdi>', '<bdi>$40K+</bdi>');
+    })->with(['band', 'cards']);
 
     it('shows its starting numbers', function (string $variant): void {
         expect(contentSectionHtml('without-views', 'stats', $variant, Locale::Arabic))

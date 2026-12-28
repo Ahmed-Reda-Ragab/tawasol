@@ -7,6 +7,7 @@ use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Modules\Sites\Themes\Themes;
+use App\Support\Color\Contrast;
 use Illuminate\Support\Str;
 
 /**
@@ -96,6 +97,46 @@ it('re-maps the colours for every tone but the default in the section wrapper st
     foreach (SectionTone::cases() as $tone) {
         expect(str_contains($css, "[data-tone='{$tone->value}'] {"))->toBe($tone !== SectionTone::Default, $tone->value);
     }
+});
+
+it('keeps every text colour of the brand tone at AA on its page and cards, in every theme and palette', function (Theme $theme): void {
+    $css = (string) file_get_contents(resource_path('css/sites/_section.css'));
+    preg_match("/\[data-tone='brand'\] \{(.*?)\}/s", $css, $block);
+    preg_match_all('/--site-([a-z-]+): var\(--site-base-([a-z-]+)\);/', $block[1] ?? '', $plain, PREG_SET_ORDER);
+    $tokens = array_column($plain, 2, 1);
+
+    expect($tokens)->toHaveKeys(['bg', 'surface', 'ink', 'muted', 'accent']);
+
+    foreach ([null, ...array_keys($theme->palettes)] as $palette) {
+        $colors = ($palette === null ? $theme : $theme->withOverrides(['palette' => $palette]))->colors;
+
+        foreach (['ink', 'muted', 'accent'] as $text) {
+            foreach (['bg', 'surface'] as $background) {
+                expect(Contrast::ratio($colors[$tokens[$text]], $colors[$tokens[$background]]))
+                    ->toBeGreaterThanOrEqual(Contrast::AA_TEXT, "{$theme->key}.".($palette ?? 'default').": {$text} on {$background}");
+            }
+        }
+    }
+})->with(fn (): array => Themes::all());
+
+it('gives every theme an accent shade for small text, leaning toward the text colour of each tone', function (Theme $theme): void {
+    expect((string) file_get_contents(base_path($theme->stylesheet())))
+        ->toContain('--color-accent-ink: color-mix(in oklab, var(--site-accent) 65%, var(--site-ink));');
+})->with(fn (): array => Themes::all());
+
+it('prints site text in the full colour of a token, since only full colours are promised AA in every tone', function (): void {
+    $translucent = [];
+    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views/sites'), FilesystemIterator::SKIP_DOTS));
+
+    foreach ($iterator as $file) {
+        $contents = (string) file_get_contents($file->getPathname());
+
+        if (preg_match_all('/(?<![\w:\/-])text-(?:ink|muted|on-primary|primary|accent(?:-ink)?)\/\d+|<p\b[^>]*\sclass="[^"]*(?<![\w:-])opacity-\d+/', $contents, $matches) > 0) {
+            $translucent[Str::after($file->getPathname(), resource_path('views').DIRECTORY_SEPARATOR)] = $matches[0];
+        }
+    }
+
+    expect($translucent)->toBe([]);
 });
 
 it('loads each font once, even when headings and body share it', function (): void {

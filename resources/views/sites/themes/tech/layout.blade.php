@@ -233,7 +233,7 @@
     href="#top"
     x-data="{ shown: false }"
     x-init="shown = window.scrollY > 640"
-    x-on:scroll.window.throttle.100ms="shown = window.scrollY > 640"
+    x-on:scroll.window.passive="shown = window.scrollY > 640"
     x-show="shown"
     x-cloak
     x-transition.opacity

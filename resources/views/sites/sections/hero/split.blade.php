@@ -23,7 +23,7 @@
         <div @class(['grid items-center gap-10', '@3xl:grid-cols-2 @3xl:gap-14' => $hasMedia, 'max-w-3xl' => ! $hasMedia])>
             <div class="flex flex-col items-start gap-6">
                 @if (filled($content['eyebrow'] ?? null))
-                    <p class="inline-flex items-center gap-3 text-sm font-semibold text-accent">
+                    <p class="inline-flex items-center gap-3 text-sm font-semibold text-accent-ink">
                         <span aria-hidden="true" class="h-px w-8 bg-accent"></span>
                         <span dir="auto">{{ $content['eyebrow'] }}</span>
                     </p>
