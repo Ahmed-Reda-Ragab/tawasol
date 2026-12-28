@@ -140,6 +140,20 @@ class Website extends Model implements HasMedia
     }
 
     /**
+     * The owner's style for one theme (P1-08), as saved by the style panel: the overrides
+     * Theme::withOverrides() takes. The theme column keeps one set per theme key, so
+     * switching to another theme and back restores it. Empty when there is none.
+     *
+     * @return array<string, mixed>
+     */
+    public function styleFor(string $template): array
+    {
+        $style = $this->theme[$template] ?? null;
+
+        return is_array($style) ? $style : [];
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

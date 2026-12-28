@@ -7,7 +7,7 @@
 <x-sites.section as="footer" :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="px-6 pt-10 pb-12">
     <div class="mx-auto flex max-w-6xl flex-col items-center gap-8 text-center">
         @if ($showTitle)
-            <h2 class="bg-linear-to-r from-primary to-accent bg-clip-text pb-2 font-heading text-3xl leading-normal font-bold text-transparent sm:text-4xl">{{ $content['title'] }}</h2>
+            <h2 class="bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent bg-clip-text pb-2 font-heading text-3xl leading-normal font-bold text-transparent sm:text-4xl">{{ $content['title'] }}</h2>
         @endif
 
         @if ($links !== [])

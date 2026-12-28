@@ -1,4 +1,4 @@
-{{-- Executive · About. A centred statement under a gold ornament. --}}
+{{-- Executive · About. A centred statement under a gold ornament; the checklist and button follow it when filled. --}}
 @php
     $body = $content['body'] ?? null;
     $bio = $site->profile?->bio;
@@ -18,11 +18,17 @@
             </div>
 
             @if (filled($body))
-                <x-sites.rich-text :html="$body" class="text-xl text-ink/90" />
+                <x-sites.rich-text :html="$body" class="text-xl text-ink" />
             @elseif (filled($bio))
-                <p class="text-xl leading-loose whitespace-pre-line text-ink/90">{{ $bio }}</p>
+                <p class="text-xl leading-loose whitespace-pre-line text-ink">{{ $bio }}</p>
             @else
                 <p class="rounded-site border border-dashed border-line p-4 text-muted">{{ __('site.preview.no_about', [], $site->locale->value) }}</p>
+            @endif
+
+            @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid w-full max-w-2xl gap-3 text-start text-ink sm:grid-cols-2', 'iconClass' => 'mt-0.5 size-5 text-accent'])
+
+            @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
+                <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex w-fit items-center rounded-site border border-primary px-8 py-4 text-sm font-semibold text-primary transition hover:bg-primary/5">{{ $content['button_label'] }}</x-sites.link>
             @endif
         </div>
     </x-sites.section>

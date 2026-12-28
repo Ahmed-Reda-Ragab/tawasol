@@ -29,7 +29,7 @@ it('can be indexed and describes itself to search engines and link previews', fu
 it('shows every theme a website can use', function (): void {
     $response = $this->withSession([SetLocale::SESSION_KEY => 'ar'])->get(route('home'))->assertOk();
 
-    foreach (['minimal', 'modern', 'executive', 'vcard'] as $theme) {
+    foreach (['minimal', 'modern', 'executive', 'vcard', 'tech'] as $theme) {
         $response->assertSeeText(__("themes.{$theme}.name", [], 'ar'));
     }
 });

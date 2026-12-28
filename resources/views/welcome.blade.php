@@ -8,7 +8,7 @@
         'seo' => 'search',
         'booking' => 'calendar',
     ];
-    $themes = ['minimal', 'modern', 'executive', 'vcard'];
+    $themes = ['minimal', 'modern', 'executive', 'vcard', 'tech'];
 @endphp
 
 <x-layouts::marketing :title="__('welcome.meta.title')" :description="__('welcome.meta.description')">
@@ -177,7 +177,7 @@
                 <p class="text-lg text-pretty text-stone-600">{{ __('welcome.themes.subtitle') }}</p>
             </div>
 
-            <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($themes as $theme)
                     <li class="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-900/10">
                         <x-marketing.theme-mock :theme="$theme" class="border-b border-stone-200" />

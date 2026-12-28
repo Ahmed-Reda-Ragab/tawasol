@@ -1,4 +1,4 @@
-{{-- Minimal · About. An empty body shows the live profile bio. --}}
+{{-- Minimal · About. An empty body shows the live profile bio; the checklist and button follow it when filled. --}}
 @php
     $body = $content['body'] ?? null;
     $bio = $site->profile?->bio;
@@ -11,13 +11,21 @@
                 <h2 class="font-heading text-sm font-semibold text-primary md:col-span-4">{{ $content['title'] }}</h2>
             @endif
 
-            <div class="md:col-span-8">
+            <div class="flex flex-col gap-8 md:col-span-8">
                 @if (filled($body))
-                    <x-sites.rich-text :html="$body" class="text-xl text-ink/90" />
+                    <x-sites.rich-text :html="$body" class="text-xl text-ink" />
                 @elseif (filled($bio))
-                    <p class="text-xl leading-relaxed whitespace-pre-line text-ink/90">{{ $bio }}</p>
+                    <p class="text-xl leading-relaxed whitespace-pre-line text-ink">{{ $bio }}</p>
                 @else
                     <p class="rounded-site border border-dashed border-line p-4 text-muted">{{ __('site.preview.no_about', [], $site->locale->value) }}</p>
+                @endif
+
+                @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid gap-3 text-ink sm:grid-cols-2', 'iconClass' => 'mt-0.5 size-5 text-primary'])
+
+                @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
+                    <div>
+                        <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex items-center rounded-full border border-line px-6 py-2.5 text-sm font-semibold transition hover:border-primary hover:text-primary">{{ $content['button_label'] }}</x-sites.link>
+                    </div>
                 @endif
             </div>
         </div>

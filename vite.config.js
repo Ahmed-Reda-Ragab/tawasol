@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
  * its theme's styles (plan §5.6). Add a theme's entry here and in
  * App\Modules\Sites\Themes\Themes.
  */
-const themes = ['minimal', 'modern', 'executive', 'vcard'];
+const themes = ['minimal', 'modern', 'executive', 'vcard', 'tech'];
 
 export default defineConfig({
     plugins: [
@@ -24,13 +24,13 @@ export default defineConfig({
             // from public/build, so no request goes to a font CDN. Pages load
             // only the fonts they name with @fonts('alias').
             fonts: [
-                // Dashboard, and the Minimal and Executive themes: Arabic and Latin in one design.
+                // Dashboard, the Minimal and Executive themes, and the Tech theme's body text: Arabic and Latin in one design.
                 bunny('IBM Plex Sans Arabic', {
                     weights: [400, 500, 600, 700],
                     subsets: ['arabic', 'latin'],
                     preload: [{ weight: 400 }, { weight: 600 }],
                 }),
-                // Modern theme.
+                // Modern theme, and the Tech theme's headings.
                 bunny('Readex Pro', {
                     weights: [400, 500, 600, 700],
                     subsets: ['arabic', 'latin'],
@@ -45,6 +45,13 @@ export default defineConfig({
                 // vCard theme.
                 bunny('Tajawal', {
                     weights: [400, 500, 700, 800],
+                    subsets: ['arabic', 'latin'],
+                    preload: [{ weight: 400 }, { weight: 700 }],
+                }),
+                // Style panel font pairs (App\Modules\Sites\Themes\Themes::FONT_PAIRS).
+                // Every font there needs Arabic and Latin glyphs.
+                bunny('Cairo', {
+                    weights: [400, 500, 600, 700, 800],
                     subsets: ['arabic', 'latin'],
                     preload: [{ weight: 400 }, { weight: 700 }],
                 }),

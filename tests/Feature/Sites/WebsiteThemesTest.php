@@ -28,7 +28,7 @@ function themedWebsite(): Website
 function storedSections(Website $website): array
 {
     return app(CurrentWorkspace::class)->runAs(test()->workspace->toContext(), fn (): array => PageSection::query()
-        ->orderBy('id')->get(['type', 'variant', 'content', 'binding', 'position'])->toArray());
+        ->orderBy('id')->get(['type', 'variant', 'content', 'binding', 'sort_order'])->toArray());
 }
 
 it('shows every theme with a live preview of the owner\'s content and marks the current one', function (): void {
@@ -36,7 +36,7 @@ it('shows every theme with a live preview of the owner\'s content and marks the 
 
     $response = $this->get(route('websites.themes', $website))->assertOk();
 
-    foreach (['minimal', 'modern', 'executive', 'vcard'] as $key) {
+    foreach (['minimal', 'modern', 'executive', 'vcard', 'tech'] as $key) {
         $response->assertSee(__("themes.{$key}.name"))
             ->assertSee(route('websites.preview', ['website' => $website, 'theme' => $key, 'embed' => 1]));
     }

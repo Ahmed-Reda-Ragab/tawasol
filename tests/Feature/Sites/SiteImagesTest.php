@@ -78,7 +78,20 @@ it('gives the 960 px webp as src and every size in srcset', function (): void {
         srcset: siteImageUrl($uuid, 'thumb').' 320w, '.siteImageUrl($uuid, 'md').' 960w, '.siteImageUrl($uuid, 'lg').' 1600w',
         width: 960,
         height: 720,
+        full: siteImageUrl($uuid, 'lg'),
     ));
+});
+
+it('gives the lg webp as the full-size image of a small original too', function (): void {
+    $uuid = siteImageUuid($this->website, 500, 300);
+
+    expect(app(ImageSet::class)->find($uuid)?->full)->toBe(siteImageUrl($uuid, 'lg'));
+});
+
+it('uses src as the full-size image when none is given', function (): void {
+    $image = new SiteImage('0b8a2f3c-6a3e-4d5f-9c1b-2e7d4a6f8b90', '/md.webp', '/md.webp 960w', 960, 720);
+
+    expect($image->full)->toBe('/md.webp');
 });
 
 it('never claims a width a small image does not have', function (): void {
