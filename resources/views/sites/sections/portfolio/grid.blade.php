@@ -56,7 +56,7 @@
                                                 'pointer-events-none absolute inset-x-0 top-0 aspect-[4/3] justify-end bg-linear-to-t from-ink/80 via-ink/20 to-transparent p-5 text-page transition group-focus-within:from-ink/90 group-focus-within:via-ink/50 group-hover:from-ink/90 group-hover:via-ink/50' => $overlay,
                                             ])>
                                                 @if ($project['category'] !== '')
-                                                    <p dir="auto" @class(['text-xs font-semibold tracking-wide uppercase', 'text-accent' => ! $overlay])>{{ $project['category'] }}</p>
+                                                    <p dir="auto" @class(['text-xs font-semibold tracking-wide uppercase', 'text-accent-ink' => ! $overlay])>{{ $project['category'] }}</p>
                                                 @endif
                                                 @if ($project['title'] !== '')
                                                     <h3 dir="auto" class="font-heading text-lg font-semibold text-balance">{{ $project['title'] }}</h3>

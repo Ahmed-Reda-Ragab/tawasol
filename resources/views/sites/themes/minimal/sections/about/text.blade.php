@@ -13,14 +13,14 @@
 
             <div class="flex flex-col gap-8 md:col-span-8">
                 @if (filled($body))
-                    <x-sites.rich-text :html="$body" class="text-xl text-ink/90" />
+                    <x-sites.rich-text :html="$body" class="text-xl text-ink" />
                 @elseif (filled($bio))
-                    <p class="text-xl leading-relaxed whitespace-pre-line text-ink/90">{{ $bio }}</p>
+                    <p class="text-xl leading-relaxed whitespace-pre-line text-ink">{{ $bio }}</p>
                 @else
                     <p class="rounded-site border border-dashed border-line p-4 text-muted">{{ __('site.preview.no_about', [], $site->locale->value) }}</p>
                 @endif
 
-                @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid gap-3 text-ink/90 sm:grid-cols-2', 'iconClass' => 'mt-0.5 size-5 text-primary'])
+                @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid gap-3 text-ink sm:grid-cols-2', 'iconClass' => 'mt-0.5 size-5 text-primary'])
 
                 @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
                     <div>

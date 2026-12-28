@@ -36,7 +36,7 @@
 
                             <div @class(['flex flex-col gap-3', 'md:col-span-2 md:max-w-3xl' => ! $hasImage])>
                                 @if ($project['category'] !== '')
-                                    <p dir="auto" class="text-xs font-semibold tracking-wide text-accent uppercase">{{ $project['category'] }}</p>
+                                    <p dir="auto" class="text-xs font-semibold tracking-wide text-accent-ink uppercase">{{ $project['category'] }}</p>
                                 @endif
                                 @if ($project['title'] !== '')
                                     <h3 dir="auto" class="font-heading text-2xl font-semibold text-balance">{{ $project['title'] }}</h3>

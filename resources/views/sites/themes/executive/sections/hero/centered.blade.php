@@ -11,7 +11,7 @@
     <div @class(['mx-auto grid max-w-6xl items-center gap-16', 'lg:grid-cols-12' => $showPhoto])>
         <div @class(['flex flex-col gap-7', 'lg:col-span-7' => $showPhoto, 'mx-auto max-w-3xl items-center text-center' => ! $showPhoto])>
             @if (filled($site->profile?->location))
-                <p class="flex items-center gap-3 text-sm font-semibold text-accent">
+                <p class="flex items-center gap-3 text-sm font-semibold text-accent-ink">
                     <span class="h-px w-10 bg-accent"></span>
                     {{ $site->profile->location }}
                 </p>

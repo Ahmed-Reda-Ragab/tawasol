@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-28T22:35:46+02:00",
+  updatedAt: "2026-12-28T23:05:36+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S6",
+  currentSprint: "S7",
 
   sprints: [
     {
@@ -185,20 +185,8 @@ window.BOARD = {
         {"id":"S6-17","ticket":"P1-36","owner":"dev","size":"M","status":"done","title":"ثيم Tech: أشكال خاصة للـ hero (رقم عائم وحافة مايلة بتتقلب مع العربي)، والمميزات فوق الـ hero، وشريط الأرقام، والأعمال، والـ CTA","note":"خلص. الـ hero بشكل split فيه كارت عائم (اسم صاحب الموقع، لأن الـ hero مفيهوش خانة رقم) وحافة مايلة بتتقلب في العربي، والمميزات راكبة على الـ hero، وشريط الأرقام، والبورتفوليو بالوصف وقت الـ hover، وشريط CTA.","commit":"0bbdecc"},
         {"id":"S6-18","ticket":"P1-36","owner":"dev","size":"S","status":"done","title":"ثيم Tech: الباليتات والخطوط، وكارت في معرض الثيمات","note":"خلص. باليتات Tech والخطوط في لوحة الستايل، وكارت Tech في معرض الثيمات. وكمان اتعدلت ألوان Modern وvCard عشان تعدي تباين AA.","commit":"0bbdecc"},
         {"id":"S6-19","ticket":"P1-37","owner":"dev","size":"S","status":"done","title":"Preset Tech: 12 قسم بمحتوى تجريبي عربي وإنجليزي","note":"خلص. Preset Tech فيه 12 قسم بأشكالهم وإعداداتهم ومحتوى تجريبي بالعربي والإنجليزي، وبيظهر كاختيار في صفحة إنشاء موقع جديد.","commit":"0bbdecc"},
-        {"id":"S6-20","ticket":"P1-38","owner":"dev","size":"S","status":"doing","title":"مراجعة بصرية: كل قسم × كل شكل × كل ثيم، على 1280 و375، بالعربي والإنجليزي، من غير overflow","note":""},
-        {"id":"S6-21","ticket":"P1-38","owner":"dev","size":"S","status":"done","title":"تستات: كل الأقسام بتترسم في كل الثيمات، وكل نوع وشكل ليه اسم بالعربي والإنجليزي","note":"خلص. ThemesTest بيتأكد إن كل نوع وشكل ليه view في كل ثيم، وSectionLabelsTest بيتأكد إن كل نوع وشكل ليه اسم بالعربي والإنجليزي. كل التستات عدت على SQLite وMySQL (1464 تست).","commit":"9863a0d"},
-        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5."},
-        {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5."}
+        {"id":"S6-20","ticket":"P1-38","owner":"dev","size":"S","status":"done","title":"مراجعة بصرية: كل قسم × كل شكل × كل ثيم، على 1280 و375، بالعربي والإنجليزي، من غير overflow","note":"خلص. اتراجعت الخمس ثيمات بالعربي والإنجليزي على 1280 و375، ومفيش overflow في أي واحدة. اتصلّح 12 مشكلة: التباين في خلفية البراند، ولون نصوص الـ accent الصغيرة (درجة جديدة accent-ink)، والمسافة بين الرقم والكلمة في الأرقام، ولينكات التواصل في العربي، واتجاه تدرّج Modern في العربي، وزرار الرجوع لفوق في Tech. ولون البراند في النصوص الصغيرة محتاج قرار منك (Q5).","commit":"ef7720a"},
+        {"id":"S6-21","ticket":"P1-38","owner":"dev","size":"S","status":"done","title":"تستات: كل الأقسام بتترسم في كل الثيمات، وكل نوع وشكل ليه اسم بالعربي والإنجليزي","note":"خلص. ThemesTest بيتأكد إن كل نوع وشكل ليه view في كل ثيم، وSectionLabelsTest بيتأكد إن كل نوع وشكل ليه اسم بالعربي والإنجليزي. كل التستات عدت على SQLite وMySQL (1464 تست).","commit":"9863a0d"}
       ]
     },
     {
@@ -220,7 +208,19 @@ window.BOARD = {
         {"id":"S7-10","ticket":"P1-24","owner":"dev","size":"S","status":"done","title":"SEO: قيم افتراضية من البروفايل، وصفحة تعديل العنوان والوصف وصورة المشاركة لكل لغة، وتشغيل/إيقاف الأرشفة","note":"العنوان والوصف بيتعملوا من البروفايل وقت إنشاء الموقع. وصفحة SEO فيها لكل لغة عنوان (60 حرف) ووصف (160) وصورة مشاركة، وتشغيل/إيقاف الأرشفة، ومعاينة شكل جوجل. وفيه JSON-LD لـ WebSite وPerson، وكله متأمّن ضد الـ HTML.","commit":"4ba76c4"},
         {"id":"S7-11","ticket":"P1-11","owner":"dev","size":"M","status":"doing","title":"استقبال الفورم على الموقع العام: الحقول بتتاخد من النسخة المنشورة، وhoneypot، وtoken بوقت أدنى، وTurnstile، وحدود للطلبات","note":""},
         {"id":"S7-12","ticket":"P1-11","owner":"dev","size":"S","status":"doing","title":"الفورم بيبعت للـ Intake، ورسالة شكر بلغة الموقع، والطلب بيتحفظ حتى لو حاجة بعده وقعت","note":""},
-        {"id":"S7-13","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة: انشر موقع وافتحه على {slug}.localhost بالعربي والإنجليزي، وابعت فورم، وتشغيل التستات على MySQL","note":""}
+        {"id":"S7-13","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة: انشر موقع وافتحه على {slug}.localhost بالعربي والإنجليزي، وابعت فورم، وتشغيل التستات على MySQL","note":""},
+        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
+        {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."}
       ]
     },
     {

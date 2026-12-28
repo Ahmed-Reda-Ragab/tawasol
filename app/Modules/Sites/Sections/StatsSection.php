@@ -78,6 +78,9 @@ final class StatsSection extends AbstractSectionType
      * The items with a number, formatted for the page language with Western digits
      * ("1,500", "4.9"). The views print each in a <bdi>, so it reads the same in RTL.
      *
+     * Stored text is trimmed, so a word before or after the number ("years", "مليون")
+     * gets its space back here, while a sign such as "+", "%", "/5" or "K" stays attached.
+     *
      * @return array{stats: list<array{number: string, prefix: string, suffix: string, label: string}>}
      */
     public function viewData(array $content, ?array $binding, SiteContext $site): array
@@ -94,8 +97,8 @@ final class StatsSection extends AbstractSectionType
 
             $stats[] = [
                 'number' => $formatter->number(is_string($number) ? (float) $number : $number, 1),
-                'prefix' => self::text($item['prefix'] ?? null),
-                'suffix' => self::text($item['suffix'] ?? null),
+                'prefix' => self::spaced(self::text($item['prefix'] ?? null), before: true),
+                'suffix' => self::spaced(self::text($item['suffix'] ?? null), before: false),
                 'label' => self::text($item['label'] ?? null),
             ];
         }
@@ -106,5 +109,18 @@ final class StatsSection extends AbstractSectionType
     private static function text(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';
+    }
+
+    /**
+     * The prefix or suffix with a space on the number's side when it is a word there
+     * (two letters or more next to the number).
+     */
+    private static function spaced(string $text, bool $before): string
+    {
+        if ($before) {
+            return preg_match('/\p{L}{2}$/u', $text) === 1 ? $text.' ' : $text;
+        }
+
+        return preg_match('/^\p{L}{2}/u', $text) === 1 ? ' '.$text : $text;
     }
 }

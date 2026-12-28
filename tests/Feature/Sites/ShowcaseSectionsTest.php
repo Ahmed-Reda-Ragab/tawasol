@@ -224,6 +224,15 @@ describe('portfolio', function (): void {
         expect($html)->toContain('Store redesign', 'A shorter checkout.')->not->toContain('Print', __('media.placeholder'), '<img');
     })->with(['grid', 'list']);
 
+    it('prints a category beside the card text in the accent shade made for small text', function (string $variant): void {
+        preg_match('#<p dir="auto" class="([^"]*)">Branding</p>#', renderShowcase('without-views', 'portfolio', $variant, Locale::English, ['items' => [
+            ['title' => 'Café identity', 'category' => 'Branding', 'text' => 'A logo and a menu.'],
+            ['title' => 'Store redesign', 'category' => 'Web', 'text' => 'A faster store.'],
+        ]]), $category);
+
+        expect($category[1] ?? '')->toContain('text-accent-ink');
+    })->with(['grid', 'list']);
+
     it('lays a caption over the project image that stays visible', function (): void {
         $html = renderShowcase('minimal', 'portfolio', 'grid', Locale::English, ['items' => [
             ['image' => showcaseLibraryImage(), 'image_alt' => 'The new store', 'title' => 'Store redesign', 'category' => 'Web'],

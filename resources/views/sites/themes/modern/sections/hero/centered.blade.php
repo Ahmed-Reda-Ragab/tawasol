@@ -24,7 +24,7 @@
             @endif
 
             @if (filled($content['eyebrow'] ?? null))
-                <p class="font-heading text-sm font-semibold text-accent" dir="auto">{{ $content['eyebrow'] }}</p>
+                <p class="font-heading text-sm font-semibold text-accent-ink" dir="auto">{{ $content['eyebrow'] }}</p>
             @endif
 
             @if (filled($title))
@@ -32,13 +32,13 @@
             @endif
 
             @if (filled($subtitle))
-                <p class="max-w-2xl bg-linear-to-r from-ink to-muted bg-clip-text text-xl leading-relaxed text-pretty text-transparent sm:text-2xl">{{ $subtitle }}</p>
+                <p class="max-w-2xl bg-linear-to-r rtl:bg-linear-to-l from-ink to-muted bg-clip-text text-xl leading-relaxed text-pretty text-transparent sm:text-2xl">{{ $subtitle }}</p>
             @endif
 
             @if ($hasButton || $hasSecondary)
                 <div class="flex flex-wrap gap-3">
                     @if ($hasButton)
-                        <a href="#contact" class="group inline-flex items-center gap-2 rounded-full bg-linear-to-r from-primary to-accent px-7 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:shadow-primary/40">
+                        <a href="#contact" class="group inline-flex items-center gap-2 rounded-full bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent px-7 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:shadow-primary/40">
                             {{ $content['button_label'] }}
                             <svg class="size-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
                         </a>
