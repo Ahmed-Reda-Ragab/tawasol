@@ -5,7 +5,7 @@
     $showPhoto = ($content['show_photo'] ?? false) && $site->profile !== null;
 @endphp
 
-<section id="{{ $anchor }}" class="overflow-hidden rounded-site bg-surface text-center shadow-xl shadow-ink/10">
+<x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="overflow-hidden rounded-site bg-surface text-center shadow-xl shadow-ink/10">
     <div class="h-24 bg-linear-to-br from-primary/15 to-accent/15"></div>
 
     <div @class(['flex flex-col items-center gap-3 px-6 pb-7', '-mt-14' => $showPhoto, '-mt-10' => ! $showPhoto])>
@@ -29,7 +29,7 @@
         @endif
 
         @if (filled($content['button_label'] ?? null))
-            <a href="#contact" x-on:click="tab = 'contact'" class="mt-3 w-full rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</a>
+            <a href="#contact" class="mt-3 w-full rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</a>
         @endif
     </div>
-</section>
+</x-sites.section>

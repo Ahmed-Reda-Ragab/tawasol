@@ -4,7 +4,7 @@
     $subtitle = filled($content['subtitle'] ?? null) ? $content['subtitle'] : $site->profile?->headline;
 @endphp
 
-<section id="{{ $anchor }}" class="px-6 pt-20 pb-24 sm:pt-28 sm:pb-32">
+<x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="px-6 pt-20 pb-24 sm:pt-28 sm:pb-32">
     <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
         @if ($content['show_photo'] ?? false)
             @include('sites.partials.avatar', ['class' => 'size-28 rounded-full ring-1 ring-line ring-offset-4 ring-offset-page', 'initialClass' => 'text-4xl'])
@@ -32,4 +32,4 @@
             </a>
         @endif
     </div>
-</section>
+</x-sites.section>

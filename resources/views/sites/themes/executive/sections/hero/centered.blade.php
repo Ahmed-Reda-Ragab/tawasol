@@ -5,7 +5,7 @@
     $showPhoto = ($content['show_photo'] ?? false) && $site->profile !== null;
 @endphp
 
-<section id="{{ $anchor }}" class="px-6 py-20 sm:py-28">
+<x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="px-6 py-20 sm:py-28">
     <div @class(['mx-auto grid max-w-6xl items-center gap-16', 'lg:grid-cols-12' => $showPhoto])>
         <div @class(['flex flex-col gap-7', 'lg:col-span-7' => $showPhoto, 'mx-auto max-w-3xl items-center text-center' => ! $showPhoto])>
             @if (filled($site->profile?->location))
@@ -38,4 +38,4 @@
             </div>
         @endif
     </div>
-</section>
+</x-sites.section>

@@ -23,18 +23,21 @@ beforeEach(function (): void {
  * is in the other language, so any word in the wrong language shows up.
  *
  * @param  array<string, mixed>  $content
+ * @param  array<string, mixed>  $settings
  */
-function renderSection(string $theme, string $type, Locale $locale, array $content = [], bool $preview = false, ?array $binding = null): string
+function renderSection(string $theme, string $type, Locale $locale, array $content = [], bool $preview = false, ?array $binding = null, array $settings = []): string
 {
     app()->setLocale($locale === Locale::Arabic ? 'en' : 'ar');
 
     $sectionType = app(SectionRegistry::class)->find($type);
     $section = (new PageSection)->forceFill([
+        'id' => '01JTESTSECTION0000000000000',
         'type' => $type,
         'variant' => $sectionType?->variants()[0],
         'schema_version' => 1,
         'content' => [$locale->value => [...(array) $sectionType?->defaults($locale, 'freelancer'), ...$content]],
         'binding' => $binding ?? $sectionType?->defaultBinding(),
+        'settings' => $settings,
         'is_visible' => true,
     ]);
 
@@ -45,8 +48,13 @@ function renderSection(string $theme, string $type, Locale $locale, array $conte
 
 /*
  * Every behaviour below holds in every theme: themes change the look, never what is shown.
+ * "shared views" is a theme key with no views of its own, so every section falls back
+ * to the shared views in resources/views/sites/sections.
  */
-dataset('themes', fn (): array => collect(Themes::all())->mapWithKeys(fn (Theme $theme): array => [$theme->key => [$theme->key]])->all());
+dataset('themes', fn (): array => collect(Themes::all())
+    ->mapWithKeys(fn (Theme $theme): array => [$theme->key => [$theme->key]])
+    ->put('shared views', ['without-views'])
+    ->all());
 
 $languages = [
     'Arabic' => [Locale::Arabic, 'سارة منصور', 'مصممة هويات بصرية', 'تواصل معي'],
@@ -164,4 +172,14 @@ describe('social links and footer', function (): void {
         expect(renderSection($theme, 'social', Locale::English))->not->toContain('Follow me', 'Add your links')
             ->and(renderSection($theme, 'social', Locale::English, preview: true))->toContain('Add your links');
     })->with('themes');
+});
+
+describe('section wrapper', function (): void {
+    it('prints the anchor, the tone and the section id on every section', function (string $type, string $theme): void {
+        ProfessionalProfile::factory()->create(['social_links' => [['platform' => 'linkedin', 'url' => 'https://linkedin.com/in/sara']]]);
+        Service::factory()->create();
+
+        expect(renderSection($theme, $type, Locale::English, settings: ['tone' => 'brand']))
+            ->toMatch('/^\s*<(section|footer) id="'.$type.'" data-tone="brand" data-section-id="01JTESTSECTION0000000000000"/');
+    })->with(['hero', 'about', 'services', 'contact', 'social'])->with('themes');
 });

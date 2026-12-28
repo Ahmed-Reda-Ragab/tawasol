@@ -1,6 +1,6 @@
 {{-- Minimal · Services. A quiet list with prices at the end of each row. --}}
 @if ($services !== [] || $site->preview)
-    <section id="{{ $anchor }}" class="scroll-mt-16 px-6 py-16 sm:py-20">
+    <x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="scroll-mt-16 px-6 py-16 sm:py-20">
         <div class="mx-auto grid max-w-5xl gap-6 border-t border-line pt-12 md:grid-cols-12 md:gap-10">
             <div class="flex flex-col gap-3 md:col-span-4">
                 @if (filled($content['title'] ?? null))
@@ -33,5 +33,5 @@
                 @endif
             </div>
         </div>
-    </section>
+    </x-sites.section>
 @endif
