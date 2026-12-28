@@ -18,6 +18,8 @@ return [
         'message' => 'رسالتك',
         'direct' => 'أو تواصل معي مباشرة',
         'preview_note' => 'النموذج يستقبل الرسائل بعد نشر الموقع.',
+        'whatsapp' => 'راسلني على واتساب',
+        'location' => 'المكان',
     ],
     'footer' => [
         'rights' => '© :year :name',

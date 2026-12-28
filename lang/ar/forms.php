@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * The form sections on the public websites (plan §6.2, D16): field labels, options and
+ * messages. They follow the website's language; the editor shows them in the dashboard's.
+ */
+return [
+    'fields' => [
+        'name' => 'الاسم',
+        'phone' => 'رقم الهاتف',
+        'email' => 'البريد الإلكتروني',
+        'message' => 'رسالتك',
+        'details' => 'تفاصيل طلبك',
+        'description' => 'بإيجاز، ما الذي تودّ مناقشته؟',
+        'note' => 'هل تودّ إضافة شيء؟',
+        'company' => 'الشركة أو الجهة',
+        'consent' => 'الموافقة',
+        'service' => 'الخدمة',
+        'topic' => 'الموضوع أو الخدمة',
+        'budget' => 'الميزانية',
+        'timeline' => 'متى تحتاج إليها؟',
+        'preferred_contact' => 'كيف تفضّل أن أتواصل معك؟',
+        'preferred_day' => 'اليوم المفضّل',
+        'time_window' => 'أنسب وقت للاتصال',
+    ],
+
+    'options' => [
+        'timeline' => [
+            'asap' => 'في أقرب وقت',
+            'month' => 'خلال شهر',
+            'later' => 'لاحقًا',
+        ],
+        'preferred_contact' => [
+            'call' => 'مكالمة هاتفية',
+            'whatsapp' => 'واتساب',
+            'email' => 'البريد الإلكتروني',
+            'video' => 'مكالمة فيديو',
+            'in_person' => 'لقاء شخصي',
+        ],
+        'time_window' => [
+            'morning' => 'صباحًا',
+            'afternoon' => 'بعد الظهر',
+            'evening' => 'مساءً',
+        ],
+    ],
+
+    'question_types' => [
+        'short_text' => 'إجابة قصيرة',
+        'long_text' => 'إجابة طويلة',
+        'choice' => 'اختيار من قائمة',
+        'date' => 'تاريخ',
+        'yes_no' => 'نعم أو لا',
+    ],
+
+    'yes' => 'نعم',
+    'no' => 'لا',
+    'choose' => 'اختر…',
+    'required' => 'مطلوب',
+    'required_note' => 'الحقول المميزة بعلامة * مطلوبة.',
+    'submit' => 'إرسال',
+    'success' => 'شكرًا لك، وصل طلبك وسأرد عليك قريبًا.',
+    'consent_default' => 'أوافق على التواصل معي بشأن طلبي.',
+
+    'steps' => [
+        'label' => 'خطوات النموذج',
+        'progress' => 'الخطوة :current من :total: :title',
+        'next' => 'التالي',
+        'back' => 'السابق',
+        'request' => 'طلبك',
+        'details' => 'بياناتك',
+        'questions' => 'أسئلة إضافية',
+    ],
+
+    'whatsapp' => [
+        'continue' => 'المتابعة عبر واتساب',
+        'opening' => 'مرحبًا، أرسلت إليك للتو :form عبر موقعك.',
+        'forms' => [
+            'contact' => 'رسالة',
+            'callback' => 'طلب مكالمة',
+            'service_request' => 'طلب خدمة',
+            'consultation' => 'طلب استشارة',
+        ],
+    ],
+];

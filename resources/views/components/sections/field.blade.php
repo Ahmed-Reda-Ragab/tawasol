@@ -105,6 +105,10 @@
             />
             @break
 
+        @case('form_fields')
+            <x-sections.form-fields :field="$field" :name="$name" :value="$value" />
+            @break
+
         @case('repeater')
         @case('gallery')
             <x-sections.repeater :field="$field" :content="$content" :locales="$locales" :images="$images" :media="$media" />
