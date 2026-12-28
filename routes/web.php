@@ -12,6 +12,7 @@ use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
+use App\Modules\Crm\Http\Controllers\LeadController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
@@ -50,6 +51,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // Catalog module: the services offered, in the order websites show them.
     Route::resource('services', ServiceController::class)->except('show');
     Route::patch('/services/{service}/position', [ServicePositionController::class, 'update'])->name('services.position.update');
+
+    // Crm module: the leads inbox and a lead's status change. Spam makes no lead, so it never shows here.
+    Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
 
     // Sites module: websites built from presets; the draft preview is for the owner only.
     Route::resource('websites', WebsiteController::class)->except('edit');

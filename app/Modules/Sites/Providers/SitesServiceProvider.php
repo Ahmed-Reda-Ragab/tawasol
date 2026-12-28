@@ -6,6 +6,7 @@ namespace App\Modules\Sites\Providers;
 
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Sites\Contracts\SectionType;
+use App\Modules\Sites\Contracts\WebsiteDirectory;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
@@ -23,6 +24,7 @@ use App\Modules\Sites\Sections\ServicesSection;
 use App\Modules\Sites\Sections\SocialSection;
 use App\Modules\Sites\Sections\StatsSection;
 use App\Modules\Sites\Sections\TestimonialsSection;
+use App\Modules\Sites\Services\EloquentWebsiteDirectory;
 use App\Modules\Sites\Services\ImageSet;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
@@ -94,6 +96,7 @@ class SitesServiceProvider extends ServiceProvider
         });
 
         $this->app->scoped(ImageSet::class);
+        $this->app->singleton(WebsiteDirectory::class, EloquentWebsiteDirectory::class);
     }
 
     public function boot(): void

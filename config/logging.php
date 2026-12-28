@@ -75,6 +75,16 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Operational events staff watch, e.g. notification deliveries that failed for good.
+        // Ids only, never personal data.
+        'ops' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/ops.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'max_files' => 30,
+            'replace_placeholders' => true,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),

@@ -15,4 +15,26 @@ enum FormType: string
     case ServiceRequest = 'service_request';
     case Consultation = 'consultation';
     case Whatsapp = 'whatsapp';
+
+    /**
+     * The badge text, in the given language or the current one.
+     */
+    public function label(?string $locale = null): string
+    {
+        return __('crm.form_types.'.$this->value, [], $locale);
+    }
+
+    /**
+     * Badge color in the dashboard.
+     */
+    public function color(): string
+    {
+        return match ($this) {
+            self::Contact => 'stone',
+            self::Callback => 'amber',
+            self::ServiceRequest => 'brand',
+            self::Consultation => 'blue',
+            self::Whatsapp => 'green',
+        };
+    }
 }
