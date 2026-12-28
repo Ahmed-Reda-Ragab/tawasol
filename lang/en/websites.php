@@ -57,6 +57,7 @@ return [
     'create' => [
         'preset_intro' => 'Your website starts with ready sections and copy that you can change later.',
         'sections' => 'Sections: :list',
+        'theme' => 'Theme: :theme',
         'separator' => ', ',
         'submit' => 'Create website',
     ],

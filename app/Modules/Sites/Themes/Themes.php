@@ -80,7 +80,7 @@ final class Themes
             ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.25rem', 'soft' => '0.75rem', 'round' => '1.5rem']),
 
             new Theme('modern', [
-                'primary' => '#8b5cf6', 'on-primary' => '#ffffff', 'accent' => '#22d3ee',
+                'primary' => '#8457ea', 'on-primary' => '#ffffff', 'accent' => '#22d3ee',
                 'bg' => '#09090f', 'surface' => '#14141f', 'ink' => '#f4f4f8', 'muted' => '#a1a1b5', 'line' => '#27273a',
             ], ['heading' => 'readex-pro', 'body' => 'readex-pro'], '1.5rem', palettes: [
                 'lavender' => [
@@ -116,8 +116,8 @@ final class Themes
             ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.25rem', 'soft' => '0.625rem', 'round' => '1.25rem']),
 
             new Theme('vcard', [
-                'primary' => '#2563eb', 'on-primary' => '#ffffff', 'accent' => '#f97316',
-                'bg' => '#e9eef6', 'surface' => '#ffffff', 'ink' => '#0f172a', 'muted' => '#64748b', 'line' => '#e2e8f0',
+                'primary' => '#2563eb', 'on-primary' => '#ffffff', 'accent' => '#d96413',
+                'bg' => '#e9eef6', 'surface' => '#ffffff', 'ink' => '#0f172a', 'muted' => '#5d6b81', 'line' => '#e2e8f0',
             ], ['heading' => 'tajawal', 'body' => 'tajawal'], '1.25rem', palettes: [
                 'teal' => [
                     'primary' => '#0f766e', 'on-primary' => '#ffffff', 'accent' => '#c2410c',
@@ -132,6 +132,29 @@ final class Themes
                     'bg' => '#f7eeee', 'surface' => '#ffffff', 'ink' => '#2a1215', 'muted' => '#69525a', 'line' => '#eedcdf',
                 ],
             ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.375rem', 'soft' => '0.75rem', 'round' => '1.25rem']),
+
+            /*
+             * A light page whose signature blocks (hero, stats band, header bar, footer) are drawn
+             * in the ink colour, a deep navy (the tech-night class in resources/css/sites/tech.css).
+             * So ink must also work as a background: the page colour on it, and the primary beside it.
+             */
+            new Theme('tech', [
+                'primary' => '#1f63e6', 'on-primary' => '#ffffff', 'accent' => '#0a8fb0',
+                'bg' => '#ffffff', 'surface' => '#f0f5fb', 'ink' => '#0a1a38', 'muted' => '#4b5a75', 'line' => '#d9e2ee',
+            ], ['heading' => 'readex-pro', 'body' => 'ibm-plex-sans-arabic'], '0.5rem', palettes: [
+                'midnight' => [
+                    'primary' => '#7438e0', 'on-primary' => '#ffffff', 'accent' => '#0e7490',
+                    'bg' => '#ffffff', 'surface' => '#f5f3fc', 'ink' => '#17123a', 'muted' => '#575270', 'line' => '#e4e0f2',
+                ],
+                'slate' => [
+                    'primary' => '#0f766e', 'on-primary' => '#ffffff', 'accent' => '#0284c7',
+                    'bg' => '#ffffff', 'surface' => '#f0f6f6', 'ink' => '#0f1f26', 'muted' => '#4b5d63', 'line' => '#d9e5e6',
+                ],
+                'graphite' => [
+                    'primary' => '#c2410c', 'on-primary' => '#ffffff', 'accent' => '#d97706',
+                    'bg' => '#ffffff', 'surface' => '#f4f4f5', 'ink' => '#18181b', 'muted' => '#52525b', 'line' => '#e4e4e7',
+                ],
+            ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.125rem', 'soft' => '0.5rem', 'round' => '1rem']),
         ];
     }
 }

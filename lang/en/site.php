@@ -11,6 +11,18 @@ return [
         'services' => 'Services',
         'contact' => 'Contact',
     ],
+    'layout' => [
+        'skip' => 'Skip to content',
+        'menu' => 'Main menu',
+        'open_menu' => 'Open the menu',
+        'close_menu' => 'Close the menu',
+        'cta' => 'Get a quote',
+        'back_to_top' => 'Back to top',
+        'contact_bar' => 'Contact details',
+        'footer_links' => 'Quick links',
+        'footer_contact' => 'Contact',
+        'footer_follow' => 'Follow',
+    ],
     'contact' => [
         'name' => 'Name',
         'email' => 'Email',

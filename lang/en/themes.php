@@ -43,4 +43,13 @@ return [
             'rose' => 'Rose',
         ],
     ],
+    'tech' => [
+        'name' => 'Tech',
+        'description' => 'Navy, blue and cyan, with a split hero, counters and a portfolio. For IT services, agencies and developers.',
+        'palettes' => [
+            'midnight' => 'Midnight',
+            'slate' => 'Slate',
+            'graphite' => 'Graphite',
+        ],
+    ],
 ];

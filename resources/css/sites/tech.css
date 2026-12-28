@@ -1,0 +1,176 @@
+/*
+ * tech theme bundle (plan §5.6). Only this theme's views and the shared site views
+ * are scanned, so the CSS stays small. Colours, fonts and radius come from CSS
+ * variables printed by sites/page.blade.php from the theme's validated tokens.
+ *
+ * Everything decorative here (the angled divider, the line grid, the dot grid, the
+ * caption reveal) is drawn from the theme tokens; the theme ships no images.
+ */
+@import 'tailwindcss' source(none);
+@import './_section.css';
+
+@source '../../views/sites/themes/tech';
+@source '../../views/sites/sections';
+@source '../../views/sites/page.blade.php';
+@source '../../views/sites/partials';
+@source '../../views/components/sites';
+
+@theme inline {
+    --color-primary: var(--site-primary);
+    --color-on-primary: var(--site-on-primary);
+    --color-accent: var(--site-accent);
+    --color-page: var(--site-bg);
+    --color-surface: var(--site-surface);
+    --color-ink: var(--site-ink);
+    --color-muted: var(--site-muted);
+    --color-line: var(--site-line);
+    --font-body: var(--site-font-body);
+    --font-heading: var(--site-font-heading);
+    --radius-site: var(--site-radius);
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/*
+ * Anchors clear the sticky header. --tech-angle is the height of the angled edge under
+ * the hero, --tech-overlap how far a features section rides up over it.
+ */
+:root {
+    --site-anchor-offset: 5rem;
+    --tech-angle: clamp(2rem, 6vw, 4.5rem);
+    --tech-overlap: 4rem;
+}
+
+@layer base {
+    /*
+     * "Night": the theme's signature navy blocks (header bar, footer, the hero, the stats band
+     * when their section keeps the default tone). Like the inverted tone, the ink colour
+     * becomes the background and the page colour the text, both from the validated tokens;
+     * unlike it, the primary keeps its own colour, so buttons stay vivid on the navy.
+     * Text on the navy uses ink, muted or accent, never the primary.
+     */
+    .tech-night {
+        --site-bg: var(--site-base-ink);
+        --site-ink: var(--site-base-bg);
+        --site-surface: color-mix(in oklab, var(--site-base-bg) 8%, var(--site-base-ink));
+        --site-muted: color-mix(in oklab, var(--site-base-bg) 72%, var(--site-base-ink));
+        --site-line: color-mix(in oklab, var(--site-base-bg) 16%, var(--site-base-ink));
+        --site-primary: var(--site-base-primary);
+        --site-on-primary: var(--site-base-on-primary);
+        --site-accent: color-mix(in oklab, var(--site-base-accent) 78%, var(--site-base-bg));
+        background-color: var(--site-bg);
+        color: var(--site-ink);
+    }
+
+    /*
+     * The alt tone re-maps only the page and surface colours, so a section in it inside a
+     * night block (the social section in the footer) takes the theme's own text colours back.
+     */
+    .tech-night [data-tone='alt'] {
+        --site-ink: var(--site-base-ink);
+        --site-muted: var(--site-base-muted);
+        --site-line: var(--site-base-line);
+        --site-primary: var(--site-base-primary);
+        --site-on-primary: var(--site-base-on-primary);
+        --site-accent: var(--site-base-accent);
+    }
+}
+
+@layer components {
+    /* The angled bottom edge: it rises toward the end side, so it mirrors in RTL. */
+    .tech-angle {
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--tech-angle)), 0 100%);
+    }
+
+    .tech-angle:where([dir='rtl'] *) {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - var(--tech-angle)));
+    }
+
+    /* A fine line grid that fades out from the end side of the block. */
+    .tech-grid {
+        background-image:
+            linear-gradient(to right, color-mix(in oklab, var(--site-ink) 8%, transparent) 1px, transparent 1px),
+            linear-gradient(to bottom, color-mix(in oklab, var(--site-ink) 8%, transparent) 1px, transparent 1px);
+        background-size: 3rem 3rem;
+        mask-image: radial-gradient(ellipse 75% 65% at 80% 15%, #000 25%, transparent 75%);
+    }
+
+    .tech-grid:where([dir='rtl'] *) {
+        mask-image: radial-gradient(ellipse 75% 65% at 20% 15%, #000 25%, transparent 75%);
+    }
+
+    /* A dot grid in the accent colour. */
+    .tech-dots {
+        background-image: radial-gradient(color-mix(in oklab, var(--site-accent) 55%, transparent) 1.5px, transparent 1.75px);
+        background-size: 1rem 1rem;
+    }
+
+    /* The gradient of the call-to-action band: the primary deepening toward the ink colour. */
+    .tech-gradient {
+        background-image: linear-gradient(135deg, var(--site-primary) 15%, color-mix(in oklab, var(--site-primary) 55%, var(--site-ink)));
+    }
+}
+
+/*
+ * A features section without a heading, right after a Tech hero in the default tone, rides up
+ * over the hero's angled bottom; the hero makes room for it. These rules are outside the layers,
+ * so they win over the padding utilities of the views.
+ */
+.tech-hero > .tech-panel {
+    padding-bottom: calc(var(--tech-angle) + 4rem);
+}
+
+.tech-hero:has(+ .tech-overlap[data-tone='default']) > .tech-panel {
+    padding-bottom: calc(var(--tech-angle) + var(--tech-overlap) + 3.5rem);
+}
+
+.tech-hero + .tech-overlap[data-tone='default'] {
+    position: relative;
+    z-index: 1;
+    margin-top: calc(-1 * (var(--tech-angle) + var(--tech-overlap)));
+    padding-top: 0;
+}
+
+/*
+ * Portfolio captions: on a device that can hover, the caption over a project image rests a
+ * little low with its category hidden, and slides up with the category on hover or keyboard
+ * focus. On touch screens nothing is hidden. The title stays visible in every case.
+ */
+@media (hover: hover) and (pointer: fine) {
+    .tech-caption {
+        transform: translateY(0.75rem);
+        transition: transform 300ms ease;
+    }
+
+    .tech-caption-extra {
+        opacity: 0;
+        transition: opacity 300ms ease;
+    }
+
+    .group:is(:hover, :focus-within) .tech-caption {
+        transform: none;
+    }
+
+    .group:is(:hover, :focus-within) .tech-caption-extra {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tech-caption,
+    .tech-caption-extra {
+        transition: none;
+    }
+}
