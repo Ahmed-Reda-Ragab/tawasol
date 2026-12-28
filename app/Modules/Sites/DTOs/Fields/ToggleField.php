@@ -6,6 +6,11 @@ namespace App\Modules\Sites\DTOs\Fields;
 
 final readonly class ToggleField extends Field
 {
+    public function translatable(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'toggle';

@@ -23,6 +23,9 @@ return [
         'show_email' => 'إظهار البريد الإلكتروني',
         'show_phone' => 'إظهار رقم الهاتف',
         'note' => 'جملة ختامية',
+        'image' => 'الصورة',
+        'caption' => 'التعليق',
+        'alt' => 'وصف الصورة',
     ],
 
     'hints' => [
@@ -48,4 +51,5 @@ return [
     'image_coming' => 'رفع الصور يصل مع محرر الموقع.',
     'add_item' => 'إضافة عنصر',
     'remove_item' => 'إزالة العنصر',
+    'item_field' => ':field في العنصر :position',
 ];

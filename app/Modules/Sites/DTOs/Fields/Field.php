@@ -22,9 +22,21 @@ abstract readonly class Field
     ) {}
 
     /**
-     * The editor control: text, textarea, rich_text, image, toggle, select or repeater.
+     * The editor control: text, textarea, rich_text, image, toggle, select,
+     * number, icon, url, repeater or gallery.
      */
     abstract public function type(): string;
+
+    /**
+     * Whether each website language keeps its own value (plan P1-25). Shared
+     * fields (images, toggles, options, numbers, icons, URLs) are entered once:
+     * SectionForm validates them in the first language and copies that value
+     * into every other language.
+     */
+    public function translatable(): bool
+    {
+        return true;
+    }
 
     /**
      * Rules for this field's value, without required/nullable.
