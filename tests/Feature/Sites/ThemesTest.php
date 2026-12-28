@@ -119,6 +119,11 @@ it('keeps every text colour of the brand tone at AA on its page and cards, in ev
     }
 })->with(fn (): array => Themes::all());
 
+it('gives every theme an accent shade for small text, leaning toward the text colour of each tone', function (Theme $theme): void {
+    expect((string) file_get_contents(base_path($theme->stylesheet())))
+        ->toContain('--color-accent-ink: color-mix(in oklab, var(--site-accent) 65%, var(--site-ink));');
+})->with(fn (): array => Themes::all());
+
 it('loads each font once, even when headings and body share it', function (): void {
     expect(makeTheme(['fonts' => ['heading' => 'amiri', 'body' => 'amiri']])->fontAliases())->toBe(['amiri'])
         ->and(makeTheme()->fontAliases())->toBe(['amiri', 'tajawal']);

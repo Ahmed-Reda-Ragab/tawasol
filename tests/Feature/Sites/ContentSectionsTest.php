@@ -135,6 +135,16 @@ describe('hero', function (): void {
             ->not->toContain('javascript:', 'See my services');
     })->with(['centered', 'split', 'cover'])->with('content section themes');
 
+    it('prints the eyebrow in the accent shade made for small text', function (string $variant, string $theme): void {
+        preg_match('#<p class="([^"]*)"[^>]*>\s*(<span aria-hidden="true"[^>]*></span>\s*)?(<span dir="auto">)?Let’s work together#u', contentSectionHtml($theme, 'hero', $variant, Locale::English), $eyebrow);
+
+        expect($eyebrow[1] ?? '')->toContain('text-accent-ink');
+    })->with([
+        'centered' => ['centered', 'without-views'],
+        'split' => ['split', 'without-views'],
+        'split in Minimal' => ['split', 'minimal'],
+    ]);
+
     it('loads the image of the split and cover layouts eagerly, with its alt text', function (string $variant): void {
         $uuid = contentSectionImage();
 

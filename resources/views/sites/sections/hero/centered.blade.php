@@ -25,7 +25,7 @@
         @endif
 
         @if (filled($content['eyebrow'] ?? null))
-            <p class="text-sm font-semibold text-accent" dir="auto">{{ $content['eyebrow'] }}</p>
+            <p class="text-sm font-semibold text-accent-ink" dir="auto">{{ $content['eyebrow'] }}</p>
         @endif
 
         @if (filled($title))
