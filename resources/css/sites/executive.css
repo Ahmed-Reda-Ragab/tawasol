@@ -4,8 +4,10 @@
  * variables printed by sites/page.blade.php from the theme's validated tokens.
  */
 @import 'tailwindcss' source(none);
+@import './_section.css';
 
 @source '../../views/sites/themes/executive';
+@source '../../views/sites/sections';
 @source '../../views/sites/page.blade.php';
 @source '../../views/sites/partials';
 @source '../../views/components/sites';

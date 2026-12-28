@@ -1,5 +1,5 @@
 {{-- vCard · Contact tab. --}}
-<section id="{{ $anchor }}" class="flex flex-col gap-6">
+<x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="flex flex-col gap-6">
     <div class="flex flex-col gap-3">
         @if (filled($content['title'] ?? null))
             <h2 class="flex flex-col gap-3 font-heading text-3xl font-extrabold">
@@ -20,4 +20,4 @@
         'button' => 'rounded-full bg-primary px-8 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30',
         'note' => 'text-sm text-muted',
     ]])
-</section>
+</x-sites.section>

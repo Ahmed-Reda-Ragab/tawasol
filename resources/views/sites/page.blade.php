@@ -4,14 +4,17 @@
 
     $theme (Theme), $site (SiteContext), $sections (list<RenderedSection>),
     $websiteName (string), $previewBar (array|null, see sites/partials/preview-bar).
+
+    The layout gets $nav, the sections shown in the menu as ['anchor' => …, 'label' => …],
+    and $hasContact, true when a contact section is shown (its first one is anchored at #contact).
 --}}
 @php
     $language = $site->locale->value;
     $siteName = $site->profile?->name ?? $websiteName;
     $pageTitle = filled($site->profile?->headline) ? $siteName.' · '.$site->profile->headline : $siteName;
     $nav = collect($sections)
-        ->filter(fn ($section): bool => in_array($section->type, ['about', 'services', 'contact'], true))
-        ->map(fn ($section): array => ['anchor' => $section->anchor, 'label' => __('site.nav.'.$section->type, [], $language)])
+        ->filter(fn ($section): bool => $section->inMenu)
+        ->map(fn ($section): array => ['anchor' => $section->anchor, 'label' => filled($section->menuLabel) ? $section->menuLabel : $section->type])
         ->values()
         ->all();
     $hasContact = collect($sections)->contains(fn ($section): bool => $section->type === 'contact');

@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use App\Modules\Sites\DTOs\Theme;
+use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Sites\Services\ThemeRegistry;
+use App\Modules\Sites\Themes\Themes;
+use Illuminate\Support\Str;
 
 /**
  * A theme that passes validation, with one part replaced.
@@ -28,22 +31,26 @@ it('gives every theme a layout, a view for every section variant, a stylesheet a
     $missing = [];
 
     foreach (app(ThemeRegistry::class)->all() as $theme) {
-        $views = ["sites.themes.{$theme->key}.layout"];
+        if (! view()->exists("sites.themes.{$theme->key}.layout")) {
+            $missing[] = "sites.themes.{$theme->key}.layout";
+        }
 
         foreach (app(SectionRegistry::class)->all() as $type) {
             foreach ($type->variants() as $variant) {
-                $views[] = "sites.themes.{$theme->key}.sections.{$type->key()}.{$variant}";
+                $own = "sites.themes.{$theme->key}.sections.{$type->key()}.{$variant}";
+
+                if (! view()->exists($own) && ! view()->exists("sites.sections.{$type->key()}.{$variant}")) {
+                    $missing[] = "{$own} or sites.sections.{$type->key()}.{$variant}";
+                }
             }
         }
 
-        foreach ($views as $view) {
-            if (! view()->exists($view)) {
-                $missing[] = $view;
-            }
-        }
+        $stylesheet = is_file(base_path($theme->stylesheet())) ? (string) file_get_contents(base_path($theme->stylesheet())) : null;
 
-        if (! is_file(base_path($theme->stylesheet()))) {
+        if ($stylesheet === null) {
             $missing[] = $theme->stylesheet();
+        } elseif (! str_contains($stylesheet, "@import './_section.css';") || ! str_contains($stylesheet, "@source '../../views/sites/sections';")) {
+            $missing[] = "{$theme->stylesheet()}: the section wrapper import and the shared views source";
         }
 
         foreach (['ar', 'en'] as $locale) {
@@ -62,6 +69,33 @@ it('prints the theme tokens as the CSS variables the site stylesheets read', fun
 
     expect($css)->toStartWith(':root{')
         ->toContain('--site-primary: #8b5cf6', '--site-bg: #123abc', '--site-font-heading: var(--font-amiri)', '--site-font-body: var(--font-tajawal)', '--site-radius: 0.5rem');
+});
+
+it('prints each colour again as the base the section tones derive from', function (): void {
+    $css = makeTheme(['colors' => [...array_fill_keys(Theme::COLOR_TOKENS, '#123abc'), 'primary' => '#8b5cf6']])->cssVariables();
+
+    expect($css)->toContain('--site-base-primary: #8b5cf6', '--site-base-on-primary: #123abc');
+
+    foreach (Theme::COLOR_TOKENS as $token) {
+        expect(substr_count($css, "--site-{$token}: "))->toBe(1)
+            ->and(substr_count($css, "--site-base-{$token}: "))->toBe(1);
+    }
+});
+
+it('prints only validated values into the page style block', function (Theme $theme): void {
+    $declarations = explode(';', Str::between($theme->cssVariables(), ':root{', '}'));
+
+    expect($theme->cssVariables())->toStartWith(':root{')->toEndWith('}')
+        ->and($declarations)->toHaveCount(count(Theme::COLOR_TOKENS) * 2 + 3)
+        ->each->toMatch('/^--site-[a-z-]+: (#[0-9a-f]{6}|var\(--font-[a-z0-9-]+\), ui-sans-serif, system-ui, sans-serif|\d+(\.\d+)?rem)$/i');
+})->with(fn (): array => [...Themes::all(), makeTheme()]);
+
+it('re-maps the colours for every tone but the default in the section wrapper stylesheet', function (): void {
+    $css = (string) file_get_contents(resource_path('css/sites/_section.css'));
+
+    foreach (SectionTone::cases() as $tone) {
+        expect(str_contains($css, "[data-tone='{$tone->value}'] {"))->toBe($tone !== SectionTone::Default, $tone->value);
+    }
 });
 
 it('loads each font once, even when headings and body share it', function (): void {

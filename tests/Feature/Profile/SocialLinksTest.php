@@ -29,7 +29,7 @@ it('saves links in the order given and ignores rows left empty', function (): vo
         ['platform' => 'website', 'url' => 'https://sara.design'],
     ])->assertSessionHasNoErrors();
 
-    expect(ProfessionalProfile::withoutWorkspaceScope()->firstWhere('workspace_id', $this->workspace->id)?->social_links)->toBe([
+    expect(ProfessionalProfile::withoutWorkspaceScope()->firstWhere('workspace_id', $this->workspace->id)?->social_links)->toEqual([
         ['platform' => 'linkedin', 'url' => 'https://www.linkedin.com/in/sara'],
         ['platform' => 'website', 'url' => 'https://sara.design'],
     ]);

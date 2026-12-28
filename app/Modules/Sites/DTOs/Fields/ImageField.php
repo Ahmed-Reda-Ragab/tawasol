@@ -10,6 +10,11 @@ namespace App\Modules\Sites\DTOs\Fields;
  */
 final readonly class ImageField extends Field
 {
+    public function translatable(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'image';

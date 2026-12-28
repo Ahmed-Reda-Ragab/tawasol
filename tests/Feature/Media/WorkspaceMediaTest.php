@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Media\Models\Media;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
@@ -48,4 +49,16 @@ it('stores the owning model as an alias, not a class name', function (): void {
     enterWorkspace();
 
     expect(attachPhoto()->model_type)->toBe('fixture_note');
+});
+
+it('meters the workspace\'s storage for the plan in whole megabytes, rounded up', function (): void {
+    $workspace = enterWorkspace();
+    attachPhoto()->forceFill(['size' => 1536 * 1024])->save();
+    attachPhoto()->forceFill(['size' => 200 * 1024])->save();
+    app(CurrentWorkspace::class)->runAs(
+        Workspace::factory()->create()->toContext(),
+        fn (): bool => attachPhoto()->forceFill(['size' => 50 * 1024 * 1024])->save(),
+    );
+
+    expect(app(Entitlements::class)->for($workspace->toContext())->remaining('storage.mb'))->toBe(200 - 2);
 });

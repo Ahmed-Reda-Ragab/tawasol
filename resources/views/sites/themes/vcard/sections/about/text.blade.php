@@ -5,7 +5,7 @@
 @endphp
 
 @if (filled($body) || filled($bio) || $site->preview)
-    <section id="{{ $anchor }}" class="flex flex-col gap-6">
+    <x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="flex flex-col gap-6">
         @if (filled($content['title'] ?? null))
             <h2 class="flex flex-col gap-3 font-heading text-3xl font-extrabold">
                 {{ $content['title'] }}
@@ -20,5 +20,5 @@
         @else
             <p class="rounded-site border border-dashed border-line p-4 text-muted">{{ __('site.preview.no_about', [], $site->locale->value) }}</p>
         @endif
-    </section>
+    </x-sites.section>
 @endif

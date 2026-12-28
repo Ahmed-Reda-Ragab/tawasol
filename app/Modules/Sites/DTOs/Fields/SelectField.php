@@ -16,6 +16,11 @@ final readonly class SelectField extends Field
         parent::__construct($key, $label, $required, $hint);
     }
 
+    public function translatable(): bool
+    {
+        return false;
+    }
+
     public function type(): string
     {
         return 'select';

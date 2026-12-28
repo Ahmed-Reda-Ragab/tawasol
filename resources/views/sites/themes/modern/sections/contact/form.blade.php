@@ -1,5 +1,5 @@
 {{-- Modern · Contact. A gradient-edged panel with the form on dark glass. --}}
-<section id="{{ $anchor }}" class="scroll-mt-24 px-6 py-16 sm:py-24">
+<x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="scroll-mt-24 px-6 py-16 sm:py-24">
     <div class="mx-auto max-w-6xl rounded-[2rem] bg-linear-to-br from-primary/60 via-line to-accent/60 p-px">
         <div class="grid gap-12 rounded-[calc(2rem-1px)] bg-surface p-8 sm:p-14 lg:grid-cols-2">
             <div class="flex flex-col gap-6">
@@ -20,4 +20,4 @@
             ]])
         </div>
     </div>
-</section>
+</x-sites.section>

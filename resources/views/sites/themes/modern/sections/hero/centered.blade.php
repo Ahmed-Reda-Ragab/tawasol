@@ -5,7 +5,7 @@
     $showPhoto = ($content['show_photo'] ?? false) && $site->profile !== null;
 @endphp
 
-<section id="{{ $anchor }}" class="relative px-6 pt-20 pb-24 sm:pt-28 sm:pb-32">
+<x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="relative px-6 pt-20 pb-24 sm:pt-28 sm:pb-32">
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
         <div class="absolute -top-24 start-[10%] size-[28rem] rounded-full bg-primary/30 blur-3xl"></div>
         <div class="absolute top-32 end-[5%] size-[22rem] rounded-full bg-accent/20 blur-3xl"></div>
@@ -48,4 +48,4 @@
             </div>
         @endif
     </div>
-</section>
+</x-sites.section>

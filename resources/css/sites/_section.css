@@ -1,0 +1,56 @@
+/*
+ * The section wrapper, <x-sites.section> (plan §5.6, P1-29, P1-31). Every theme bundle imports it.
+ *
+ * Anchor offset: a theme with a sticky header sets --site-anchor-offset, so a menu
+ * link does not land under the header.
+ *
+ * Tones: each tone re-maps the --site-* colour variables from the --site-base-* ones,
+ * which sites/page.blade.php prints from the theme's validated tokens. Nothing typed by
+ * a user reaches this file. Tailwind reads the --site-* variables directly (@theme inline),
+ * so every utility inside the section follows its tone. The pairs stay readable:
+ * page and ink, surface and ink, primary and on-primary. The default tone changes nothing.
+ *
+ * It is in the base layer, so the utilities of a theme's own view still win.
+ */
+@layer base {
+    [data-tone] {
+        scroll-margin-top: var(--site-anchor-offset, 0px);
+    }
+
+    [data-tone='alt'] {
+        --site-bg: var(--site-base-surface);
+        --site-surface: var(--site-base-bg);
+    }
+
+    [data-tone='inverted'] {
+        --site-bg: var(--site-base-ink);
+        --site-ink: var(--site-base-bg);
+        --site-surface: color-mix(in oklab, var(--site-base-ink) 88%, var(--site-base-bg));
+        --site-muted: color-mix(in oklab, var(--site-base-bg) 70%, var(--site-base-ink));
+        --site-line: color-mix(in oklab, var(--site-base-bg) 20%, var(--site-base-ink));
+        /* Primary and accent move toward the new text colour, so they stay readable on the dark (or light) page. */
+        --site-primary: color-mix(in oklab, var(--site-base-primary) 40%, var(--site-base-bg));
+        --site-on-primary: var(--site-base-ink);
+        --site-accent: color-mix(in oklab, var(--site-base-accent) 75%, var(--site-base-bg));
+    }
+
+    [data-tone='brand'] {
+        --site-bg: var(--site-base-primary);
+        --site-ink: var(--site-base-on-primary);
+        --site-surface: color-mix(in oklab, var(--site-base-on-primary) 12%, var(--site-base-primary));
+        --site-muted: color-mix(in oklab, var(--site-base-on-primary) 75%, var(--site-base-primary));
+        --site-line: color-mix(in oklab, var(--site-base-on-primary) 25%, var(--site-base-primary));
+        /* Swapped, so buttons stay visible on the primary page; the accent moves toward the new text colour. */
+        --site-primary: var(--site-base-on-primary);
+        --site-on-primary: var(--site-base-primary);
+        --site-accent: color-mix(in oklab, var(--site-base-accent) 50%, var(--site-base-on-primary));
+    }
+
+    [data-tone='alt'],
+    [data-tone='inverted'],
+    [data-tone='brand'] {
+        isolation: isolate;
+        background-color: var(--site-bg);
+        color: var(--site-ink);
+    }
+}

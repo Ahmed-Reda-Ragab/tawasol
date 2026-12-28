@@ -4,8 +4,10 @@
  * variables printed by sites/page.blade.php from the theme's validated tokens.
  */
 @import 'tailwindcss' source(none);
+@import './_section.css';
 
 @source '../../views/sites/themes/vcard';
+@source '../../views/sites/sections';
 @source '../../views/sites/page.blade.php';
 @source '../../views/sites/partials';
 @source '../../views/components/sites';
@@ -30,4 +32,20 @@
 
 html {
     scroll-behavior: smooth;
+}
+
+/*
+ * A tab sits on the card, which is already the surface colour, so there "alt" uses the
+ * page colour instead. A toned tab gets padding and corners, so its colour does not touch the card's edges.
+ */
+@layer base {
+    [role='tabpanel'] > [data-tone='alt'] {
+        --site-bg: var(--site-base-bg);
+        --site-surface: var(--site-base-surface);
+    }
+
+    [role='tabpanel'] > :is([data-tone='alt'], [data-tone='inverted'], [data-tone='brand']) {
+        border-radius: var(--site-radius);
+        padding: 1.5rem;
+    }
 }

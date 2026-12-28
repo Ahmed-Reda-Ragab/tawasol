@@ -16,6 +16,8 @@ return [
     'content_language' => 'لغة المحتوى',
     'missing_translation' => 'بدون :language',
     'has_errors' => 'يحتوي على أخطاء',
+    'missing_count' => 'ترجمات ناقصة: :count',
+    'error_count' => 'حقول بها أخطاء: :count',
     'pagination' => 'التنقل بين الصفحات',
     'showing_results' => 'عرض :first إلى :last من :total',
     'go_to_page' => 'الذهاب إلى الصفحة :page',

@@ -1,0 +1,109 @@
+{{--
+    A small generic sketch of a section layout, made of boxes, for the add-section picker.
+    $variant: the variant key. Common names get a recognisable shape; any other gets a
+    generic block. Drawn left-to-right and mirrored in RTL, like the pages themselves.
+--}}
+@php
+    $shape = match ($variant) {
+        'centered', 'cover' => $variant,
+        'split', 'image' => 'split',
+        'text' => 'text',
+        'cards' => 'cards',
+        'icons' => 'icons',
+        'list' => 'list',
+        'grid' => 'grid',
+        'form' => 'form',
+        'footer' => 'footer',
+        default => 'generic',
+    };
+@endphp
+
+<svg viewBox="0 0 120 72" class="aspect-[5/3] w-full rounded-md bg-stone-50 ring-1 ring-stone-200 ring-inset rtl:-scale-x-100" aria-hidden="true" focusable="false">
+    @switch($shape)
+        @case('centered')
+            <rect x="38" y="16" width="44" height="7" rx="2" class="fill-stone-400" />
+            <rect x="28" y="28" width="64" height="4" rx="2" class="fill-stone-300" />
+            <rect x="34" y="35" width="52" height="4" rx="2" class="fill-stone-300" />
+            <rect x="46" y="47" width="28" height="9" rx="3" class="fill-brand-400" />
+            @break
+
+        @case('cover')
+            <rect x="6" y="6" width="108" height="60" rx="4" class="fill-stone-300" />
+            <rect x="38" y="24" width="44" height="7" rx="2" class="fill-white" />
+            <rect x="30" y="35" width="60" height="4" rx="2" class="fill-stone-100" />
+            <rect x="46" y="45" width="28" height="8" rx="3" class="fill-brand-400" />
+            @break
+
+        @case('split')
+            <rect x="10" y="18" width="42" height="7" rx="2" class="fill-stone-400" />
+            <rect x="10" y="30" width="46" height="4" rx="2" class="fill-stone-300" />
+            <rect x="10" y="37" width="40" height="4" rx="2" class="fill-stone-300" />
+            <rect x="10" y="48" width="24" height="8" rx="3" class="fill-brand-400" />
+            <rect x="64" y="10" width="48" height="52" rx="4" class="fill-stone-300" />
+            @break
+
+        @case('text')
+            <rect x="10" y="12" width="40" height="7" rx="2" class="fill-stone-400" />
+            <rect x="10" y="26" width="100" height="4" rx="2" class="fill-stone-300" />
+            <rect x="10" y="34" width="96" height="4" rx="2" class="fill-stone-300" />
+            <rect x="10" y="42" width="100" height="4" rx="2" class="fill-stone-300" />
+            <rect x="10" y="50" width="70" height="4" rx="2" class="fill-stone-300" />
+            @break
+
+        @case('cards')
+            <rect x="40" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            @foreach ([8, 44, 80] as $x)
+                <rect x="{{ $x }}" y="22" width="32" height="42" rx="3" class="fill-white stroke-stone-300" />
+                <rect x="{{ $x + 5 }}" y="28" width="18" height="4" rx="2" class="fill-stone-400" />
+                <rect x="{{ $x + 5 }}" y="36" width="22" height="3" rx="1.5" class="fill-stone-300" />
+                <rect x="{{ $x + 5 }}" y="42" width="20" height="3" rx="1.5" class="fill-stone-300" />
+            @endforeach
+            @break
+
+        @case('icons')
+            <rect x="40" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            @foreach ([24, 60, 96] as $x)
+                <circle cx="{{ $x }}" cy="32" r="7" class="fill-brand-300" />
+                <rect x="{{ $x - 12 }}" y="45" width="24" height="4" rx="2" class="fill-stone-400" />
+                <rect x="{{ $x - 14 }}" y="53" width="28" height="3" rx="1.5" class="fill-stone-300" />
+            @endforeach
+            @break
+
+        @case('list')
+            <rect x="10" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            @foreach ([22, 34, 46, 58] as $y)
+                <circle cx="14" cy="{{ $y + 2 }}" r="3" class="fill-brand-300" />
+                <rect x="22" y="{{ $y }}" width="{{ $y % 24 === 22 ? 80 : 64 }}" height="4" rx="2" class="fill-stone-300" />
+            @endforeach
+            @break
+
+        @case('grid')
+            @foreach ([8, 44, 80] as $x)
+                @foreach ([8, 38] as $y)
+                    <rect x="{{ $x }}" y="{{ $y }}" width="32" height="26" rx="3" class="fill-stone-300" />
+                @endforeach
+            @endforeach
+            @break
+
+        @case('form')
+            <rect x="10" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            <rect x="10" y="20" width="48" height="9" rx="2" class="fill-white stroke-stone-300" />
+            <rect x="62" y="20" width="48" height="9" rx="2" class="fill-white stroke-stone-300" />
+            <rect x="10" y="33" width="100" height="18" rx="2" class="fill-white stroke-stone-300" />
+            <rect x="10" y="56" width="28" height="9" rx="3" class="fill-brand-400" />
+            @break
+
+        @case('footer')
+            <rect x="0" y="38" width="120" height="34" class="fill-stone-300" />
+            @foreach ([44, 56, 68, 80] as $x)
+                <circle cx="{{ $x - 2 }}" cy="50" r="4" class="fill-stone-500" />
+            @endforeach
+            <rect x="34" y="60" width="52" height="3" rx="1.5" class="fill-stone-400" />
+            @break
+
+        @default
+            <rect x="10" y="10" width="100" height="30" rx="3" class="fill-stone-300" />
+            <rect x="10" y="46" width="70" height="4" rx="2" class="fill-stone-300" />
+            <rect x="10" y="54" width="54" height="4" rx="2" class="fill-stone-300" />
+    @endswitch
+</svg>

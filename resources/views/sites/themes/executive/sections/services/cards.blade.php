@@ -1,6 +1,6 @@
 {{-- Executive · Services. Numbered practice areas with a gold top rule. --}}
 @if ($services !== [] || $site->preview)
-    <section id="{{ $anchor }}" class="px-6 py-20 sm:py-24">
+    <x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="px-6 py-20 sm:py-24">
         <div class="mx-auto flex max-w-6xl flex-col gap-12">
             <div class="flex flex-col items-center gap-4 text-center">
                 @if (filled($content['title'] ?? null))
@@ -30,5 +30,5 @@
                 </ul>
             @endif
         </div>
-    </section>
+    </x-sites.section>
 @endif

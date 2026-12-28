@@ -4,7 +4,7 @@
     $showTitle = filled($content['title'] ?? null) && ($links !== [] || $site->preview);
 @endphp
 
-<footer id="{{ $anchor }}" class="flex flex-col gap-4 rounded-site bg-surface p-6 shadow-xl shadow-ink/10">
+<x-sites.section as="footer" :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="flex flex-col gap-4 rounded-site bg-surface p-6 shadow-xl shadow-ink/10">
     @if ($showTitle)
         <h2 class="font-heading text-sm font-extrabold">{{ $content['title'] }}</h2>
     @endif
@@ -31,4 +31,4 @@
     @if (filled($site->profile?->name))
         <p class="text-xs text-muted">{{ __('site.footer.rights', ['year' => now()->year, 'name' => $site->profile->name], $site->locale->value) }}</p>
     @endif
-</footer>
+</x-sites.section>

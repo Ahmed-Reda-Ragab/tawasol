@@ -2,6 +2,7 @@
     Shared shell of the dashboard (layouts/app) and the admin area (layouts/admin):
     a sidebar that is static from lg up and an off-canvas drawer below it, a top bar,
     then breadcrumbs, flash messages, the page heading with optional actions, and the page.
+    wide drops the usual content width limit, for pages laid out in panels.
     Pages use <x-layouts::app> or <x-layouts::admin>, not this component directly.
 --}}
 @props([
@@ -9,6 +10,7 @@
     'breadcrumbs' => [],
     'sidebar',
     'variant' => 'app',
+    'wide' => false,
 ])
 
 @php
@@ -74,7 +76,7 @@
             <div class="flex min-h-full flex-col lg:ps-64">
                 @include('partials.topbar')
 
-                <main id="main" class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+                <main id="main" @class(['mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8', 'max-w-6xl' => ! $wide, 'max-w-[120rem]' => $wide])>
                     @include('partials.breadcrumbs', ['items' => $breadcrumbs])
                     @include('partials.flash')
                     @unless ($isAdmin)

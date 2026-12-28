@@ -8,7 +8,7 @@ use App\Enums\Locale;
 use InvalidArgumentException;
 
 /**
- * A website theme (plan §5.2, §5.6): Blade views under
+ * A website theme (plan §5.2, §5.6): a layout and the section views it restyles under
  * resources/views/sites/themes/{key}, one CSS bundle, and the design tokens
  * printed as CSS variables. Its name and description live in lang/{locale}/themes.php.
  */
@@ -73,6 +73,9 @@ final readonly class Theme
     /**
      * The :root block for this theme. Every value was validated in the constructor,
      * so nothing unchecked is ever printed into CSS.
+     *
+     * Each colour is printed twice: --site-{token}, which section tones re-map, and
+     * --site-base-{token}, the untouched value the tones derive from (resources/css/sites/_section.css).
      */
     public function cssVariables(): string
     {
@@ -80,6 +83,10 @@ final readonly class Theme
 
         foreach (self::COLOR_TOKENS as $token) {
             $declarations[] = "--site-{$token}: {$this->colors[$token]}";
+        }
+
+        foreach (self::COLOR_TOKENS as $token) {
+            $declarations[] = "--site-base-{$token}: {$this->colors[$token]}";
         }
 
         foreach (['heading', 'body'] as $role) {

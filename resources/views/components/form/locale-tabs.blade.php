@@ -10,10 +10,14 @@
     - With one language there are no tabs, only its fields.
     - Opens on the first language with a validation error (fields named like "headline[en]")
       and marks every language that has one, so no error hides in an unseen tab.
+    - badges: live missing-translation and error counters on each tab (see <x-ui.tabs>);
+      missing: code => the count printed on first render.
 --}}
 @props([
     'locales' => null,
     'label' => null,
+    'badges' => false,
+    'missing' => [],
 ])
 
 @php
@@ -42,6 +46,8 @@
         :active="$localesWithErrors[0] ?? array_key_first($tabs)"
         :flagged="$localesWithErrors"
         :label="$label ?? __('ui.content_language')"
+        :badges="$badges"
+        :missing="$missing"
         {{ $attributes }}
     >
         {{ $slot }}
