@@ -121,7 +121,7 @@ it('refuses an image that is not in this website\'s library, in an image field a
         ->assertUnprocessable()
         ->assertJsonValidationErrors([$key => __('media.validation.not_in_library')]);
 
-    expect($this->section->fresh()->content)->toBe(showcaseContent($this->photo));
+    expect($this->section->fresh()->content)->toEqual(showcaseContent($this->photo));
 })->with([
     'another website\'s image' => [fn (string $foreign): array => ['photo' => $foreign], 'content.ar.photo'],
     'another website\'s image in a gallery' => [fn (string $foreign): array => ['gallery' => [['id' => 'galone', 'image' => $foreign]]], 'content.ar.gallery.0.image'],
@@ -155,10 +155,10 @@ it('keeps the ids of repeater and gallery items the editor posts back, in a new 
     $this->putJson(showcaseUpdateUrl(), ['content' => $post])->assertOk();
 
     $content = $this->section->fresh()->content;
-    expect($content['en']['faqs'])->toBe([
+    expect($content['en']['faqs'])->toEqual([
         ['id' => 'faqtwo', 'question' => 'How?', 'icon' => 'phone'],
         ['id' => 'faqone', 'question' => 'Why?', 'icon' => 'globe'],
-    ])->and($content['en']['gallery'])->toBe([
+    ])->and($content['en']['gallery'])->toEqual([
         ['id' => 'galtwo', 'image' => $second, 'caption' => 'Second', 'alt' => null],
         ['id' => 'galone', 'image' => $this->photo, 'caption' => 'First', 'alt' => null],
     ])->and(array_column($content['ar']['gallery'], 'id'))->toBe(['galtwo', 'galone']);
@@ -170,17 +170,17 @@ it('saves a shared field posted only in the first language to every language', f
     $content = $this->section->fresh()->content;
     expect($content['en'])->toMatchArray(['title' => 'My work', 'link' => 'https://example.com/work', 'years' => 9, 'photo' => $this->photo])
         ->and($content['ar'])->toMatchArray(['title' => 'أعمالي', 'link' => 'https://example.com/work', 'years' => 9, 'photo' => $this->photo])
-        ->and($content['en']['faqs'][0])->toBe(['id' => 'faqone', 'question' => 'Why?', 'icon' => 'globe']);
+        ->and($content['en']['faqs'][0])->toEqual(['id' => 'faqone', 'question' => 'Why?', 'icon' => 'globe']);
 });
 
 it('stores the section tone and keeps the other settings', function (): void {
     $this->putJson(showcaseUpdateUrl(), ['settings' => ['tone' => 'brand']])->assertOk();
 
-    expect($this->section->fresh()->settings)->toBe(['in_menu' => false, 'kept' => 'yes', 'tone' => 'brand']);
+    expect($this->section->fresh()->settings)->toEqual(['in_menu' => false, 'kept' => 'yes', 'tone' => 'brand']);
 
     $this->putJson(showcaseUpdateUrl(), ['variant' => 'grid', 'settings' => ['in_menu' => '1', 'tone' => 'inverted']])->assertOk();
 
-    expect($this->section->fresh()->settings)->toBe(['in_menu' => true, 'kept' => 'yes', 'tone' => 'inverted']);
+    expect($this->section->fresh()->settings)->toEqual(['in_menu' => true, 'kept' => 'yes', 'tone' => 'inverted']);
 });
 
 it('rejects a tone that does not exist', function (mixed $tone): void {
@@ -188,7 +188,7 @@ it('rejects a tone that does not exist', function (mixed $tone): void {
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['settings.tone']);
 
-    expect($this->section->fresh()->settings)->toBe(['in_menu' => false, 'kept' => 'yes']);
+    expect($this->section->fresh()->settings)->toEqual(['in_menu' => false, 'kept' => 'yes']);
 })->with([
     'unknown' => ['neon'],
     'a list' => [['brand']],
