@@ -80,7 +80,7 @@ final class Themes
             ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.25rem', 'soft' => '0.75rem', 'round' => '1.5rem']),
 
             new Theme('modern', [
-                'primary' => '#8b5cf6', 'on-primary' => '#ffffff', 'accent' => '#22d3ee',
+                'primary' => '#8457ea', 'on-primary' => '#ffffff', 'accent' => '#22d3ee',
                 'bg' => '#09090f', 'surface' => '#14141f', 'ink' => '#f4f4f8', 'muted' => '#a1a1b5', 'line' => '#27273a',
             ], ['heading' => 'readex-pro', 'body' => 'readex-pro'], '1.5rem', palettes: [
                 'lavender' => [
@@ -116,8 +116,8 @@ final class Themes
             ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.25rem', 'soft' => '0.625rem', 'round' => '1.25rem']),
 
             new Theme('vcard', [
-                'primary' => '#2563eb', 'on-primary' => '#ffffff', 'accent' => '#f97316',
-                'bg' => '#e9eef6', 'surface' => '#ffffff', 'ink' => '#0f172a', 'muted' => '#64748b', 'line' => '#e2e8f0',
+                'primary' => '#2563eb', 'on-primary' => '#ffffff', 'accent' => '#d96413',
+                'bg' => '#e9eef6', 'surface' => '#ffffff', 'ink' => '#0f172a', 'muted' => '#5d6b81', 'line' => '#e2e8f0',
             ], ['heading' => 'tajawal', 'body' => 'tajawal'], '1.25rem', palettes: [
                 'teal' => [
                     'primary' => '#0f766e', 'on-primary' => '#ffffff', 'accent' => '#c2410c',

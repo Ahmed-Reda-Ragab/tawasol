@@ -87,6 +87,13 @@ it('offers curated palettes that pass AA, named in both languages', function (Th
     }
 })->with(fn (): array => Themes::all());
 
+it('keeps its own colours readable: text at AA and the accent as a graphic', function (Theme $theme): void {
+    expect($theme->inkContrast())->toBeGreaterThanOrEqual(Contrast::AA_TEXT, "{$theme->key}: ink on bg")
+        ->and(Contrast::ratio($theme->colors['muted'], $theme->colors['bg']))->toBeGreaterThanOrEqual(Contrast::AA_TEXT, "{$theme->key}: muted on bg")
+        ->and($theme->onPrimaryContrast())->toBeGreaterThanOrEqual(Contrast::AA_TEXT, "{$theme->key}: on-primary on primary")
+        ->and($theme->accentContrast())->toBeGreaterThanOrEqual(Contrast::AA_GRAPHICS, "{$theme->key}: accent on bg");
+})->with(fn (): array => Themes::all());
+
 it('offers sharp, soft and round corners, one of them the theme\'s own', function (Theme $theme): void {
     expect(array_keys($theme->radii))->toBe(Theme::RADII)
         ->and($theme->radiusName())->not->toBeNull();

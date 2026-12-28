@@ -8,7 +8,7 @@
     @switch($theme)
         @case('modern')
             <div class="absolute inset-0 bg-[#09090f]">
-                <div class="absolute -top-10 end-6 size-32 rounded-full bg-[#8b5cf6]/40 blur-3xl"></div>
+                <div class="absolute -top-10 end-6 size-32 rounded-full bg-[#8457ea]/40 blur-3xl"></div>
                 <div class="absolute -bottom-12 start-4 size-28 rounded-full bg-[#22d3ee]/20 blur-3xl"></div>
                 <div class="relative mx-4 mt-4 flex items-center justify-between rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
                     <span class="h-1.5 w-10 rounded-full bg-white/80"></span>
@@ -19,9 +19,9 @@
                         <span class="h-3 w-24 rounded-full bg-white"></span>
                         <span class="h-3 w-16 rounded-full bg-white"></span>
                         <span class="mt-1 h-1.5 w-20 rounded-full bg-white/40"></span>
-                        <span class="mt-2 h-4 w-16 rounded-full bg-linear-to-r from-[#8b5cf6] to-[#22d3ee]"></span>
+                        <span class="mt-2 h-4 w-16 rounded-full bg-linear-to-r from-[#8457ea] to-[#22d3ee]"></span>
                     </div>
-                    <div class="h-20 w-16 rounded-xl border border-[#8b5cf6]/70 bg-[#14141f] shadow-[0_0_24px_rgba(139,92,246,0.55)]"></div>
+                    <div class="h-20 w-16 rounded-xl border border-[#8457ea]/70 bg-[#14141f] shadow-[0_0_24px_rgba(132,87,234,0.55)]"></div>
                 </div>
                 <div class="relative mt-6 grid grid-cols-3 gap-2 px-6">
                     @foreach (range(1, 3) as $card)
@@ -62,24 +62,24 @@
 
         @case('vcard')
             <div class="absolute inset-0 bg-[#e9eef6]">
-                <div class="absolute inset-x-0 top-0 h-2/5 bg-linear-to-br from-[#2563eb] to-[#f97316]"></div>
+                <div class="absolute inset-x-0 top-0 h-2/5 bg-linear-to-br from-[#2563eb] to-[#d96413]"></div>
                 <div class="relative grid h-full grid-cols-5 gap-2.5 p-4">
                     <div class="col-span-2 flex flex-col items-center gap-2 self-start rounded-xl bg-white p-3 shadow-lg">
                         <span class="size-9 rounded-full bg-[#2563eb]/15 ring-2 ring-white"></span>
                         <span class="h-1.5 w-14 rounded-full bg-[#0f172a]"></span>
-                        <span class="h-1 w-10 rounded-full bg-[#64748b]/50"></span>
+                        <span class="h-1 w-10 rounded-full bg-[#5d6b81]/50"></span>
                         <span class="mt-1 h-3 w-full rounded-full bg-[#2563eb]"></span>
                     </div>
                     <div class="col-span-3 flex flex-col gap-2 self-start rounded-xl bg-white p-3 shadow-lg">
                         <div class="flex gap-2 border-b border-[#e2e8f0] pb-1.5">
                             <span class="h-1.5 w-6 rounded-full bg-[#2563eb]"></span>
-                            <span class="h-1.5 w-6 rounded-full bg-[#64748b]/40"></span>
-                            <span class="h-1.5 w-6 rounded-full bg-[#64748b]/40"></span>
+                            <span class="h-1.5 w-6 rounded-full bg-[#5d6b81]/40"></span>
+                            <span class="h-1.5 w-6 rounded-full bg-[#5d6b81]/40"></span>
                         </div>
                         <span class="h-2 w-12 rounded-full bg-[#0f172a]"></span>
-                        <span class="h-0.5 w-5 rounded-full bg-[#f97316]"></span>
-                        <span class="h-1 w-full rounded-full bg-[#64748b]/30"></span>
-                        <span class="h-1 w-4/5 rounded-full bg-[#64748b]/30"></span>
+                        <span class="h-0.5 w-5 rounded-full bg-[#d96413]"></span>
+                        <span class="h-1 w-full rounded-full bg-[#5d6b81]/30"></span>
+                        <span class="h-1 w-4/5 rounded-full bg-[#5d6b81]/30"></span>
                     </div>
                 </div>
             </div>
