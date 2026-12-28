@@ -175,7 +175,7 @@ it('saves the content in every language, the layout and the menu choice', functi
         ->assertJsonPath('data.content.en.title', 'Who I am');
 
     $about = $about->fresh();
-    expect($about->content['ar'])->toBe(['title' => 'من أنا', 'body' => '<p>مصممة</p>'])
+    expect($about->content['ar'])->toEqual(['title' => 'من أنا', 'body' => '<p>مصممة</p>'])
         ->and($about->settings)->toBe(['in_menu' => false])
         ->and($about->is_visible)->toBeTrue();
 });

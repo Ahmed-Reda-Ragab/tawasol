@@ -49,6 +49,23 @@ it('names fields by label and language in error messages', function (): void {
     expect($errors['content.en.title'][0])->toContain('title (English)');
 });
 
+it('names a shared field without a language, since it is entered once', function (): void {
+    app()->setLocale('en');
+    $form = new SectionForm;
+    $type = new ShowcaseSection;
+    $locales = [Locale::Arabic, Locale::English];
+
+    $errors = Validator::make(
+        ['content' => ['ar' => ['title' => 'أعمالي', 'link' => 'javascript:alert(1)'], 'en' => ['title' => 'My work']]],
+        $form->rules($type, $locales),
+        [],
+        $form->attributes($type, $locales),
+    )->errors();
+
+    expect($errors->first('content.ar.link'))->toContain(__('sections.fields.button_label'))
+        ->not->toContain('(العربية)');
+});
+
 it('keeps only the website languages and cleans each one', function (): void {
     $clean = (new SectionForm)->sanitize(new FaqSection, [
         'ar' => ['title' => 'أسئلة', 'intro' => '<p>مرحبا<script>x()</script></p>'],
@@ -73,7 +90,8 @@ it('renders one set of fields per language in language tabs', function (): void 
         ->toContain('role="tablist"')
         ->toContain('name="content[ar][title]"', 'name="content[en][title]"')
         ->toContain('value="أسئلة"', 'value="Questions"')
-        ->toContain('name="content[en][align]"', 'name="content[en][numbered]"');
+        ->toContain('name="content[ar][align]"', 'name="content[ar][numbered]"')
+        ->not->toContain('name="content[en][align]"', 'name="content[en][numbered]"');
 });
 
 it('renders a single language without tabs', function (): void {
