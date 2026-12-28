@@ -13,6 +13,7 @@ use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
 use App\Modules\Crm\Http\Controllers\LeadController;
+use App\Modules\Platform\Http\Controllers\AbuseReportController;
 use App\Modules\Platform\Http\Controllers\Admin\AbuseReportController as AdminAbuseReportController;
 use App\Modules\Platform\Http\Controllers\Admin\WebsiteController as AdminWebsiteController;
 use App\Modules\Platform\Http\Controllers\Admin\WebsiteSuspensionController as AdminWebsiteSuspensionController;
@@ -38,6 +39,10 @@ Route::view('/', 'welcome')->middleware('guest')->name('home');
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::get('/ui-kit', UiKitController::class)->name('ui-kit');
+
+// Platform module: "Report this site", linked from every public website's footer (P1-21). Open to anyone, rate limited.
+Route::get('/report/{site}', [AbuseReportController::class, 'create'])->where('site', '[a-z0-9-]{3,40}')->name('abuse-reports.create');
+Route::post('/report/{site}', [AbuseReportController::class, 'store'])->where('site', '[a-z0-9-]{3,40}')->middleware('throttle:abuse-reports')->name('abuse-reports.store');
 
 /*
  * Owner dashboard: signed in and inside their workspace (SetCurrentWorkspace).

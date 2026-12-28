@@ -83,4 +83,5 @@ return [
         'empty' => 'Add the logos of your clients in the editor to show them here.',
     ],
     'new_tab' => '(opens in a new tab)',
+    'report' => 'Report this site',
 ];

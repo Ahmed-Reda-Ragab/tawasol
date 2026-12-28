@@ -7,7 +7,8 @@
 
     A published page (P1-10) also passes $seo (PageSeo: title, meta, canonical, hreflang,
     JSON-LD; sites/partials/seo) and $languageLinks (the page in its other language,
-    sites/partials/language-switch). Without them, as in the preview, only a title is printed.
+    sites/partials/language-switch), and $reportUrl, the "Report this site" form on the app's
+    address (sites/partials/report-link, P1-21). Without them, as in the preview, only a title is printed.
 
     The layout gets $nav, the sections shown in the menu as ['anchor' => …, 'label' => …],
     and $hasContact, true when a contact section is shown (its first one is anchored at #contact).
@@ -52,6 +53,10 @@
             'nav' => $nav,
             'hasContact' => $hasContact,
         ])
+
+        @isset($reportUrl)
+            @include('sites.partials.report-link', ['reportUrl' => $reportUrl, 'site' => $site])
+        @endisset
 
         @if (! empty($languageLinks))
             @include('sites.partials.language-switch', ['languageLinks' => $languageLinks, 'site' => $site])
