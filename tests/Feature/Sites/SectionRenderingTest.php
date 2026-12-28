@@ -149,6 +149,23 @@ describe('contact', function (): void {
             ->toContain('href="tel:+201001234567"')->not->toContain('mailto:');
     })->with('themes');
 
+    it('keeps the email and phone left to right, on the start side of an Arabic page, wrapping a long address', function (string $theme): void {
+        ProfessionalProfile::factory()->create(['public_email' => 'sara@example.com', 'public_phone' => '+20 100 123 4567']);
+
+        preg_match_all('#<a href="(?:mailto|tel):[^"]*" dir="ltr" class="([^"]*)"#', renderSection($theme, 'contact', Locale::Arabic, ['show_email' => true, 'show_phone' => true]), $links);
+
+        expect($links[1])->toHaveCount(2)
+            ->each->toContain('w-fit', 'max-w-full', 'wrap-anywhere');
+    })->with('themes');
+
+    it('prints the Executive email and phone in the text colour of its navy band, underlined in the accent', function (): void {
+        ProfessionalProfile::factory()->create(['public_email' => 'sara@example.com']);
+
+        preg_match('#<a href="mailto:sara@example.com" dir="ltr" class="([^"]*)"#', renderSection('executive', 'contact', Locale::English, ['show_email' => true]), $link);
+
+        expect($link[1] ?? '')->toContain('text-on-primary', 'decoration-accent')->not->toContain('text-accent');
+    });
+
     it('keeps the form closed until lead intake exists and says so in the preview', function (string $theme): void {
         expect(renderSection($theme, 'contact', Locale::English))->toContain('disabled')->not->toContain('once the website is published')
             ->and(renderSection($theme, 'contact', Locale::English, preview: true))->toContain('once the website is published');
