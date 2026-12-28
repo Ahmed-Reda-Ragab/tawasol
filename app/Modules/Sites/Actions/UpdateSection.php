@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Sites\Actions;
 
+use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\SectionForm;
@@ -23,8 +24,9 @@ final class UpdateSection
 
     /**
      * Content is cleaned per website language and stored with the type's current schema version.
+     * The menu choice and the tone are merged into the stored settings, so other settings stay.
      *
-     * @param  array{content?: array<string, mixed>, variant?: string, in_menu?: bool, is_visible?: bool}  $changes  validated input
+     * @param  array{content?: array<string, mixed>, variant?: string, in_menu?: bool, tone?: SectionTone, is_visible?: bool}  $changes  validated input
      */
     public function handle(Website $website, PageSection $section, array $changes): PageSection
     {
@@ -42,6 +44,10 @@ final class UpdateSection
 
             if (array_key_exists('in_menu', $changes)) {
                 $section->settings = [...($section->settings ?? []), 'in_menu' => $changes['in_menu']];
+            }
+
+            if (array_key_exists('tone', $changes)) {
+                $section->settings = [...($section->settings ?? []), 'tone' => $changes['tone']->value];
             }
 
             if (array_key_exists('is_visible', $changes)) {

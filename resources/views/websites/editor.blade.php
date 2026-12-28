@@ -5,7 +5,10 @@
 
     Partials in websites/editor/: section-list (swapped in by fetch after a move or a
     show/hide, so it holds the add-section picker and the delete dialogs too),
-    section-form, preview, add-section and wireframe.
+    section-form (with its Look tab, look), preview, add-section and wireframe.
+
+    The unsaved-changes dialog below opens when the owner leaves the page or picks another
+    section before the latest changes are saved (sectionEditor's guard part).
 --}}
 @php
     $contentLocale = $languages[0];
@@ -18,6 +21,7 @@
             'saving' => __('editor.form.saving'),
             'saved' => __('editor.form.saved'),
             'notSaved' => __('editor.form.not_saved'),
+            'unsaved' => __('editor.form.unsaved'),
             'failed' => __('editor.form.failed'),
             'moved' => __('editor.status.moved'),
             'shown' => __('editor.status.shown'),
@@ -62,6 +66,16 @@
         @endif
 
         {{-- Below lg the tab list switches panels; from lg up it is hidden and all three panels show. --}}
+        <x-ui.modal name="unsaved-changes" :title="__('editor.guard.title')" max-width="sm">
+            <p class="text-sm text-stone-600">{{ __('editor.guard.body') }}</p>
+
+            <x-slot:footer>
+                <x-ui.button variant="secondary" x-on:click="guardStay()">{{ __('editor.guard.stay') }}</x-ui.button>
+                <x-ui.button variant="secondary" x-on:click="guardDiscard()">{{ __('editor.guard.discard') }}</x-ui.button>
+                <x-ui.button x-on:click="guardSave()" x-bind:disabled="saving">{{ __('editor.guard.save') }}</x-ui.button>
+            </x-slot:footer>
+        </x-ui.modal>
+
         <x-ui.tabs :tabs="$panels" :active="$panel" :label="__('editor.panels.label')" class="lg:[&>[role=tablist]]:hidden">
             <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
                 @foreach ($panelViews as $name => $panelView)

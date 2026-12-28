@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Http\Requests;
 
 use App\Modules\Sites\Contracts\SectionType;
+use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\SectionForm;
@@ -16,7 +17,9 @@ use Illuminate\Validation\Rule;
  * Changes to one section. Every part is optional, so a partial update (the list's
  * show/hide button, a later autosave of one field group) leaves the rest as it is.
  *
- * content is checked per website language with the type's own rules (SectionForm).
+ * content is checked per website language with the type's own rules (SectionForm),
+ * and every image must be in this website's library. settings.tone is one of
+ * SectionTone; the settings that are not sent keep their stored values.
  */
 class UpdateSectionRequest extends FormRequest
 {
@@ -39,6 +42,7 @@ class UpdateSectionRequest extends FormRequest
             'variant' => ['sometimes', 'required', 'string', Rule::in($type?->variants() ?? [])],
             'settings' => ['sometimes', 'array'],
             'settings.in_menu' => ['sometimes', 'boolean'],
+            'settings.tone' => ['sometimes', 'string', Rule::enum(SectionTone::class)],
             'is_visible' => ['sometimes', 'boolean'],
         ];
 
@@ -50,7 +54,9 @@ class UpdateSectionRequest extends FormRequest
             return [...$rules, 'content' => ['prohibited']];
         }
 
-        return [...$rules, ...app(SectionForm::class)->rules($type, $this->website()->languages())];
+        $website = $this->website();
+
+        return [...$rules, ...app(SectionForm::class)->rules($type, $website->languages(), $website)];
     }
 
     /**
@@ -67,6 +73,7 @@ class UpdateSectionRequest extends FormRequest
             ...$fields,
             'variant' => __('editor.fields.variant'),
             'settings.in_menu' => __('editor.fields.in_menu'),
+            'settings.tone' => __('editor.fields.tone'),
             'is_visible' => __('editor.fields.is_visible'),
         ];
     }
@@ -74,7 +81,7 @@ class UpdateSectionRequest extends FormRequest
     /**
      * The validated changes, only for the parts that were sent.
      *
-     * @return array{content?: array<string, mixed>, variant?: string, in_menu?: bool, is_visible?: bool}
+     * @return array{content?: array<string, mixed>, variant?: string, in_menu?: bool, tone?: SectionTone, is_visible?: bool}
      */
     public function changes(): array
     {
@@ -91,6 +98,10 @@ class UpdateSectionRequest extends FormRequest
 
         if ($this->has('settings.in_menu')) {
             $changes['in_menu'] = $this->boolean('settings.in_menu');
+        }
+
+        if ($this->has('settings.tone')) {
+            $changes['tone'] = $this->enum('settings.tone', SectionTone::class) ?? SectionTone::Default;
         }
 
         if ($this->has('is_visible')) {

@@ -10,22 +10,29 @@ use App\Modules\Sites\Actions\AddSection;
 use App\Modules\Sites\Actions\RemoveSection;
 use App\Modules\Sites\Actions\UpdateSection;
 use App\Modules\Sites\Contracts\SectionType;
+use App\Modules\Sites\DTOs\Theme;
 use App\Modules\Sites\Enums\SectionCategory;
+use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Http\Controllers\Concerns\RespondsWithSection;
 use App\Modules\Sites\Http\Requests\StoreSectionRequest;
 use App\Modules\Sites\Http\Requests\UpdateSectionRequest;
+use App\Modules\Sites\Http\Resources\WebsiteImageResource;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\SectionLabels;
 use App\Modules\Sites\Services\SectionMenu;
 use App\Modules\Sites\Services\SectionRegistry;
+use App\Modules\Sites\Services\ThemeRegistry;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * The section editor (P1-07): the page's sections, the selected one's form and a
@@ -39,7 +46,7 @@ class WebsiteSectionController extends Controller
     /** @var list<string> */
     public const array PANELS = ['sections', 'form', 'preview'];
 
-    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu): View
+    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu, ThemeRegistry $themes): View
     {
         Gate::authorize('view', $website);
 
@@ -62,6 +69,9 @@ class WebsiteSectionController extends Controller
             'previewUrls' => collect($languages)->mapWithKeys(static fn (Locale $locale): array => [
                 $locale->value => route('websites.preview', ['website' => $website, 'embed' => 1, 'lang' => $locale->value]),
             ])->all(),
+            'images' => $selected instanceof PageSection ? $this->libraryImages($request, $website, $selected) : [],
+            'tone' => SectionTone::fromSetting($selected?->settings['tone'] ?? null),
+            'swatches' => $this->toneSwatches($themes->findOrDefault($website->template_key)),
         ]);
     }
 
@@ -107,6 +117,48 @@ class WebsiteSectionController extends Controller
 
         return to_route('websites.sections.index', ['website' => $website, 'panel' => 'sections'])
             ->with('status', __('editor.status.deleted', ['section' => $name]));
+    }
+
+    /**
+     * The library images the section shows, as the image picker's JSON keyed by uuid,
+     * so its widgets draw their thumbnails without asking the server.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function libraryImages(Request $request, Website $website, PageSection $section): array
+    {
+        $uuids = array_values(array_unique(array_filter(
+            Arr::flatten($section->content ?? []),
+            static fn (mixed $value): bool => is_string($value) && Str::isUuid($value),
+        )));
+
+        if ($uuids === []) {
+            return [];
+        }
+
+        return $website->libraryImages()
+            ->whereIn('uuid', $uuids)
+            ->get()
+            ->mapWithKeys(static fn (Media $media): array => [(string) $media->uuid => WebsiteImageResource::make($media)->toArray($request)])
+            ->all();
+    }
+
+    /**
+     * The background and text colour of each tone in the website's theme, for the
+     * Look tab's swatches. The theme validated every colour, so they are safe to print.
+     *
+     * @return array<string, array{background: string, text: string, accent: string}>
+     */
+    private function toneSwatches(Theme $theme): array
+    {
+        $colors = $theme->colors;
+
+        return [
+            SectionTone::Default->value => ['background' => $colors['bg'], 'text' => $colors['ink'], 'accent' => $colors['primary']],
+            SectionTone::Alt->value => ['background' => $colors['surface'], 'text' => $colors['ink'], 'accent' => $colors['primary']],
+            SectionTone::Inverted->value => ['background' => $colors['ink'], 'text' => $colors['bg'], 'accent' => $colors['accent']],
+            SectionTone::Brand->value => ['background' => $colors['primary'], 'text' => $colors['on-primary'], 'accent' => $colors['on-primary']],
+        ];
     }
 
     /**

@@ -61,7 +61,8 @@ it('opens the section named in the address, on the form panel', function (): voi
     $response = $this->get(route('websites.sections.index', ['website' => $website, 'section' => $services->id]))
         ->assertOk()
         ->assertSee('action="'.route('websites.sections.update', [$website, $services]).'"', false)
-        ->assertSee('name="content[en][show_prices]"', false);
+        ->assertSee('name="content[ar][show_prices]"', false)
+        ->assertDontSee('name="content[en][show_prices]"', false);
 
     expect($response->getContent())->toMatch('/data-tab="form"\s+aria-selected="true"/');
 });

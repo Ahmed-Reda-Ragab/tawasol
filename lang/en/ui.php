@@ -16,6 +16,8 @@ return [
     'content_language' => 'Content language',
     'missing_translation' => 'No :language yet',
     'has_errors' => 'has errors',
+    'missing_count' => 'Missing translations: :count',
+    'error_count' => 'Fields with errors: :count',
     'pagination' => 'Pagination',
     'showing_results' => 'Showing :first to :last of :total',
     'go_to_page' => 'Go to page :page',
