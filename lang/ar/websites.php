@@ -57,6 +57,7 @@ return [
     'create' => [
         'preset_intro' => 'نبدأ موقعك بأقسام ونصوص جاهزة تعدّلها لاحقًا.',
         'sections' => 'الأقسام: :list',
+        'theme' => 'الثيم: :theme',
         'separator' => '، ',
         'submit' => 'إنشاء الموقع',
     ],

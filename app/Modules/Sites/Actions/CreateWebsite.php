@@ -11,6 +11,7 @@ use App\Modules\Sites\Exceptions\WebsiteLimitReached;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
+use App\Modules\Sites\Services\SectionForm;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,9 @@ use Illuminate\Support\Str;
 
 /**
  * Creates a draft website from a preset (P1-06): a home page with the preset's
- * sections, each starting with its demo copy in every website language.
+ * sections, each in the layout and with the settings the preset gives it, starting with
+ * its demo copy in every website language. The copy is cleaned like an editor save
+ * (SectionForm), so shared values match across languages and repeater items get their ids.
  */
 final class CreateWebsite
 {
@@ -26,6 +29,7 @@ final class CreateWebsite
         private readonly SectionRegistry $sections,
         private readonly Entitlements $entitlements,
         private readonly CurrentWorkspace $current,
+        private readonly SectionForm $form,
     ) {}
 
     /**
@@ -66,12 +70,13 @@ final class CreateWebsite
 
                 $section = new PageSection([
                     'type' => $type->key(),
-                    'variant' => $type->variants()[0],
+                    'variant' => $preset->variant($type),
                     'schema_version' => $type->schemaVersion(),
-                    'content' => collect($locales)->mapWithKeys(static fn (Locale $locale): array => [
+                    'content' => $this->form->sanitize($type, collect($locales)->mapWithKeys(static fn (Locale $locale): array => [
                         $locale->value => $preset->content($type, $locale),
-                    ])->all(),
+                    ])->all(), $locales),
                     'binding' => $type->defaultBinding(),
+                    'settings' => $preset->settingsFor($type),
                     'is_visible' => true,
                     'sort_order' => ($position + 1) * 10,
                 ]);

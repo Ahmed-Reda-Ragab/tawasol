@@ -8,19 +8,32 @@ use App\Enums\Locale;
 use App\Modules\Sites\Contracts\SectionType;
 
 /**
- * A starting configuration for a new website (plan §5.1): the suggested theme and
- * the home page sections in order. Its name, description and demo copy live in
- * lang/{locale}/presets.php under its key.
+ * A starting configuration for a new website (plan §5.1): the suggested theme, the home
+ * page sections in order, and for each section type the layout and settings it starts with.
+ * Its name, description and demo copy live in lang/{locale}/presets.php under its key.
+ *
+ * PresetRegistry checks the variants and settings when the preset is registered.
  */
 final readonly class Preset
 {
     /**
+     * The settings a preset may start a section with.
+     */
+    public const array SETTINGS = ['tone', 'in_menu'];
+
+    /**
      * @param  list<string>  $sections  section type keys, top to bottom
+     * @param  array<string, string>  $variants  the layout a section type starts with, by type key; a type
+     *                                           not listed starts with its first variant
+     * @param  array<string, array{tone?: string, in_menu?: bool}>  $settings  the settings a section type
+     *                                                                         starts with, by type key
      */
     public function __construct(
         public string $key,
         public string $template,
         public array $sections,
+        public array $variants = [],
+        public array $settings = [],
     ) {}
 
     public function name(?Locale $locale = null): string
@@ -43,5 +56,28 @@ final readonly class Preset
         $demo = __("presets.{$this->key}.sections.{$type->key()}", [], $locale->value);
 
         return [...$type->defaults($locale, $this->key), ...(is_array($demo) ? $demo : [])];
+    }
+
+    /**
+     * The layout a new section of this type starts with: the preset's choice when the type
+     * has it, else the type's first variant.
+     */
+    public function variant(SectionType $type): string
+    {
+        $variant = $this->variants[$type->key()] ?? null;
+
+        return is_string($variant) && in_array($variant, $type->variants(), true) ? $variant : $type->variants()[0];
+    }
+
+    /**
+     * The settings a new section of this type starts with, or null for none.
+     *
+     * @return array{tone?: string, in_menu?: bool}|null
+     */
+    public function settingsFor(SectionType $type): ?array
+    {
+        $settings = $this->settings[$type->key()] ?? [];
+
+        return $settings === [] ? null : $settings;
     }
 }
