@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Analytics\Providers\AnalyticsServiceProvider;
 use App\Modules\Billing\Providers\BillingServiceProvider;
 use App\Modules\Catalog\Providers\CatalogServiceProvider;
 use App\Modules\Crm\Providers\CrmServiceProvider;
@@ -14,6 +15,7 @@ use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
 
 return [
+    AnalyticsServiceProvider::class,
     BillingServiceProvider::class,
     CatalogServiceProvider::class,
     CrmServiceProvider::class,

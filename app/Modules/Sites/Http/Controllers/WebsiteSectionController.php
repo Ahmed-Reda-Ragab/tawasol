@@ -6,6 +6,7 @@ namespace App\Modules\Sites\Http\Controllers;
 
 use App\Enums\Locale;
 use App\Http\Controllers\Controller;
+use App\Modules\Analytics\Contracts\ProductEvents;
 use App\Modules\Sites\Actions\AddSection;
 use App\Modules\Sites\Actions\RemoveSection;
 use App\Modules\Sites\Actions\UpdateSection;
@@ -39,6 +40,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * The section editor (P1-07): the page's sections, the selected one's form and a
  * live preview. ?section= selects a section (the first by default) and ?panel= picks
  * the panel shown first on small screens, where the three panels are tabs.
+ *
+ * Opening the editor without either (from the website page) records editor_opened;
+ * moving around inside it does not.
  */
 class WebsiteSectionController extends Controller
 {
@@ -47,9 +51,13 @@ class WebsiteSectionController extends Controller
     /** @var list<string> */
     public const array PANELS = ['sections', 'form', 'preview'];
 
-    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu, ThemeRegistry $themes, Publication $publication): View
+    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu, ThemeRegistry $themes, Publication $publication, ProductEvents $events): View
     {
         Gate::authorize('view', $website);
+
+        if (! $request->hasAny(['section', 'panel'])) {
+            $events->record(ProductEvents::EDITOR_OPENED, ['website_id' => $website->id]);
+        }
 
         /** @var Collection<int, PageSection> $sections */
         $sections = $website->pages()->with('sections')->first()->sections ?? new Collection;

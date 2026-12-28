@@ -6,6 +6,7 @@ namespace App\Modules\Sites\Actions;
 
 use App\Models\User;
 use App\Modules\Sites\Enums\WebsiteStatus;
+use App\Modules\Sites\Events\WebsitePublished;
 use App\Modules\Sites\Exceptions\WebsiteNotPublishable;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsiteVersion;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\DB;
  * next website_versions row with a snapshot of the draft and points the website at it.
  * The public site renders only that snapshot, so later edits to the draft stay off it
  * until the next publish. A suspended website cannot be published by its owner.
+ * WebsitePublished follows the commit.
  */
 final class PublishWebsite
 {
@@ -72,6 +74,8 @@ final class PublishWebsite
 
             $website->setRawAttributes($locked->getAttributes(), true);
             $website->setRelation('publishedVersion', $version);
+
+            WebsitePublished::dispatch($locked->id, $locked->workspace_id, $version->number, (int) $publisher->getKey());
 
             return $version;
         });
