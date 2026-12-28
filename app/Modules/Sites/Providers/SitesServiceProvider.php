@@ -22,7 +22,6 @@ use App\Modules\Sites\Services\ThemeRegistry;
 use App\Modules\Sites\Themes\Themes;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -95,9 +94,5 @@ class SitesServiceProvider extends ServiceProvider
             'website_page' => WebsitePage::class,
             'page_section' => PageSection::class,
         ]);
-
-        // $website->sections(): every section of the website, for the editor's scoped route
-        // bindings (/websites/{website}/sections/{section} is a 404 for another website's section).
-        Website::resolveRelationUsing('sections', static fn (Website $website): HasMany => $website->hasMany(PageSection::class));
     }
 }

@@ -81,6 +81,17 @@ class Website extends Model implements HasMedia
     }
 
     /**
+     * Every section of the website, across its pages. The editor's scoped route bindings
+     * use it, so /websites/{website}/sections/{section} is a 404 for another website's section.
+     *
+     * @return HasMany<PageSection, $this>
+     */
+    public function sections(): HasMany
+    {
+        return $this->hasMany(PageSection::class);
+    }
+
+    /**
      * The images uploaded to this website's library.
      *
      * @return MorphMany<Media, $this>
