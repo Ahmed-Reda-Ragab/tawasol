@@ -38,14 +38,16 @@
                     </div>
 
                     <div class="mt-auto flex flex-wrap gap-2">
-                        @unless ($isCurrent)
+                        @if ($isCurrent)
+                            <x-ui.button size="sm" icon="swatch" :href="route('websites.style.edit', $website)">{{ __('style.customize') }}</x-ui.button>
+                        @else
                             <form method="POST" action="{{ route('websites.theme.update', $website) }}">
                                 @csrf
                                 @method('PUT')
                                 <input type="hidden" name="theme" value="{{ $theme->key }}">
                                 <x-ui.button type="submit" size="sm">{{ __('websites.themes_page.apply') }}</x-ui.button>
                             </form>
-                        @endunless
+                        @endif
                         <x-ui.button variant="secondary" size="sm" icon="eye" :href="route('websites.preview', ['website' => $website, 'theme' => $theme->key])" target="_blank">
                             {{ __('websites.themes_page.preview') }}
                         </x-ui.button>
