@@ -1,4 +1,9 @@
-{{-- Platform admin navigation (roadmap P0-14). --}}
+{{--
+    Platform admin navigation (roadmap P0-14).
+    $openAbuseReports comes from the Platform module's view composer (PlatformServiceProvider).
+--}}
+@php($openReports = $openAbuseReports ?? 0)
+
 @include('partials.nav-list', [
     'label' => __('nav.admin.main'),
     'variant' => 'admin',
@@ -6,6 +11,15 @@
         ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'label' => __('nav.admin.overview'), 'icon' => 'chart'],
         ['route' => 'admin.users.index', 'active' => 'admin.users.*', 'label' => __('nav.admin.users'), 'icon' => 'users'],
         ['route' => 'admin.workspaces.index', 'active' => 'admin.workspaces.*', 'label' => __('nav.admin.workspaces'), 'icon' => 'building'],
+        ['route' => 'admin.websites.index', 'active' => 'admin.websites.*', 'label' => __('nav.admin.websites'), 'icon' => 'globe'],
+        [
+            'route' => 'admin.abuse-reports.index',
+            'active' => 'admin.abuse-reports.*',
+            'label' => __('nav.admin.abuse_reports'),
+            'icon' => 'shield',
+            'badge' => $openReports > 0 ? ($openReports > 99 ? '99+' : (string) $openReports) : null,
+            'badge_label' => __('admin.abuse_reports.open_count', ['count' => $openReports]),
+        ],
     ],
 ])
 

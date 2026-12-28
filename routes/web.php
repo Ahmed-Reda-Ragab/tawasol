@@ -13,6 +13,9 @@ use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
 use App\Modules\Crm\Http\Controllers\LeadController;
+use App\Modules\Platform\Http\Controllers\Admin\AbuseReportController as AdminAbuseReportController;
+use App\Modules\Platform\Http\Controllers\Admin\WebsiteController as AdminWebsiteController;
+use App\Modules\Platform\Http\Controllers\Admin\WebsiteSuspensionController as AdminWebsiteSuspensionController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
@@ -105,4 +108,12 @@ Route::middleware(['auth', 'admin', 'password.confirm'])->prefix('admin')->name(
     Route::get('/', AdminDashboardController::class)->name('dashboard');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::get('/workspaces', [AdminWorkspaceController::class, 'index'])->name('workspaces.index');
+
+    // Platform module: websites across workspaces, their suspension (P1-20) and the abuse report queue (P1-21).
+    Route::get('/websites', [AdminWebsiteController::class, 'index'])->name('websites.index');
+    Route::get('/websites/{website}', [AdminWebsiteController::class, 'show'])->whereUlid('website')->name('websites.show');
+    Route::post('/websites/{website}/suspension', [AdminWebsiteSuspensionController::class, 'store'])->whereUlid('website')->name('websites.suspension.store');
+    Route::delete('/websites/{website}/suspension', [AdminWebsiteSuspensionController::class, 'destroy'])->whereUlid('website')->name('websites.suspension.destroy');
+    Route::get('/abuse-reports', [AdminAbuseReportController::class, 'index'])->name('abuse-reports.index');
+    Route::patch('/abuse-reports/{abuseReport}', [AdminAbuseReportController::class, 'update'])->name('abuse-reports.update');
 });

@@ -110,4 +110,9 @@ return [
         'deleted' => '“:name” is deleted.',
         'theme_applied' => 'Your website now uses the “:theme” theme.',
     ],
+
+    'suspended_banner' => [
+        'message' => 'Tawasol has suspended your website “:name”. Visitors see an “unavailable” page, and it cannot be published until the suspension is lifted. Contact Tawasol support to restore it.',
+        'action' => 'View website',
+    ],
 ];
