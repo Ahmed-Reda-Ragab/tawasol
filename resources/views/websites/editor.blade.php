@@ -49,6 +49,9 @@
         <x-ui.button variant="ghost" :href="route('websites.show', $website)" icon="chevron-start">{{ __('editor.back') }}</x-ui.button>
         <x-ui.button variant="secondary" :href="route('websites.themes', $website)" icon="swatch">{{ __('editor.themes') }}</x-ui.button>
         <x-ui.button variant="secondary" :href="route('websites.preview', $website)" target="_blank" icon="eye">{{ __('editor.open_preview') }}</x-ui.button>
+        @isset($publication)
+            @include('websites.partials.publish-control', ['website' => $website, 'publication' => $publication])
+        @endisset
     </x-slot:actions>
 
     <div x-data="sectionEditor(@js($editorConfig))" class="flex flex-col gap-4">

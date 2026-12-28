@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\Locale;
+use App\Modules\Sites\Http\Controllers\PublicSiteController;
+use App\Modules\Sites\Http\Controllers\PublicSiteFallbackController;
+use App\Modules\Sites\Http\Controllers\PublicSiteRobotsController;
+use App\Modules\Sites\Http\Controllers\PublicSiteSitemapController;
+use Illuminate\Support\Facades\Route;
+
+/*
+ * Public websites (P1-10, plan §5.9) at {site}.{sites.domain}, e.g. http://sara.localhost:8000.
+ *
+ * bootstrap/app.php registers this file before the app's routes, named "sites.", in the
+ * stateless "site" middleware group: no session, no cookies, no CSRF. Forms posted from
+ * a public site (the S8 intake endpoint) go here too, above the catch-all, protected by
+ * their own anti-spam checks and rate limits instead of CSRF (plan §6.2).
+ */
+Route::get('/robots.txt', PublicSiteRobotsController::class)->name('robots');
+Route::get('/sitemap.xml', PublicSiteSitemapController::class)->name('sitemap');
+
+Route::get('/{locale?}', [PublicSiteController::class, 'show'])
+    ->whereIn('locale', array_map(static fn (Locale $locale): string => $locale->value, Locale::cases()))
+    ->name('page');
+
+Route::any('/{path}', PublicSiteFallbackController::class)->where('path', '.*')->name('fallback');

@@ -5,27 +5,52 @@ declare(strict_types=1);
 use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\SetCurrentWorkspace;
 use App\Http\Middleware\SetLocale;
+use App\Modules\Sites\Http\Middleware\RefuseSiteHosts;
+use App\Modules\Sites\Http\Middleware\ServePublicSite;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\HealthCheck;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
+        using: function (): void {
+            // Public websites first (P1-10, ADR-004): on a {site}.{sites.domain} host they answer
+            // every path, so the app's own routes are never served on a website's address.
+            Route::middleware('site')
+                ->domain('{site}.'.config('sites.domain'))
+                ->name('sites.')
+                ->group(base_path('routes/sites.php'));
+
+            Route::get('/up', HealthCheck::class);
+
+            Route::middleware('web')->group(base_path('routes/web.php'));
+        },
         commands: __DIR__.'/../routes/console.php',
-        health: '/up',
     )
     ->withEvents(discover: [
         __DIR__.'/../app/Listeners',
         __DIR__.'/../app/Modules/*/Listeners',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [
+        $middleware->web(prepend: [
+            RefuseSiteHosts::class,
+        ], append: [
             SetLocale::class,
         ]);
+
+        // Public websites are stateless: no session, cookies or CSRF, so pages can be cached (plan §5.9).
+        $middleware->group('site', [
+            ServePublicSite::class,
+            SubstituteBindings::class,
+        ]);
+
+        $middleware->preventRequestsDuringMaintenance(except: ['/up']);
 
         $middleware->alias([
             'workspace' => SetCurrentWorkspace::class,

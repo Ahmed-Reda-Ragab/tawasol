@@ -34,6 +34,24 @@ return [
     'footer' => [
         'rights' => '© :year :name',
     ],
+    'language' => [
+        'label' => 'Language',
+    ],
+    'status' => [
+        'not_found' => [
+            'title' => 'Page not found',
+            'message' => 'There is no website or page at this address. Check the address and try again.',
+        ],
+        'not_published' => [
+            'title' => 'This website is not published',
+            'message' => 'Its owner has not published it yet, or has taken it offline for now. Please come back later.',
+        ],
+        'unavailable' => [
+            'title' => 'This website is unavailable',
+            'message' => 'This website cannot be shown right now.',
+        ],
+        'made_with' => 'Create your own website with Tawasol',
+    ],
     'preview' => [
         'no_services' => 'Add your services on the Services page to show them here.',
         'no_links' => 'Add your links in your Profile to show them here.',
