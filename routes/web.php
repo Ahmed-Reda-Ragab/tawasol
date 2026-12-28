@@ -20,6 +20,7 @@ use App\Modules\Sites\Http\Controllers\WebsiteController;
 use App\Modules\Sites\Http\Controllers\WebsiteMediaController;
 use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
 use App\Modules\Sites\Http\Controllers\WebsiteSectionController;
+use App\Modules\Sites\Http\Controllers\WebsiteStyleController;
 use App\Modules\Sites\Http\Controllers\WebsiteThemeController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,6 +54,11 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/websites/{website}/preview', WebsitePreviewController::class)->name('websites.preview');
     Route::get('/websites/{website}/themes', [WebsiteThemeController::class, 'index'])->name('websites.themes');
     Route::put('/websites/{website}/theme', [WebsiteThemeController::class, 'update'])->name('websites.theme.update');
+
+    // The style panel (P1-08): palette, fonts and corners for the current theme; destroy resets them.
+    Route::get('/websites/{website}/style/edit', [WebsiteStyleController::class, 'edit'])->name('websites.style.edit');
+    Route::put('/websites/{website}/style', [WebsiteStyleController::class, 'update'])->name('websites.style.update');
+    Route::delete('/websites/{website}/style', [WebsiteStyleController::class, 'destroy'])->name('websites.style.destroy');
 
     // The website's image library, as JSON for the editor; {media} is an image uuid.
     Route::get('/websites/{website}/media', [WebsiteMediaController::class, 'index'])->name('websites.media.index');

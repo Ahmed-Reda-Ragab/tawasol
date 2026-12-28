@@ -10,7 +10,7 @@ use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\SectionRenderer;
-use App\Modules\Sites\Services\ThemeRegistry;
+use App\Modules\Sites\Services\SiteThemeResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -20,11 +20,16 @@ use Illuminate\Support\Facades\Gate;
  * workspace, never indexed or cached.
  *
  * ?lang= picks one of the website's languages, ?theme= tries another theme on the
- * same content, and ?embed=1 drops the owner's bar (for the theme gallery's thumbnails).
+ * same content (in the style saved for that theme), and ?embed=1 drops the owner's bar
+ * (for the theme gallery's thumbnails and the style panel).
+ *
+ * ?style[…] shows unsaved style overrides (the style panel's live preview) in place of
+ * the saved ones. They pass Theme::withOverrides() like saved ones, and an invalid part
+ * is skipped, so nothing unchecked reaches the page's CSS.
  */
 class WebsitePreviewController extends Controller
 {
-    public function __invoke(Request $request, Website $website, SectionRenderer $renderer, ProfileReader $profiles, ThemeRegistry $themes): Response
+    public function __invoke(Request $request, Website $website, SectionRenderer $renderer, ProfileReader $profiles, SiteThemeResolver $themes): Response
     {
         Gate::authorize('view', $website);
 
@@ -32,8 +37,13 @@ class WebsitePreviewController extends Controller
         $locale = Locale::tryFrom($request->string('lang')->toString());
         $locale = in_array($locale, $languages, true) ? $locale : $languages[0];
 
-        $current = $themes->findOrDefault($website->template_key);
-        $theme = $themes->find($request->string('theme')->toString()) ?? $current;
+        $pendingStyle = $request->query('style');
+        $current = $themes->base($website);
+        $theme = $themes->for(
+            $website,
+            $request->string('theme')->toString() ?: null,
+            $request->has('style') ? (is_array($pendingStyle) ? $pendingStyle : []) : null,
+        );
 
         $home = $website->pages()->with('sections')->first();
         $site = new SiteContext($locale, $profiles->current($locale), preview: true);
