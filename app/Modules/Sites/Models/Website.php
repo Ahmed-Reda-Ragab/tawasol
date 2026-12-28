@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -49,6 +50,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  * @property-read Collection<int, WebsitePage> $pages
+ * @property-read Collection<int, WebsiteVersion> $versions
+ * @property-read WebsiteVersion|null $publishedVersion
  */
 #[Fillable(['name', 'slug', 'preset_key', 'template_key', 'default_locale', 'locales', 'theme', 'settings', 'seo'])]
 class Website extends Model implements HasMedia
@@ -89,6 +92,35 @@ class Website extends Model implements HasMedia
     public function sections(): HasMany
     {
         return $this->hasMany(PageSection::class);
+    }
+
+    /**
+     * Every published version, newest first (P1-09).
+     *
+     * @return HasMany<WebsiteVersion, $this>
+     */
+    public function versions(): HasMany
+    {
+        return $this->hasMany(WebsiteVersion::class)->orderByDesc('number');
+    }
+
+    /**
+     * The version the public site serves while the website is published. Unpublishing
+     * keeps it, so the dashboard can still say what was last online.
+     *
+     * @return BelongsTo<WebsiteVersion, $this>
+     */
+    public function publishedVersion(): BelongsTo
+    {
+        return $this->belongsTo(WebsiteVersion::class, 'published_version_id');
+    }
+
+    /**
+     * Whether visitors see the website now: published, with a version to serve.
+     */
+    public function isLive(): bool
+    {
+        return $this->status === WebsiteStatus::Published && $this->published_version_id !== null;
     }
 
     /**
