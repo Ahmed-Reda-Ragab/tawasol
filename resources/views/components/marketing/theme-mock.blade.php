@@ -85,6 +85,43 @@
             </div>
             @break
 
+        @case('tech')
+            <div class="absolute inset-0 bg-white">
+                <div class="h-2 bg-[#0a1a38]"></div>
+                <div class="flex items-center justify-between border-b border-[#d9e2ee] px-4 py-2">
+                    <span class="flex items-center gap-1.5">
+                        <span class="size-2.5 rounded-sm bg-linear-to-br from-[#1f63e6] to-[#0a8fb0]"></span>
+                        <span class="h-1.5 w-8 rounded-full bg-[#0a1a38]"></span>
+                    </span>
+                    <span class="h-3 w-10 rounded-sm bg-[#1f63e6]"></span>
+                </div>
+                <div class="relative h-[52%] overflow-hidden bg-[#0a1a38] [clip-path:polygon(0_0,100%_0,100%_80%,0_100%)] rtl:[clip-path:polygon(0_0,100%_0,100%_100%,0_80%)]">
+                    <div class="absolute -top-8 end-2 size-24 rounded-full bg-[#1f63e6]/40 blur-2xl"></div>
+                    <div class="relative flex items-center gap-4 px-5 pt-4">
+                        <div class="flex flex-1 flex-col gap-1.5">
+                            <span class="h-1.5 w-12 rounded-full bg-[#0a8fb0]"></span>
+                            <span class="h-2.5 w-24 rounded-sm bg-white"></span>
+                            <span class="h-2.5 w-16 rounded-sm bg-white"></span>
+                            <span class="mt-1.5 h-3 w-12 rounded-sm bg-[#1f63e6]"></span>
+                        </div>
+                        <div class="relative h-14 w-20">
+                            <span class="absolute -end-1.5 -top-1.5 h-8 w-10 bg-[radial-gradient(#0a8fb0_1px,transparent_1.5px)] bg-[size:5px_5px]"></span>
+                            <span class="absolute inset-0 rounded-sm bg-[#22345c] ring-1 ring-white/20"></span>
+                            <span class="absolute -bottom-1.5 -start-2 h-3.5 w-12 rounded-sm bg-white shadow"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative -mt-5 grid grid-cols-3 gap-2 px-5">
+                    @foreach (range(1, 3) as $card)
+                        <span class="flex h-10 flex-col gap-1 rounded-sm border border-[#d9e2ee] bg-[#f0f5fb] p-1.5 shadow-sm">
+                            <span class="size-2.5 rounded-full bg-[#1f63e6]/25"></span>
+                            <span class="h-1 w-8 rounded-full bg-[#0a1a38]/60"></span>
+                        </span>
+                    @endforeach
+                </div>
+            </div>
+            @break
+
         @default
             <div class="absolute inset-0 bg-white">
                 <div class="flex items-center justify-between border-b border-[#e7e5e4] px-5 py-3">

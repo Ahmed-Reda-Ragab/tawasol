@@ -123,6 +123,7 @@ it('dresses the draft in the website\'s theme', function (string $key, string $p
     'Modern' => ['modern', '#8457ea'],
     'Executive' => ['executive', '#1e3a5f'],
     'vCard' => ['vcard', '#2563eb'],
+    'Tech' => ['tech', '#1f63e6'],
 ]);
 
 it('tries another theme on the same content without applying it', function (): void {

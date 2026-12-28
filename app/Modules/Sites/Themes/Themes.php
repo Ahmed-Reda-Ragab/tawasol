@@ -132,6 +132,29 @@ final class Themes
                     'bg' => '#f7eeee', 'surface' => '#ffffff', 'ink' => '#2a1215', 'muted' => '#69525a', 'line' => '#eedcdf',
                 ],
             ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.375rem', 'soft' => '0.75rem', 'round' => '1.25rem']),
+
+            /*
+             * A light page whose signature blocks (hero, stats band, header bar, footer) are drawn
+             * in the ink colour, a deep navy (the tech-night class in resources/css/sites/tech.css).
+             * So ink must also work as a background: the page colour on it, and the primary beside it.
+             */
+            new Theme('tech', [
+                'primary' => '#1f63e6', 'on-primary' => '#ffffff', 'accent' => '#0a8fb0',
+                'bg' => '#ffffff', 'surface' => '#f0f5fb', 'ink' => '#0a1a38', 'muted' => '#4b5a75', 'line' => '#d9e2ee',
+            ], ['heading' => 'readex-pro', 'body' => 'ibm-plex-sans-arabic'], '0.5rem', palettes: [
+                'midnight' => [
+                    'primary' => '#7438e0', 'on-primary' => '#ffffff', 'accent' => '#0e7490',
+                    'bg' => '#ffffff', 'surface' => '#f5f3fc', 'ink' => '#17123a', 'muted' => '#575270', 'line' => '#e4e0f2',
+                ],
+                'slate' => [
+                    'primary' => '#0f766e', 'on-primary' => '#ffffff', 'accent' => '#0284c7',
+                    'bg' => '#ffffff', 'surface' => '#f0f6f6', 'ink' => '#0f1f26', 'muted' => '#4b5d63', 'line' => '#d9e5e6',
+                ],
+                'graphite' => [
+                    'primary' => '#c2410c', 'on-primary' => '#ffffff', 'accent' => '#d97706',
+                    'bg' => '#ffffff', 'surface' => '#f4f4f5', 'ink' => '#18181b', 'muted' => '#52525b', 'line' => '#e4e4e7',
+                ],
+            ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.125rem', 'soft' => '0.5rem', 'round' => '1rem']),
         ];
     }
 }

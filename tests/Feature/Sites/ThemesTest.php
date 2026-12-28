@@ -60,7 +60,7 @@ it('gives every theme a layout, a view for every section variant, a stylesheet a
         }
     }
 
-    expect(app(ThemeRegistry::class)->all())->toHaveKeys(['minimal', 'modern', 'executive', 'vcard'])
+    expect(app(ThemeRegistry::class)->all())->toHaveKeys(['minimal', 'modern', 'executive', 'vcard', 'tech'])
         ->and($missing)->toBe([]);
 });
 

@@ -36,7 +36,7 @@ it('shows every theme with a live preview of the owner\'s content and marks the 
 
     $response = $this->get(route('websites.themes', $website))->assertOk();
 
-    foreach (['minimal', 'modern', 'executive', 'vcard'] as $key) {
+    foreach (['minimal', 'modern', 'executive', 'vcard', 'tech'] as $key) {
         $response->assertSee(__("themes.{$key}.name"))
             ->assertSee(route('websites.preview', ['website' => $website, 'theme' => $key, 'embed' => 1]));
     }

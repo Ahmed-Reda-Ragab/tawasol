@@ -73,6 +73,7 @@ return [
             'modern' => 'Designers and developers',
             'executive' => 'Lawyers, accountants and doctors',
             'vcard' => 'CVs and portfolios',
+            'tech' => 'IT services, agencies and developers',
         ],
         'fits_label' => 'Fits:',
     ],
