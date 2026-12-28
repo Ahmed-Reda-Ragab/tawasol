@@ -1,7 +1,11 @@
 {{--
-    The selected section's form: its generated fields (<x-sections.form>), then its
-    layout and menu settings. Without JavaScript it submits and the page reloads;
-    with it, sectionEditor.save() sends it by fetch (data-editor-form).
+    The selected section's form, in two tabs: Content (its generated fields, <x-sections.form>)
+    and Look (layout, background tone and menu, websites/editor/look). Without JavaScript it
+    submits and the page reloads; with it, sectionEditor saves it by fetch (data-editor-form):
+    about 1.5 s after the last change, or at once with the Save button.
+
+    A 422 error shows under its field ([data-field] holds the error key) and counts on the tab
+    that holds the field; a manual save focuses the first one.
 --}}
 @if ($selected === null)
     <x-ui.empty-state icon="sparkles" :title="__('editor.form.empty_title')" :description="__('editor.form.empty_body')">
@@ -17,7 +21,8 @@
         action="{{ route('websites.sections.update', [$website, $selected]) }}"
         data-editor-form
         data-section-id="{{ $selected->id }}"
-        x-on:submit.prevent="save()"
+        novalidate
+        x-on:submit.prevent="save({ manual: true })"
         x-on:input="markDirty()"
         x-on:change="markDirty()"
         x-on:click="followContentLanguage()"
@@ -38,36 +43,37 @@
                     </p>
                 @endunless
 
-                <div x-cloak x-show="errors.length > 0" role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <div x-cloak x-show="errors.length > 0 || fieldErrorCount > 0" role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
                     <p class="font-medium">{{ __('editor.form.errors') }}</p>
-                    <ul class="mt-1 list-disc ps-5">
+                    <ul x-show="errors.length > 0" class="mt-1 list-disc ps-5">
                         <template x-for="message in errors">
                             <li x-text="message"></li>
                         </template>
                     </ul>
                 </div>
 
-                <x-sections.form :type="$selectedType" :content="$selected->content" :locales="$languages" />
+                <x-ui.tabs
+                    :tabs="['content' => __('editor.content.content'), 'look' => __('editor.content.look')]"
+                    :label="__('editor.content.tabs')"
+                    badges
+                    data-editor-tabs
+                >
+                    <x-ui.tab-panel name="content" x-on:editor-reveal="select('content')">
+                        <x-sections.form :type="$selectedType" :content="$selected->content" :locales="$languages" :website="$website" :images="$images" />
+                    </x-ui.tab-panel>
 
-                <div class="flex flex-col gap-4 border-t border-stone-200 pt-5">
-                    <h3 class="text-sm font-semibold text-stone-900">{{ __('editor.form.look') }}</h3>
-
-                    <x-ui.select
-                        name="variant"
-                        :label="__('editor.fields.variant')"
-                        :value="$selected->variant"
-                        :options="collect($selectedType->variants())->mapWithKeys(fn (string $variant): array => [$variant => $labels->variantName($variant)])->all()"
-                    />
-
-                    <input type="hidden" name="settings[in_menu]" value="0">
-                    <x-ui.checkbox name="settings[in_menu]" :label="__('editor.fields.in_menu')" :hint="__('editor.hints.in_menu')" :checked="$menu->includes($selected)" />
-                </div>
+                    <x-ui.tab-panel name="look" x-on:editor-reveal="select('look')">
+                        @include('websites.editor.look')
+                    </x-ui.tab-panel>
+                </x-ui.tabs>
             </div>
 
             <x-slot:footer>
                 <p
                     class="me-auto text-sm"
                     role="status"
+                    aria-live="polite"
+                    data-save-status
                     x-text="saveMessage()"
                     x-bind:class="saveState === 'failed' ? 'text-red-700' : 'text-stone-500'"
                 ></p>

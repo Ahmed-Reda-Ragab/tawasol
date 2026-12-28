@@ -1,10 +1,10 @@
 import Alpine from 'alpinejs';
 import tabs from './components/tabs';
-import { sectionEditor } from './editor';
+import { registerEditor } from './editor';
 
 window.Alpine = Alpine;
 
 Alpine.data('tabs', tabs);
-Alpine.data('sectionEditor', sectionEditor);
+registerEditor(Alpine);
 
 Alpine.start();
