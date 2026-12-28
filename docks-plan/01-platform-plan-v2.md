@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Version** | 2.1 — 2026-12-27 (v2.0 + the owner's decisions on market, languages, segment, stack, SEO and themes) |
+| **Version** | 2.2 — 2026-12-28 (v2.1 + the builder re-cut: five original themes, a larger section library, look layers and interactive forms) |
 | **Supersedes** | v1: [unified-professional-platform-plan.md](unified-professional-platform-plan.md) (kept unchanged for reference) |
 | **Evaluation of v1 → v2** | [00-plan-evaluation.md](00-plan-evaluation.md) |
 | **Execution detail (phases, tickets, estimates)** | [02-implementation-roadmap.md](02-implementation-roadmap.md) |
@@ -16,6 +16,25 @@
 > **What changed from v1, in one paragraph:** v1's product principles are kept. v2 fixes the roadmap so that Phase 1 delivers the full core loop (publish → lead → CRM → alert), which v1 itself named the most important milestone. It also adds Arabic-first/RTL support, makes email the default notification channel, replaces the Leads/Customers split with a Contact + Lead + Submission model, and adds draft/publish snapshots, spam and abuse protection, a concrete tenancy design, stack decisions, success metrics with go/no-go gates, and a ticket-level roadmap.
 >
 > **v2.1:** the owner confirmed the market (Egypt, Arabic-first), a per-website language choice (Arabic, English or both), the segment (freelancers & consultants, then doctors, lawyers and accountants), Laravel Blade as the UI stack, SQLite locally with MySQL in production, editable SEO for every website, and a theme gallery. Appointment requests ("Book appointment") were added in Phase 3.
+>
+> **v2.2:** after seeing the first themes, the owner asked for a builder clients can really shape. Each client:
+>
+> - picks a theme and the sections they want;
+> - fills in text and images (single images, images with captions, galleries);
+> - changes the look on four layers (D15);
+> - gets interactive form sections: contact, call-back, service request, consultation, WhatsApp. Each form takes up to 5 custom questions, and appointment booking comes later on the same forms (D16).
+>
+> **Themes are original designs only (D17).**
+>
+> **What changes:**
+>
+> - **Five themes:** Minimal, Modern, Executive, vCard, and the new Tech.
+> - **Section library:** grows from 5 to 16 types.
+> - **Editor:** the three-panel editor moves into Phase 1.
+> - **Calendar:**
+>   - the alpha moves to about week 19
+>   - the paid launch moves to about week 35 (17 sprints instead of 15)
+>   - Phase 2 and Phase 4 get shorter, because part of their work is done earlier
 
 ---
 
@@ -38,7 +57,7 @@ Status values: **Proposed** (my recommendation, awaiting your confirmation), **A
 |---|---|---|---|---|---|
 | D1 | Initial customer segment | **Wave 1:** freelancers & independent consultants selling services. **Wave 2:** doctors, lawyers and accountants. The website works as a portfolio, CV or professional site, plus CRM | Marketing still targets 1–2 professions at a time | Done | **Accepted** |
 | D2 | Languages | Arabic-first + English, RTL from day 1. **Each website: Arabic only, English only, or both** (owner's choice). The dashboard language is set separately per user | — | Done | **Accepted** |
-| D3 | UI stack | **Laravel Blade for now:** shared layouts (dashboard, auth, admin, public sites), partials and Blade components; Laravel Fortify for auth; **Alpine.js + SortableJS** for small interactions (drag-and-drop, tabs, live preview) | Livewire or Filament can be added later if needed | Done | **Accepted** |
+| D3 | UI stack | **Laravel Blade for now:** shared layouts (dashboard, auth, admin, public sites), partials and Blade components; Laravel Fortify for auth; **Alpine.js** for small interactions (tabs, live preview, modals). The editor reorders sections with up/down buttons (D15); SortableJS is added only if the P3-02 pipeline board keeps drag-and-drop, with approval at that point | Livewire or Filament can be added later if needed | Done | **Accepted** |
 | D4 | Database | **SQLite locally; MySQL 8 in CI, staging and production.** CI runs the tests on MySQL to catch engine differences (§12.1) | MySQL locally too (Laragon), if differences start causing bugs | Done | **Accepted** (modified) |
 | D5 | Public website addresses | `{slug}.<sites-domain>` on a **separate registrable domain** from the dashboard `<app-domain>` | Path-based `<app-domain>/{slug}` (simpler, weaker isolation and SEO) | Phase 0 (buy domains) | Proposed |
 | D6 | Hosting | Laravel Forge + one VPS (or Laravel Cloud), Cloudflare DNS + wildcard TLS, S3-compatible storage (e.g., Cloudflare R2), transactional email provider | Shared hosting (not suitable for queues/wildcards) | Phase 0 | Proposed |
@@ -50,6 +69,9 @@ Status values: **Proposed** (my recommendation, awaiting your confirmation), **A
 | D12 | Appointments ("Book appointment") | Two steps: **appointment requests** in Phase 3 (visitor picks a service and a preferred day/time; owner confirms), then **slot-based booking** with availability in Phase 5. The button and section appear only when the owner enables appointments | Full booking in the MVP (+4–5 weeks) | Phase 3 | Proposed |
 | D13 | SEO | Every website gets SEO generated automatically from the profile; the owner can edit all of it per page and per language (§5.10) | — | Done | **Accepted** |
 | D14 | Themes | The owner picks a design from a gallery of available **Themes** and customizes colors and fonts (§5.2, §5.6) | — | Done | **Accepted** |
+| D15 | Look layers | Four layers: **theme** (per site), **style** (palette or custom colours with an AA check, font pair, radius; per site, kept per theme), **variant** (layout of one section), **tone** (section background: default, alt, inverted, brand). Content never depends on the theme. Sections are reordered with up/down buttons | Free design controls per section (Elementor-style) | Done | **Accepted** |
+| D16 | Interactive forms | One form framework for every form section. **S8:** Contact, Call-back, Service request, Consultation and WhatsApp. **Phase 3:** Book Appointment. The owner shows or hides the standard fields and adds **up to 5 custom questions** per form. Every request goes through Intake to the leads inbox (§6.2) | Fixed fields only | Done | **Accepted** |
+| D17 | Theme sources | Themes are **original designs**, built on the theme engine. No paid or third-party templates (ThemeForest licences forbid use in a site builder) and no copies of their markup, CSS or images. A template may inspire a genre, never a copy | Licensing templates with builder rights | Done | **Accepted** |
 
 ---
 
@@ -199,6 +221,7 @@ A preset is a starting configuration: default sections and order, demo copy in A
 | Preset | Phase |
 |---|---|
 | Freelancer Website | 1 |
+| Tech / IT services (Tech theme: features, stats, portfolio, testimonials, logos, FAQ, CTA) | 1 (S6) |
 | Consultant Website | 2 |
 | Personal Portfolio | 2 |
 | Professional CV / Resume (with "Download CV") | 2 |
@@ -218,7 +241,17 @@ A template is **not** a fixed HTML page and is **not** stored in the database. T
 - Blade components per section type and variant
 - One compiled CSS bundle (Tailwind) that reads theme values from CSS custom properties
 
-Initial templates (adjust names and style after interviews): **Minimal** (all-purpose, Phase 1), **Modern** (creative and designers, Phase 2), **Executive** (consultants, lawyers and accountants, Phase 4). As in v1: three polished templates beat many incomplete ones.
+Themes (v2.2):
+
+| Theme | Style | For | Status |
+|---|---|---|---|
+| **Minimal** | calm, clean | any profession | done (S4) |
+| **Modern** | dark, bold, gradients | designers, developers, creators | done (S4) |
+| **Executive** | navy and gold, serif headings | consultants, lawyers, accountants, doctors | done (S4) |
+| **vCard** | personal card, tabs | CV and portfolio | done (S4) |
+| **Tech** | navy, blue and cyan; split hero; counters; portfolio | IT services, agencies, developers | S6 |
+
+Every theme covers every section. Sections that a theme does not restyle use the shared section views, styled by the theme's tokens (§5.6). All themes are original designs (D17).
 
 **In the product UI, templates are called "Themes" (الثيمات)** (D14). The owner opens a **theme gallery**, previews each theme with their own content, and applies it with one click. Switching themes never loses content. The owner then customizes colors, fonts and other options on top (§5.6). Some themes can be marked premium (`templates.premium`).
 
@@ -230,25 +263,27 @@ Sections fall into four **binding categories**, which decide where their data co
 
 | Category | Data source | Sections |
 |---|---|---|
-| Content | Text and media stored on the section itself | Hero, About, Testimonials, FAQ, Gallery, CTA, Custom Content |
+| Content | Text and media stored on the section itself | Hero, About, Features, Stats, Gallery, Portfolio, Testimonials, Logos, FAQ, CTA, Custom Content, Process, Team |
 | Profile-bound | Professional Profile (live) | Experience, Education, Skills, Projects, Certifications, Social Links, Location & Working Hours |
 | Catalog-bound | Services catalog (live) | Services, Pricing |
-| Form | Writes into CRM intake | Contact, Service Inquiry, Book Appointment |
+| Form | Writes into CRM intake (§6.2) | Contact, Call-back, Service request, Consultation, WhatsApp (click-to-chat, no form), Book Appointment |
 
-Release plan:
+Release plan (v2.2):
 
-| Phase | Sections |
+| When | Sections |
 |---|---|
-| 1 | Hero, About, Services, Contact, Social Links/Footer (one variant each) |
-| 2 | Experience, Education, Skills, Projects, Certifications, Testimonials, FAQ, Gallery, Pricing, CTA, Custom Content; at least 2 variants for Hero, Services, Projects and Contact; "Download CV" button option on Hero/About |
-| 3 | Location & Working Hours (address, map link, hours; several locations allowed), Book Appointment (requests) |
-| 5 | Book Appointment upgraded to live available slots |
+| Phase 1, S3 (done) | Hero, About, Services, Contact, Social Links/Footer (one variant each) |
+| Phase 1, S6 | Features, Stats, Gallery (grid, masonry, carousel), Portfolio, Testimonials, Logos, FAQ, CTA; second variants for Hero (split, cover), About (with image) and Services (icons) |
+| Phase 1, S8 | Contact (form + details), Call-back, Service request (with a steps variant), Consultation, WhatsApp section and floating button, custom questions |
+| Phase 2 | Experience, Education, Skills, Projects, Certifications, Pricing, Custom Content, Process, Team, hero slider; "Download CV" button option on Hero/About |
+| Phase 3 | Location & Working Hours (address, map link, hours; several locations allowed), Book Appointment (requests, on the form framework) |
+| Phase 5 | Book Appointment upgraded to live available slots |
 
 "About" may optionally bind to the profile biography.
 
 ### 5.4 Section Controls (unchanged from v1)
 
-Add, remove, duplicate, hide/show, reorder, edit content, choose a layout variant, change background and spacing, and change alignment and presentation options.
+Add, remove, duplicate, hide/show, reorder (up/down buttons), edit content, choose a layout **variant**, choose a background **tone** (default, alt, inverted, brand), and choose whether the section appears in the site menu (D15). Spacing and alignment options come later, only if users ask for them.
 
 Examples of variants: Projects (Grid, Masonry, List) · Services (Cards, Pricing, List) · Hero (Split, Centered, Image Background).
 
@@ -256,9 +291,20 @@ Examples of variants: Projects (Grid, Masonry, List) · Services (Cards, Pricing
 
 The layout from v1 is kept: **left panel** for sections and ordering, **center** for a live responsive preview, **right panel** for the selected section or theme settings.
 
-Delivered in two steps:
-- **Editor v0 (Phase 1):** section list with drag-and-drop reorder and hide/show; a settings panel **generated from the section schema**; explicit Save; the preview iframe refreshes on save.
-- **Editor v1 (Phase 2):** debounced live preview, device toggle (mobile/tablet/desktop), add/duplicate/remove, variant switcher, autosave of the draft, unsaved-changes guard, per-locale content tabs.
+Delivered in two steps (v2.2):
+
+**Editor v0 (Phase 1, S5–S6).** On mobile the three panels become tabs.
+- **Section list:** add (pick a type, then a variant), duplicate, remove, hide/show, and move up/down.
+- **Settings panel:** generated from the section schema. Shared fields appear once and translated fields sit in language tabs.
+- **Images:** an image picker with drag-and-drop upload and the website's media library; galleries take bulk uploads and a caption per language.
+- **Look:** a variant and tone picker.
+- **Saving:** autosave plus a Save button, errors shown per field, and an unsaved-changes guard.
+- **Preview:** reloads and scrolls to the edited section after each save.
+
+**Editor v1 (Phase 2).**
+- A live preview before saving.
+- A device toggle (mobile, tablet, desktop).
+- Undo of the last change.
 
 Keep the editor predictable: no free positioning and no unrestricted CSS controls in the first releases.
 
@@ -284,6 +330,16 @@ Per website, as **validated tokens only**:
 ```
 
 The renderer prints `:root { --site-primary: #0F766E; ... }` from **validated** theme values only: hex colors, known font keys, enumerated sizes. Nothing the user types is ever printed into CSS raw, which prevents CSS injection.
+
+**v2.2 additions:**
+- **Style overrides:** the owner's overrides are stored in `websites.theme`, **keyed by theme**, so switching back to a theme restores its style. They pass the same validation as the theme's own tokens.
+- **Tones:** a section's tone re-maps the theme's CSS variables on that section's wrapper:
+  - alt: the surface colour;
+  - inverted: the ink colour as background, with page-coloured text;
+  - brand: the primary colour with on-primary text.
+  
+  Tone values come from the validated tokens, so every section view works in every tone without extra classes.
+- **Shared section views:** shared views live in `resources/views/sites/sections/{type}/{variant}` and use only tokens. A theme overrides a section by adding `sites/themes/{theme}/sections/{type}/{variant}`. The renderer tries the theme's view first, then the shared one, so a new section type works in every theme on day one.
 
 ### 5.7 Technical Approach — schema-driven sections
 
@@ -319,7 +375,7 @@ Each stored section record has `type`, `variant`, `schema_version`, `content` (p
     "en": { "title": "My services", "subtitle": "Solutions tailored to you" }
   },
   "binding": { "source": "catalog.services", "ids": ["01JH6Z..."], "limit": 6 },
-  "settings": { "background": "surface", "spacing": "lg", "align": "start" }
+  "settings": { "tone": "alt", "in_menu": true }
 }
 ```
 
@@ -327,6 +383,9 @@ Rules:
 - The renderer maps `(template, type, variant)` to a **trusted Blade component**. Unknown types or variants are skipped and logged, never rendered raw.
 - Rich text (Custom Content, About) is sanitized against an **allowlist** (HTML Purifier or equivalent) on save **and** escaped on output.
 - Professional content stays separate from presentation: a project record never contains layout rules (v1 rule, kept).
+- **Shared and translated fields (v2.2):** text, captions and alt text are stored per language. Images, toggles, numbers, icons and link URLs are shared: entered once, then copied into every language on save.
+- **Repeaters:** items keep the same count and order in every language, and each item has a stable id.
+- **Image fields** store the uuid of an image in **this website's** media library. Validation rejects any other uuid, and the renderer loads all of a page's images in one query.
 
 ### 5.8 Draft, Publish & Versions (new)
 
@@ -414,6 +473,21 @@ Visitor form ─► form_submissions ─(clean)─► contacts (find or create) 
 
 The **Sites** module owns the public endpoint and form schemas. It hands a DTO to the CRM module's public `Intake` contract. Appointment requests (Phase 3), slot booking (Phase 5) and manual creation use the same contract (Principle 11).
 
+**Form sections (v2.2, D16).** Every form section declares a `form_type`: `contact`, `callback`, `service_request`, `consultation`, and later `appointment`.
+
+**Standard visitor fields:**
+- name, phone, email, message, company, consent;
+- service (from the catalog), budget ranges, timeline, preferred contact method, preferred day with a time window.
+
+**What the owner can change:**
+- Show or hide each standard field, and make it required. Name is always required, and phone or email must stay required.
+- Add up to **5 custom questions**: short text, long text, choice, date or yes/no. Labels and options are set per language, and each question has a stable id.
+
+**How a submission is handled:**
+- The endpoint builds its validation from the section's schema **in the published snapshot**, never from the request.
+- `form_submissions` keeps the answers together with **a copy of each label as it was at submit time**, so the inbox stays readable after the owner edits the form.
+- The lead carries `form_type`. The inbox and the alerts show it as a badge, with quick call and WhatsApp actions.
+
 ### 6.3 Lead sources & attribution
 
 Kept from v1: `website_id`, `page_id`, `service_id`, `campaign_source`, `campaign_medium`, `campaign_name`.
@@ -454,7 +528,7 @@ Phase 3: follow-up dates on leads plus "Today / Overdue" lists and reminders. Ph
 
 ### 7.3 Appointment requests: "Book appointment" (Phase 3, D12)
 
-The owner switches appointments on per website. A **"Book appointment" (احجز موعدك)** button then appears in the header, and the Book Appointment section becomes available. There is no availability engine yet:
+The owner switches appointments on per website. A **"Book appointment" (احجز موعدك)** button then appears in the header, and the Book Appointment section becomes available. The section is built on the same form framework as the other form sections (§6.2, D16), so custom questions and field settings work here too. There is no availability engine yet:
 
 1. The visitor picks a service (optional), a preferred day and a time preference (morning / afternoon / evening, or a specific time), and enters a name, a phone number (required) and an email (optional).
 2. The request goes through the **same Intake contract**. It creates or links a contact, creates a lead with `origin = appointment`, and creates an `appointments` row with status `requested`.
@@ -723,7 +797,7 @@ Removed from v1: `templates` and `template_sections` tables (templates live in c
 | Framework | Laravel 13, PHP 8.3+ (already installed) |
 | Owner dashboard | **Blade:** a `layouts/app` shell, partials (sidebar, topbar, flash) and a reusable UI kit of Blade components; controllers + Form Requests + Policies; Arabic by default, RTL |
 | Auth | Laravel Fortify (headless backend) + our own Blade views: register, login, email verification, password reset, 2FA |
-| Interactions | Alpine.js + SortableJS for drag-and-drop, tabs, modals and the live preview |
+| Interactions | Alpine.js for tabs, modals, carousels, the live preview and up/down reordering (SortableJS only if the P3-02 pipeline board needs drag-and-drop) |
 | Platform admin | Blade area at `/admin` with its own layout, staff only, 2FA required |
 | Website editor | Blade page with Alpine: section list, schema-generated settings form, preview iframe |
 | Public websites | Blade themes + Tailwind 4 (one compiled bundle per theme), stateless route group |
@@ -938,14 +1012,14 @@ Full tickets, sizes and acceptance criteria: [02-implementation-roadmap.md](02-i
 |---|---|---|---|
 | **Track V** (parallel) | Customer discovery & design | Weeks 1–4, then ongoing | Gate A |
 | **0: Foundation** | Repo, CI, stack, auth, Workspace tenancy, i18n/RTL, Blade UI kit, staging | ~4 weeks | A user registers (ar/en), verifies email and lands in an isolated workspace on staging; CI green |
-| **1: Core Loop** | Walking skeleton of the whole promise | ~8 weeks | A real user publishes a site; a real visitor's inquiry appears in the inbox; email + Telegram alerts arrive < 60 s; a Telegram outage does not affect submissions. **Alpha with 3–5 friendly users.** |
-| **2: Builder Depth & Onboarding** | Good-looking sites in minutes; theme gallery; editable SEO; bilingual sites | ~8 weeks | Median signup → publish ≤ 20 min with test users; 2 themes × ar/en pass the QA budget; **beta wave 1 opens (10–20 freelancers & consultants)** |
-| **3: Professional Pack & CRM Depth** | Appointment requests and doctor/lawyer/accountant presets, then pipeline and follow-ups | ~5 weeks (during beta) | **Beta wave 2** (doctors, lawyers, accountants) onboarded; pipeline, follow-ups and reminders in use; **Gate B** |
-| **4: Monetization & Launch** | Paid plans and public launch | ~5 weeks | Customers subscribe and pay; limits and downgrades behave; legal pages live; **public launch** |
+| **1: Builder & Core Loop** | The builder (editor, media, 16 section types, five themes, interactive forms), then the walking skeleton of the whole promise | ~14 weeks (S3–S9) | A real user publishes a site; a real visitor's inquiry appears in the inbox; email + Telegram alerts arrive < 60 s; a Telegram outage does not affect submissions. **Alpha with 3–5 friendly users.** |
+| **2: Builder Depth & Onboarding** | Good-looking sites in minutes; editable SEO; bilingual public sites; onboarding | ~6 weeks (S10–S12) | Median signup → publish ≤ 20 min with test users; 2 themes × ar/en pass the QA budget; **beta wave 1 opens (10–20 freelancers & consultants)** |
+| **3: Professional Pack & CRM Depth** | Appointment requests and doctor/lawyer/accountant presets, then pipeline and follow-ups | ~5 weeks (S13–S15, during beta) | **Beta wave 2** (doctors, lawyers, accountants) onboarded; pipeline, follow-ups and reminders in use; **Gate B** |
+| **4: Monetization & Launch** | Paid plans and public launch | ~4 weeks (S15–S17) | Customers subscribe and pay; limits and downgrades behave; legal pages live; **public launch** |
 | **5: Business Workspace** | Planner & slot-based Booking | ~6–8 weeks, after **Gate C** | A service professional manages inquiries, appointments and follow-ups in one workspace |
 | **6: Growth** | Prioritized by data | Ongoing | — |
 
-**Approximate calendar (solo):** alpha ≈ week 13 · beta wave 1 ≈ week 21 · beta wave 2 ≈ week 22 · paid public launch ≈ week 31 (7–8 months with buffer). With two developers ≈ 4.5–5 months. Compared with v2.0, the Blade-only stack, the editable SEO and the professional pack add about 3 weeks.
+**Approximate calendar (solo, v2.2):** alpha ≈ week 19 · beta wave 1 ≈ week 25 · beta wave 2 ≈ week 27 · paid public launch ≈ week 35 (17 two-week sprints, ≈168 dev-days; 8–9 months with buffer). Compared with v2.1 this adds about 4 weeks: the Tech and vCard themes, 11 more section types and the interactive forms, partly paid back by work pulled forward from Phases 2 and 4.
 
 ---
 
@@ -956,12 +1030,12 @@ The release must prove this loop (v1, kept): **create → publish → visitor in
 **In scope**
 - Workspace and account basics, ar/en, RTL
 - Websites within plan limits (Free: 1)
-- Three themes in a theme gallery, schema-driven builder, one-page sites, per-site language choice (Arabic, English or both)
+- Five original themes in a theme gallery, schema-driven builder with image library, variants, tones and site style, one-page sites, per-site language choice (Arabic, English or both)
 - Professional Profile and Services catalog with live bindings
 - Publishing with versions, auto-generated and owner-editable SEO, share kit, WhatsApp click-to-chat button
 - Presets: Freelancer, Consultant, Portfolio, CV/Resume (with Download CV), Doctor, Lawyer, Accountant
 - Appointment requests ("Book appointment") confirmed by the owner, with locations and working hours
-- Contact and service-inquiry forms with anti-spam
+- Interactive forms with anti-spam: contact, call-back, service request, consultation, WhatsApp click-to-chat; up to 5 custom questions per form
 - Core CRM: inbox, pipeline, contact timeline, notes, follow-ups, tags, export
 - Email and Telegram notifications (new lead, follow-up due)
 - Basic site visit stats
