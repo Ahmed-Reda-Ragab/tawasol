@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Crm\Models;
+
+use App\Modules\Crm\Enums\FormType;
+use App\Modules\Crm\Enums\SpamVerdict;
+use App\Support\Tenancy\BelongsToWorkspace;
+use Database\Factories\Modules\Crm\Models\FormSubmissionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * The raw record of what a visitor sent through a website form (plan §6.1).
+ * Written before anything else and never changed afterwards, except to link
+ * the contact and lead made from it.
+ *
+ * @property string $id
+ * @property string $workspace_id
+ * @property string|null $website_id
+ * @property string|null $page_id
+ * @property string|null $section_id
+ * @property FormType $form_type
+ * @property string $locale
+ * @property list<array{key: string, label: string, value: string|int|float|bool|list<string>|null, type: string}> $answers labels as the visitor saw them
+ * @property string|null $service_id
+ * @property string|null $utm_source
+ * @property string|null $utm_medium
+ * @property string|null $utm_campaign
+ * @property string|null $utm_term
+ * @property string|null $utm_content
+ * @property string|null $referrer origin and path only
+ * @property string|null $ip_hash
+ * @property string|null $user_agent
+ * @property SpamVerdict $spam_verdict
+ * @property Carbon|null $processed_at null while the contact and lead are still to be made
+ * @property string|null $contact_id
+ * @property string|null $lead_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Contact|null $contact
+ * @property-read Lead|null $lead
+ */
+#[Fillable([
+    'website_id', 'page_id', 'section_id', 'form_type', 'locale', 'answers', 'service_id',
+    'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'referrer',
+    'ip_hash', 'user_agent', 'spam_verdict', 'processed_at', 'contact_id', 'lead_id',
+])]
+class FormSubmission extends Model
+{
+    /** @use HasFactory<FormSubmissionFactory> */
+    use BelongsToWorkspace, HasFactory, HasUlids;
+
+    /**
+     * The UTM parameters kept from a submission; any other key is dropped.
+     *
+     * @var list<string>
+     */
+    public const array UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+    /**
+     * @return BelongsTo<Contact, $this>
+     */
+    public function contact(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class);
+    }
+
+    /**
+     * @return BelongsTo<Lead, $this>
+     */
+    public function lead(): BelongsTo
+    {
+        return $this->belongsTo(Lead::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'form_type' => FormType::class,
+            'answers' => 'encrypted:array',
+            'spam_verdict' => SpamVerdict::class,
+            'processed_at' => 'datetime',
+        ];
+    }
+}
