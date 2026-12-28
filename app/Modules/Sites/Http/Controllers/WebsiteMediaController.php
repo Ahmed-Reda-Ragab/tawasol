@@ -60,7 +60,7 @@ class WebsiteMediaController extends Controller
             $delete->handle($website, $image);
         } catch (ImageInUse $exception) {
             return response()->json([
-                'message' => __('media.in_use'),
+                'message' => __($exception->onlyPublished() ? 'media.in_use_published' : 'media.in_use'),
                 'used_in' => $exception->usages,
             ], Response::HTTP_CONFLICT);
         }

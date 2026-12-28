@@ -12,13 +12,15 @@ use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
 use App\Modules\Sites\Services\SectionRegistry;
+use App\Modules\Sites\Services\SeoDefaults;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Creates a draft website from a preset (P1-06): a home page with the preset's
- * sections, each starting with its demo copy in every website language.
+ * sections, each starting with its demo copy in every website language, and SEO
+ * settings generated from the profile (P1-24).
  */
 final class CreateWebsite
 {
@@ -26,6 +28,7 @@ final class CreateWebsite
         private readonly SectionRegistry $sections,
         private readonly Entitlements $entitlements,
         private readonly CurrentWorkspace $current,
+        private readonly SeoDefaults $seo,
     ) {}
 
     /**
@@ -47,6 +50,7 @@ final class CreateWebsite
                 'template_key' => $preset->template,
                 'default_locale' => $locales[0],
                 'locales' => array_map(static fn (Locale $locale): string => $locale->value, $locales),
+                'seo' => $this->seo->generate($locales, $name),
             ]);
 
             $home = $website->pages()->create([

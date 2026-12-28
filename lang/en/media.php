@@ -10,6 +10,7 @@ return [
     'placeholder' => 'Upload an image',
 
     'in_use' => 'This image is shown on your website. Remove it from those sections first, then delete it.',
+    'in_use_published' => 'This image is shown on your published website. Remove it from the website and update the site first, then delete it.',
 
     'validation' => [
         'type' => 'Choose a JPEG, PNG or WebP image.',
