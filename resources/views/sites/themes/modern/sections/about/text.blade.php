@@ -9,7 +9,7 @@
         <div class="mx-auto max-w-6xl rounded-site border border-line bg-surface/60 p-8 backdrop-blur sm:p-14">
             @if (filled($content['title'] ?? null))
                 <h2 class="inline-flex items-center gap-3 font-heading text-sm font-semibold text-accent">
-                    <span class="h-px w-8 bg-linear-to-r from-primary to-accent"></span>
+                    <span class="h-px w-8 bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent"></span>
                     {{ $content['title'] }}
                 </h2>
             @endif
@@ -27,7 +27,7 @@
 
                 @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
                     <div>
-                        <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex items-center rounded-full bg-linear-to-r from-primary to-accent px-7 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:shadow-primary/40">{{ $content['button_label'] }}</x-sites.link>
+                        <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex items-center rounded-full bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent px-7 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:shadow-primary/40">{{ $content['button_label'] }}</x-sites.link>
                     </div>
                 @endif
             </div>
