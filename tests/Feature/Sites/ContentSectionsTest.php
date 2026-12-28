@@ -223,6 +223,14 @@ describe('stats', function (): void {
             ->not->toContain('Not a number');
     })->with(['band', 'cards'])->with('content section languages');
 
+    it('spaces a word before or after the number, but keeps a sign attached', function (string $variant): void {
+        expect(contentSectionHtml('without-views', 'stats', $variant, Locale::Arabic, ['items' => [
+            ['number' => 10, 'prefix' => '', 'suffix' => 'سنوات', 'label' => 'من الخبرة'],
+            ['number' => 2.5, 'prefix' => 'أكثر من', 'suffix' => 'مليون', 'label' => 'مستخدم'],
+            ['number' => 40, 'prefix' => '$', 'suffix' => 'K+', 'label' => 'وفّرها العملاء'],
+        ]]))->toContain('<bdi>10 سنوات</bdi>', '<bdi>أكثر من 2.5 مليون</bdi>', '<bdi>$40K+</bdi>');
+    })->with(['band', 'cards']);
+
     it('shows its starting numbers', function (string $variant): void {
         expect(contentSectionHtml('without-views', 'stats', $variant, Locale::Arabic))
             ->toContain('<bdi>8+</bdi>', '<bdi>120+</bdi>', '<bdi>98%</bdi>', '<bdi>4.9/5</bdi>', 'سنوات من الخبرة');
