@@ -168,7 +168,7 @@
     <div class="relative isolate overflow-hidden">
         <div aria-hidden="true" class="tech-dots pointer-events-none absolute end-0 top-0 -z-10 h-40 w-72 opacity-40"></div>
 
-        <div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-12">
+        <div @class(['mx-auto grid max-w-6xl gap-10 px-6 pt-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-12', 'pb-4' => $social !== null, 'pb-14' => $social === null])>
             <div class="flex flex-col gap-4 sm:col-span-2 lg:col-span-5">
                 <p class="flex items-center gap-3 font-heading text-xl font-bold">
                     <span aria-hidden="true" class="flex size-9 shrink-0 items-center justify-center rounded-site bg-primary text-base text-on-primary">{{ $initial }}</span>

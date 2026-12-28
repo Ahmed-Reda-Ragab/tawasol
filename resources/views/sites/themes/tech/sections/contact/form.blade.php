@@ -7,7 +7,7 @@
     <div class="mx-auto grid max-w-6xl overflow-hidden rounded-site border border-line bg-surface shadow-xl shadow-ink/5 lg:grid-cols-12">
         <div class="tech-night relative isolate flex flex-col gap-6 overflow-hidden p-8 sm:p-10 lg:col-span-5">
             <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
-                <div class="tech-dots absolute -end-6 -bottom-6 h-40 w-48 opacity-60"></div>
+                <div class="tech-dots absolute -end-6 -bottom-6 h-24 w-32 opacity-40 lg:h-40 lg:w-48 lg:opacity-60"></div>
                 <div class="absolute -top-24 -start-24 size-72 rounded-full bg-primary/35 blur-3xl"></div>
             </div>
 

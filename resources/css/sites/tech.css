@@ -73,6 +73,19 @@ html {
         background-color: var(--site-bg);
         color: var(--site-ink);
     }
+
+    /*
+     * The alt tone re-maps only the page and surface colours, so a section in it inside a
+     * night block (the social section in the footer) takes the theme's own text colours back.
+     */
+    .tech-night [data-tone='alt'] {
+        --site-ink: var(--site-base-ink);
+        --site-muted: var(--site-base-muted);
+        --site-line: var(--site-base-line);
+        --site-primary: var(--site-base-primary);
+        --site-on-primary: var(--site-base-on-primary);
+        --site-accent: var(--site-base-accent);
+    }
 }
 
 @layer components {
