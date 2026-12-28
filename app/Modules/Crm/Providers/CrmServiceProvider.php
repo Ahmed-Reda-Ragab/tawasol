@@ -5,7 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\Crm\Providers;
 
 use App\Modules\Crm\Contracts\Intake;
+use App\Modules\Crm\Contracts\LeadReader;
+use App\Modules\Crm\Enums\LeadStatus;
+use App\Modules\Crm\Models\Lead;
+use App\Modules\Crm\Services\EloquentLeadReader;
 use App\Modules\Crm\Services\FormIntake;
+use App\Support\Tenancy\CurrentWorkspace;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -20,5 +27,18 @@ class CrmServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(Intake::class, FormIntake::class);
+        $this->app->singleton(LeadReader::class, EloquentLeadReader::class);
+    }
+
+    /**
+     * The dashboard navigation shows how many leads are still new.
+     */
+    public function boot(): void
+    {
+        ViewFactory::composer('partials.app.sidebar', static function (View $view): void {
+            $view->with('newLeadsCount', app(CurrentWorkspace::class)->has()
+                ? Lead::query()->where('status', LeadStatus::New)->count()
+                : 0);
+        });
     }
 }

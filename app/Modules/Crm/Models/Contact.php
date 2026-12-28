@@ -55,6 +55,20 @@ class Contact extends Model
     ];
 
     /**
+     * How the inbox names the contact: their name, else how to reach them.
+     */
+    public function displayName(): string
+    {
+        foreach ([$this->name, $this->email, $this->phone] as $candidate) {
+            if ($candidate !== null && trim($candidate) !== '') {
+                return trim($candidate);
+            }
+        }
+
+        return __('crm.unnamed');
+    }
+
+    /**
      * @return HasMany<Lead, $this>
      */
     public function leads(): HasMany

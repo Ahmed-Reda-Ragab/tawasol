@@ -6,6 +6,8 @@ namespace App\Modules\Crm\Models;
 
 use App\Models\User;
 use App\Modules\Crm\Enums\ActivityType;
+use App\Modules\Crm\Enums\FormType;
+use App\Modules\Crm\Enums\LeadStatus;
 use App\Support\Tenancy\BelongsToWorkspace;
 use Database\Factories\Modules\Crm\Models\CrmActivityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -40,6 +42,32 @@ class CrmActivity extends Model
     public const null UPDATED_AT = null;
 
     /**
+     * The timeline line, in the dashboard language: "Received: Service request",
+     * "Sara changed the status from "New" to "Contacted"".
+     */
+    public function summary(?FormType $formType = null): string
+    {
+        $payload = $this->payload ?? [];
+
+        if ($this->type === ActivityType::StatusChanged) {
+            $replace = [
+                'from' => $this->statusLabel($payload['from'] ?? null),
+                'to' => $this->statusLabel($payload['to'] ?? null),
+            ];
+
+            return $this->actor !== null
+                ? __('crm.activity.status_changed', [...$replace, 'actor' => $this->actor->name])
+                : __('crm.activity.status_changed_by_system', $replace);
+        }
+
+        $formType ??= FormType::tryFrom((string) ($payload['form_type'] ?? ''));
+
+        return $formType !== null
+            ? __('crm.activity.created', ['form' => $formType->label()])
+            : __('crm.activity.created_without_form');
+    }
+
+    /**
      * @return BelongsTo<Lead, $this>
      */
     public function lead(): BelongsTo
@@ -61,6 +89,11 @@ class CrmActivity extends Model
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');
+    }
+
+    private function statusLabel(mixed $status): string
+    {
+        return LeadStatus::tryFrom((string) $status)?->label() ?? (string) $status;
     }
 
     /**

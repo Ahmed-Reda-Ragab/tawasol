@@ -16,4 +16,23 @@ enum LeadStatus: string
     case ProposalSent = 'proposal_sent';
     case Won = 'won';
     case Lost = 'lost';
+
+    public function label(): string
+    {
+        return __('crm.statuses.'.$this->value);
+    }
+
+    /**
+     * Badge color in the dashboard.
+     */
+    public function color(): string
+    {
+        return match ($this) {
+            self::New => 'brand',
+            self::Contacted, self::Qualified => 'blue',
+            self::ProposalSent => 'amber',
+            self::Won => 'green',
+            self::Lost => 'stone',
+        };
+    }
 }

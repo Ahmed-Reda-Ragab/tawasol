@@ -1,6 +1,7 @@
 {{--
     Sidebar navigation list.
-    $items:   list of ['route' => name, 'active' => routeIs pattern, 'label' => string, 'icon' => icon name]
+    $items:   list of ['route' => name, 'active' => routeIs pattern, 'label' => string, 'icon' => icon name,
+              optional 'badge' => short count shown after the label, 'badge_label' => what screen readers hear instead]
     $label:   accessible name of the <nav>
     $variant: 'app' (light sidebar) or 'admin' (dark sidebar)
 
@@ -34,6 +35,12 @@
                     >
                         <x-ui.icon :name="$item['icon']" class="size-5" />
                         <span>{{ $item['label'] }}</span>
+                        @if (filled($item['badge'] ?? null))
+                            <span class="ms-auto rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">
+                                <span aria-hidden="true">{{ $item['badge'] }}</span>
+                                <span class="sr-only">{{ $item['badge_label'] ?? $item['badge'] }}</span>
+                            </span>
+                        @endif
                     </a>
                 @else
                     <span
