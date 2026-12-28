@@ -14,7 +14,8 @@ use App\Modules\Sites\Enums\SectionCategory;
 
 /**
  * The owner's active services, read live from the catalog. The binding can pick
- * services by id and limit how many are shown.
+ * services by id and limit how many are shown. Shown as cards, or as a compact
+ * list with an icon per service.
  */
 final class ServicesSection extends AbstractSectionType
 {
@@ -43,7 +44,7 @@ final class ServicesSection extends AbstractSectionType
 
     public function variants(): array
     {
-        return ['cards'];
+        return ['cards', 'icons'];
     }
 
     public function defaults(Locale $locale, string $presetKey): array
