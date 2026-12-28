@@ -41,7 +41,7 @@ function inPublicSiteWorkspace(Closure $callback): mixed
  *
  * @param  (Closure(Website): mixed)|null  $arrange
  */
-function liveWebsite(string $languages = 'ar_en', ?Closure $arrange = null, bool $publish = true): Website
+function publicSiteWebsite(string $languages = 'ar_en', ?Closure $arrange = null, bool $publish = true): Website
 {
     return inPublicSiteWorkspace(function () use ($languages, $arrange, $publish): Website {
         ProfessionalProfile::factory()->create();
@@ -66,7 +66,7 @@ function liveWebsite(string $languages = 'ar_en', ?Closure $arrange = null, bool
 /**
  * Publishes the website's draft again.
  */
-function republishWebsite(Website $website): void
+function publicSiteRepublish(Website $website): void
 {
     inPublicSiteWorkspace(fn (): mixed => app(PublishWebsite::class)->handle($website, test()->workspace->owner));
 }
@@ -74,7 +74,7 @@ function republishWebsite(Website $website): void
 /**
  * Sets the hero title of the website's draft, in Arabic.
  */
-function retitleHero(Website $website, string $title): void
+function publicSiteHeroTitle(Website $website, string $title): void
 {
     inPublicSiteWorkspace(function () use ($website, $title): void {
         $hero = $website->sections()->where('type', 'hero')->sole();
@@ -83,7 +83,7 @@ function retitleHero(Website $website, string $title): void
 }
 
 it('serves the published website in each of its languages', function (string $page, string $lang, string $dir, array $words, string $ogLocale): void {
-    liveWebsite();
+    publicSiteWebsite();
 
     $this->get($this->{$page})
         ->assertOk()
@@ -101,14 +101,14 @@ it('serves the published website in each of its languages', function (string $pa
 ]);
 
 it('links each language to the other one', function (): void {
-    liveWebsite();
+    publicSiteWebsite();
 
     $this->get($this->home)->assertSee('href="'.$this->english.'"', false);
     $this->get($this->english)->assertSee('href="'.$this->home.'"', false);
 });
 
 it('describes the website to search engines and social networks', function (): void {
-    liveWebsite('ar');
+    publicSiteWebsite('ar');
 
     $this->get($this->home)
         ->assertOk()
@@ -123,13 +123,13 @@ it('describes the website to search engines and social networks', function (): v
 });
 
 it('moves the default language to the root', function (): void {
-    liveWebsite();
+    publicSiteWebsite();
 
     $this->get($this->home.'/ar')->assertStatus(301)->assertRedirect($this->home);
 });
 
 it('does not serve a language the website does not have', function (string $path): void {
-    liveWebsite('ar');
+    publicSiteWebsite('ar');
 
     $this->get($this->home.$path)
         ->assertNotFound()
@@ -138,7 +138,7 @@ it('does not serve a language the website does not have', function (string $path
 })->with(['/en', '/fr', '/en/about']);
 
 it('keeps no session: no cookie is set, even for a visitor who sends one', function (): void {
-    liveWebsite();
+    publicSiteWebsite();
 
     $response = $this->withCookie('laravel_session', 'stolen')->get($this->home);
 
@@ -148,7 +148,7 @@ it('keeps no session: no cookie is set, even for a visitor who sends one', funct
 });
 
 it('sends the security headers and lets browsers cache the page for a minute', function (): void {
-    liveWebsite();
+    publicSiteWebsite();
 
     $response = $this->get($this->home);
 
@@ -164,7 +164,7 @@ it('sends the security headers and lets browsers cache the page for a minute', f
 });
 
 it('links the theme stylesheet with an absolute URL on the website host', function (): void {
-    liveWebsite();
+    publicSiteWebsite();
 
     preg_match('/<link rel="stylesheet" href="([^"]+)"/', (string) $this->get($this->home)->getContent(), $stylesheet);
 
@@ -172,18 +172,18 @@ it('links the theme stylesheet with an absolute URL on the website host', functi
 });
 
 it('serves the published version, never the draft', function (): void {
-    $website = liveWebsite();
-    retitleHero($website, 'عنوان لم يُنشر');
+    $website = publicSiteWebsite();
+    publicSiteHeroTitle($website, 'عنوان لم يُنشر');
 
     $this->get($this->home)->assertOk()->assertSee('سارة منصور')->assertDontSee('عنوان لم يُنشر');
 
-    republishWebsite($website);
+    publicSiteRepublish($website);
 
     $this->get($this->home)->assertOk()->assertSee('عنوان لم يُنشر');
 });
 
 it('serves the page from the cache until the profile changes', function (): void {
-    liveWebsite();
+    publicSiteWebsite();
     $this->get($this->home)->assertSee('سارة منصور');
 
     $profile = inPublicSiteWorkspace(function (): ProfessionalProfile {
@@ -204,13 +204,13 @@ it('serves the page from the cache until the profile changes', function (): void
 });
 
 it('keys the cache by version, so publishing again shows at once', function (): void {
-    $website = liveWebsite();
+    $website = publicSiteWebsite();
     $this->get($this->home)->assertOk();
-    retitleHero($website, 'العنوان الجديد');
+    publicSiteHeroTitle($website, 'العنوان الجديد');
 
     $this->get($this->home)->assertDontSee('العنوان الجديد');
 
-    republishWebsite($website);
+    publicSiteRepublish($website);
 
     $this->get($this->home)->assertSee('العنوان الجديد');
 });
@@ -228,13 +228,13 @@ it('shows a page of its own when there is no website to show', function (Closure
 })->with([
     'an unknown address' => [fn (): null => null, 'nobody', 404, 'not_found', 'en'],
     'an address that cannot exist' => [fn (): null => null, 'x', 404, 'not_found', 'en'],
-    'a website never published' => [fn (): Website => liveWebsite(publish: false), 'sara', 404, 'not_published', 'ar'],
-    'a website taken offline' => [fn (): mixed => inPublicSiteWorkspace(fn (): mixed => app(UnpublishWebsite::class)->handle(liveWebsite())), 'sara', 404, 'not_published', 'ar'],
-    'a suspended website' => [fn (): bool => liveWebsite()->forceFill(['status' => WebsiteStatus::Suspended])->save(), 'sara', 410, 'unavailable', 'ar'],
+    'a website never published' => [fn (): Website => publicSiteWebsite(publish: false), 'sara', 404, 'not_published', 'ar'],
+    'a website taken offline' => [fn (): mixed => inPublicSiteWorkspace(fn (): mixed => app(UnpublishWebsite::class)->handle(publicSiteWebsite())), 'sara', 404, 'not_published', 'ar'],
+    'a suspended website' => [fn (): bool => publicSiteWebsite()->forceFill(['status' => WebsiteStatus::Suspended])->save(), 'sara', 410, 'unavailable', 'ar'],
 ]);
 
 it('lets search engines crawl a live website and points them to its sitemap', function (): void {
-    liveWebsite();
+    publicSiteWebsite();
 
     $this->get($this->home.'/robots.txt')
         ->assertOk()
@@ -253,7 +253,7 @@ it('lets search engines crawl a live website and points them to its sitemap', fu
 });
 
 it('keeps a website out of search results when its owner turns indexing off', function (): void {
-    liveWebsite('ar_en', fn (Website $website): bool => $website->update(['seo' => [...$website->seo, 'index' => false]]));
+    publicSiteWebsite('ar_en', fn (Website $website): bool => $website->update(['seo' => [...$website->seo, 'index' => false]]));
 
     $this->get($this->home)
         ->assertOk()
@@ -264,7 +264,7 @@ it('keeps a website out of search results when its owner turns indexing off', fu
 });
 
 it('keeps crawlers away from an address with no website online', function (): void {
-    liveWebsite(publish: false);
+    publicSiteWebsite(publish: false);
 
     $this->get($this->home.'/robots.txt')->assertOk()->assertContent("User-agent: *\nDisallow: /\n");
     $this->get($this->home.'/sitemap.xml')->assertNotFound();
@@ -273,7 +273,7 @@ it('keeps crawlers away from an address with no website online', function (): vo
 it('escapes what the owner wrote in the head and in the structured data', function (): void {
     $attack = '"><script>alert(1)</script>';
 
-    liveWebsite('ar', function (Website $website) use ($attack): void {
+    publicSiteWebsite('ar', function (Website $website) use ($attack): void {
         ProfessionalProfile::query()->sole()->update(['name' => ['ar' => 'Sara'.$attack]]);
         $website->update(['seo' => [...$website->seo, 'title' => ['ar' => 'Sara'.$attack], 'description' => ['ar' => $attack]]]);
     });

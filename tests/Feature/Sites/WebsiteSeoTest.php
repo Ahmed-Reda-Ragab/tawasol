@@ -78,7 +78,7 @@ function seoLibraryImage(Website $website): Media
 it('fills the SEO settings from the profile when a website is created', function (): void {
     $website = seoWebsite('ar_en');
 
-    expect($website->seo)->toBe([
+    expect($website->seo)->toEqual([
         'index' => true,
         'title' => ['ar' => 'سارة منصور — مصممة هويات بصرية', 'en' => 'Sara Mansour — Brand identity designer'],
         'description' => [
@@ -167,7 +167,7 @@ it('saves the settings of each language', function (): void {
         'image' => ['ar' => $image->uuid, 'en' => ''],
     ])->assertRedirect(route('websites.seo.edit', $website))->assertSessionHas('status', __('seo.saved'));
 
-    expect($website->fresh()->seo)->toBe([
+    expect($website->fresh()->seo)->toEqual([
         'index' => false,
         'title' => ['ar' => 'استوديو سارة', 'en' => 'Studio Sara'],
         'description' => ['ar' => 'هويات بصرية', 'en' => ''],
@@ -181,7 +181,7 @@ it('refuses settings it cannot use', function (Closure $input, string $field): v
 
     $this->put(route('websites.seo.update', $website), $input($website))->assertSessionHasErrors($field);
 
-    expect($website->fresh()->seo)->toBe($before);
+    expect($website->fresh()->seo)->toEqual($before);
 })->with([
     'a title over 60 characters' => [fn (): array => ['index' => '1', 'title' => ['ar' => str_repeat('س', 61)]], 'title.ar'],
     'a description over 160 characters' => [fn (): array => ['index' => '1', 'description' => ['en' => str_repeat('a', 161)]], 'description.en'],

@@ -322,3 +322,18 @@ it('is only for signed-in owners', function (): void {
     $this->post(route('websites.publication.store', $website))->assertRedirect(route('login'));
     $this->delete(route('websites.publication.destroy', $website))->assertRedirect(route('login'));
 });
+
+it('lets a published website, or its whole workspace, be deleted for good with its versions', function (string $what): void {
+    $website = publishableWebsite();
+    $this->post(route('websites.publication.store', $website));
+    $this->post(route('websites.publication.store', $website));
+
+    if ($what === 'website') {
+        inPublishingWorkspace(fn (): ?bool => $website->forceDelete());
+    } else {
+        $this->workspace->forceDelete();
+    }
+
+    expect(Website::withoutWorkspaceScope()->withTrashed()->exists())->toBeFalse()
+        ->and(WebsiteVersion::withoutWorkspaceScope()->exists())->toBeFalse();
+})->with(['website', 'workspace']);
