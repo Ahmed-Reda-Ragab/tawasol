@@ -266,6 +266,10 @@ describe('layout', function (): void {
             ->and($html)->toContain('aria-controls="site-menu"', 'aria-expanded="false"', 'x-on:keydown.escape.window', 'id="site-menu"', 'Open the menu', 'Skip to content', 'Back to top', '<main id="top"');
     });
 
+    it('updates the back-to-top link on every scroll event, so it also hides after a jump to the top', function (): void {
+        expect(techPreview(techWebsite()))->toContain('x-on:scroll.window.passive="shown = window.scrollY > 640"')->not->toContain('.throttle');
+    });
+
     it('closes the footer with the social section, after the main content', function (): void {
         $html = techPreview(techWebsite(['social_links' => [['platform' => 'github', 'url' => 'https://github.com/sara']]]));
 
