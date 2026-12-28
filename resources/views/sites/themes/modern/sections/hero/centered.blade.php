@@ -1,8 +1,10 @@
-{{-- Modern · Hero. Big type over gradient glows, with the photo in a glowing frame. --}}
+{{-- Modern · Hero. Big type over gradient glows, with the photo in a glowing frame; the eyebrow and second button show when filled. --}}
 @php
     $title = filled($content['title'] ?? null) ? $content['title'] : $site->profile?->name;
     $subtitle = filled($content['subtitle'] ?? null) ? $content['subtitle'] : $site->profile?->headline;
     $showPhoto = ($content['show_photo'] ?? false) && $site->profile !== null;
+    $hasButton = filled($content['button_label'] ?? null);
+    $hasSecondary = filled($content['secondary_label'] ?? null) && filled($content['secondary_url'] ?? null);
 @endphp
 
 <x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="relative px-6 pt-20 pb-24 sm:pt-28 sm:pb-32">
@@ -21,6 +23,10 @@
                 </p>
             @endif
 
+            @if (filled($content['eyebrow'] ?? null))
+                <p class="font-heading text-sm font-semibold text-accent" dir="auto">{{ $content['eyebrow'] }}</p>
+            @endif
+
             @if (filled($title))
                 <h1 class="font-heading text-5xl leading-[1.1] font-bold text-balance sm:text-7xl">{{ $title }}</h1>
             @endif
@@ -29,12 +35,17 @@
                 <p class="max-w-2xl bg-linear-to-r from-ink to-muted bg-clip-text text-xl leading-relaxed text-pretty text-transparent sm:text-2xl">{{ $subtitle }}</p>
             @endif
 
-            @if (filled($content['button_label'] ?? null))
+            @if ($hasButton || $hasSecondary)
                 <div class="flex flex-wrap gap-3">
-                    <a href="#contact" class="group inline-flex items-center gap-2 rounded-full bg-linear-to-r from-primary to-accent px-7 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:shadow-primary/40">
-                        {{ $content['button_label'] }}
-                        <svg class="size-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
-                    </a>
+                    @if ($hasButton)
+                        <a href="#contact" class="group inline-flex items-center gap-2 rounded-full bg-linear-to-r from-primary to-accent px-7 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:shadow-primary/40">
+                            {{ $content['button_label'] }}
+                            <svg class="size-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                        </a>
+                    @endif
+                    @if ($hasSecondary)
+                        <x-sites.link :href="$content['secondary_url']" dir="auto" class="inline-flex items-center rounded-full border border-line bg-surface/60 px-7 py-3.5 font-semibold text-ink backdrop-blur transition hover:border-primary/60">{{ $content['secondary_label'] }}</x-sites.link>
+                    @endif
                 </div>
             @endif
         </div>

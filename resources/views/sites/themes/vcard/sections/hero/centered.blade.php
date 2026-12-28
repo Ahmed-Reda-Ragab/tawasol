@@ -1,8 +1,10 @@
-{{-- vCard · Hero. The profile card at the top of the side column. --}}
+{{-- vCard · Hero. The profile card at the top of the side column; the eyebrow and second button show when filled. --}}
 @php
     $title = filled($content['title'] ?? null) ? $content['title'] : $site->profile?->name;
     $subtitle = filled($content['subtitle'] ?? null) ? $content['subtitle'] : $site->profile?->headline;
     $showPhoto = ($content['show_photo'] ?? false) && $site->profile !== null;
+    $hasButton = filled($content['button_label'] ?? null);
+    $hasSecondary = filled($content['secondary_label'] ?? null) && filled($content['secondary_url'] ?? null);
 @endphp
 
 <x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="overflow-hidden rounded-site bg-surface text-center shadow-xl shadow-ink/10">
@@ -11,6 +13,10 @@
     <div @class(['flex flex-col items-center gap-3 px-6 pb-7', '-mt-14' => $showPhoto, '-mt-10' => ! $showPhoto])>
         @if ($showPhoto)
             @include('sites.partials.avatar', ['class' => 'size-28 rounded-full bg-surface ring-4 ring-surface shadow-lg', 'initialClass' => 'text-4xl'])
+        @endif
+
+        @if (filled($content['eyebrow'] ?? null))
+            <p class="mt-2 text-xs font-bold text-primary" dir="auto">{{ $content['eyebrow'] }}</p>
         @endif
 
         @if (filled($title))
@@ -28,8 +34,15 @@
             </p>
         @endif
 
-        @if (filled($content['button_label'] ?? null))
-            <a href="#contact" class="mt-3 w-full rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</a>
+        @if ($hasButton || $hasSecondary)
+            <div class="mt-3 flex w-full flex-col gap-2">
+                @if ($hasButton)
+                    <a href="#contact" class="w-full rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</a>
+                @endif
+                @if ($hasSecondary)
+                    <x-sites.link :href="$content['secondary_url']" dir="auto" class="w-full rounded-full border border-line px-6 py-3 text-sm font-bold transition hover:border-primary hover:text-primary">{{ $content['secondary_label'] }}</x-sites.link>
+                @endif
+            </div>
         @endif
     </div>
 </x-sites.section>
