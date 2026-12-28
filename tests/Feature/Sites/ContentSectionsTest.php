@@ -143,6 +143,7 @@ describe('hero', function (): void {
         'centered' => ['centered', 'without-views'],
         'split' => ['split', 'without-views'],
         'split in Minimal' => ['split', 'minimal'],
+        'centered in Modern' => ['centered', 'modern'],
     ]);
 
     it('runs the Modern gradients from the start side in both directions', function (Locale $locale): void {
@@ -183,6 +184,14 @@ describe('services', function (): void {
             ->and(contentSectionHtml($theme, 'services', 'icons', Locale::English, ['show_prices' => false]))->not->toContain('From')
             ->and(contentSectionHtml($theme, 'services', 'icons', Locale::English, ['show_prices' => false]))->toContain('Logo design');
     })->with('content section themes');
+
+    it('prints the small Modern labels, the about title and the service numbers, in the accent shade made for text', function (): void {
+        ProfessionalProfile::factory()->create();
+        Service::factory()->create(['name' => ['en' => 'Logo design']]);
+
+        expect(contentSectionHtml('modern', 'about', 'text', Locale::English))->toContain('font-heading text-sm font-semibold text-accent-ink')
+            ->and(contentSectionHtml('modern', 'services', 'cards', Locale::English))->toContain('font-heading text-sm font-semibold text-accent-ink tabular-nums');
+    });
 });
 
 describe('images', function (): void {

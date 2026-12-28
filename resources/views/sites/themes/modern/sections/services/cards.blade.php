@@ -18,7 +18,7 @@
                     @foreach ($services as $service)
                         <li class="group relative flex flex-col gap-4 overflow-hidden rounded-site border border-line bg-surface p-7 transition hover:-translate-y-1 hover:border-primary/60">
                             <div aria-hidden="true" class="absolute -end-16 -top-16 size-40 rounded-full bg-primary/0 blur-2xl transition group-hover:bg-primary/25"></div>
-                            <span class="font-heading text-sm font-semibold text-accent tabular-nums">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="font-heading text-sm font-semibold text-accent-ink tabular-nums">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                             <h3 class="font-heading text-xl font-semibold">{{ $service->name }}</h3>
                             @if (filled($service->summary))
                                 <p class="leading-relaxed text-muted">{{ $service->summary }}</p>

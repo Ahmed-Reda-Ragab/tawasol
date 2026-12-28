@@ -8,7 +8,7 @@
     <x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="scroll-mt-24 px-6 py-16 sm:py-24">
         <div class="mx-auto max-w-6xl rounded-site border border-line bg-surface/60 p-8 backdrop-blur sm:p-14">
             @if (filled($content['title'] ?? null))
-                <h2 class="inline-flex items-center gap-3 font-heading text-sm font-semibold text-accent">
+                <h2 class="inline-flex items-center gap-3 font-heading text-sm font-semibold text-accent-ink">
                     <span class="h-px w-8 bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent"></span>
                     {{ $content['title'] }}
                 </h2>

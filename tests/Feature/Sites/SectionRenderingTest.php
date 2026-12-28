@@ -166,6 +166,14 @@ describe('contact', function (): void {
         expect($link[1] ?? '')->toContain('text-on-primary', 'decoration-accent')->not->toContain('text-accent');
     });
 
+    it('prints the Modern email and phone in the accent shade made for text, readable on a light tone too', function (): void {
+        ProfessionalProfile::factory()->create(['public_email' => 'sara@example.com']);
+
+        preg_match('#<a href="mailto:sara@example.com" dir="ltr" class="([^"]*)"#', renderSection('modern', 'contact', Locale::English, ['show_email' => true]), $link);
+
+        expect($link[1] ?? '')->toContain('text-accent-ink')->not->toMatch('/\btext-accent(?!-)/');
+    });
+
     it('keeps the form closed until lead intake exists and says so in the preview', function (string $theme): void {
         expect(renderSection($theme, 'contact', Locale::English))->toContain('disabled')->not->toContain('once the website is published')
             ->and(renderSection($theme, 'contact', Locale::English, preview: true))->toContain('once the website is published');

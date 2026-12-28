@@ -9,7 +9,7 @@
                 @if (filled($content['intro'] ?? null))
                     <p class="text-lg leading-relaxed text-muted">{{ $content['intro'] }}</p>
                 @endif
-                @include('sites.partials.direct-contacts', ['linkClass' => 'text-lg font-semibold text-accent hover:underline'])
+                @include('sites.partials.direct-contacts', ['linkClass' => 'text-lg font-semibold text-accent-ink hover:underline'])
             </div>
 
             @include('sites.partials.contact-form', ['styles' => [
