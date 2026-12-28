@@ -136,6 +136,7 @@ return [
                 ['question' => 'How long does a project take?', 'answer' => 'It depends on the size of the work. Most projects take two to six weeks, and you get a clear timeline before we start.'],
                 ['question' => 'How do payments work?', 'answer' => 'Usually half at the start and half on delivery. Larger projects can be paid in stages.'],
             ],
+        ],
         'gallery' => [
             'title' => 'Gallery',
             'intro' => 'A closer look at recent work and the moments behind it.',
