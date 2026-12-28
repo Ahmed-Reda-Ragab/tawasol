@@ -20,7 +20,7 @@ beforeEach(function (): void {
  *
  * @param  array<string, mixed>  $attributes
  */
-function inboxLead(string $name, int $minutesAgo = 0, array $attributes = []): Lead
+function leadsInboxLead(string $name, int $minutesAgo = 0, array $attributes = []): Lead
 {
     return Lead::factory()
         ->for(Contact::factory()->state(['name' => $name]))
@@ -53,7 +53,7 @@ it('lists leads newest first, 20 to a page', function (): void {
     $website = Website::factory()->create();
 
     foreach (range(1, 21) as $age) {
-        inboxLead(sprintf('Person %02d', $age), $age, ['website_id' => $website->id]);
+        leadsInboxLead(sprintf('Person %02d', $age), $age, ['website_id' => $website->id]);
     }
 
     $this->get(route('leads.index'))
@@ -69,7 +69,7 @@ it('lists leads newest first, 20 to a page', function (): void {
 
 it('shows each lead\'s name, form type, first message line, website, time and status', function (): void {
     $website = Website::factory()->create(['name' => 'Sara Studio']);
-    inboxLead('Sara Ahmed', 5, [
+    leadsInboxLead('Sara Ahmed', 5, [
         'website_id' => $website->id,
         'form_type' => FormType::ServiceRequest,
         'status' => LeadStatus::Contacted,
@@ -88,9 +88,9 @@ it('shows each lead\'s name, form type, first message line, website, time and st
 });
 
 it('filters by status and counts the leads in each one', function (): void {
-    inboxLead('Nour New');
-    inboxLead('Omar New', 1);
-    inboxLead('Hala Contacted', 2, ['status' => LeadStatus::Contacted]);
+    leadsInboxLead('Nour New');
+    leadsInboxLead('Omar New', 1);
+    leadsInboxLead('Hala Contacted', 2, ['status' => LeadStatus::Contacted]);
 
     $this->get(route('leads.index'))
         ->assertOk()
@@ -106,7 +106,7 @@ it('filters by status and counts the leads in each one', function (): void {
 });
 
 it('ignores a status filter outside the pipeline', function (): void {
-    inboxLead('Nour New');
+    leadsInboxLead('Nour New');
 
     $this->get(route('leads.index', ['status' => 'archived']))
         ->assertOk()
@@ -116,9 +116,9 @@ it('ignores a status filter outside the pipeline', function (): void {
 it('filters by website, keeping the status filter', function (): void {
     $clinic = Website::factory()->create(['name' => 'Clinic site']);
     $studio = Website::factory()->create(['name' => 'Studio site']);
-    inboxLead('Clinic Visitor', 0, ['website_id' => $clinic->id]);
-    inboxLead('Studio Visitor', 1, ['website_id' => $studio->id]);
-    inboxLead('Studio Client', 2, ['website_id' => $studio->id, 'status' => LeadStatus::Won]);
+    leadsInboxLead('Clinic Visitor', 0, ['website_id' => $clinic->id]);
+    leadsInboxLead('Studio Visitor', 1, ['website_id' => $studio->id]);
+    leadsInboxLead('Studio Client', 2, ['website_id' => $studio->id, 'status' => LeadStatus::Won]);
 
     $this->get(route('leads.index'))
         ->assertOk()
@@ -139,7 +139,7 @@ it('filters by website, keeping the status filter', function (): void {
 });
 
 it('offers a way back when a filter matches nothing', function (): void {
-    inboxLead('Nour New');
+    leadsInboxLead('Nour New');
 
     $this->get(route('leads.index', ['status' => 'lost']))
         ->assertOk()
@@ -148,7 +148,7 @@ it('offers a way back when a filter matches nothing', function (): void {
 });
 
 it('escapes what visitors wrote', function (): void {
-    inboxLead('<b>Bold</b> Visitor', 0, ['message' => '<script>alert("x")</script>']);
+    leadsInboxLead('<b>Bold</b> Visitor', 0, ['message' => '<script>alert("x")</script>']);
 
     $this->get(route('leads.index'))
         ->assertOk()
@@ -158,7 +158,7 @@ it('escapes what visitors wrote', function (): void {
 });
 
 it('shows cards on phones and a table from md up', function (): void {
-    inboxLead('Sara Ahmed');
+    leadsInboxLead('Sara Ahmed');
 
     $html = (string) $this->get(route('leads.index'))->assertOk()->getContent();
 
@@ -169,7 +169,7 @@ it('shows cards on phones and a table from md up', function (): void {
 
 it('writes the inbox in Arabic, right to left', function (): void {
     app()->setLocale('ar');
-    inboxLead('سارة أحمد', 0, ['form_type' => FormType::Consultation]);
+    leadsInboxLead('سارة أحمد', 0, ['form_type' => FormType::Consultation]);
 
     $this->withHeader('Accept-Language', 'ar')
         ->get(route('leads.index'))
@@ -181,9 +181,9 @@ it('writes the inbox in Arabic, right to left', function (): void {
 });
 
 it('counts the new leads in the navigation', function (): void {
-    inboxLead('Nour New');
-    inboxLead('Omar New', 1);
-    inboxLead('Hala Contacted', 2, ['status' => LeadStatus::Contacted]);
+    leadsInboxLead('Nour New');
+    leadsInboxLead('Omar New', 1);
+    leadsInboxLead('Hala Contacted', 2, ['status' => LeadStatus::Contacted]);
 
     $this->get(route('dashboard'))
         ->assertOk()
@@ -192,7 +192,7 @@ it('counts the new leads in the navigation', function (): void {
 });
 
 it('shows no count in the navigation when nothing is new', function (): void {
-    inboxLead('Hala Contacted', 0, ['status' => LeadStatus::Contacted]);
+    leadsInboxLead('Hala Contacted', 0, ['status' => LeadStatus::Contacted]);
 
     $this->get(route('dashboard'))
         ->assertOk()
@@ -200,7 +200,7 @@ it('shows no count in the navigation when nothing is new', function (): void {
 });
 
 it('keeps leads inside their workspace', function (): void {
-    workspaceIsolation(fn (): Lead => inboxLead('Isolated Visitor'))
+    workspaceIsolation(fn (): Lead => leadsInboxLead('Isolated Visitor'))
         ->list(route('leads.index'), fn (Lead $lead): string => 'Isolated Visitor')
         ->view(fn (Lead $lead): string => route('leads.show', $lead))
         ->update(fn (Lead $lead): string => route('leads.update', $lead), ['status' => 'won'], 'PATCH')

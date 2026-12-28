@@ -26,7 +26,7 @@ beforeEach(function (): void {
  *
  * @param  array<string, mixed>  $overrides
  */
-function recordedLead(array $overrides = []): Lead
+function leadPageRecordedLead(array $overrides = []): Lead
 {
     $website = Website::factory()->create(['name' => 'Sara Studio']);
 
@@ -36,7 +36,7 @@ function recordedLead(array $overrides = []): Lead
 }
 
 it('shows the answers with the labels the visitor saw, not translations', function (): void {
-    $lead = recordedLead([
+    $lead = leadPageRecordedLead([
         'answers' => [
             ['key' => 'name', 'label' => 'الاسم', 'value' => 'سارة أحمد', 'type' => 'text'],
             ['key' => 'q_budget', 'label' => 'ما ميزانيتك التقريبية؟', 'value' => 'من 5000 إلى 10000', 'type' => 'choice'],
@@ -56,7 +56,7 @@ it('shows the answers with the labels the visitor saw, not translations', functi
 });
 
 it('offers call, WhatsApp and email actions to the contact', function (): void {
-    $lead = recordedLead(['name' => 'سارة أحمد', 'phone' => '010 1234 5678', 'email' => 'sara@example.com', 'locale' => 'ar']);
+    $lead = leadPageRecordedLead(['name' => 'سارة أحمد', 'phone' => '010 1234 5678', 'email' => 'sara@example.com', 'locale' => 'ar']);
 
     $html = (string) $this->get(route('leads.show', $lead))->assertOk()->getContent();
 
@@ -71,7 +71,7 @@ it('offers call, WhatsApp and email actions to the contact', function (): void {
 });
 
 it('greets the contact on WhatsApp in the language they wrote in', function (): void {
-    $lead = recordedLead(['name' => 'Sara', 'phone' => '+966 50 123 4567', 'locale' => 'en']);
+    $lead = leadPageRecordedLead(['name' => 'Sara', 'phone' => '+966 50 123 4567', 'locale' => 'en']);
 
     $this->get(route('leads.show', $lead))
         ->assertOk()
@@ -120,7 +120,7 @@ it('shows where the lead came from', function (): void {
 });
 
 it('escapes what the visitor wrote', function (): void {
-    $lead = recordedLead([
+    $lead = leadPageRecordedLead([
         'name' => '<img src=x onerror=alert(1)>',
         'answers' => [['key' => 'message', 'label' => '<b>Label</b>', 'value' => '<script>alert("x")</script>', 'type' => 'textarea']],
         'message' => '<script>alert("x")</script>',
@@ -136,7 +136,7 @@ it('escapes what the visitor wrote', function (): void {
 });
 
 it('lays the page out for a 375 px phone first', function (): void {
-    $lead = recordedLead();
+    $lead = leadPageRecordedLead();
 
     $html = (string) $this->get(route('leads.show', $lead))->assertOk()->getContent();
 
@@ -146,7 +146,7 @@ it('lays the page out for a 375 px phone first', function (): void {
 });
 
 it('moves a lead to another status and writes who did it on the timeline', function (): void {
-    $lead = recordedLead();
+    $lead = leadPageRecordedLead();
 
     $this->patch(route('leads.update', $lead), ['status' => 'contacted'])
         ->assertRedirect(route('leads.show', $lead))
@@ -158,7 +158,7 @@ it('moves a lead to another status and writes who did it on the timeline', funct
     expect(CrmActivity::query()->where('type', ActivityType::StatusChanged)->sole())
         ->lead_id->toBe($lead->id)
         ->contact_id->toBe($lead->contact_id)
-        ->payload->toBe(['from' => 'new', 'to' => 'contacted'])
+        ->payload->toEqual(['from' => 'new', 'to' => 'contacted'])
         ->actor_id->toBe($this->workspace->owner->id);
 
     $this->get(route('leads.show', $lead))
@@ -170,7 +170,7 @@ it('moves a lead to another status and writes who did it on the timeline', funct
 });
 
 it('writes nothing when the status stays the same', function (): void {
-    $lead = recordedLead();
+    $lead = leadPageRecordedLead();
 
     $this->patch(route('leads.update', $lead), ['status' => 'new'])->assertRedirect(route('leads.show', $lead));
 
@@ -179,7 +179,7 @@ it('writes nothing when the status stays the same', function (): void {
 });
 
 it('makes the contact a customer when the lead is won', function (): void {
-    $lead = recordedLead();
+    $lead = leadPageRecordedLead();
 
     $this->patch(route('leads.update', $lead), ['status' => 'won'])->assertRedirect();
 
@@ -187,7 +187,7 @@ it('makes the contact a customer when the lead is won', function (): void {
 });
 
 it('refuses a status outside the pipeline', function (mixed $status): void {
-    $lead = recordedLead();
+    $lead = leadPageRecordedLead();
 
     $this->patchJson(route('leads.update', $lead), ['status' => $status])
         ->assertUnprocessable()

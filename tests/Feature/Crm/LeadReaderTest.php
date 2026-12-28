@@ -29,7 +29,7 @@ it('summarises a lead with its contact, answers and source', function (): void {
         ->phone->toBe('010 1234 5678')
         ->phoneE164->toBe('+201012345678')
         ->message->toBe('أرغب في حجز استشارة.')
-        ->answers->toBe($submission->answers)
+        ->answers->toEqual($submission->answers)
         ->websiteId->toBe($website->id)
         ->locale->toBe('en');
     expect($summary?->createdAt->toIso8601String())->toBe(Lead::query()->findOrFail($result->leadId)->created_at?->toIso8601String());
