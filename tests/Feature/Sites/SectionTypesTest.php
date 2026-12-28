@@ -9,14 +9,15 @@ use App\Modules\Sites\Services\SectionRegistry;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 
-it('offers the five Phase 1 sections, each with a Minimal theme view for every variant', function (): void {
+it('offers the five Phase 1 sections first, each with a Minimal or shared view for every variant', function (): void {
     $types = app(SectionRegistry::class)->all();
 
-    expect(array_keys($types))->toBe(['hero', 'about', 'services', 'contact', 'social']);
+    expect(array_slice(array_keys($types), 0, 5))->toBe(['hero', 'about', 'services', 'contact', 'social']);
 
     foreach ($types as $type) {
         foreach ($type->variants() as $variant) {
-            expect(View::exists("sites.themes.minimal.sections.{$type->key()}.{$variant}"))->toBeTrue("{$type->key()}.{$variant} has no view");
+            expect(View::exists("sites.themes.minimal.sections.{$type->key()}.{$variant}") || View::exists("sites.sections.{$type->key()}.{$variant}"))
+                ->toBeTrue("{$type->key()}.{$variant} has no view");
         }
     }
 });

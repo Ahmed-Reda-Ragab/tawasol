@@ -47,6 +47,6 @@ it('refuses a preset with an unknown section type or a taken key', function (Pre
 
     expect(fn () => $registry->register($preset))->toThrow(InvalidArgumentException::class, $message);
 })->with([
-    'unknown section' => [new Preset('portfolio', 'minimal', ['hero', 'gallery']), 'unknown section type [gallery]'],
+    'unknown section' => [new Preset('portfolio', 'minimal', ['hero', 'guestbook']), 'unknown section type [guestbook]'],
     'taken key' => [new Preset('consultant', 'minimal', ['about']), 'already registered'],
 ]);

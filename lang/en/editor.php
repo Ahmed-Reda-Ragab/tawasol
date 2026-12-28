@@ -104,6 +104,10 @@ return [
         'services' => 'Your services and prices, always in step with your services list.',
         'contact' => 'A form visitors use to send you a message.',
         'social' => 'Your social links and a closing line at the bottom of the page.',
+        'gallery' => 'Your photos in a grid, a masonry or a carousel. Visitors can open each one full size.',
+        'portfolio' => 'Selected projects with an image, a category, a short description and a link.',
+        'testimonials' => 'Quotes from your clients, with their names, roles and photos.',
+        'logos' => 'The logos of the clients and partners you have worked with.',
     ],
 
     'variants' => [
@@ -118,6 +122,9 @@ return [
         'grid' => 'Grid',
         'form' => 'Form',
         'footer' => 'Footer',
+        'masonry' => 'Masonry',
+        'carousel' => 'Carousel',
+        'row' => 'Row',
     ],
 
     'status' => [
