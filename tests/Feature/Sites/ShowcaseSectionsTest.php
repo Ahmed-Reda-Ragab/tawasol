@@ -127,7 +127,7 @@ describe('gallery', function (): void {
             '<a href="'.showcaseImageUrl($uuid, 'lg').'" data-lightbox-item data-caption="Opening day" x-on:click.prevent="openImage($el)"',
             'alt="A full café"',
             '<figcaption dir="auto" class="text-sm text-muted">Opening day</figcaption>',
-            'x-data="siteLightbox"',
+            'x-data="siteLightbox" data-lightbox',
             'role="dialog"',
             'aria-modal="true"',
             'aria-label="Image viewer"',

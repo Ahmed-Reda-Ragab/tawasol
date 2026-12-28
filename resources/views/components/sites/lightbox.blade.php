@@ -23,7 +23,7 @@
     $iconButton = 'inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 @endphp
 
-<div @if ($enabled) x-data="siteLightbox" @endif {{ $attributes }}>
+<div @if ($enabled) x-data="siteLightbox" data-lightbox @endif {{ $attributes }}>
     {{ $slot }}
 
     @if ($enabled)

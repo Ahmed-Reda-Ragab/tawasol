@@ -1,9 +1,10 @@
 import { isRtl } from './direction';
 
 /**
- * The gallery lightbox (<x-sites.lightbox>): the links marked data-lightbox-item open
- * their full-size image in a modal <dialog> instead of navigating. Without JS each
- * link simply opens the image.
+ * The gallery lightbox (<x-sites.lightbox>): the links marked data-lightbox-item inside
+ * its [data-lightbox] root open their full-size image in a modal <dialog> instead of
+ * navigating. Without JS each link simply opens the image. The links are found from
+ * the clicked one, so they may sit inside another component, such as a carousel.
  *
  * The native modal dialog keeps focus inside and makes the page behind it inert;
  * Escape closes it, and focus returns to the link that opened it. The previous and
@@ -25,12 +26,8 @@ export default () => ({
         return `${this.index + 1} / ${this.images.length}`;
     },
 
-    links() {
-        return [...this.$root.querySelectorAll('[data-lightbox-item]')];
-    },
-
     openImage(link) {
-        const links = this.links();
+        const links = [...link.closest('[data-lightbox]').querySelectorAll('[data-lightbox-item]')];
 
         this.images = links.map((item) => ({
             src: item.href,
