@@ -48,6 +48,13 @@ export default defineConfig({
                     subsets: ['arabic', 'latin'],
                     preload: [{ weight: 400 }, { weight: 700 }],
                 }),
+                // Style panel font pairs (App\Modules\Sites\Themes\Themes::FONT_PAIRS).
+                // Every font there needs Arabic and Latin glyphs.
+                bunny('Cairo', {
+                    weights: [400, 500, 600, 700, 800],
+                    subsets: ['arabic', 'latin'],
+                    preload: [{ weight: 400 }, { weight: 700 }],
+                }),
             ],
         }),
         tailwindcss(),
