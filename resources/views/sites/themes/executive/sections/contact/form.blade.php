@@ -7,7 +7,7 @@
                 <h2 class="font-heading text-4xl font-bold text-balance sm:text-5xl">{{ $content['title'] }}</h2>
             @endif
             @if (filled($content['intro'] ?? null))
-                <p class="text-lg leading-relaxed opacity-80">{{ $content['intro'] }}</p>
+                <p class="text-lg leading-relaxed">{{ $content['intro'] }}</p>
             @endif
             @include('sites.partials.direct-contacts', ['linkClass' => 'text-lg font-semibold text-on-primary underline decoration-accent decoration-2 underline-offset-8 transition hover:decoration-on-primary'])
         </div>

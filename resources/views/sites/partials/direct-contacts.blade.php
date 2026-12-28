@@ -12,7 +12,7 @@
 
 @if ($email || $phone)
     <div class="flex flex-col gap-3">
-        <p class="text-sm opacity-70">{{ __('site.contact.direct', [], $site->locale->value) }}</p>
+        <p class="text-sm">{{ __('site.contact.direct', [], $site->locale->value) }}</p>
         <div class="flex flex-col gap-2">
             @if ($email)
                 <a href="mailto:{{ $email }}" dir="ltr" class="w-fit max-w-full wrap-anywhere {{ $linkClass }}">{{ $email }}</a>

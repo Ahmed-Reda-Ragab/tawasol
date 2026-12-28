@@ -124,6 +124,21 @@ it('gives every theme an accent shade for small text, leaning toward the text co
         ->toContain('--color-accent-ink: color-mix(in oklab, var(--site-accent) 65%, var(--site-ink));');
 })->with(fn (): array => Themes::all());
 
+it('prints site text in the full colour of a token, since only full colours are promised AA in every tone', function (): void {
+    $translucent = [];
+    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views/sites'), FilesystemIterator::SKIP_DOTS));
+
+    foreach ($iterator as $file) {
+        $contents = (string) file_get_contents($file->getPathname());
+
+        if (preg_match_all('/(?<![\w:\/-])text-(?:ink|muted|on-primary|primary|accent(?:-ink)?)\/\d+|<p\b[^>]*\sclass="[^"]*(?<![\w:-])opacity-\d+/', $contents, $matches) > 0) {
+            $translucent[Str::after($file->getPathname(), resource_path('views').DIRECTORY_SEPARATOR)] = $matches[0];
+        }
+    }
+
+    expect($translucent)->toBe([]);
+});
+
 it('loads each font once, even when headings and body share it', function (): void {
     expect(makeTheme(['fonts' => ['heading' => 'amiri', 'body' => 'amiri']])->fontAliases())->toBe(['amiri'])
         ->and(makeTheme()->fontAliases())->toBe(['amiri', 'tajawal']);
