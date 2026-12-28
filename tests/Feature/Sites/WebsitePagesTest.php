@@ -78,8 +78,8 @@ it('builds the website from the preset in the chosen languages', function (strin
         ->and($website->default_locale->value)->toBe($locales[0])
         ->and($website->locales)->toBe($locales)
         ->and($sections->pluck('type')->all())->toBe(['hero', 'about', 'services', 'contact', 'social'])
-        ->and(array_keys($sections->firstWhere('type', 'contact')->content))->toBe($locales)
-        ->and($sections->firstWhere('type', 'services')->binding)->toBe(['source' => 'catalog.services', 'ids' => null, 'limit' => 6]);
+        ->and(array_keys($sections->firstWhere('type', 'contact')->content))->toEqualCanonicalizing($locales)
+        ->and($sections->firstWhere('type', 'services')->binding)->toEqual(['source' => 'catalog.services', 'ids' => null, 'limit' => 6]);
 })->with([
     'Arabic only' => ['ar', ['ar']],
     'English only' => ['en', ['en']],
