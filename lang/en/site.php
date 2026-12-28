@@ -71,6 +71,7 @@ return [
         'no_links' => 'Add your links in your Profile to show them here.',
         'no_about' => 'Write an introduction here or in your Profile.',
         'no_items' => 'Add items in the editor to show this section.',
+        'no_whatsapp' => 'Add your WhatsApp number in the editor, or a phone in your Profile, to show this button.',
     ],
     'gallery' => [
         'open' => 'Open image :position',

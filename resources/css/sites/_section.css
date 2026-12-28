@@ -54,3 +54,24 @@
         color: var(--site-ink);
     }
 }
+
+/*
+ * Buttons fixed in the bottom inline-end corner (P1-44): the language switch stays in the
+ * corner, the floating WhatsApp button sits above it, and a back-to-top button above both.
+ * Outside the layers, so these win over the buttons' own bottom utilities.
+ */
+body:has([data-language-switch]) [data-whatsapp-float] {
+    bottom: 4.5rem;
+}
+
+body:has([data-language-switch]) [data-back-to-top] {
+    bottom: 4.5rem;
+}
+
+body:has([data-whatsapp-float]) [data-back-to-top] {
+    bottom: 5.5rem;
+}
+
+body:has([data-language-switch]):has([data-whatsapp-float]) [data-back-to-top] {
+    bottom: 9.5rem;
+}

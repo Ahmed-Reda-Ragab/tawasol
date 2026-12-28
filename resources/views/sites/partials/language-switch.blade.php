@@ -3,7 +3,7 @@
     floating at the bottom inline-end corner so it fits every theme layout.
     $languageLinks: list of ['locale' => Locale, 'url' => string]; $site (SiteContext).
 --}}
-<nav aria-label="{{ __('site.language.label', [], $site->locale->value) }}" class="fixed bottom-4 end-4 z-50 flex gap-2">
+<nav aria-label="{{ __('site.language.label', [], $site->locale->value) }}" data-language-switch class="fixed bottom-4 end-4 z-50 flex gap-2">
     @foreach ($languageLinks as $link)
         <a
             href="{{ $link['url'] }}"

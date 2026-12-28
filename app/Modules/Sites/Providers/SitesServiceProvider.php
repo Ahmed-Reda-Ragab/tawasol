@@ -26,6 +26,7 @@ use App\Modules\Sites\Sections\ServicesSection;
 use App\Modules\Sites\Sections\SocialSection;
 use App\Modules\Sites\Sections\StatsSection;
 use App\Modules\Sites\Sections\TestimonialsSection;
+use App\Modules\Sites\Sections\WhatsappSection;
 use App\Modules\Sites\Services\FormSchemas;
 use App\Modules\Sites\Services\ImageSet;
 use App\Modules\Sites\Services\PresetRegistry;
@@ -69,6 +70,7 @@ class SitesServiceProvider extends ServiceProvider
         CallbackSection::class,
         ServiceRequestSection::class,
         ConsultationSection::class,
+        WhatsappSection::class,
     ];
 
     public function register(): void
@@ -126,8 +128,8 @@ class SitesServiceProvider extends ServiceProvider
     }
 
     /**
-     * Rate limits of the public endpoints (P1-11), per visitor (a hash of the IP) and
-     * per website (its address), from config sites.forms.limits. A refused
+     * Rate limits of the public endpoints (P1-11, P1-44), per visitor (a hash of the IP) and
+     * per website (its address), from config sites.forms.limits and sites.clicks. A refused
      * request gets 429 with a localized message, or the status page without JavaScript.
      */
     private function publicLimits(): void
@@ -142,6 +144,13 @@ class SitesServiceProvider extends ServiceProvider
                 Limit::perMinute((int) config('sites.forms.limits.visitor_per_minute', 6))->by('visitor:'.$visitor)->response($refuse),
                 Limit::perHour((int) config('sites.forms.limits.visitor_per_hour', 30))->by('visitor-hour:'.$visitor)->response($refuse),
                 Limit::perHour((int) config('sites.forms.limits.website_per_hour', 200))->by('website:'.$website)->response($refuse),
+            ];
+        });
+
+        RateLimiter::for('site-clicks', static function (Request $request) use ($refuse): array {
+            return [
+                Limit::perMinute((int) config('sites.clicks.visitor_per_minute', 20))->by('visitor:'.IpHash::of($request->ip()))->response($refuse),
+                Limit::perHour((int) config('sites.clicks.website_per_hour', 1000))->by('website:'.$request->route('site'))->response($refuse),
             ];
         });
     }

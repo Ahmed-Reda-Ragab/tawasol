@@ -231,6 +231,7 @@
 
 <a
     href="#top"
+    data-back-to-top
     x-data="{ shown: false }"
     x-init="shown = window.scrollY > 640"
     x-on:scroll.window.throttle.100ms="shown = window.scrollY > 640"

@@ -10,6 +10,7 @@ use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Sections\FormSectionType;
+use App\Modules\Sites\Sections\WhatsappSection;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Log;
@@ -88,12 +89,17 @@ final class SectionRenderer
             }
 
             $countByType[$section->type] = $count + 1;
+            $type = $this->registry->find($section->type);
+
             $rendered[] = new RenderedSection(
                 $section->type,
                 $anchor,
                 $html,
                 $this->inMenu($section),
                 $this->menuLabel($section, $site),
+                (string) $section->id,
+                $section->variant,
+                $type instanceof WhatsappSection ? $type->link($this->contentFor($type, $section, $site), $site) : null,
             );
         }
 
@@ -194,10 +200,15 @@ final class SectionRenderer
     }
 
     /**
-     * settings.in_menu when the owner set it, else whether the type is in MENU_TYPES.
+     * settings.in_menu when the owner set it, else whether the type is in MENU_TYPES. A floating
+     * section (the WhatsApp button) has no place in the page to link to, so it is never listed.
      */
     private function inMenu(PageSection $section): bool
     {
+        if ($section->variant === 'floating') {
+            return false;
+        }
+
         $byDefault = in_array($section->type, self::MENU_TYPES, true);
         $setting = $section->settings['in_menu'] ?? null;
 

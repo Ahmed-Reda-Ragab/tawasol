@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\Locale;
+use App\Modules\Sites\Http\Controllers\PublicSiteClickController;
 use App\Modules\Sites\Http\Controllers\PublicSiteController;
 use App\Modules\Sites\Http\Controllers\PublicSiteFallbackController;
 use App\Modules\Sites\Http\Controllers\PublicSiteFormController;
@@ -22,10 +23,13 @@ use Illuminate\Support\Facades\Route;
 Route::get('/robots.txt', PublicSiteRobotsController::class)->name('robots');
 Route::get('/sitemap.xml', PublicSiteSitemapController::class)->name('sitemap');
 
-// The form intake (P1-11).
+// The form intake (P1-11) and the WhatsApp click counter (P1-44).
 Route::post('/forms', [PublicSiteFormController::class, 'store'])
     ->middleware([LimitPayload::class.':forms', 'throttle:site-forms'])
     ->name('forms.store');
+Route::post('/clicks', [PublicSiteClickController::class, 'store'])
+    ->middleware([LimitPayload::class.':clicks', 'throttle:site-clicks'])
+    ->name('clicks.store');
 
 Route::get('/{locale?}', [PublicSiteController::class, 'show'])
     ->whereIn('locale', array_map(static fn (Locale $locale): string => $locale->value, Locale::cases()))

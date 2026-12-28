@@ -4,11 +4,13 @@
 
     Tabs are keyed by the section anchors (unique on the page) and labelled with their menu
     labels. Any link to a tab's anchor (the hero's button to #contact, a menu link) opens that tab.
+    A floating section (the WhatsApp button) is no tab: it is drawn after the card, on every tab.
 --}}
 @php
     $hero = collect($sections)->firstWhere('type', 'hero');
     $social = collect($sections)->firstWhere('type', 'social');
-    $panels = collect($sections)->reject(fn ($section): bool => $section === $hero || $section === $social)->values();
+    $floating = collect($sections)->filter(fn ($section): bool => $section->floats())->values();
+    $panels = collect($sections)->reject(fn ($section): bool => $section === $hero || $section === $social || $section->floats())->values();
 @endphp
 
 <div
@@ -70,4 +72,8 @@
             <div class="lg:col-start-1 lg:row-start-2">{{ $social->html }}</div>
         @endif
     </div>
+
+    @foreach ($floating as $section)
+        {{ $section->html }}
+    @endforeach
 </div>
