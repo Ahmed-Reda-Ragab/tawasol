@@ -19,8 +19,11 @@ use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Modules\Sites\Themes\Themes;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -79,6 +82,9 @@ class SitesServiceProvider extends ServiceProvider
         $this->callAfterResolving(Entitlements::class, static function (Entitlements $entitlements): void {
             $entitlements->meterUsing('websites.max', static fn (): int => Website::query()->count());
         });
+
+        RateLimiter::for('website-media', static fn (Request $request): Limit => Limit::perMinute(30)
+            ->by((string) $request->user()?->getAuthIdentifier()));
 
         Relation::morphMap([
             'website' => Website::class,

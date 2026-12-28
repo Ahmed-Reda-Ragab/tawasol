@@ -15,6 +15,7 @@ use App\Modules\Catalog\Http\Controllers\ServicePositionController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
+use App\Modules\Sites\Http\Controllers\WebsiteMediaController;
 use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
 use App\Modules\Sites\Http\Controllers\WebsiteThemeController;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +50,11 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/websites/{website}/preview', WebsitePreviewController::class)->name('websites.preview');
     Route::get('/websites/{website}/themes', [WebsiteThemeController::class, 'index'])->name('websites.themes');
     Route::put('/websites/{website}/theme', [WebsiteThemeController::class, 'update'])->name('websites.theme.update');
+
+    // The website's image library, as JSON for the editor; {media} is an image uuid.
+    Route::get('/websites/{website}/media', [WebsiteMediaController::class, 'index'])->name('websites.media.index');
+    Route::post('/websites/{website}/media', [WebsiteMediaController::class, 'store'])->middleware('throttle:website-media')->name('websites.media.store');
+    Route::delete('/websites/{website}/media/{media}', [WebsiteMediaController::class, 'destroy'])->whereUuid('media')->name('websites.media.destroy');
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
 
