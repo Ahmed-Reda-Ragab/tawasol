@@ -14,6 +14,7 @@
         'grid' => 'grid',
         'form' => 'form',
         'footer' => 'footer',
+        'masonry', 'carousel', 'row' => $variant,
         default => 'generic',
     };
 @endphp
@@ -99,6 +100,27 @@
                 <circle cx="{{ $x - 2 }}" cy="50" r="4" class="fill-stone-500" />
             @endforeach
             <rect x="34" y="60" width="52" height="3" rx="1.5" class="fill-stone-400" />
+            @break
+
+        @case('masonry')
+            @foreach ([[8, 8, 30], [8, 42, 22], [44, 8, 20], [44, 32, 32], [80, 8, 36], [80, 48, 16]] as [$x, $y, $height])
+                <rect x="{{ $x }}" y="{{ $y }}" width="32" height="{{ $height }}" rx="3" class="fill-stone-300" />
+            @endforeach
+            @break
+
+        @case('carousel')
+            <rect x="8" y="12" width="44" height="40" rx="3" class="fill-stone-300" />
+            <rect x="58" y="12" width="44" height="40" rx="3" class="fill-stone-300" />
+            <rect x="108" y="12" width="12" height="40" rx="3" class="fill-stone-200" />
+            <circle cx="92" cy="62" r="4" class="fill-white stroke-stone-300" />
+            <circle cx="104" cy="62" r="4" class="fill-brand-400" />
+            @break
+
+        @case('row')
+            <rect x="40" y="14" width="40" height="6" rx="2" class="fill-stone-400" />
+            @foreach ([10, 38, 66, 94] as $x)
+                <rect x="{{ $x }}" y="34" width="16" height="10" rx="2" class="fill-stone-300" />
+            @endforeach
             @break
 
         @default
