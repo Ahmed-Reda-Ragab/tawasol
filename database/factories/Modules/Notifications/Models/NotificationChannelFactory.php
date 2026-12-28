@@ -6,6 +6,7 @@ namespace Database\Factories\Modules\Notifications\Models;
 
 use App\Models\User;
 use App\Modules\Notifications\Enums\ChannelType;
+use App\Modules\Notifications\Enums\DisabledReason;
 use App\Modules\Notifications\Models\NotificationChannel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -39,8 +40,23 @@ class NotificationChannelFactory extends Factory
         return $this->state(['enabled' => false]);
     }
 
-    public function telegram(): static
+    /**
+     * A connected Telegram private chat.
+     */
+    public function telegram(?string $chatId = null): static
     {
-        return $this->state(['type' => ChannelType::Telegram, 'address' => (string) fake()->numberBetween(100000000, 999999999)]);
+        return $this->state(fn (): array => [
+            'type' => ChannelType::Telegram,
+            'address' => $chatId ?? (string) fake()->numberBetween(100000000, 999999999),
+            'settings' => ['hide_contact_details' => false, 'chat_name' => fake()->firstName()],
+        ]);
+    }
+
+    /**
+     * Stopped for the given reason, as /stop, a blocked bot or Disconnect leave it.
+     */
+    public function stopped(DisabledReason $reason = DisabledReason::Stopped): static
+    {
+        return $this->state(['enabled' => false, 'disabled_reason' => $reason, 'disabled_at' => now()]);
     }
 }
