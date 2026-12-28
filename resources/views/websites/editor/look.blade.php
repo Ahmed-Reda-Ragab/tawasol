@@ -17,8 +17,8 @@
                 @foreach ($selectedType->variants() as $variant)
                     <label class="{{ $card }}">
                         <input type="radio" name="variant" value="{{ $variant }}" class="sr-only" @checked($selected->variant === $variant) @if ($loop->first) data-field-focus @endif>
-                        @include('websites.editor.wireframe', ['variant' => $variant])
-                        <span class="text-sm font-medium text-stone-800">{{ $labels->variantName($variant) }}</span>
+                        @include('websites.editor.wireframe', ['variant' => $variant, 'typeKey' => $selectedType->key()])
+                        <span class="text-sm font-medium text-stone-800">{{ $labels->variantName($variant, $selectedType->key()) }}</span>
                     </label>
                 @endforeach
             </div>

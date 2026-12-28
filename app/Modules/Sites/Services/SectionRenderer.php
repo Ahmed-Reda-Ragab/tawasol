@@ -9,6 +9,7 @@ use App\Modules\Sites\DTOs\RenderedSection;
 use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Models\PageSection;
+use App\Modules\Sites\Sections\FormSectionType;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Log;
@@ -25,7 +26,8 @@ use Illuminate\Support\HtmlString;
  * than the code, or no view at all) is skipped and logged, never shown raw.
  *
  * Every view receives $content, $settings, $site, $anchor (unique on the page),
- * $tone (a SectionTone value), $sectionId, and the type's own view data.
+ * $tone (a SectionTone value), $sectionId, and the type's own view data. A form section's
+ * view also receives $form, its FormSchema (FormSchemas::forPage), for <x-sites.form>.
  */
 final class SectionRenderer
 {
@@ -38,6 +40,7 @@ final class SectionRenderer
         private readonly SectionRegistry $registry,
         private readonly ViewFactory $views,
         private readonly ImageSet $images,
+        private readonly FormSchemas $forms,
     ) {}
 
     /**
@@ -145,6 +148,7 @@ final class SectionRenderer
 
         return new HtmlString($this->views->make($view, [
             ...$type->viewData($content, $section->binding, $site),
+            ...($type instanceof FormSectionType ? ['form' => $this->forms->forPage($section, $site)] : []),
             'content' => $content,
             'settings' => $section->settings ?? [],
             'anchor' => $anchor ?? $section->type,

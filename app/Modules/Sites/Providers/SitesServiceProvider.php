@@ -11,6 +11,8 @@ use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
 use App\Modules\Sites\Presets\Presets;
 use App\Modules\Sites\Sections\AboutSection;
+use App\Modules\Sites\Sections\CallbackSection;
+use App\Modules\Sites\Sections\ConsultationSection;
 use App\Modules\Sites\Sections\ContactSection;
 use App\Modules\Sites\Sections\CtaSection;
 use App\Modules\Sites\Sections\FaqSection;
@@ -19,10 +21,12 @@ use App\Modules\Sites\Sections\GallerySection;
 use App\Modules\Sites\Sections\HeroSection;
 use App\Modules\Sites\Sections\LogosSection;
 use App\Modules\Sites\Sections\PortfolioSection;
+use App\Modules\Sites\Sections\ServiceRequestSection;
 use App\Modules\Sites\Sections\ServicesSection;
 use App\Modules\Sites\Sections\SocialSection;
 use App\Modules\Sites\Sections\StatsSection;
 use App\Modules\Sites\Sections\TestimonialsSection;
+use App\Modules\Sites\Services\FormSchemas;
 use App\Modules\Sites\Services\ImageSet;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
@@ -59,6 +63,9 @@ class SitesServiceProvider extends ServiceProvider
         PortfolioSection::class,
         TestimonialsSection::class,
         LogosSection::class,
+        CallbackSection::class,
+        ServiceRequestSection::class,
+        ConsultationSection::class,
     ];
 
     public function register(): void
@@ -94,6 +101,7 @@ class SitesServiceProvider extends ServiceProvider
         });
 
         $this->app->scoped(ImageSet::class);
+        $this->app->scoped(FormSchemas::class);
     }
 
     public function boot(): void

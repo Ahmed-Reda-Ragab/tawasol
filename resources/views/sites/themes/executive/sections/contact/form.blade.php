@@ -13,12 +13,12 @@
         </div>
 
         <div class="rounded-site bg-surface p-6 text-ink shadow-2xl sm:p-10 lg:col-span-7">
-            @include('sites.partials.contact-form', ['styles' => [
+            <x-sites.form :schema="$form" :site="$site" :section-id="$sectionId" :styles="[
                 'label' => 'text-sm font-semibold text-primary',
                 'field' => 'block w-full rounded-site border border-line bg-page px-4 py-3 text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20',
                 'button' => 'rounded-site bg-primary px-8 py-3.5 text-sm font-semibold text-on-primary',
                 'note' => 'text-sm text-muted',
-            ]])
+            ]" />
         </div>
     </div>
 </x-sites.section>

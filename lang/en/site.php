@@ -30,6 +30,8 @@ return [
         'message' => 'Your message',
         'direct' => 'Or reach me directly',
         'preview_note' => 'The form accepts messages once the website is published.',
+        'whatsapp' => 'Chat on WhatsApp',
+        'location' => 'Location',
     ],
     'footer' => [
         'rights' => '© :year :name',
