@@ -13,6 +13,10 @@ use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
 use App\Modules\Crm\Http\Controllers\LeadController;
+use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
+use App\Modules\Notifications\Http\Controllers\TelegramChannelController;
+use App\Modules\Notifications\Http\Controllers\TelegramConnectionController;
+use App\Modules\Notifications\Http\Controllers\TelegramTestMessageController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
@@ -90,6 +94,20 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     });
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
+
+    // Notifications module (P1-16 – P1-18): which alerts go to which channel, and the Telegram
+    // connection. "store" makes a one-time t.me link; "show" answers the page's status polling.
+    Route::get('/settings/notifications', [NotificationSettingsController::class, 'edit'])->name('settings.notifications');
+    Route::put('/settings/notifications', [NotificationSettingsController::class, 'update'])->name('settings.notifications.update');
+    Route::get('/settings/notifications/telegram', [TelegramConnectionController::class, 'show'])->name('settings.notifications.telegram.show');
+    Route::post('/settings/notifications/telegram', [TelegramConnectionController::class, 'store'])
+        ->middleware('throttle:telegram-link')
+        ->name('settings.notifications.telegram.store');
+    Route::patch('/settings/notifications/telegram/{channel}', [TelegramChannelController::class, 'update'])->name('settings.notifications.telegram.update');
+    Route::delete('/settings/notifications/telegram/{channel}', [TelegramChannelController::class, 'destroy'])->name('settings.notifications.telegram.destroy');
+    Route::post('/settings/notifications/telegram/{channel}/test', [TelegramTestMessageController::class, 'store'])
+        ->middleware('throttle:telegram-test')
+        ->name('settings.notifications.telegram.test');
 
     // Asks for the password first, so the two-step actions it posts to are confirmed.
     Route::get('/settings/security', [SecurityController::class, 'edit'])

@@ -35,7 +35,7 @@ final class WorkspaceIsolation
     /** @var array{uri: string, marker: Closure(Model): string}|null */
     private ?array $list = null;
 
-    /** @var list<array{ability: string, method: string, uri: Closure(Model): string, data: array<string, mixed>}> */
+    /** @var list<array{ability: string, method: string, uri: Closure(Model): string, data: array<string, mixed>|Closure(Model): array<string, mixed>}> */
     private array $routes = [];
 
     /**
@@ -66,9 +66,9 @@ final class WorkspaceIsolation
 
     /**
      * @param  Closure(Model): string  $uri
-     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>|Closure(Model): array<string, mixed>  $data  a closure when the payload names the record
      */
-    public function update(Closure $uri, array $data, string $method = 'PUT'): self
+    public function update(Closure $uri, array|Closure $data, string $method = 'PUT'): self
     {
         return $this->route('update', $method, $uri, $data);
     }
@@ -126,7 +126,8 @@ final class WorkspaceIsolation
         }
 
         foreach ($this->routes as $route) {
-            $response = $this->test->call($route['method'], ($route['uri'])($record), $route['data']);
+            $data = $route['data'] instanceof Closure ? ($route['data'])($record) : $route['data'];
+            $response = $this->test->call($route['method'], ($route['uri'])($record), $data);
 
             $this->assertKeptOut($route['ability'], $response);
         }
@@ -154,9 +155,9 @@ final class WorkspaceIsolation
 
     /**
      * @param  Closure(Model): string  $uri
-     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>|Closure(Model): array<string, mixed>  $data
      */
-    private function route(string $ability, string $method, Closure $uri, array $data = []): self
+    private function route(string $ability, string $method, Closure $uri, array|Closure $data = []): self
     {
         $this->routes[] = ['ability' => $ability, 'method' => $method, 'uri' => $uri, 'data' => $data];
 
