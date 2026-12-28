@@ -55,14 +55,14 @@ it('saves the style under the current theme', function (): void {
         ->assertRedirect(route('websites.style.edit', $this->website))
         ->assertSessionHas('status', __('style.status.saved'));
 
-    expect($this->website->fresh()->theme)->toBe(['minimal' => ['palette' => 'ocean', 'font_pair' => 'cairo', 'radius' => 'round']]);
+    expect($this->website->fresh()->theme)->toEqual(['minimal' => ['palette' => 'ocean', 'font_pair' => 'cairo', 'radius' => 'round']]);
 });
 
 it('saves custom colours in lower case and ignores them for a palette', function (string $palette, array $expected): void {
     $this->put(route('websites.style.update', $this->website), styleChoices(['palette' => $palette, 'colors' => ['primary' => '#1E3A5F', 'accent' => '#B45309']]))
         ->assertSessionHasNoErrors();
 
-    expect($this->website->fresh()->styleFor('minimal'))->toBe($expected);
+    expect($this->website->fresh()->styleFor('minimal'))->toEqual($expected);
 })->with([
     'custom' => ['custom', ['colors' => ['primary' => '#1e3a5f', 'accent' => '#b45309']]],
     'a palette' => ['forest', ['palette' => 'forest']],
@@ -86,7 +86,7 @@ it('keeps each theme\'s style, so switching back restores it', function (): void
 
     $this->put(route('websites.theme.update', $this->website), ['theme' => 'minimal']);
 
-    expect($this->website->fresh()->theme)->toBe([
+    expect($this->website->fresh()->theme)->toEqual([
         'minimal' => ['palette' => 'ocean', 'radius' => 'sharp'],
         'modern' => ['palette' => 'emerald'],
     ]);

@@ -30,7 +30,7 @@ beforeEach(function (): void {
     app(SectionRegistry::class)->register(new ShowcaseSection);
 
     $this->website = Website::factory()->create(['locales' => ['ar', 'en']]);
-    $this->photo = showcaseImage($this->website);
+    $this->photo = editorLibraryImage($this->website);
     $this->section = PageSection::factory()->create([
         'page_id' => WebsitePage::factory()->create(['website_id' => $this->website->id])->id,
         'type' => 'showcase',
@@ -43,7 +43,7 @@ beforeEach(function (): void {
 /**
  * The uuid of a new image in the website's library.
  */
-function showcaseImage(Website $website): string
+function editorLibraryImage(Website $website): string
 {
     return (string) app(UploadWebsiteImage::class)->handle($website, UploadedFile::fake()->image('photo.jpg', 40, 30))->uuid;
 }
@@ -115,7 +115,7 @@ function showcaseEditorUrl(): string
 }
 
 it('refuses an image that is not in this website\'s library, in an image field and in a gallery item', function (Closure $arabic, string $key): void {
-    $foreign = showcaseImage(Website::factory()->create());
+    $foreign = editorLibraryImage(Website::factory()->create());
 
     $this->putJson(showcaseUpdateUrl(), ['content' => showcasePost($this->photo, $arabic($foreign))])
         ->assertUnprocessable()
@@ -129,7 +129,7 @@ it('refuses an image that is not in this website\'s library, in an image field a
 ]);
 
 it('saves images from this website\'s library in every language', function (): void {
-    $second = showcaseImage($this->website);
+    $second = editorLibraryImage($this->website);
 
     $this->putJson(showcaseUpdateUrl(), ['content' => showcasePost($this->photo, [
         'photo' => $second,
@@ -142,7 +142,7 @@ it('saves images from this website\'s library in every language', function (): v
 });
 
 it('keeps the ids of repeater and gallery items the editor posts back, in a new order too', function (): void {
-    $second = showcaseImage($this->website);
+    $second = editorLibraryImage($this->website);
     $post = showcasePost($this->photo, [
         'faqs' => [['id' => 'faqtwo', 'question' => 'كيف؟', 'icon' => 'phone'], ['id' => 'faqone', 'question' => 'لماذا؟', 'icon' => 'globe']],
         'gallery' => [['id' => 'galtwo', 'image' => $second, 'caption' => 'الثانية'], ['id' => 'galone', 'image' => $this->photo, 'caption' => 'الأولى']],
