@@ -46,6 +46,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $published_version_id
  * @property Carbon|null $published_at
  * @property string|null $suspended_reason
+ * @property Carbon|null $suspended_at
+ * @property WebsiteStatus|null $status_before_suspension
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -198,6 +200,8 @@ class Website extends Model implements HasMedia
             'settings' => 'array',
             'seo' => 'array',
             'published_at' => 'datetime',
+            'suspended_at' => 'datetime',
+            'status_before_suspension' => WebsiteStatus::class,
         ];
     }
 }

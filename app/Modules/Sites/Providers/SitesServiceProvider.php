@@ -7,6 +7,8 @@ namespace App\Modules\Sites\Providers;
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\Contracts\WebsiteDirectory;
+use App\Modules\Sites\Contracts\WebsiteModeration;
+use App\Modules\Sites\Enums\WebsiteStatus;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
@@ -25,16 +27,21 @@ use App\Modules\Sites\Sections\SocialSection;
 use App\Modules\Sites\Sections\StatsSection;
 use App\Modules\Sites\Sections\TestimonialsSection;
 use App\Modules\Sites\Services\EloquentWebsiteDirectory;
+use App\Modules\Sites\Services\EloquentWebsiteModeration;
 use App\Modules\Sites\Services\ImageSet;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Modules\Sites\Themes\Themes;
+use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -97,8 +104,13 @@ class SitesServiceProvider extends ServiceProvider
 
         $this->app->scoped(ImageSet::class);
         $this->app->singleton(WebsiteDirectory::class, EloquentWebsiteDirectory::class);
+        $this->app->singleton(WebsiteModeration::class, EloquentWebsiteModeration::class);
     }
 
+    /**
+     * Also gives every dashboard page the workspace's suspended websites, for the
+     * banner that tells the owner (P1-20).
+     */
     public function boot(): void
     {
         $this->callAfterResolving(Entitlements::class, static function (Entitlements $entitlements): void {
@@ -107,6 +119,12 @@ class SitesServiceProvider extends ServiceProvider
 
         RateLimiter::for('website-media', static fn (Request $request): Limit => Limit::perMinute(30)
             ->by((string) $request->user()?->getAuthIdentifier()));
+
+        ViewFactory::composer('partials.app.suspension-banner', static function (View $view): void {
+            $view->with('suspendedWebsites', app(CurrentWorkspace::class)->has()
+                ? Website::query()->where('status', WebsiteStatus::Suspended)->orderBy('name')->get(['id', 'name'])
+                : new Collection);
+        });
 
         Relation::morphMap([
             'website' => Website::class,
