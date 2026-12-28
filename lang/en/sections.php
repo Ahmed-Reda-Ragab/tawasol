@@ -13,6 +13,10 @@ return [
         'stats' => 'Stats',
         'cta' => 'Call to action',
         'faq' => 'FAQ',
+        'gallery' => 'Gallery',
+        'portfolio' => 'Portfolio',
+        'testimonials' => 'Testimonials',
+        'logos' => 'Logos',
     ],
 
     'fields' => [
@@ -47,6 +51,21 @@ return [
         'questions' => 'questions',
         'question' => 'question',
         'answer' => 'answer',
+        'photos' => 'photos',
+        'projects' => 'projects',
+        'project_title' => 'project title',
+        'category' => 'category',
+        'project_text' => 'description',
+        'link' => 'link',
+        'testimonials' => 'testimonials',
+        'quote' => 'quote',
+        'person_name' => 'name',
+        'person_role' => 'role or company',
+        'photo' => 'photo',
+        'logos' => 'logos',
+        'logo' => 'logo',
+        'company_name' => 'company name',
+        'website_link' => 'website link',
     ],
 
     'hints' => [
@@ -117,6 +136,30 @@ return [
                 ['question' => 'How long does a project take?', 'answer' => 'It depends on the size of the work. Most projects take two to six weeks, and you get a clear timeline before we start.'],
                 ['question' => 'How do payments work?', 'answer' => 'Usually half at the start and half on delivery. Larger projects can be paid in stages.'],
             ],
+        'gallery' => [
+            'title' => 'Gallery',
+            'intro' => 'A closer look at recent work and the moments behind it.',
+        ],
+        'portfolio' => [
+            'title' => 'Selected work',
+            'intro' => 'A few recent projects and the results they delivered.',
+            'items' => [
+                ['title' => 'Brand identity for a specialty café', 'category' => 'Branding', 'text' => 'Logo, colour palette and packaging for a new café, from the first sketch to opening day.'],
+                ['title' => 'Online store redesign', 'category' => 'Web design', 'text' => 'A clearer catalogue and a shorter checkout that lifted online orders within three months.'],
+                ['title' => 'Annual report for a charity', 'category' => 'Print', 'text' => 'Forty pages of figures turned into charts and stories that donors read to the end.'],
+            ],
+        ],
+        'testimonials' => [
+            'title' => 'What clients say',
+            'items' => [
+                ['quote' => 'Clear communication from the first day and a result beyond what we asked for. We will certainly work together again.', 'name' => 'Nour Hassan', 'role' => 'Founder, Bloom Café'],
+                ['quote' => 'Every deadline was met and every round of feedback was handled with care. I recommend this work without hesitation.', 'name' => 'Omar Khaled', 'role' => 'Marketing manager'],
+                ['quote' => 'Professional, patient and creative. Our customers noticed the difference from the first week.', 'name' => 'Laila Mahmoud', 'role' => 'Store owner'],
+            ],
+        ],
+        'logos' => [
+            'title' => 'Clients I have worked with',
+            'names' => ['Bloom Café', 'Harbor Labs', 'Cedar Studio', 'Oasis Travel', 'Sunrise Foods'],
         ],
     ],
 

@@ -15,10 +15,14 @@ use App\Modules\Sites\Sections\ContactSection;
 use App\Modules\Sites\Sections\CtaSection;
 use App\Modules\Sites\Sections\FaqSection;
 use App\Modules\Sites\Sections\FeaturesSection;
+use App\Modules\Sites\Sections\GallerySection;
 use App\Modules\Sites\Sections\HeroSection;
+use App\Modules\Sites\Sections\LogosSection;
+use App\Modules\Sites\Sections\PortfolioSection;
 use App\Modules\Sites\Sections\ServicesSection;
 use App\Modules\Sites\Sections\SocialSection;
 use App\Modules\Sites\Sections\StatsSection;
+use App\Modules\Sites\Sections\TestimonialsSection;
 use App\Modules\Sites\Services\ImageSet;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
@@ -51,6 +55,10 @@ class SitesServiceProvider extends ServiceProvider
         StatsSection::class,
         CtaSection::class,
         FaqSection::class,
+        GallerySection::class,
+        PortfolioSection::class,
+        TestimonialsSection::class,
+        LogosSection::class,
     ];
 
     public function register(): void

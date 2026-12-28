@@ -108,6 +108,10 @@ return [
         'stats' => 'Big numbers that show your experience, such as projects delivered.',
         'cta' => 'A short invitation with one button that turns visitors into clients.',
         'faq' => 'Answers to the questions clients ask most often.',
+        'gallery' => 'Your photos in a grid, a masonry or a carousel. Visitors can open each one full size.',
+        'portfolio' => 'Selected projects with an image, a category, a short description and a link.',
+        'testimonials' => 'Quotes from your clients, with their names, roles and photos.',
+        'logos' => 'The logos of the clients and partners you have worked with.',
     ],
 
     'variants' => [
@@ -126,6 +130,9 @@ return [
         'columns' => 'Two columns',
         'band' => 'Full-width band',
         'boxed' => 'Card',
+        'masonry' => 'Masonry',
+        'carousel' => 'Carousel',
+        'row' => 'Row',
     ],
 
     'status' => [

@@ -28,4 +28,29 @@ return [
         'no_about' => 'Write an introduction here or in your Profile.',
         'no_items' => 'Add items in the editor to show this section.',
     ],
+    'gallery' => [
+        'open' => 'Open image :position',
+        'viewer' => 'Image viewer',
+        'close' => 'Close',
+        'previous' => 'Previous image',
+        'next' => 'Next image',
+    ],
+    'carousel' => [
+        'name' => 'carousel',
+        'previous' => 'Show previous',
+        'next' => 'Show next',
+    ],
+    'portfolio' => [
+        'filter' => 'Filter projects by category',
+        'all' => 'All',
+        'view' => 'View project',
+        'empty' => 'Add your projects in the editor to show them here.',
+    ],
+    'testimonials' => [
+        'empty' => 'Add what your clients say in the editor to show it here.',
+    ],
+    'logos' => [
+        'empty' => 'Add the logos of your clients in the editor to show them here.',
+    ],
+    'new_tab' => '(opens in a new tab)',
 ];
