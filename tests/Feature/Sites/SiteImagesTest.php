@@ -2,15 +2,21 @@
 
 declare(strict_types=1);
 
+use App\Enums\Locale;
 use App\Modules\Profile\Models\ProfessionalProfile;
 use App\Modules\Sites\Actions\UploadWebsiteImage;
+use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\DTOs\SiteImage;
+use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\ImageSet;
+use App\Modules\Sites\Services\SectionRenderer;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 beforeEach(function (): void {
     Storage::fake('local');
@@ -139,3 +145,26 @@ it('prints nothing on a public page when the image is empty or gone', function (
     'empty' => [null],
     'deleted' => ['0b8a2f3c-6a3e-4d5f-9c1b-2e7d4a6f8b90'],
 ]);
+
+it('preloads the images of the visible sections before rendering them', function (): void {
+    $shown = siteImageUuid($this->website);
+    $hidden = siteImageUuid($this->website);
+    $section = fn (string $uuid, bool $visible): PageSection => (new PageSection)->forceFill([
+        'id' => (string) Str::ulid(),
+        'website_id' => $this->website->id,
+        'type' => 'hero',
+        'variant' => 'centered',
+        'schema_version' => 1,
+        'content' => ['en' => ['title' => 'Hello', 'image' => $uuid]],
+        'is_visible' => $visible,
+    ]);
+    $images = app(ImageSet::class);
+
+    app(SectionRenderer::class)->renderSections('minimal', [$section($shown, true), $section($hidden, false)], new SiteContext(Locale::English, null));
+    DB::enableQueryLog();
+
+    expect($images->find($shown))->toBeInstanceOf(SiteImage::class)
+        ->and(DB::getQueryLog())->toBeEmpty()
+        ->and($images->find($hidden))->toBeInstanceOf(SiteImage::class)
+        ->and(DB::getQueryLog())->toHaveCount(1);
+});

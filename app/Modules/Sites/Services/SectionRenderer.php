@@ -37,6 +37,7 @@ final class SectionRenderer
     public function __construct(
         private readonly SectionRegistry $registry,
         private readonly ViewFactory $views,
+        private readonly ImageSet $images,
     ) {}
 
     /**
@@ -64,6 +65,9 @@ final class SectionRenderer
      */
     public function renderSections(string $template, iterable $sections, SiteContext $site): array
     {
+        $sections = is_array($sections) ? $sections : iterator_to_array($sections, false);
+        $this->preloadImages($sections, $site);
+
         $rendered = [];
         $countByType = [];
 
@@ -91,6 +95,20 @@ final class SectionRenderer
         }
 
         return $rendered;
+    }
+
+    /**
+     * Loads every library image the visible sections use in one query, so each
+     * <x-sites.image> in the views is answered from memory.
+     *
+     * @param  array<array-key, PageSection>  $sections
+     */
+    private function preloadImages(array $sections, SiteContext $site): void
+    {
+        $this->images->preload(array_map(
+            static fn (PageSection $section): array => $section->contentFor($site->locale->value),
+            array_values(array_filter($sections, static fn (PageSection $section): bool => $section->is_visible)),
+        ));
     }
 
     /**
