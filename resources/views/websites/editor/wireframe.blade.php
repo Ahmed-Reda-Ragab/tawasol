@@ -14,6 +14,7 @@
         'grid' => 'grid',
         'form' => 'form',
         'footer' => 'footer',
+        'accordion', 'columns', 'band', 'boxed' => $variant,
         default => 'generic',
     };
 @endphp
@@ -99,6 +100,42 @@
                 <circle cx="{{ $x - 2 }}" cy="50" r="4" class="fill-stone-500" />
             @endforeach
             <rect x="34" y="60" width="52" height="3" rx="1.5" class="fill-stone-400" />
+            @break
+
+        @case('accordion')
+            <rect x="10" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            @foreach ([20, 32, 44, 56] as $y)
+                <rect x="10" y="{{ $y }}" width="100" height="9" rx="2" class="fill-white stroke-stone-300" />
+                <rect x="15" y="{{ $y + 3 }}" width="{{ $y === 20 ? 54 : 44 }}" height="3" rx="1.5" class="fill-stone-400" />
+                <circle cx="103" cy="{{ $y + 4.5 }}" r="2.5" class="fill-brand-300" />
+            @endforeach
+            @break
+
+        @case('columns')
+            <rect x="10" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            @foreach ([10, 64] as $x)
+                @foreach ([22, 46] as $y)
+                    <rect x="{{ $x }}" y="{{ $y }}" width="34" height="4" rx="2" class="fill-stone-400" />
+                    <rect x="{{ $x }}" y="{{ $y + 8 }}" width="46" height="3" rx="1.5" class="fill-stone-300" />
+                    <rect x="{{ $x }}" y="{{ $y + 14 }}" width="38" height="3" rx="1.5" class="fill-stone-300" />
+                @endforeach
+            @endforeach
+            @break
+
+        @case('band')
+            <rect x="0" y="18" width="120" height="36" class="fill-brand-300" />
+            @foreach ([18, 46, 74, 102] as $x)
+                <rect x="{{ $x - 9 }}" y="27" width="18" height="9" rx="2" class="fill-white" />
+                <rect x="{{ $x - 11 }}" y="41" width="22" height="3" rx="1.5" class="fill-brand-100" />
+            @endforeach
+            @break
+
+        @case('boxed')
+            <rect x="12" y="10" width="96" height="52" rx="5" class="fill-white stroke-stone-300" />
+            <rect x="22" y="20" width="44" height="7" rx="2" class="fill-stone-400" />
+            <rect x="22" y="32" width="52" height="4" rx="2" class="fill-stone-300" />
+            <rect x="22" y="44" width="28" height="9" rx="3" class="fill-brand-400" />
+            <rect x="80" y="18" width="20" height="36" rx="3" class="fill-stone-300" />
             @break
 
         @default

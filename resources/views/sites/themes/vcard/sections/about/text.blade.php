@@ -1,4 +1,4 @@
-{{-- vCard · About tab. --}}
+{{-- vCard · About tab. The checklist and button follow the text when filled. --}}
 @php
     $body = $content['body'] ?? null;
     $bio = $site->profile?->bio;
@@ -19,6 +19,14 @@
             <p class="text-lg leading-loose whitespace-pre-line text-ink/85">{{ $bio }}</p>
         @else
             <p class="rounded-site border border-dashed border-line p-4 text-muted">{{ __('site.preview.no_about', [], $site->locale->value) }}</p>
+        @endif
+
+        @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid gap-3 rounded-site bg-page p-6 text-ink/85 sm:grid-cols-2', 'iconClass' => 'mt-0.5 size-5 text-primary'])
+
+        @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
+            <div>
+                <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</x-sites.link>
+            </div>
         @endif
     </x-sites.section>
 @endif
