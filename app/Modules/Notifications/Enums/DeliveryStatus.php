@@ -7,7 +7,7 @@ namespace App\Modules\Notifications\Enums;
 /**
  * Where one delivery stands (plan §8.6): pending until it is sent, failed once
  * every try failed, skipped when there was nothing left to send (the channel
- * was turned off or the lead deleted meanwhile, or the channel has no driver yet).
+ * was turned off or the lead deleted meanwhile, or Telegram is not available).
  */
 enum DeliveryStatus: string
 {

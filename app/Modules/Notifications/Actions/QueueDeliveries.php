@@ -4,25 +4,33 @@ declare(strict_types=1);
 
 namespace App\Modules\Notifications\Actions;
 
+use App\Modules\Notifications\Enums\ChannelType;
 use App\Modules\Notifications\Enums\DeliveryStatus;
 use App\Modules\Notifications\Enums\NotificationEvent;
 use App\Modules\Notifications\Jobs\SendDelivery;
 use App\Modules\Notifications\Models\NotificationChannel;
 use App\Modules\Notifications\Models\NotificationDelivery;
+use App\Modules\Notifications\Telegram\TelegramAvailability;
+use App\Support\Tenancy\CurrentWorkspace;
 use Throwable;
 
 /**
  * Turns an event into deliveries (plan §8.5): one per channel of the current
- * workspace that wants it, each with a unique idempotency key, then one queued
- * SendDelivery job per new delivery. The same event a second time finds its
- * deliveries already there and sends nothing again.
+ * workspace that wants it (enabled, the event on in its preferences, and for
+ * Telegram, a bot and a plan that allow it), each with a unique idempotency
+ * key, then one queued SendDelivery job per new delivery. The same event a
+ * second time finds its deliveries already there and sends nothing again.
  *
  * Nothing here may fail the code that raised the event: a job that cannot be
  * queued is reported and its delivery stays pending.
  */
 final class QueueDeliveries
 {
-    public function __construct(private readonly EnsureOwnerMailChannel $ownerMailChannel) {}
+    public function __construct(
+        private readonly CurrentWorkspace $current,
+        private readonly EnsureOwnerMailChannel $ownerMailChannel,
+        private readonly TelegramAvailability $telegram,
+    ) {}
 
     /**
      * @return list<NotificationDelivery> the deliveries created now
@@ -30,13 +38,15 @@ final class QueueDeliveries
     public function handle(NotificationEvent $event, string $subjectId): array
     {
         $this->ownerMailChannel->handle();
+        $telegramAllowed = $this->telegram->isAllowedIn($this->current->require());
 
         $channels = NotificationChannel::query()
             ->where('enabled', true)
             ->with('preferences')
             ->orderBy('id')
             ->get()
-            ->filter(static fn (NotificationChannel $channel): bool => $channel->wants($event));
+            ->filter(static fn (NotificationChannel $channel): bool => $channel->wants($event)
+                && ($channel->type !== ChannelType::Telegram || ($telegramAllowed && $channel->address !== null)));
 
         $created = [];
 

@@ -205,7 +205,7 @@ it('skips a delivery whose lead or channel went away before it was sent', functi
 })->with([
     'lead deleted' => ['lead deleted', 'The lead no longer exists.'],
     'channel turned off' => ['channel turned off', 'The channel was turned off.'],
-    'no driver yet' => ['telegram', 'No driver for telegram channels yet.'],
+    'telegram without a configured bot' => ['telegram', 'Telegram is not available.'],
 ]);
 
 it('records a failure after the last retry, logs it for staff and never touches the lead', function (): void {
