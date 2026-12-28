@@ -5,7 +5,7 @@
 @endphp
 
 @if (filled($body) || filled($bio) || $site->preview)
-    <section id="{{ $anchor }}" class="scroll-mt-24 px-6 py-16 sm:py-24">
+    <x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="scroll-mt-24 px-6 py-16 sm:py-24">
         <div class="mx-auto max-w-6xl rounded-site border border-line bg-surface/60 p-8 backdrop-blur sm:p-14">
             @if (filled($content['title'] ?? null))
                 <h2 class="inline-flex items-center gap-3 font-heading text-sm font-semibold text-accent">
@@ -24,5 +24,5 @@
                 @endif
             </div>
         </div>
-    </section>
+    </x-sites.section>
 @endif

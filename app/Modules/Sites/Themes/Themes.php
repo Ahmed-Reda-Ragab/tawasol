@@ -7,9 +7,13 @@ namespace App\Modules\Sites\Themes;
 use App\Modules\Sites\DTOs\Theme;
 
 /**
- * The themes a website can use (plan §5.2). Each needs its views in
- * resources/views/sites/themes/{key} (a layout plus every section variant),
- * its CSS entry in vite.config.js, and its name in lang/{locale}/themes.php.
+ * The themes a website can use (plan §5.2). Each needs:
+ *
+ * - a layout in resources/views/sites/themes/{key}, plus a view for each section variant it
+ *   restyles (sections/{type}/{variant}); every other variant uses the shared view in
+ *   resources/views/sites/sections;
+ * - its CSS entry in vite.config.js, which imports ./_section.css and scans the shared views;
+ * - its name in lang/{locale}/themes.php.
  */
 final class Themes
 {

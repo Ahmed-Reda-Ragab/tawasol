@@ -1,18 +1,40 @@
 {{--
-    vCard: a personal card. The hero and social sections form the side column;
+    vCard: a personal card. The first hero and the first social section form the side column;
     every other section becomes a tab in the main card (Alpine), so the page stays short.
+
+    Tabs are keyed by the section anchors (unique on the page) and labelled with their menu
+    labels. Any link to a tab's anchor (the hero's button to #contact, a menu link) opens that tab.
 --}}
 @php
-    $language = $site->locale->value;
     $hero = collect($sections)->firstWhere('type', 'hero');
     $social = collect($sections)->firstWhere('type', 'social');
-    $panels = collect($sections)->reject(fn ($section): bool => in_array($section->type, ['hero', 'social'], true))->values();
-    $label = fn ($section): string => \Illuminate\Support\Facades\Lang::has('site.nav.'.$section->type, $language)
-        ? __('site.nav.'.$section->type, [], $language)
-        : __('sections.types.'.$section->type, [], $language);
+    $panels = collect($sections)->reject(fn ($section): bool => $section === $hero || $section === $social)->values();
 @endphp
 
-<div x-data="{ tab: @js($panels->first()?->anchor) }" class="relative isolate min-h-screen px-4 py-6 sm:px-6 lg:py-14">
+<div
+    x-data="{
+        tab: @js($panels->first()?->anchor),
+        anchors: @js($panels->pluck('anchor')->all()),
+        open(hash) {
+            const anchor = hash.startsWith('#') ? hash.slice(1) : '';
+
+            if (this.anchors.includes(anchor)) {
+                this.tab = anchor;
+                this.$nextTick(() => document.getElementById(anchor)?.scrollIntoView());
+            }
+        },
+        follow(event) {
+            const link = event.target.closest('a');
+
+            if (link) {
+                this.open(link.getAttribute('href') ?? '');
+            }
+        },
+    }"
+    x-init="open(location.hash)"
+    x-on:click="follow($event)"
+    class="relative isolate min-h-screen px-4 py-6 sm:px-6 lg:py-14"
+>
     <div aria-hidden="true" class="absolute inset-x-0 top-0 -z-10 h-80 bg-linear-to-br from-primary to-accent"></div>
     <div aria-hidden="true" class="absolute inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(circle_at_1px_1px,rgb(255_255_255/0.18)_1px,transparent_0)] bg-[size:22px_22px]"></div>
 
@@ -30,9 +52,9 @@
                             role="tab"
                             x-on:click="tab = @js($panel->anchor)"
                             x-bind:aria-selected="tab === @js($panel->anchor)"
-                            x-bind:class="tab === @js($panel->anchor) ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink'"
+                            x-bind:class="{ 'border-primary text-primary': tab === @js($panel->anchor), 'border-transparent text-muted hover:text-ink': tab !== @js($panel->anchor) }"
                             @class(['-mb-px shrink-0 border-b-2 px-4 pb-3 text-sm font-bold transition', 'border-primary text-primary' => $loop->first, 'border-transparent text-muted' => ! $loop->first])
-                        >{{ $label($panel) }}</button>
+                        >{{ $panel->menuLabel }}</button>
                     @endforeach
                 </nav>
             @endif

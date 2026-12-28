@@ -1,5 +1,5 @@
 {{-- Executive · Contact. Navy band with the form on a white card. --}}
-<section id="{{ $anchor }}" class="bg-primary px-6 py-20 text-on-primary sm:py-24">
+<x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="bg-primary px-6 py-20 text-on-primary sm:py-24">
     <div class="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-12">
         <div class="flex flex-col gap-6 lg:col-span-5">
             <span aria-hidden="true" class="h-px w-16 bg-accent"></span>
@@ -21,4 +21,4 @@
             ]])
         </div>
     </div>
-</section>
+</x-sites.section>

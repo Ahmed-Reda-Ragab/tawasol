@@ -1,5 +1,5 @@
 {{-- Minimal · Contact. Copy and direct contacts beside the form. --}}
-<section id="{{ $anchor }}" class="scroll-mt-16 px-6 py-16 sm:py-24">
+<x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="scroll-mt-16 px-6 py-16 sm:py-24">
     <div class="mx-auto grid max-w-5xl gap-10 rounded-site bg-surface p-6 sm:p-10 md:grid-cols-12 md:gap-12">
         <div class="flex flex-col gap-6 md:col-span-5">
             @if (filled($content['title'] ?? null))
@@ -20,4 +20,4 @@
             ]])
         </div>
     </div>
-</section>
+</x-sites.section>

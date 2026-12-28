@@ -1,6 +1,6 @@
 {{-- Modern · Services. Numbered cards that light up on hover. --}}
 @if ($services !== [] || $site->preview)
-    <section id="{{ $anchor }}" class="scroll-mt-24 px-6 py-16 sm:py-24">
+    <x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="scroll-mt-24 px-6 py-16 sm:py-24">
         <div class="mx-auto flex max-w-6xl flex-col gap-12">
             <div class="flex max-w-2xl flex-col gap-4">
                 @if (filled($content['title'] ?? null))
@@ -31,5 +31,5 @@
                 </ul>
             @endif
         </div>
-    </section>
+    </x-sites.section>
 @endif
