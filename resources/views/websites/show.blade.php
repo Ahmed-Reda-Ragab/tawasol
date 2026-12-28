@@ -8,6 +8,8 @@
 
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="flex flex-col gap-6 lg:col-span-2">
+            @include('websites.partials.publication', ['website' => $website, 'publication' => $publication])
+
             <x-ui.card :title="__('websites.show.sections')" :description="__('websites.show.sections_intro')">
                 <x-slot:actions>
                     <x-ui.button variant="secondary" size="sm" :href="route('websites.sections.index', $website)" icon="pencil-square">{{ __('websites.show.edit_sections') }}</x-ui.button>
@@ -28,14 +30,30 @@
                 </ol>
             </x-ui.card>
 
-            <x-ui.card :title="__('websites.show.rename')">
-                <form method="POST" action="{{ route('websites.update', $website) }}" class="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <x-ui.card :title="__('publishing.address.title')">
+                <form method="POST" action="{{ route('websites.update', $website) }}" class="flex flex-col gap-4">
                     @csrf
                     @method('PUT')
-                    <div class="flex-1">
-                        <x-ui.input name="name" :label="__('websites.fields.name')" :value="$website->name" required maxlength="120" />
+                    <x-ui.input name="name" :label="__('websites.fields.name')" :value="$website->name" :hint="__('websites.hints.name')" required maxlength="120" />
+                    <div class="flex flex-col gap-1.5">
+                        <x-ui.input
+                            name="slug"
+                            :label="__('publishing.fields.slug')"
+                            :value="$website->slug"
+                            :hint="$publication->isLive ? __('publishing.hints.slug').' '.__('publishing.hints.slug_live') : __('publishing.hints.slug')"
+                            required
+                            minlength="3"
+                            maxlength="40"
+                            dir="ltr"
+                            autocomplete="off"
+                            autocapitalize="none"
+                            spellcheck="false"
+                        />
+                        <p class="text-sm text-stone-500" dir="ltr">{{ $publication->host }}</p>
                     </div>
-                    <x-ui.button type="submit" variant="secondary">{{ __('websites.show.save') }}</x-ui.button>
+                    <div>
+                        <x-ui.button type="submit" variant="secondary">{{ __('publishing.address.save') }}</x-ui.button>
+                    </div>
                 </form>
             </x-ui.card>
         </div>
@@ -49,7 +67,15 @@
                     </div>
                     <div class="flex flex-col gap-1">
                         <dt class="text-stone-500">{{ __('websites.show.address') }}</dt>
-                        <dd class="text-stone-700">{{ __('websites.show.address_pending') }}</dd>
+                        @if ($publication->isLive)
+                            <dd><a href="{{ $publication->url }}" target="_blank" rel="noopener" dir="ltr" class="font-medium break-all text-brand-700 hover:underline">{{ $publication->host }}</a></dd>
+                        @else
+                            <dd class="text-stone-700">{{ __('websites.show.address_pending') }}</dd>
+                        @endif
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <dt class="text-stone-500">{{ __('seo.title') }}</dt>
+                        <dd><a href="{{ route('websites.seo.edit', $website) }}" class="font-medium text-brand-700 hover:underline">{{ __('seo.edit') }}</a></dd>
                     </div>
                     <div class="flex flex-col gap-1">
                         <dt class="text-stone-500">{{ __('websites.show.languages') }}</dt>

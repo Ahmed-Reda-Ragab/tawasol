@@ -16,6 +16,7 @@ use App\Modules\Sites\Http\Requests\StoreSectionRequest;
 use App\Modules\Sites\Http\Requests\UpdateSectionRequest;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Services\Publication;
 use App\Modules\Sites\Services\SectionLabels;
 use App\Modules\Sites\Services\SectionMenu;
 use App\Modules\Sites\Services\SectionRegistry;
@@ -39,7 +40,7 @@ class WebsiteSectionController extends Controller
     /** @var list<string> */
     public const array PANELS = ['sections', 'form', 'preview'];
 
-    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu): View
+    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu, Publication $publication): View
     {
         Gate::authorize('view', $website);
 
@@ -62,6 +63,7 @@ class WebsiteSectionController extends Controller
             'previewUrls' => collect($languages)->mapWithKeys(static fn (Locale $locale): array => [
                 $locale->value => route('websites.preview', ['website' => $website, 'embed' => 1, 'lang' => $locale->value]),
             ])->all(),
+            'publication' => $publication->state($website, withChecks: false),
         ]);
     }
 
