@@ -2,6 +2,8 @@
     A small generic sketch of a section layout, made of boxes, for the add-section picker.
     $variant: the variant key. Common names get a recognisable shape; any other gets a
     generic block. Drawn left-to-right and mirrored in RTL, like the pages themselves.
+    $typeKey (optional): the section type, for a layout a type draws its own way (the contact
+    form's "split" is a form beside details, the call-back "band" a band with a short form).
 --}}
 @php
     $shape = match ($variant) {
@@ -16,8 +18,14 @@
         'footer' => 'footer',
         'accordion', 'columns', 'band', 'boxed' => $variant,
         'masonry', 'carousel', 'row' => $variant,
+        'card' => 'form-card',
+        'steps' => 'form-steps',
         default => 'generic',
     };
+    $shape = [
+        'contact.split' => 'form-split',
+        'callback.band' => 'form-band',
+    ][($typeKey ?? '').'.'.$variant] ?? $shape;
 @endphp
 
 <svg viewBox="0 0 120 72" class="aspect-[5/3] w-full rounded-md bg-stone-50 ring-1 ring-stone-200 ring-inset rtl:-scale-x-100" aria-hidden="true" focusable="false">
@@ -158,6 +166,49 @@
             @foreach ([10, 38, 66, 94] as $x)
                 <rect x="{{ $x }}" y="34" width="16" height="10" rx="2" class="fill-stone-300" />
             @endforeach
+            @break
+
+        @case('form-split')
+            <rect x="10" y="12" width="36" height="6" rx="2" class="fill-stone-400" />
+            <rect x="10" y="23" width="40" height="3" rx="1.5" class="fill-stone-300" />
+            @foreach ([34, 44, 54] as $y)
+                <circle cx="13" cy="{{ $y + 1.5 }}" r="3" class="fill-brand-300" />
+                <rect x="20" y="{{ $y }}" width="26" height="3" rx="1.5" class="fill-stone-300" />
+            @endforeach
+            <rect x="58" y="8" width="54" height="56" rx="3" class="fill-white stroke-stone-300" />
+            <rect x="63" y="14" width="44" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
+            <rect x="63" y="25" width="44" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
+            <rect x="63" y="36" width="44" height="12" rx="2" class="fill-stone-100 stroke-stone-300" />
+            <rect x="63" y="52" width="20" height="7" rx="2" class="fill-brand-400" />
+            @break
+
+        @case('form-band')
+            <rect x="0" y="16" width="120" height="40" class="fill-brand-300" />
+            <rect x="8" y="26" width="30" height="6" rx="2" class="fill-white" />
+            <rect x="8" y="36" width="24" height="3" rx="1.5" class="fill-brand-100" />
+            <rect x="46" y="30" width="22" height="9" rx="2" class="fill-white" />
+            <rect x="71" y="30" width="22" height="9" rx="2" class="fill-white" />
+            <rect x="96" y="30" width="16" height="9" rx="3" class="fill-stone-700" />
+            @break
+
+        @case('form-card')
+            <rect x="30" y="6" width="60" height="60" rx="4" class="fill-white stroke-stone-300" />
+            <rect x="44" y="12" width="32" height="5" rx="2" class="fill-stone-400" />
+            <rect x="36" y="23" width="48" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
+            <rect x="36" y="34" width="48" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
+            <rect x="36" y="45" width="48" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
+            <rect x="48" y="56" width="24" height="6" rx="2" class="fill-brand-400" />
+            @break
+
+        @case('form-steps')
+            <rect x="20" y="8" width="80" height="58" rx="4" class="fill-white stroke-stone-300" />
+            <rect x="28" y="14" width="20" height="3" rx="1.5" class="fill-brand-400" />
+            <rect x="50" y="14" width="20" height="3" rx="1.5" class="fill-stone-300" />
+            <rect x="72" y="14" width="20" height="3" rx="1.5" class="fill-stone-300" />
+            <rect x="28" y="23" width="30" height="4" rx="2" class="fill-stone-400" />
+            <rect x="28" y="31" width="64" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
+            <rect x="28" y="42" width="64" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
+            <rect x="70" y="54" width="22" height="7" rx="2" class="fill-brand-400" />
             @break
 
         @default
