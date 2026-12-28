@@ -39,6 +39,14 @@ final readonly class IconField extends Field
         'swatch',
         'check-circle',
         'info',
+        'star',
+        'bolt',
+        'shield',
+        'code',
+        'heart',
+        'chat',
+        'clock',
+        'light-bulb',
     ];
 
     public function type(): string
