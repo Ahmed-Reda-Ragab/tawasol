@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Sites\Http\Controllers;
+
+use App\Enums\Locale;
+use App\Http\Controllers\Controller;
+use App\Modules\Sites\Actions\AddSection;
+use App\Modules\Sites\Actions\RemoveSection;
+use App\Modules\Sites\Actions\UpdateSection;
+use App\Modules\Sites\Contracts\SectionType;
+use App\Modules\Sites\Enums\SectionCategory;
+use App\Modules\Sites\Http\Controllers\Concerns\RespondsWithSection;
+use App\Modules\Sites\Http\Requests\StoreSectionRequest;
+use App\Modules\Sites\Http\Requests\UpdateSectionRequest;
+use App\Modules\Sites\Models\PageSection;
+use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Services\SectionLabels;
+use App\Modules\Sites\Services\SectionMenu;
+use App\Modules\Sites\Services\SectionRegistry;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+/**
+ * The section editor (P1-07): the page's sections, the selected one's form and a
+ * live preview. ?section= selects a section (the first by default) and ?panel= picks
+ * the panel shown first on small screens, where the three panels are tabs.
+ */
+class WebsiteSectionController extends Controller
+{
+    use RespondsWithSection;
+
+    /** @var list<string> */
+    public const array PANELS = ['sections', 'form', 'preview'];
+
+    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu): View
+    {
+        Gate::authorize('view', $website);
+
+        /** @var Collection<int, PageSection> $sections */
+        $sections = $website->pages()->with('sections')->first()->sections ?? new Collection;
+        $selected = $sections->firstWhere('id', $request->string('section')->toString()) ?? $sections->first();
+        $languages = $website->languages();
+        $panel = $request->string('panel')->toString();
+
+        return view('websites.editor', [
+            'website' => $website,
+            'sections' => $sections,
+            'selected' => $selected,
+            'selectedType' => $selected instanceof PageSection ? $registry->find($selected->type) : null,
+            'catalog' => $this->catalog($registry),
+            'labels' => $labels,
+            'menu' => $menu,
+            'languages' => $languages,
+            'panel' => in_array($panel, self::PANELS, true) ? $panel : ($request->has('section') ? 'form' : 'sections'),
+            'previewUrls' => collect($languages)->mapWithKeys(static fn (Locale $locale): array => [
+                $locale->value => route('websites.preview', ['website' => $website, 'embed' => 1, 'lang' => $locale->value]),
+            ])->all(),
+        ]);
+    }
+
+    public function store(StoreSectionRequest $request, Website $website, AddSection $add, SectionLabels $labels): JsonResponse|RedirectResponse
+    {
+        Gate::authorize('update', $website);
+
+        $type = $request->sectionType();
+        abort_if($type === null, 422);
+
+        $section = $add->handle($website, $type, $request->string('variant')->toString(), $request->afterSection());
+
+        return $this->sectionResponse($request, $website, $section, __('editor.status.added', ['section' => $labels->typeName($type->key())]), 'form');
+    }
+
+    public function update(UpdateSectionRequest $request, Website $website, PageSection $section, UpdateSection $update, SectionLabels $labels): JsonResponse|RedirectResponse
+    {
+        Gate::authorize('update', $website);
+
+        $changes = $request->changes();
+        $section = $update->handle($website, $section, $changes);
+        $name = $labels->sectionName($section, $website->default_locale);
+
+        if (array_keys($changes) === ['is_visible']) {
+            $status = __($section->is_visible ? 'editor.status.shown' : 'editor.status.hidden', ['section' => $name]);
+
+            return $this->sectionResponse($request, $website, $section, $status, 'sections');
+        }
+
+        return $this->sectionResponse($request, $website, $section, __('editor.status.saved', ['section' => $name]), 'form');
+    }
+
+    public function destroy(Request $request, Website $website, PageSection $section, RemoveSection $remove, SectionLabels $labels): Response|RedirectResponse
+    {
+        Gate::authorize('update', $website);
+
+        $name = $labels->sectionName($section, $website->default_locale);
+        $remove->handle($section);
+
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
+
+        return to_route('websites.sections.index', ['website' => $website, 'panel' => 'sections'])
+            ->with('status', __('editor.status.deleted', ['section' => $name]));
+    }
+
+    /**
+     * The types the picker offers, grouped by category in the category enum's order.
+     *
+     * @return array<string, array{category: SectionCategory, types: list<SectionType>}>
+     */
+    private function catalog(SectionRegistry $registry): array
+    {
+        $groups = [];
+
+        foreach (SectionCategory::cases() as $category) {
+            $types = array_values(array_filter($registry->all(), static fn (SectionType $type): bool => $type->category() === $category));
+
+            if ($types !== []) {
+                $groups[$category->value] = ['category' => $category, 'types' => $types];
+            }
+        }
+
+        return $groups;
+    }
+}
