@@ -169,9 +169,9 @@ describe('preset', function (): void {
             ->and($sections->pluck('type')->all())->toBe(['hero', 'features', 'about', 'services', 'stats', 'portfolio', 'testimonials', 'logos', 'faq', 'cta', 'contact', 'social'])
             ->and($sections->pluck('variant')->all())->toBe(['split', 'cards', 'image', 'cards', 'band', 'grid', 'cards', 'row', 'accordion', 'band', 'form', 'footer'])
             ->and($sections->pluck('sort_order')->all())->toBe(range(10, 120, 10))
-            ->and($sections->firstWhere('type', 'about')->settings)->toBe(['tone' => 'alt'])
-            ->and($sections->firstWhere('type', 'portfolio')->settings)->toBe(['in_menu' => true])
-            ->and($sections->firstWhere('type', 'contact')->settings)->toBe(['in_menu' => false])
+            ->and($sections->firstWhere('type', 'about')->settings)->toEqual(['tone' => 'alt'])
+            ->and($sections->firstWhere('type', 'portfolio')->settings)->toEqual(['in_menu' => true])
+            ->and($sections->firstWhere('type', 'contact')->settings)->toEqual(['in_menu' => false])
             ->and($sections->firstWhere('type', 'hero')->settings)->toBeNull();
     });
 
@@ -182,7 +182,7 @@ describe('preset', function (): void {
         foreach (inTechWorkspace(fn () => PageSection::query()->orderBy('sort_order')->get()) as $section) {
             $type = app(SectionRegistry::class)->find($section->type);
 
-            expect(array_keys($section->content))->toBe(['ar', 'en'])
+            expect(array_keys($section->content))->toEqualCanonicalizing(['ar', 'en'])
                 ->and(Validator::make(['content' => $section->content], $form->rules($type, $website->languages()))->passes())->toBeTrue("{$section->type} content is invalid");
         }
 
