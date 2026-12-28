@@ -14,12 +14,21 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Spatie\Image\Enums\Fit;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * A website of the workspace (plan §4.2). The editor changes its draft pages and
  * sections; publishing (P1-09) snapshots them.
+ *
+ * Its image library (P1-26) keeps each original on the private disk and publishes
+ * only re-encoded webp conversions, so EXIF data such as a GPS location never
+ * leaves the server (ADR-008). Sections store an image as its media uuid.
  *
  * @property string $id
  * @property string $workspace_id
@@ -42,10 +51,26 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, WebsitePage> $pages
  */
 #[Fillable(['name', 'slug', 'preset_key', 'template_key', 'default_locale', 'locales', 'theme', 'settings', 'seo'])]
-class Website extends Model
+class Website extends Model implements HasMedia
 {
     /** @use HasFactory<WebsiteFactory> */
-    use BelongsToWorkspace, HasFactory, HasUlids, SoftDeletes;
+    use BelongsToWorkspace, HasFactory, HasUlids, InteractsWithMedia, SoftDeletes;
+
+    public const string LIBRARY = 'library';
+
+    /**
+     * The library's webp conversions and the width each one fits within, smallest first.
+     *
+     * @var array<string, int>
+     */
+    public const array IMAGE_WIDTHS = ['thumb' => 320, 'md' => 960, 'lg' => 1600];
+
+    /**
+     * The image types the library accepts. No SVG: it can carry scripts.
+     *
+     * @var list<string>
+     */
+    public const array IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
     /**
      * @return HasMany<WebsitePage, $this>
@@ -53,6 +78,39 @@ class Website extends Model
     public function pages(): HasMany
     {
         return $this->hasMany(WebsitePage::class)->orderBy('sort_order');
+    }
+
+    /**
+     * The images uploaded to this website's library.
+     *
+     * @return MorphMany<Media, $this>
+     */
+    public function libraryImages(): MorphMany
+    {
+        return $this->media()->where('collection_name', self::LIBRARY);
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection(self::LIBRARY)
+            ->useDisk('local')
+            ->storeConversionsOnDisk('public')
+            ->acceptsMimeTypes(self::IMAGE_TYPES);
+    }
+
+    /**
+     * Each conversion fits within its width without cropping or enlarging a smaller
+     * image. spatie/image turns a photo upright from its EXIF orientation when it loads it.
+     */
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        foreach (self::IMAGE_WIDTHS as $conversion => $width) {
+            $this->addMediaConversion($conversion)
+                ->performOnCollections(self::LIBRARY)
+                ->nonQueued()
+                ->format('webp')
+                ->fit(Fit::Max, $width);
+        }
     }
 
     /**
