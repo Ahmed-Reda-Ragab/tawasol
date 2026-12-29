@@ -13,8 +13,8 @@ use Illuminate\Validation\Rule;
  * The alerts table on the notification settings page (P1-18, P3-10): channels[]
  * lists every channel shown, events_shown[] every event shown, events[{channel
  * id}][] the events ticked for a channel. A shown event left out of a shown
- * channel is turned off. A form without events_shown is the first one, which
- * showed lead.created only.
+ * channel is turned off. A form without events_shown counts as showing every
+ * event of the catalog.
  */
 class UpdateNotificationPreferencesRequest extends FormRequest
 {
@@ -70,7 +70,7 @@ class UpdateNotificationPreferencesRequest extends FormRequest
         $shown = $this->validated('events_shown');
 
         if (! is_array($shown)) {
-            return [NotificationEvent::LeadCreated];
+            return NotificationEvent::cases();
         }
 
         return array_values(array_map(static fn (mixed $event): NotificationEvent => NotificationEvent::from((string) $event), $shown));

@@ -168,7 +168,9 @@ it('saves the alert switches of every channel shown', function (): void {
     ]);
 
     expect(NotificationPreference::query()->where('channel_id', $telegram->id)->where('event', 'lead.created')->sole()->enabled)->toBeTrue()
-        ->and(NotificationPreference::query()->count())->toBe(2 * count(NotificationEvent::cases()));
+        ->and(NotificationPreference::query()->count())->toBe(
+            count(NotificationEvent::cases()) + count(array_filter(NotificationEvent::cases(), static fn (NotificationEvent $event): bool => $event->allowsChannel(ChannelType::Telegram))),
+        );
     expect($this->get(route('settings.notifications'))->getContent())
         ->toMatch(notificationSettingsSwitch($telegram))
         ->toMatch(notificationSettingsSwitch($mail));
