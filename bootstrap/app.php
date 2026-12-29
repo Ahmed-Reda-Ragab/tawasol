@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\HealthController;
 use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetCurrentWorkspace;
@@ -29,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->group(base_path('routes/sites.php'));
 
             Route::get('/up', HealthCheck::class);
+
+            // The uptime monitor's deeper check (P4-13): database, cache, queue backlog and disk, behind a token.
+            Route::get('/health', HealthController::class)->name('health');
 
             // Webhooks (Telegram, P1-16): stateless, outside the session and CSRF, each checked by its secret.
             Route::group([], base_path('routes/webhooks.php'));
