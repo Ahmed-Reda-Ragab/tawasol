@@ -2,6 +2,8 @@
     File picker with label, hint and validation error.
     <x-ui.file name="photo" :label="__('profile.photo_upload')" accept="image/jpeg,image/png,image/webp" />
 
+    bag="…" reads the error from a named error bag (a page with several upload forms).
+
     The surrounding <form> needs enctype="multipart/form-data".
 --}}
 @props([
@@ -9,12 +11,13 @@
     'label' => null,
     'hint' => null,
     'id' => null,
+    'bag' => 'default',
 ])
 
 @php
     $field = new \App\Support\Forms\FieldName($name);
     $id ??= $field->id();
-    $error = ($errors ?? new \Illuminate\Support\ViewErrorBag)->first($field->key());
+    $error = ($errors ?? new \Illuminate\Support\ViewErrorBag)->getBag($bag)->first($field->key());
     $describedBy = implode(' ', array_filter([$hint ? "{$id}-hint" : null, $error ? "{$id}-error" : null]));
 @endphp
 
@@ -40,5 +43,5 @@
         <p id="{{ $id }}-hint" class="text-xs text-stone-500">{{ $hint }}</p>
     @endif
 
-    <x-ui.error :for="$name" :id="$id.'-error'" />
+    <x-ui.error :for="$name" :id="$id.'-error'" :bag="$bag" />
 </div>

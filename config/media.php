@@ -29,4 +29,10 @@ return [
      */
     'regenerate_after_minutes' => (int) env('MEDIA_REGENERATE_AFTER_MINUTES', 10),
 
+    /*
+     * The largest CV a profile takes (P2-18), in kilobytes: one PDF per language, kept on
+     * the originals disk and only streamed by the CV download routes.
+     */
+    'cv_max_kilobytes' => (int) env('MEDIA_CV_MAX_KB', 5120),
+
 ];

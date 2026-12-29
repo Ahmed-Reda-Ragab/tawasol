@@ -32,6 +32,23 @@ return [
     'photo_remove' => 'Remove photo',
     'photo_alt' => 'Photo of :name',
 
+    'cv' => [
+        'title' => 'CV',
+        'intro' => 'A PDF of your CV in each language, up to :max MB. Your websites can show a Download CV button in the hero and about sections.',
+        'file' => 'CV',
+        'upload' => 'Choose a PDF',
+        'replace' => 'Replace with another PDF',
+        'save' => 'Upload CV',
+        'download' => 'Download',
+        'remove' => 'Remove CV',
+        'none' => 'No CV in this language yet.',
+        'uploaded' => ':size · uploaded :date',
+        'size' => ':size MB',
+        'not_pdf' => 'Choose a PDF file.',
+        'too_big' => 'The CV can be at most :max MB.',
+        'storage_full' => 'Your plan\'s storage is full. Delete files you no longer use, or upgrade your plan.',
+    ],
+
     'contact' => 'Public contact details',
     'contact_intro' => 'Visitors to your websites see these. Leave them empty to keep them hidden.',
 
@@ -251,5 +268,7 @@ return [
     'status' => [
         'saved' => 'Profile saved.',
         'photo_removed' => 'Profile photo removed.',
+        'cv_saved' => 'CV uploaded.',
+        'cv_removed' => 'CV removed.',
     ],
 ];
