@@ -25,7 +25,13 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature');
+    ->in('Feature', 'Browser');
+
+/*
+ * Browser tests (tests/Browser, pestphp/pest-plugin-browser with Playwright's Chromium) wait up
+ * to 10 seconds for an element: the editor and the public site build their pages with Alpine.
+ */
+pest()->browser()->timeout(10000);
 
 /*
 |--------------------------------------------------------------------------
