@@ -126,6 +126,18 @@ it('draws a centred header, a footer in columns and outline buttons in every the
     'English' => [Locale::English],
 ]);
 
+it('opens every page with one skip link to the main content, in the page language', function (string $theme, Locale $locale): void {
+    $html = chromePage($theme, $locale);
+
+    expect(preg_match('/<body[^>]*>\s*(<a\b[^>]*>[^<]*<\/a>)/', $html, $first))->toBe(1)
+        ->and($first[1])->toContain('href="#top"', 'data-skip-link', 'focus:not-sr-only', '>'.__('site.layout.skip', [], $locale->value).'<')
+        ->and(substr_count($html, 'data-skip-link'))->toBe(1)
+        ->and(substr_count($html, '<main id="top"'))->toBe(1);
+})->with(['minimal', 'modern', 'executive', 'vcard', 'tech'])->with([
+    'Arabic' => [Locale::Arabic],
+    'English' => [Locale::English],
+]);
+
 it('keeps the header at the top of the screen only when asked', function (string $theme): void {
     expect(chromePage($theme, Locale::Arabic, ['sticky_header' => true]))->toContain('sticky top-0', 'data-header-sticky="on"')
         ->and(chromePage($theme, Locale::Arabic, ['sticky_header' => false]))->not->toContain('sticky top-0')->toContain('data-header-sticky="off"');

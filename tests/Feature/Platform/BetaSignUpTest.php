@@ -50,7 +50,7 @@ describe('open mode', function (): void {
     it('asks for no invite code, and the account is not a beta account', function (): void {
         $this->get(route('register'))->assertOk()->assertDontSee('name="invite_code"', false);
 
-        $this->post(route('register.store'), betaSignUpInput())->assertRedirect('/dashboard');
+        $this->post(route('register.store'), betaSignUpInput())->assertRedirect('/onboarding');
 
         expect(Workspace::query()->sole()->beta_joined_at)->toBeNull();
         Mail::assertNotQueued(BetaWelcomeMail::class);
@@ -96,7 +96,7 @@ describe('invite mode', function (): void {
     it('creates the account with a good code, uses the code once and puts the workspace in the beta', function (): void {
         $invite = BetaInvite::factory()->create(['code' => 'WELCOME-2027', 'max_uses' => 3]);
 
-        $this->post(route('register.store'), betaSignUpInput(['invite_code' => ' welcome-2027 ']))->assertRedirect('/dashboard');
+        $this->post(route('register.store'), betaSignUpInput(['invite_code' => ' welcome-2027 ']))->assertRedirect('/onboarding');
 
         $workspace = Workspace::query()->sole();
 
@@ -109,7 +109,7 @@ describe('invite mode', function (): void {
     it('lets a single-use code create one account only', function (): void {
         BetaInvite::factory()->singleUse()->create(['code' => 'ONCE-ONLY']);
 
-        $this->post(route('register.store'), betaSignUpInput(['invite_code' => 'ONCE-ONLY']))->assertRedirect('/dashboard');
+        $this->post(route('register.store'), betaSignUpInput(['invite_code' => 'ONCE-ONLY']))->assertRedirect('/onboarding');
         auth()->logout();
 
         $this->post(route('register.store'), betaSignUpInput(['invite_code' => 'ONCE-ONLY', 'email' => 'sara@example.com']))
@@ -258,7 +258,7 @@ describe('waitlist mode', function (): void {
             ->assertSee('value="sara@example.com"', false)
             ->assertSee('value="Sara Ali"', false);
 
-        $this->post(route('register.store'), betaSignUpInput(['email' => 'sara@example.com', 'invite_code' => $invite->code]))->assertRedirect('/dashboard');
+        $this->post(route('register.store'), betaSignUpInput(['email' => 'sara@example.com', 'invite_code' => $invite->code]))->assertRedirect('/onboarding');
 
         expect($invite->fresh()->used_count)->toBe(1)
             ->and(Workspace::query()->sole()->beta_joined_at)->not->toBeNull();
