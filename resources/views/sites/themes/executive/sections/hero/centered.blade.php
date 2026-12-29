@@ -29,7 +29,7 @@
                 <p class="max-w-xl text-xl leading-relaxed text-pretty text-muted">{{ $subtitle }}</p>
             @endif
 
-            @if ($hasButton || $hasSecondary)
+            @if ($hasButton || $hasSecondary || ($cv ?? null))
                 <div class="flex flex-wrap gap-4">
                     @if ($hasButton)
                         <a href="#contact" class="inline-flex w-fit items-center gap-3 rounded-site bg-primary px-8 py-4 text-sm font-semibold text-on-primary shadow-sm transition hover:bg-primary/90">
@@ -40,6 +40,7 @@
                     @if ($hasSecondary)
                         <x-sites.link :href="$content['secondary_url']" dir="auto" class="inline-flex w-fit items-center rounded-site border border-primary px-8 py-4 text-sm font-semibold text-primary transition hover:bg-primary/5">{{ $content['secondary_label'] }}</x-sites.link>
                     @endif
+                    <x-sites.cv-button :cv="$cv ?? null" class="inline-flex w-fit items-center gap-2 rounded-site border border-primary px-8 py-4 text-sm font-semibold text-primary transition hover:bg-primary/5" />
                 </div>
             @endif
         </div>

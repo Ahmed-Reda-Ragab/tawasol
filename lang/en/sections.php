@@ -28,11 +28,14 @@ return [
         'certifications' => 'Certifications',
     ],
 
+    'list_separator' => ', ',
+
     'fields' => [
         'title' => 'title',
         'subtitle' => 'subtitle',
         'button_label' => 'button text',
         'show_photo' => 'show profile photo',
+        'show_cv' => 'show Download CV button',
         'body' => 'text',
         'intro' => 'introduction',
         'show_prices' => 'show prices',
@@ -91,6 +94,9 @@ return [
 
     'hints' => [
         'hero_title' => 'Leave empty to show your name from your profile.',
+        'show_cv' => 'Downloads the CV from your profile (:languages). A page in a language without a CV offers the other language\'s.',
+        'show_cv_missing' => 'A Download CV button can be shown here once your profile has a CV.',
+        'show_cv_upload' => 'Upload a CV',
         'hero_subtitle' => 'Leave empty to show your headline.',
         'about_body' => 'Leave empty to show the bio from your profile.',
         'eyebrow' => 'A few words above the title, such as your field or when you are available.',

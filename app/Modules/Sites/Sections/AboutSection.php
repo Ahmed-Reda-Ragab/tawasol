@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Sections;
 
 use App\Enums\Locale;
+use App\Modules\Sites\DTOs\Fields\CvToggleField;
 use App\Modules\Sites\DTOs\Fields\ImageField;
 use App\Modules\Sites\DTOs\Fields\RepeaterField;
 use App\Modules\Sites\DTOs\Fields\RichTextField;
@@ -12,13 +13,17 @@ use App\Modules\Sites\DTOs\Fields\TextField;
 use App\Modules\Sites\DTOs\Fields\UrlField;
 use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Enums\SectionCategory;
+use App\Modules\Sites\Sections\Concerns\OffersCv;
 
 /**
  * A short introduction. An empty body shows the live profile bio instead (plan §5.3).
  * A checklist and a button may follow the text; the image layout puts an image beside it.
+ * A Download CV button can follow too when the profile has a CV (OffersCv).
  */
 final class AboutSection extends AbstractSectionType
 {
+    use OffersCv;
+
     public const int CHECKLIST_MAX_ITEMS = 8;
 
     public function key(): string
@@ -41,6 +46,7 @@ final class AboutSection extends AbstractSectionType
             ], hint: 'sections.hints.checklist', maxItems: self::CHECKLIST_MAX_ITEMS),
             new TextField('button_label', 'sections.fields.button_label', maxLength: 40),
             new UrlField('button_url', 'sections.fields.button_url', hint: 'sections.hints.link'),
+            new CvToggleField,
             new ImageField('image', 'sections.fields.image', hint: 'sections.hints.about_image'),
             new TextField('image_alt', 'sections.fields.alt', maxLength: 160),
         ];
@@ -64,15 +70,16 @@ final class AboutSection extends AbstractSectionType
             ),
             'button_label' => __('sections.defaults.about.button_label', [], $locale->value),
             'button_url' => '#contact',
+            'show_cv' => false,
             'image' => null,
             'image_alt' => '',
         ];
     }
 
     /**
-     * The checklist's filled points, as plain strings.
+     * The checklist's filled points, as plain strings, and the Download CV button.
      *
-     * @return array{checklist: list<string>}
+     * @return array{checklist: list<string>, cv: array{url: string, locale: Locale, fallback: bool}|null}
      */
     public function viewData(array $content, ?array $binding, SiteContext $site): array
     {
@@ -86,6 +93,6 @@ final class AboutSection extends AbstractSectionType
             }
         }
 
-        return ['checklist' => $points];
+        return ['checklist' => $points, 'cv' => $this->cvButton($content, $site)];
     }
 }

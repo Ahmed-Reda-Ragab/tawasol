@@ -22,9 +22,12 @@
 
                 @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid gap-3 text-ink sm:grid-cols-2', 'iconClass' => 'mt-0.5 size-5 text-primary'])
 
-                @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
-                    <div>
-                        <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex items-center rounded-full border border-line px-6 py-2.5 text-sm font-semibold transition hover:border-primary hover:text-primary">{{ $content['button_label'] }}</x-sites.link>
+                @if ((filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null)) || ($cv ?? null))
+                    <div class="flex flex-wrap items-center gap-3">
+                        @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
+                            <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex items-center rounded-full border border-line px-6 py-2.5 text-sm font-semibold transition hover:border-primary hover:text-primary">{{ $content['button_label'] }}</x-sites.link>
+                        @endif
+                        <x-sites.cv-button :cv="$cv ?? null" class="inline-flex items-center gap-2 rounded-full border border-line px-6 py-2.5 text-sm font-semibold transition hover:border-primary hover:text-primary" />
                     </div>
                 @endif
             </div>
