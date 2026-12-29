@@ -244,7 +244,7 @@ it('lays the columns out in reading order and scrolls them sideways on phones', 
 
     expect($html)
         ->toContain('dir="rtl"')
-        ->toMatch('#class="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto#')
+        ->toMatch('#class="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto#')
         ->toContain('w-[85vw]')
         ->toContain('نقل إلى')
         ->toContain('مسار المبيعات');

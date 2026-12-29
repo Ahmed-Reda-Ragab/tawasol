@@ -9,6 +9,7 @@
 <x-layouts::app
     :title="__('crm.board.title')"
     :breadcrumbs="[['label' => __('crm.title'), 'url' => route('leads.index')], ['label' => __('crm.board.title')]]"
+    wide
 >
     <x-slot:actions>
         @include('leads.partials.view-switch', ['current' => 'board'])
@@ -31,7 +32,7 @@
                     'failed' => __('crm.board.failed'),
                 ]),
             })"
-            class="flex flex-col gap-3"
+            class="flex min-w-0 flex-col gap-3"
             data-board
         >
             <p class="sr-only" aria-live="polite" x-text="announcement"></p>
@@ -45,7 +46,7 @@
                 </button>
             </div>
 
-            <div class="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 lg:snap-none" data-board="columns">
+            <div class="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 lg:snap-none" data-board="columns">
                 @foreach ($statuses as $status)
                     @php
                         $column = $columns[$status->value];
