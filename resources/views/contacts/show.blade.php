@@ -1,8 +1,9 @@
 {{--
-    A contact's page (first part of P3-03): quick actions, every lead they sent,
-    notes on the contact (P3-04) and one timeline of everything about them and
-    their leads, then their details and tags (P3-07). Contact details are what
-    visitors typed: dir="auto", phone numbers and emails isolated left to right.
+    A contact's page (P3-03): edit and merge, quick actions, every lead they sent
+    with its follow-up, notes on the contact (P3-04) and one timeline of everything
+    about them and their leads (submissions, status changes, notes, follow-ups,
+    merges), then their details and tags (P3-07). Contact details are what visitors
+    typed: dir="auto", phone numbers and emails isolated left to right.
 --}}
 @php
     $name = $contact->displayName();
@@ -15,8 +16,13 @@
 
 <x-layouts::app
     :title="$name"
-    :breadcrumbs="[['label' => __('crm.title'), 'url' => route('leads.index')], ['label' => $name]]"
+    :breadcrumbs="[['label' => __('crm.contacts.title'), 'url' => route('contacts.index')], ['label' => $name]]"
 >
+    <x-slot:actions>
+        <x-ui.button :href="route('contacts.edit', $contact)" variant="secondary" icon="pencil-square" data-contact="edit-link">{{ __('crm.contacts.edit.action') }}</x-ui.button>
+        <x-ui.button :href="route('contacts.merge.create', $contact)" variant="secondary" icon="users" data-contact="merge-link">{{ __('crm.merge.action') }}</x-ui.button>
+    </x-slot:actions>
+
     <div class="flex flex-col gap-4">
         <div class="flex flex-wrap items-center gap-2 text-sm text-stone-600">
             <x-ui.badge :color="$contact->lifecycle_stage === \App\Modules\Crm\Enums\ContactLifecycleStage::Customer ? 'green' : 'stone'">{{ $contact->lifecycle_stage->label() }}</x-ui.badge>
@@ -61,6 +67,7 @@
                                 <span class="min-w-0 truncate text-sm text-stone-500" dir="auto">{{ $websiteName }}</span>
                             @endif
                             <time class="text-sm text-stone-500" datetime="{{ $lead->created_at?->toIso8601String() }}" title="{{ $format->dateTime($lead->created_at ?? now()) }}">{{ $format->relative($lead->created_at ?? now()) }}</time>
+                            <div class="basis-full">@include('leads.partials.follow-up-badge', ['lead' => $lead, 'format' => $format])</div>
                         </li>
                     @endforeach
                 </ul>
@@ -89,6 +96,10 @@
                     <div class="flex flex-col gap-0.5">
                         <dt class="text-stone-500">{{ __('crm.show.phone') }}</dt>
                         <dd class="text-stone-900"><bdi dir="ltr">{{ $contact->phone ?? $contact->phone_e164 ?? __('crm.show.not_given') }}</bdi></dd>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        <dt class="text-stone-500">{{ __('crm.contacts.edit.company') }}</dt>
+                        <dd class="break-words text-stone-900" dir="auto">{{ $contact->company ?? __('crm.show.not_given') }}</dd>
                     </div>
                 </dl>
             </x-ui.card>

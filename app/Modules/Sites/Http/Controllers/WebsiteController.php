@@ -15,6 +15,7 @@ use App\Modules\Sites\Exceptions\WebsiteLimitReached;
 use App\Modules\Sites\Http\Requests\StoreWebsiteRequest;
 use App\Modules\Sites\Http\Requests\UpdateWebsiteRequest;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Services\AutoReplySettings;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\Publication;
 use App\Modules\Sites\Services\SectionRegistry;
@@ -89,6 +90,7 @@ class WebsiteController extends Controller
         return view('websites.show', [
             'website' => $website,
             'sections' => $home->sections ?? collect(),
+            'autoReply' => AutoReplySettings::of($website),
             'headerAction' => HeaderAction::fromSettings($website->settings),
             'appointments' => AppointmentSettings::fromSettings($website->settings),
             'headerActions' => collect(HeaderAction::available($website->settings))->mapWithKeys(static fn (HeaderAction $choice): array => [

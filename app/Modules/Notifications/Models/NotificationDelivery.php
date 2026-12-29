@@ -25,7 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string $channel_id
  * @property NotificationEvent $event
  * @property string $subject_id what the event is about, e.g. the lead id
- * @property string $idempotency_key "{event}:{subject id}:{channel id}"
+ * @property string $idempotency_key "{event}:{subject id}:{channel id}", then ":{occurrence}" for an event that can happen again
  * @property DeliveryStatus $status
  * @property int $attempts
  * @property string|null $provider_message_id Telegram's message_id or the mail Message-ID, once sent
@@ -48,11 +48,12 @@ class NotificationDelivery extends Model
     ];
 
     /**
-     * The key that makes a delivery unique: one per event, subject and channel.
+     * The key that makes a delivery unique: one per event, subject and channel, and
+     * per occurrence for an event that can happen again (a follow-up's time).
      */
-    public static function idempotencyKey(NotificationEvent $event, string $subjectId, string $channelId): string
+    public static function idempotencyKey(NotificationEvent $event, string $subjectId, string $channelId, ?string $occurrence = null): string
     {
-        return "{$event->value}:{$subjectId}:{$channelId}";
+        return "{$event->value}:{$subjectId}:{$channelId}".($occurrence !== null ? ":{$occurrence}" : '');
     }
 
     /**

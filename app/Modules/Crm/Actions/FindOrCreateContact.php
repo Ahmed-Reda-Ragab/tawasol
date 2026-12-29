@@ -41,7 +41,7 @@ final class FindOrCreateContact
                 'phone' => $phone,
                 'phone_e164' => $phoneE164,
                 'locale' => $locale,
-                'source_origin' => $input->appointment !== null ? LeadOrigin::Appointment : LeadOrigin::Form,
+                'source_origin' => $input->appointment !== null ? LeadOrigin::Appointment : LeadOrigin::from($input->origin),
                 'source_website_id' => $input->websiteId,
                 'first_seen_at' => now(),
                 'last_activity_at' => now(),
