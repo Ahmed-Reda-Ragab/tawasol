@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Sites\Http\Requests;
 
+use App\Modules\Sites\Contracts\ChoosesItems;
 use App\Modules\Sites\Contracts\SectionType;
+use App\Modules\Sites\DTOs\ItemChoice;
 use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
@@ -20,6 +22,9 @@ use Illuminate\Validation\Rule;
  * content is checked per website language with the type's own rules (SectionForm),
  * and every image must be in this website's library. settings.tone is one of
  * SectionTone; the settings that are not sent keep their stored values.
+ *
+ * binding is only for a type that shows items kept elsewhere (ChoosesItems): mode all
+ * or chosen, the chosen ids (each one of the owner's items, at least one), and a limit.
  */
 class UpdateSectionRequest extends FormRequest
 {
@@ -44,6 +49,7 @@ class UpdateSectionRequest extends FormRequest
             'settings.in_menu' => ['sometimes', 'boolean'],
             'settings.tone' => ['sometimes', 'string', Rule::enum(SectionTone::class)],
             'is_visible' => ['sometimes', 'boolean'],
+            ...$this->bindingRules($type),
         ];
 
         if (! $this->has('content')) {
@@ -75,13 +81,27 @@ class UpdateSectionRequest extends FormRequest
             'settings.in_menu' => __('editor.fields.in_menu'),
             'settings.tone' => __('editor.fields.tone'),
             'is_visible' => __('editor.fields.is_visible'),
+            'binding.mode' => __('editor.fields.binding_mode'),
+            'binding.ids' => __('editor.fields.binding_ids'),
+            'binding.ids.*' => __('editor.fields.binding_ids'),
+            'binding.limit' => __('editor.fields.binding_limit'),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'binding.ids.required_if' => __('editor.binding.choose_one'),
         ];
     }
 
     /**
      * The validated changes, only for the parts that were sent.
      *
-     * @return array{content?: array<string, mixed>, variant?: string, in_menu?: bool, tone?: SectionTone, is_visible?: bool}
+     * @return array{content?: array<string, mixed>, variant?: string, in_menu?: bool, tone?: SectionTone, is_visible?: bool, binding?: array<string, mixed>}
      */
     public function changes(): array
     {
@@ -108,7 +128,55 @@ class UpdateSectionRequest extends FormRequest
             $changes['is_visible'] = $this->boolean('is_visible');
         }
 
+        $type = $this->sectionType();
+
+        if ($type instanceof ChoosesItems && isset($validated['binding']) && is_array($validated['binding'])) {
+            $changes['binding'] = $this->binding($type, $validated['binding']);
+        }
+
         return $changes;
+    }
+
+    /**
+     * Rules for the items a ChoosesItems section shows; any other type takes no binding.
+     *
+     * @return array<string, list<mixed>>
+     */
+    private function bindingRules(?SectionType $type): array
+    {
+        if (! $type instanceof ChoosesItems) {
+            return ['binding' => ['prohibited']];
+        }
+
+        $offered = array_map(
+            static fn (ItemChoice $choice): string => $choice->id,
+            $type->itemChoices($this->website()->default_locale),
+        );
+
+        $sent = Rule::requiredIf(fn (): bool => $this->has('binding'));
+
+        return [
+            'binding' => ['sometimes', 'array'],
+            'binding.mode' => [$sent, 'string', Rule::in([ChoosesItems::ALL, ChoosesItems::CHOSEN])],
+            'binding.ids' => ['nullable', 'array', 'required_if:binding.mode,'.ChoosesItems::CHOSEN],
+            'binding.ids.*' => ['string', 'distinct', Rule::in($offered)],
+            'binding.limit' => [$sent, 'integer', 'min:1', 'max:'.$type->maxLimit()],
+        ];
+    }
+
+    /**
+     * The binding to store: the type's source, the chosen ids (null for every item) and the limit.
+     *
+     * @param  array<string, mixed>  $input  validated binding
+     * @return array<string, mixed>
+     */
+    private function binding(ChoosesItems $type, array $input): array
+    {
+        $ids = ($input['mode'] ?? null) === ChoosesItems::CHOSEN && is_array($input['ids'] ?? null)
+            ? array_values(array_map(strval(...), $input['ids']))
+            : null;
+
+        return [...($type->defaultBinding() ?? []), 'ids' => $ids, 'limit' => (int) ($input['limit'] ?? $type->limit(null))];
     }
 
     private function sectionType(): ?SectionType

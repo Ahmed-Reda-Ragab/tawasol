@@ -25,8 +25,9 @@ final class UpdateSection
     /**
      * Content is cleaned per website language and stored with the type's current schema version.
      * The menu choice and the tone are merged into the stored settings, so other settings stay.
+     * A binding (the items a ChoosesItems section shows) replaces the stored one.
      *
-     * @param  array{content?: array<string, mixed>, variant?: string, in_menu?: bool, tone?: SectionTone, is_visible?: bool}  $changes  validated input
+     * @param  array{content?: array<string, mixed>, variant?: string, in_menu?: bool, tone?: SectionTone, is_visible?: bool, binding?: array<string, mixed>}  $changes  validated input
      */
     public function handle(Website $website, PageSection $section, array $changes): PageSection
     {
@@ -52,6 +53,10 @@ final class UpdateSection
 
             if (array_key_exists('is_visible', $changes)) {
                 $section->is_visible = $changes['is_visible'];
+            }
+
+            if (array_key_exists('binding', $changes)) {
+                $section->binding = $changes['binding'];
             }
 
             $section->save();
