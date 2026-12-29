@@ -48,6 +48,7 @@ use App\Modules\Sites\Http\Controllers\WebsiteSectionController;
 use App\Modules\Sites\Http\Controllers\WebsiteSeoController;
 use App\Modules\Sites\Http\Controllers\WebsiteStyleController;
 use App\Modules\Sites\Http\Controllers\WebsiteThemeController;
+use App\Modules\Workspace\Http\Controllers\WorkspaceDeletionController;
 use App\Modules\Workspace\Http\Controllers\WorkspaceExportController;
 use Illuminate\Support\Facades\Route;
 
@@ -153,6 +154,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     });
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
+    // Workspace module: deleting the workspace, and the account with its last workspace (P3-13), after a 14-day grace period.
+    Route::post('/settings/workspace/deletion', [WorkspaceDeletionController::class, 'store'])->middleware('throttle:6,1')->name('settings.workspace.deletion.store');
+    Route::delete('/settings/workspace/deletion', [WorkspaceDeletionController::class, 'destroy'])->name('settings.workspace.deletion.destroy');
     Route::get('/settings/storage', [StorageController::class, 'show'])->name('settings.storage');
     Route::get('/settings/data', [DataController::class, 'show'])->name('settings.data');
     // Workspace module: the export of the whole workspace (P3-13), built in the queue; the emailed link is signed and expires.

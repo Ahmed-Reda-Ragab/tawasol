@@ -82,6 +82,7 @@
                     @unless ($isAdmin)
                         @include('partials.app.verify-banner')
                         @include('partials.app.suspension-banner')
+                        @include('partials.app.deletion-banner')
                     @endunless
 
                     @if (filled($title) || (isset($actions) && $actions->isNotEmpty()))

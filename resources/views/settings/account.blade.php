@@ -35,4 +35,8 @@
             </x-slot:footer>
         </x-ui.card>
     </form>
+
+    @if ($isOwner)
+        @include('settings.partials.workspace-deletion')
+    @endif
 </x-layouts::app>

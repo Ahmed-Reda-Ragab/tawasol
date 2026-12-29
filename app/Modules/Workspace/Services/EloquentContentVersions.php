@@ -8,13 +8,14 @@ use App\Modules\Workspace\Contracts\ContentVersions;
 use App\Modules\Workspace\Models\Workspace;
 
 /**
- * One indexed lookup by primary key; deleted workspaces answer null (soft deletes).
+ * One indexed lookup by primary key; deleted workspaces answer null (soft deletes),
+ * and so do workspaces waiting to be purged (P3-13), which takes their websites offline.
  */
 final class EloquentContentVersions implements ContentVersions
 {
     public function of(string $workspaceId): ?int
     {
-        $version = Workspace::query()->whereKey($workspaceId)->value('content_version');
+        $version = Workspace::query()->whereKey($workspaceId)->whereNull('deletion_requested_at')->value('content_version');
 
         return $version === null ? null : (int) $version;
     }

@@ -24,7 +24,43 @@ return [
         'requested' => 'We are preparing your export. We will email the download link to :email in a few minutes.',
     ],
 
+    'deletion' => [
+        'title' => 'Delete this workspace',
+        'title_account' => 'Delete your account and workspace',
+        'description' => 'You have :days days to change your mind.',
+        'offline' => 'Your websites go offline at once.',
+        'deleted' => 'After :days days we delete the workspace for good: its websites, profile, services, contacts, leads, form answers and files.',
+        'account' => 'This is your only workspace, so your account is deleted with it and you can no longer sign in.',
+        'export_first' => 'To keep a copy, export your data first:',
+        'password' => 'Your password, to confirm',
+        'requested' => 'Your workspace will be deleted on :date. Its websites are offline now. You can keep it until then.',
+        'pending_title' => 'This workspace is being deleted',
+        'pending' => 'We will delete this workspace and all its data on :date. Its websites are offline until then.',
+        'pending_account' => 'Your account will be deleted with it.',
+        'cancel' => 'Keep my workspace',
+        'cancelled' => 'Your workspace is no longer being deleted, and its published websites are back online.',
+        'banner' => 'This workspace will be deleted on :date, and its websites are offline.',
+        'banner_action' => 'Keep it',
+    ],
+
     'mail' => [
+        'deletion_requested' => [
+            'subject' => 'Your workspace will be deleted',
+            'heading' => 'We will delete your workspace',
+            'intro' => 'You asked to delete “:workspace”. Its websites are offline from now on.',
+            'when' => 'On :date we will delete it for good, with its websites, contacts, leads, form answers and files.',
+            'account' => 'It is your only workspace, so your Tawasol account will be deleted with it.',
+            'keep' => 'Changed your mind? You can keep the workspace until then from your account settings.',
+            'not_you' => 'If you did not ask for this, keep the workspace and change your password.',
+            'action' => 'Keep my workspace',
+        ],
+        'purged' => [
+            'subject' => 'Your workspace was deleted',
+            'heading' => 'Your workspace was deleted',
+            'intro' => '“:workspace” and all its data were deleted, as you asked.',
+            'account' => 'It was your only workspace, so your Tawasol account was deleted too.',
+            'thanks' => 'Thank you for using Tawasol.',
+        ],
         'export' => [
             'subject' => 'Your workspace export is ready',
             'heading' => 'Your export is ready',
