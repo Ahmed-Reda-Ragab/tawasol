@@ -1,44 +1,44 @@
 {{--
-    The leads inbox (P1-13): status chips with counts, a website filter, then one
-    card per lead on phones and a table from md up. Visitor text gets dir="auto".
+    The leads inbox (P1-13, P3-01): search and filters (website, service, tag,
+    dates) kept in the query string, status chips with counts (open leads by
+    default, newest first), then one card per lead on phones and a table from md
+    up. Visitor text gets dir="auto".
 --}}
+@php
+    $chips = [
+        \App\Modules\Crm\Services\LeadFilters::OPEN => ['label' => __('crm.filters.open'), 'count' => $openCount],
+        \App\Modules\Crm\Services\LeadFilters::ALL => ['label' => __('crm.filters.all'), 'count' => $totalCount],
+    ];
+
+    foreach ($statuses as $chipStatus) {
+        $chips[$chipStatus->value] = ['label' => $chipStatus->label(), 'count' => $statusCounts[$chipStatus->value] ?? 0];
+    }
+@endphp
+
 <x-layouts::app :title="__('crm.title')" :breadcrumbs="[['label' => __('crm.title')]]">
+    <x-slot:actions>
+        @include('leads.partials.view-switch', ['current' => 'list'])
+        <x-ui.button :href="route('tags.index')" variant="secondary" icon="tag">{{ __('crm.tags.manage') }}</x-ui.button>
+    </x-slot:actions>
+
     <p class="max-w-2xl text-sm text-stone-600">{{ __('crm.intro') }}</p>
 
-    @if ($totalCount === 0 && ! $isFiltered)
+    @if (! $hasLeads)
         <x-ui.empty-state icon="inbox" :title="__('crm.empty.title')" :description="__('crm.empty.body')" />
     @else
         <div class="flex flex-col gap-4">
-            @if (count($websiteNames) > 1)
-                <form method="GET" action="{{ route('leads.index') }}" class="flex items-end gap-2 sm:max-w-md">
-                    @if ($status !== null)
-                        <input type="hidden" name="status" value="{{ $status->value }}">
-                    @endif
-
-                    <div class="min-w-0 flex-1">
-                        <x-ui.select
-                            name="website"
-                            :label="__('crm.filters.website')"
-                            :options="['' => __('crm.filters.all_websites')] + $websiteNames"
-                            :value="$websiteId"
-                        />
-                    </div>
-
-                    <x-ui.button type="submit" variant="secondary">{{ __('crm.filters.apply') }}</x-ui.button>
-                </form>
-            @endif
+            @include('leads.partials.filters', ['action' => route('leads.index'), 'keepStatus' => true])
 
             <nav aria-label="{{ __('crm.filters.statuses') }}" class="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
                 <ul class="flex gap-2 whitespace-nowrap">
-                    @foreach ([null, ...$statuses] as $chip)
+                    @foreach ($chips as $chipValue => $chip)
                         @php
-                            $isCurrent = $chip === $status;
-                            $count = $chip === null ? $totalCount : ($statusCounts[$chip->value] ?? 0);
+                            $isCurrent = $chipValue === $filters->statusValue();
                         @endphp
 
                         <li>
                             <a
-                                href="{{ route('leads.index', array_filter(['status' => $chip?->value, 'website' => $websiteId])) }}"
+                                href="{{ route('leads.index', $filters->query(['status' => $chipValue])) }}"
                                 @if ($isCurrent) aria-current="page" @endif
                                 @class([
                                     'inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
@@ -46,12 +46,12 @@
                                     'border-stone-200 bg-white text-stone-700 hover:bg-stone-50' => ! $isCurrent,
                                 ])
                             >
-                                {{ $chip?->label() ?? __('crm.filters.all') }}
+                                {{ $chip['label'] }}
                                 <span @class([
                                     'rounded-full px-1.5 text-xs',
                                     'bg-white/20 text-white' => $isCurrent,
                                     'bg-stone-100 text-stone-600' => ! $isCurrent,
-                                ])>{{ $format->number($count) }}</span>
+                                ])>{{ $format->number($chip['count']) }}</span>
                             </a>
                         </li>
                     @endforeach
@@ -61,7 +61,7 @@
 
         @if ($leads->isEmpty())
             <x-ui.empty-state icon="inbox" :title="__('crm.empty.filtered_title')" :description="__('crm.empty.filtered_body')">
-                <x-ui.button :href="route('leads.index')" variant="secondary">{{ __('crm.empty.show_all') }}</x-ui.button>
+                <x-ui.button :href="route('leads.index', ['status' => \App\Modules\Crm\Services\LeadFilters::ALL])" variant="secondary">{{ __('crm.empty.show_all') }}</x-ui.button>
             </x-ui.empty-state>
         @else
             {{-- Phones: one card per lead, the whole card is the link. --}}
@@ -85,6 +85,8 @@
                             @if ($preview !== null)
                                 <p class="line-clamp-2 text-sm text-stone-600" dir="auto">{{ $preview }}</p>
                             @endif
+
+                            @include('leads.partials.tag-badges', ['tags' => $lead->tagsWithContact()])
 
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
                                 @if ($lead->form_type !== null)
@@ -120,7 +122,10 @@
 
                         <tr class="hover:bg-stone-50">
                             <x-ui.table.td class="max-w-48">
-                                <a href="{{ route('leads.show', $lead) }}" class="block truncate font-medium text-stone-900 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600" dir="auto">{{ $lead->contact->displayName() }}</a>
+                                <div class="flex flex-col gap-1">
+                                    <a href="{{ route('leads.show', $lead) }}" class="block truncate font-medium text-stone-900 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600" dir="auto">{{ $lead->contact->displayName() }}</a>
+                                    @include('leads.partials.tag-badges', ['tags' => $lead->tagsWithContact()])
+                                </div>
                             </x-ui.table.td>
                             <x-ui.table.td class="whitespace-nowrap">
                                 @if ($lead->form_type !== null)
