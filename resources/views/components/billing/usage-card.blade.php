@@ -1,7 +1,9 @@
 {{--
     "Plan and usage" (S16-05): the plan the workspace is on, its status, and a meter for each
     limit that grows with use (websites, published websites, storage). Amber near a limit,
-    red at it. $usage comes from the Billing module's view composer (BillingViews::usage()).
+    red at it. Each bar only draws the "used of limit" text beside it, so it is hidden from
+    screen readers (the storage page keeps its own progress bar for storage).
+    $usage comes from the Billing module's view composer (BillingViews::usage()).
 
     <x-billing.usage-card />                  with a link to the billing page
     <x-billing.usage-card :manage="false" />  on the billing page itself
@@ -28,23 +30,14 @@
                             'warning' => 'bg-amber-500',
                             default => 'bg-brand-600',
                         };
-                        $labelId = 'meter-'.str_replace('.', '-', $meter['key']);
                     @endphp
                     <li class="flex flex-col gap-2" data-meter="{{ $meter['key'] }}">
                         <div class="flex items-baseline justify-between gap-2 text-sm">
-                            <span id="{{ $labelId }}" class="font-medium text-stone-700">{{ $meter['label'] }}</span>
+                            <span class="font-medium text-stone-700">{{ $meter['label'] }}</span>
                             <span class="text-stone-600">{{ $meter['text'] }}</span>
                         </div>
                         @if ($meter['percent'] !== null)
-                            <div
-                                role="progressbar"
-                                aria-labelledby="{{ $labelId }}"
-                                aria-valuemin="0"
-                                aria-valuemax="100"
-                                aria-valuenow="{{ $meter['percent'] }}"
-                                aria-valuetext="{{ $meter['text'] }}"
-                                class="h-2 w-full overflow-hidden rounded-full bg-stone-200"
-                            >
+                            <div class="h-2 w-full overflow-hidden rounded-full bg-stone-200" aria-hidden="true">
                                 <div class="h-full rounded-full {{ $barColor }}" style="width: {{ $meter['percent'] }}%"></div>
                             </div>
                         @endif
