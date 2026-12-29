@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T14:56:31+02:00",
+  updatedAt: "2026-12-29T15:01:55+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S12",
@@ -299,8 +299,8 @@ window.BOARD = {
         {"id":"S12-01","ticket":"P2-11","owner":"dev","size":"M","status":"done","title":"قوالب جاهزة: استشاري، وبورتفوليو، وCV، وفاضي، بمحتوى تجريبي عربي وإنجليزي","note":""},
         {"id":"S12-02","ticket":"P2-12","owner":"dev","size":"L","status":"done","title":"معالج البداية: اللغة ← المهنة ← الاسم والخدمات ← الثيم ← الموقع ← النشر ← المشاركة","note":""},
         {"id":"S12-03","ticket":"P2-13","owner":"dev","size":"S","status":"done","title":"المشاركة: نسخ اللينك، وQR code (PNG وSVG)، ونص جاهز لواتساب وTelegram","note":""},
-        {"id":"S12-04","ticket":"P2-15","owner":"dev","size":"M","status":"todo","title":"مراجعة الثيمات بالمتصفح: صور بالعربي والإنجليزي على موبايل وديسكتوب، والكيبورد، والتباين","note":""},
-        {"id":"S12-05","ticket":"P2-15","owner":"dev","size":"S","status":"todo","title":"الأداء: LCP وCLS لكل ثيم، وإصلاح أي ثيم مش واصل للحد","note":""},
+        {"id":"S12-04","ticket":"P2-15","owner":"dev","size":"M","status":"doing","title":"مراجعة الثيمات بالمتصفح: صور بالعربي والإنجليزي على موبايل وديسكتوب، والكيبورد، والتباين","note":""},
+        {"id":"S12-05","ticket":"P2-15","owner":"dev","size":"S","status":"doing","title":"الأداء: LCP وCLS لكل ثيم، وإصلاح أي ثيم مش واصل للحد","note":""},
         {"id":"S12-06","ticket":"P2-16","owner":"dev","size":"S","status":"done","title":"الـ beta: دعوات بكود أو قائمة انتظار بموافقة الأدمن، وworkspaces الـ beta بتاخد مميزات Pro","note":""},
         {"id":"S12-07","ticket":"P2-16","owner":"dev","size":"S","status":"done","title":"زرار ملاحظات في التطبيق، وإيميل ترحيب للـ beta بالعربي والإنجليزي","note":""},
         {"id":"S12-08","ticket":"P2-18","owner":"dev","size":"S","status":"done","title":"رفع CV بصيغة PDF لكل لغة في البروفايل، وتحميله من الموقع المنشور بس","note":""},
