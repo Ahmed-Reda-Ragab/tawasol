@@ -79,7 +79,7 @@ it('erases the contact from all their leads and answers, keeps the leads for the
         ->and($audit->actor_id)->toBe($this->workspace->owner_id)
         ->and($audit->subject_type)->toBe('contact')
         ->and($audit->subject_id)->toBe($contact->id)
-        ->and($audit->meta)->toEqual(['leads' => 2, 'submissions' => 2, 'notes' => 0, 'appointments' => 0]);
+        ->and($audit->meta)->toEqual(['leads' => 2, 'submissions' => 2, 'notes' => 0, 'appointments' => 0, 'merged_contacts' => 0]);
 });
 
 it('erases the notes about the contact and the notes of their appointment requests, and keeps the appointments and tags', function (): void {
@@ -99,7 +99,32 @@ it('erases the notes about the contact and the notes of their appointment reques
         ->and($appointment->fresh()->notes)->toBeNull()
         ->and($appointment->fresh()->preferred_date->toDateString())->toBe($appointment->preferred_date->toDateString())
         ->and($contact->fresh()->tags->pluck('name')->all())->toBe(['VIP'])
-        ->and(AdminAuditLog::query()->sole()->meta)->toEqual(['leads' => 2, 'submissions' => 2, 'notes' => 2, 'appointments' => 1]);
+        ->and(AdminAuditLog::query()->sole()->meta)->toEqual(['leads' => 2, 'submissions' => 2, 'notes' => 2, 'appointments' => 1, 'merged_contacts' => 0]);
+});
+
+it('erases the company and the contacts merged into this one, keeping only the merge counts', function (): void {
+    [$contact, $first] = contactErasureContact();
+    $contact->forceFill(['company' => 'Hassan Trading'])->save();
+    $duplicate = Contact::factory()->create(['name' => 'Nour H.', 'email' => 'nour.work@example.com', 'email_normalized' => 'nour.work@example.com', 'phone_e164' => '+201098765432']);
+    Lead::factory()->for($duplicate)->create();
+    $this->post(route('contacts.merge.store', $contact), ['duplicate' => $duplicate->id])->assertRedirect(route('contacts.show', $contact));
+
+    $this->post(route('leads.contact-erasure.store', $first), ['password' => 'password'])->assertRedirect(route('leads.show', $first));
+
+    $merged = CrmActivity::query()->where('type', ActivityType::ContactMerged)->sole();
+    expect($contact->fresh()->company)->toBeNull()
+        ->and(Contact::withTrashed()->findOrFail($duplicate->id)->only(['name', 'email', 'email_normalized', 'phone', 'phone_e164', 'company']))->toBe([
+            'name' => null, 'email' => null, 'email_normalized' => null, 'phone' => null, 'phone_e164' => null, 'company' => null,
+        ])
+        ->and(Contact::withTrashed()->findOrFail($duplicate->id)->isErased())->toBeTrue()
+        ->and($merged->payload)->toMatchArray(['name' => null, 'email' => null, 'phone' => null, 'erased' => true, 'leads' => 1])
+        ->and(AdminAuditLog::query()->where('action', 'crm.contact_erased')->sole()->meta)->toMatchArray(['leads' => 3, 'merged_contacts' => 1]);
+
+    $this->get(route('contacts.show', $contact))
+        ->assertOk()
+        ->assertSeeText('merged "Erased contact" into this contact')
+        ->assertDontSeeText('Nour H.')
+        ->assertDontSeeText('nour.work@example.com');
 });
 
 it('shows the erased contact on the lead page and in the inbox, without the erase form', function (): void {

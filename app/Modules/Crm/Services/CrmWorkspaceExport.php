@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Services;
 
+use App\Modules\Crm\Enums\SpamBlockType;
 use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Contact;
 use App\Modules\Crm\Models\CrmActivity;
 use App\Modules\Crm\Models\CrmNote;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Models\Lead;
+use App\Modules\Crm\Models\SpamBlock;
 use App\Modules\Crm\Models\Tag;
 use App\Modules\Crm\Models\Taggable;
 use App\Modules\Workspace\Contracts\WorkspaceExportSection;
@@ -20,16 +22,16 @@ use Illuminate\Support\Arr;
 /**
  * The CRM in the workspace export (P3-13): contacts, leads, their activity, the
  * form submissions, the notes (P3-04), the tags and what they sit on (P3-07) and
- * the appointments (P3-16), with answers, notes and appointment notes decrypted
- * for the owner. Deleted contacts and leads are left out; the internal IP hash is
- * never exported.
+ * the appointments (P3-16) and the blocked emails (P3-08), with answers, notes and
+ * appointment notes decrypted for the owner. Deleted contacts and leads are left
+ * out; the internal IP hash is never exported, so blocked IPs are left out too.
  */
 final class CrmWorkspaceExport implements WorkspaceExportSection
 {
     private const int CHUNK = 500;
 
     /**
-     * @return array{contacts: list<array<string, mixed>>, leads: list<array<string, mixed>>, activities: list<array<string, mixed>>, submissions: list<array<string, mixed>>, notes: list<array<string, mixed>>, tags: list<array<string, mixed>>, taggings: list<array<string, mixed>>, appointments: list<array<string, mixed>>}
+     * @return array{contacts: list<array<string, mixed>>, leads: list<array<string, mixed>>, activities: list<array<string, mixed>>, submissions: list<array<string, mixed>>, notes: list<array<string, mixed>>, tags: list<array<string, mixed>>, taggings: list<array<string, mixed>>, appointments: list<array<string, mixed>>, blocked_emails: list<array<string, mixed>>}
      */
     public function export(): array
     {
@@ -42,6 +44,7 @@ final class CrmWorkspaceExport implements WorkspaceExportSection
             'tags' => $this->rows(Tag::query()),
             'taggings' => $this->taggings(),
             'appointments' => $this->rows(Appointment::query()),
+            'blocked_emails' => $this->rows(SpamBlock::query()->where('type', SpamBlockType::Email)),
         ];
     }
 

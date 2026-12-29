@@ -76,7 +76,11 @@ class CrmActivity extends Model
         }
 
         if ($this->type === ActivityType::ContactMerged) {
-            $replace = ['name' => is_string($payload['name'] ?? null) && $payload['name'] !== '' ? $payload['name'] : __('crm.unnamed')];
+            $replace = ['name' => match (true) {
+                (bool) ($payload['erased'] ?? false) => __('crm.erased_contact'),
+                is_string($payload['name'] ?? null) && $payload['name'] !== '' => $payload['name'],
+                default => __('crm.unnamed'),
+            }];
 
             return $this->actor !== null
                 ? __('crm.activity.contact_merged', [...$replace, 'actor' => $this->actor->name])
