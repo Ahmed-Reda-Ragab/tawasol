@@ -7,7 +7,6 @@ namespace App\Modules\Billing\Services;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Models\Subscription;
 use App\Modules\Workspace\Contracts\WorkspaceExportSection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 
 /**
@@ -32,9 +31,7 @@ final class BillingWorkspaceExport implements WorkspaceExportSection
      */
     private static function row(Subscription|Payment $model): array
     {
-        $plan = $model->plan;
-
-        return ['plan' => $plan instanceof Model ? $plan->getAttribute('key') : null]
+        return ['plan' => $model->plan->key]
             + Arr::except($model->attributesToArray(), ['workspace_id', 'plan']);
     }
 }
