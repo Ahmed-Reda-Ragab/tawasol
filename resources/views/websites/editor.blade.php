@@ -9,6 +9,10 @@
 
     The unsaved-changes dialog below opens when the owner leaves the page or picks another
     section before the latest changes are saved (sectionEditor's guard part).
+
+    The header holds the Undo button (websites/editor/undo, also Ctrl/Cmd+Z) and the publish
+    control. Both are [data-editor-region]s: refreshList swaps them in from the server after
+    every save and list change, so "unpublished changes" and the undo label stay current.
 --}}
 @php
     $contentLocale = $languages[0];
@@ -16,7 +20,10 @@
         'sectionId' => $selected?->id,
         'listUrl' => route('websites.sections.index', ['website' => $website, 'section' => $selected?->id, 'panel' => 'sections']),
         'previewUrls' => $previewUrls,
+        'livePreviewUrl' => $selected !== null && $selectedType !== null ? route('websites.sections.preview', [$website, $selected]) : null,
+        'deviceKey' => 'tawasol.editor.device.'.auth()->id(),
         'language' => $contentLocale->value,
+        'announcement' => is_string(session('status')) ? session('status') : null,
         'messages' => [
             'saving' => __('editor.form.saving'),
             'saved' => __('editor.form.saved'),
@@ -46,11 +53,16 @@
     :breadcrumbs="[['label' => __('websites.title'), 'url' => route('websites.index')], ['label' => $website->name, 'url' => route('websites.show', $website)], ['label' => __('editor.title')]]"
 >
     <x-slot:actions>
+        <div id="editor-undo" data-editor-region class="contents">
+            @include('websites.editor.undo')
+        </div>
         <x-ui.button variant="ghost" :href="route('websites.show', $website)" icon="chevron-start">{{ __('editor.back') }}</x-ui.button>
         <x-ui.button variant="secondary" :href="route('websites.themes', $website)" icon="swatch">{{ __('editor.themes') }}</x-ui.button>
         <x-ui.button variant="secondary" :href="route('websites.preview', $website)" target="_blank" icon="eye">{{ __('editor.open_preview') }}</x-ui.button>
         @isset($publication)
-            @include('websites.partials.publish-control', ['website' => $website, 'publication' => $publication])
+            <div id="editor-publish" data-editor-region class="contents">
+                @include('websites.partials.publish-control', ['website' => $website, 'publication' => $publication])
+            </div>
         @endisset
     </x-slot:actions>
 

@@ -10,18 +10,21 @@ use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
 use App\Modules\Sites\Services\SectionForm;
+use App\Modules\Sites\Services\SectionHistory;
 use App\Modules\Sites\Services\SectionOrder;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Adds a section to a website's page (P1-07): the type's starting content in every
- * website language, placed right after another section or at the end.
+ * website language, placed right after another section or at the end. The editor can
+ * undo it (SectionHistory).
  */
 final class AddSection
 {
     public function __construct(
         private readonly SectionOrder $order,
         private readonly SectionForm $form,
+        private readonly SectionHistory $history,
     ) {}
 
     /**
@@ -51,6 +54,7 @@ final class AddSection
             $section->save();
 
             $this->order->save($this->order->insertAfter($ids, $section->id, $after?->id));
+            $this->history->rememberAddition($section, $ids);
 
             return $section->refresh();
         });

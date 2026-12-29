@@ -16,6 +16,9 @@
     The layout gets $nav, the sections shown in the menu as ['anchor' => …, 'label' => …],
     and $headerButton (HeaderButton|null): the main button, to the chosen section, else the
     contact section, else none (x-sites.header-button draws it).
+
+    $editorFrame (bool, the editor's embedded draft preview only) marks <html> with
+    data-editor-frame, so resources/js/site/preview.js accepts the editor's live preview.
 --}}
 @php
     $language = $site->locale->value;
@@ -29,7 +32,7 @@
     $headerButton = \App\Modules\Sites\DTOs\HeaderButton::choose($headerAction ?? \App\Modules\Sites\Enums\HeaderAction::Contact, $sections, $site->locale);
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $language }}" dir="{{ $site->locale->direction() }}">
+<html lang="{{ $language }}" dir="{{ $site->locale->direction() }}"@if ($site->preview && ! empty($editorFrame)){{ ' data-editor-frame' }}@endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

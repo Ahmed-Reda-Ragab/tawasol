@@ -226,7 +226,7 @@ describe('preset', function (): void {
     it('previews with upload placeholders for its empty images, in both languages', function (string $lang, string $dir, string $title): void {
         $html = techPreview(techWebsite(), $lang);
 
-        expect($html)->toContain('<html lang="'.$lang.'" dir="'.$dir.'">', $title, __('media.placeholder'), 'tech-angle');
+        expect($html)->toContain('<html lang="'.$lang.'" dir="'.$dir.'">', $title, __('media.placeholder', [], $lang), 'tech-angle');
     })->with([
         'Arabic' => ['ar', 'rtl', 'حلول برمجية موثوقة تدفع أعمالك إلى الأمام'],
         'English' => ['en', 'ltr', 'Reliable software that moves your business forward'],

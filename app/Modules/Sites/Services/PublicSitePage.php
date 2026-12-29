@@ -41,6 +41,9 @@ use RuntimeException;
  * here and stamped per response (FormTokens::stamp), so a cached page never shares them.
  *
  * Every page ends with a "Report this site" link (P1-21).
+ *
+ * A page that shows an image whose conversions are still queued (P2-03) leaves the image
+ * out and is not cached, so the image appears as soon as its conversions are made.
  */
 final class PublicSitePage
 {
@@ -56,6 +59,7 @@ final class PublicSitePage
         private readonly Vite $vite,
         private readonly FormSchemas $forms,
         private readonly FormResults $results,
+        private readonly ImageSet $images,
     ) {}
 
     public function cacheKey(Website $website, int $number, Locale $locale, int $contentVersion, Request $request): string
@@ -72,14 +76,26 @@ final class PublicSitePage
     public function html(Website $website, int $number, Locale $locale, int $contentVersion, Request $request): string
     {
         $ttl = (int) config('sites.cache.ttl', 600);
-        $render = fn (): string => $this->render($website, $locale);
 
         if ($ttl <= 0) {
-            return $render();
+            return $this->render($website, $locale);
         }
 
-        /** @var string */
-        return $this->sites->store()->remember($this->cacheKey($website, $number, $locale, $contentVersion, $request), $ttl, $render);
+        $store = $this->sites->store();
+        $key = $this->cacheKey($website, $number, $locale, $contentVersion, $request);
+        $cached = $store->get($key);
+
+        if (is_string($cached)) {
+            return $cached;
+        }
+
+        $html = $this->render($website, $locale);
+
+        if (! $this->images->hasPending()) {
+            $store->put($key, $html, $ttl);
+        }
+
+        return $html;
     }
 
     /**

@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\Gate;
  *
  * ?lang= picks one of the website's languages, ?theme= tries another theme on the
  * same content (in the style saved for that theme), and ?embed=1 drops the owner's bar
- * (for the theme gallery's thumbnails and the style panel).
+ * (for the editor's frame, the theme gallery's thumbnails and the style panel) and lets
+ * the editor swap a section in while the owner types (data-editor-frame, P2-01).
  *
  * ?style[…] shows unsaved style overrides (the style panel's live preview) in place of
  * the saved ones. They pass Theme::withOverrides() like saved ones, and an invalid part
@@ -56,6 +57,7 @@ class WebsitePreviewController extends Controller
                 'websiteName' => $website->name,
                 'sections' => $renderer->renderSections($theme->key, $home->sections ?? [], $site),
                 'headerAction' => HeaderAction::fromSettings($website->settings),
+                'editorFrame' => $request->boolean('embed'),
                 'previewBar' => $request->boolean('embed') ? null : [
                     'website' => $website,
                     'languages' => $languages,
