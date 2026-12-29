@@ -102,7 +102,7 @@
                             @endif
 
                             @if ($slide['button_url'] !== null)
-                                <x-sites.link :href="$slide['button_url']" class="mt-3 inline-flex items-center gap-2 rounded-site bg-primary px-7 py-3 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-page motion-reduce:transition-none">
+                                <x-sites.link :href="$slide['button_url']" class="site-button mt-3 inline-flex items-center gap-2 rounded-site bg-primary px-7 py-3 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-page motion-reduce:transition-none">
                                     <span dir="auto">{{ $slide['button_label'] }}</span>
                                     <svg class="size-4 rtl:-scale-x-100" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
                                 </x-sites.link>
