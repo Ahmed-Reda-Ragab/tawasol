@@ -49,6 +49,24 @@
                 </form>
             </x-ui.card>
 
+            <x-ui.card :title="__('websites.languages_settings.title')" :description="__('websites.languages_settings.description')">
+                <form method="POST" action="{{ route('websites.languages.update', $website) }}" class="flex flex-col gap-4">
+                    @csrf
+                    @method('PUT')
+                    <x-ui.select
+                        name="languages"
+                        :label="__('websites.languages_settings.field')"
+                        :options="$languageChoices"
+                        :value="$languageChoice->value"
+                        :hint="__('websites.languages_settings.hint')"
+                        required
+                    />
+                    <div>
+                        <x-ui.button type="submit" variant="secondary">{{ __('websites.languages_settings.save') }}</x-ui.button>
+                    </div>
+                </form>
+            </x-ui.card>
+
             <x-ui.card :title="__('publishing.address.title')">
                 <form method="POST" action="{{ route('websites.update', $website) }}" class="flex flex-col gap-4">
                     @csrf

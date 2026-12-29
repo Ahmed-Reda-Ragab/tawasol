@@ -58,7 +58,7 @@ return [
         'no_sections' => 'اعرض قسمًا واحدًا على الأقل في صفحتك.',
         'no_heading' => 'أضف عنوانًا: اعرض قسم الواجهة، أو اكتب عنوانًا لأحد الأقسام.',
         'incomplete_section' => '«:section»: املأ «:field» بـ:language.',
-        'missing_translation' => '«:section»: «:field» غير مكتوب بـ:language.',
+        'missing_translation' => '«:section»: «:field» غير مكتوب بـ:language بعد. اكتبه، أو أوقف هذه اللغة في الموقع.',
         'unknown_section' => 'لا يمكن عرض «:section» في الموقع. احذفه أو غيّر تخطيطه.',
         'broken_link' => 'رابط في «:section» يشير إلى :link، وهو غير موجود في صفحتك.',
         'no_contact' => 'لا يجد الزوار طريقة للتواصل معك: أضف قسم التواصل، أو بريدًا إلكترونيًا أو هاتفًا عامًا إلى ملفك المهني.',

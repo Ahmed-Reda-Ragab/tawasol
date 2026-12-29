@@ -1,7 +1,8 @@
 /**
  * The style panel (websites/style.blade.php, P1-08).
  *
- * - Keeps the owner's choices: palette, custom colours, font pair and corners.
+ * - Keeps the owner's choices: palette, custom colours, font pair and corners, and the page
+ *   chrome (P2-08): header layout, sticky header, footer and button style.
  * - Checks custom colours live with the WCAG math of App\Support\Color\Contrast.
  *   The server checks them again on save.
  * - Reloads the preview with the pending choices as websites.preview?embed=1&style[…].
@@ -44,7 +45,12 @@ export const contrast = (first, second) => {
  *   accent: string,
  *   fontPair: string,
  *   radius: string,
+ *   header: string,
+ *   stickyHeader: boolean,
+ *   footer: string,
+ *   buttons: string,
  *   background: string,
+ *   radii: Record<string, string>,
  *   previewUrl: string,
  *   messages: { ratio: string, pass: string, failPrimary: string, failAccent: string, invalid: string },
  * }} config
@@ -55,11 +61,24 @@ export const stylePanel = (config) => ({
     accent: config.accent,
     fontPair: config.fontPair,
     radius: config.radius,
+    header: config.header,
+    stickyHeader: config.stickyHeader,
+    footer: config.footer,
+    buttons: config.buttons,
     messages: config.messages,
     previewTimer: null,
 
     init() {
-        ['palette', 'primary', 'accent', 'fontPair', 'radius'].forEach((key) => this.$watch(key, () => this.queuePreview()));
+        ['palette', 'primary', 'accent', 'fontPair', 'radius', 'header', 'stickyHeader', 'footer', 'buttons'].forEach((key) =>
+            this.$watch(key, () => this.queuePreview()),
+        );
+    },
+
+    /**
+     * The rem value of the chosen corners, for the button samples.
+     */
+    radiusValue() {
+        return config.radii[this.radius] ?? '';
     },
 
     isHex(value) {
@@ -126,6 +145,11 @@ export const stylePanel = (config) => ({
         if (this.fontPair !== 'default') {
             url.searchParams.set('style[font_pair]', this.fontPair);
         }
+
+        url.searchParams.set('style[header]', this.header);
+        url.searchParams.set('style[sticky_header]', this.stickyHeader ? '1' : '0');
+        url.searchParams.set('style[footer]', this.footer);
+        url.searchParams.set('style[buttons]', this.buttons);
 
         return url.toString();
     },

@@ -12,6 +12,7 @@ use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Js;
 
 beforeEach(function (): void {
     $this->workspace = Workspace::factory()->create(['default_locale' => 'ar']);
@@ -149,8 +150,8 @@ it('shows the settings of each language with a search result preview', function 
         ->assertSee('name="title[ar]"', false)
         ->assertSee('name="description[en]"', false)
         ->assertSee('value="سارة منصور — مصممة هويات بصرية"', false)
-        ->assertSee('maxlength="60"', false)
-        ->assertSee('maxlength="160"', false)
+        ->assertSee('maxlength="120"', false)
+        ->assertSee('maxlength="320"', false)
         ->assertSeeText(__('seo.preview.title'))
         ->assertSeeText($website->slug.'.'.config('sites.domain'))
         ->assertSee('name="image[ar]" value="'.$image->uuid.'"', false);
@@ -183,11 +184,127 @@ it('refuses settings it cannot use', function (Closure $input, string $field): v
 
     expect($website->fresh()->seo)->toEqual($before);
 })->with([
-    'a title over 60 characters' => [fn (): array => ['index' => '1', 'title' => ['ar' => str_repeat('س', 61)]], 'title.ar'],
-    'a description over 160 characters' => [fn (): array => ['index' => '1', 'description' => ['en' => str_repeat('a', 161)]], 'description.en'],
+    'a title over 120 characters' => [fn (): array => ['index' => '1', 'title' => ['ar' => str_repeat('س', 121)]], 'title.ar'],
+    'a description over 320 characters' => [fn (): array => ['index' => '1', 'description' => ['en' => str_repeat('a', 321)]], 'description.en'],
     'another website\'s image' => [fn (): array => ['index' => '1', 'image' => ['ar' => seoLibraryImage(inSeoWorkspace(fn (): Website => Website::factory()->create()))->uuid]], 'image.ar'],
     'a language the website does not have' => [fn (): array => ['index' => '1', 'title' => ['fr' => 'Studio']], 'title'],
     'an indexing choice that is not yes or no' => [fn (): array => ['index' => 'maybe'], 'index'],
+    'another website\'s image as the icon' => [fn (): array => ['index' => '1', 'favicon' => seoLibraryImage(inSeoWorkspace(fn (): Website => Website::factory()->create()))->uuid], 'favicon'],
+]);
+
+it('shows a shared link preview and the site icon and Search Console settings', function (): void {
+    $website = seoWebsite('ar_en');
+    $image = seoLibraryImage($website);
+
+    $this->get(route('websites.seo.edit', $website))
+        ->assertOk()
+        ->assertSeeText(__('seo.preview.social'))
+        ->assertSee('data-social-preview', false)
+        ->assertSee('x-on:change="image = '.Js::from($image->getUrl('thumb'))->toHtml().'"', false)
+        ->assertSeeText(__('seo.site.title'))
+        ->assertSee('name="favicon" value="" class="sr-only" checked', false)
+        ->assertSee('name="favicon" value="'.$image->uuid.'"', false)
+        ->assertSee('name="google_site_verification"', false);
+});
+
+it('warns about a title or description longer than search results show, and saves it', function (): void {
+    $website = seoWebsite('ar_en');
+    $title = str_repeat('س', 70);
+    $description = str_repeat('a', 200);
+
+    $this->get(route('websites.seo.edit', $website))
+        ->assertOk()
+        ->assertSee('x-show="title.length > 60"', false)
+        ->assertSee('x-show="description.length > 160"', false);
+
+    $this->put(route('websites.seo.update', $website), ['index' => '1', 'title' => ['ar' => $title], 'description' => ['en' => $description]])
+        ->assertSessionHasNoErrors();
+
+    expect($website->fresh()->seo['title']['ar'])->toBe($title)
+        ->and($website->fresh()->seo['description']['en'])->toBe($description);
+
+    $html = $this->get(route('websites.seo.edit', $website))->assertOk()
+        ->assertSeeText(__('seo.warnings.title_long', ['max' => 60]))
+        ->assertSeeText(__('seo.warnings.description_long', ['max' => 160]))
+        ->getContent();
+
+    preg_match('/<p[^>]*data-seo-warning="title"[^>]*>/s', $html, $warning);
+
+    expect($warning[0] ?? '')->not->toContain('x-cloak');
+});
+
+it('keeps the settings of a language that is turned off, and brings them back', function (): void {
+    $website = seoWebsite('ar_en');
+    $this->put(route('websites.seo.update', $website), ['index' => '1', 'title' => ['ar' => 'استوديو سارة', 'en' => 'Studio Sara']]);
+
+    $this->put(route('websites.languages.update', $website), ['languages' => 'ar']);
+    $this->put(route('websites.seo.update', $website), ['index' => '1', 'title' => ['ar' => 'سارة']])->assertSessionHasNoErrors();
+
+    expect($website->fresh()->seo['title'])->toEqual(['ar' => 'سارة', 'en' => 'Studio Sara']);
+
+    $this->put(route('websites.languages.update', $website), ['languages' => 'ar_en']);
+
+    $this->get(route('websites.seo.edit', $website))->assertOk()->assertSee('value="Studio Sara"', false);
+});
+
+it('makes the image chosen as the site icon into png icons, and can remove it', function (): void {
+    $website = seoWebsite('ar');
+    $image = seoLibraryImage($website);
+
+    $this->put(route('websites.seo.update', $website), ['index' => '1', 'favicon' => $image->uuid])->assertSessionHasNoErrors();
+
+    $image->refresh();
+
+    expect($website->fresh()->seo['favicon'])->toBe($image->uuid)
+        ->and($image->getCustomProperty(Website::FAVICON))->toBeTrue()
+        ->and($image->hasGeneratedConversion('favicon-32'))->toBeTrue()
+        ->and($image->hasGeneratedConversion('favicon-180'))->toBeTrue();
+
+    Storage::disk('public')->assertExists("workspaces/{$this->workspace->id}/{$image->uuid}/conversions/file-favicon-32.png");
+    Storage::disk('public')->assertExists("workspaces/{$this->workspace->id}/{$image->uuid}/conversions/file-favicon-180.png");
+    expect(getimagesizefromstring(Storage::disk('public')->get("workspaces/{$this->workspace->id}/{$image->uuid}/conversions/file-favicon-180.png")))
+        ->toMatchArray([0 => 180, 1 => 180, 'mime' => 'image/png']);
+
+    $this->put(route('websites.seo.update', $website), ['index' => '1', 'favicon' => ''])->assertSessionHasNoErrors();
+
+    expect($website->fresh()->seo)->not->toHaveKey('favicon');
+});
+
+it('makes the other library images no icons', function (): void {
+    $website = seoWebsite('ar');
+    $image = seoLibraryImage($website);
+
+    expect($image->fresh()->getCustomProperty(Website::FAVICON))->toBeNull()
+        ->and($image->fresh()->hasGeneratedConversion('favicon-32'))->toBeFalse();
+});
+
+it('stores only the code of the Search Console verification tag', function (string $input, string $stored): void {
+    $website = seoWebsite('ar');
+
+    $this->put(route('websites.seo.update', $website), ['index' => '1', 'google_site_verification' => $input])->assertSessionHasNoErrors();
+
+    expect($website->fresh()->seo['google_site_verification'])->toBe($stored);
+})->with([
+    'the code' => ['aB3-dE_9xYz', 'aB3-dE_9xYz'],
+    'the code with spaces around it' => ['  aB3-dE_9xYz  ', 'aB3-dE_9xYz'],
+    'the whole tag' => ['<meta name="google-site-verification" content="aB3-dE_9xYz" />', 'aB3-dE_9xYz'],
+]);
+
+it('rejects a verification code that is not one and saves nothing', function (string $input): void {
+    $website = seoWebsite('ar');
+    $before = $website->seo;
+
+    $this->put(route('websites.seo.update', $website), ['index' => '1', 'google_site_verification' => $input])->assertSessionHasErrors('google_site_verification');
+
+    expect($website->fresh()->seo)->toEqual($before);
+})->with([
+    'markup' => ['"><script>alert(1)</script>'],
+    'a tag with markup after it' => ['<meta name="google-site-verification" content="aB3"><script>alert(1)</script>'],
+    'a tag whose code is markup' => ['<meta name="google-site-verification" content="&quot;&gt;&lt;script&gt;">'],
+    'spaces inside' => ['aB3 dE9'],
+    'a quote' => ['aB3"'],
+    'Arabic letters' => ['رمز'],
+    'too long' => [str_repeat('a', 101)],
 ]);
 
 it('keeps the SEO settings inside the workspace', function (): void {

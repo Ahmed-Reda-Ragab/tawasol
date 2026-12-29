@@ -16,18 +16,18 @@ use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
-use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 
 /**
  * The pre-publish checks (plan §5.8, P1-09), run on the draft inside its workspace.
  *
  * Blocking: an address visitors can use, a verified email for the publisher (§13),
  * at least one visible section that shows something, a heading (a hero or a section
- * title), and every visible section's required fields in the default language.
+ * title), and every visible section's required fields in every language of the website
+ * (SectionCompleteness): incomplete_section in the default language, missing_translation,
+ * naming the language, in the others (P2-09), so no language goes live with a blank.
  *
- * Warnings: other languages missing required text, sections the site cannot show,
- * same-page links (#services) to a section that does not render, no way to get in
- * touch, and the temporary address CreateWebsite gave.
+ * Warnings: sections the site cannot show, same-page links (#services) to a section that
+ * does not render, no way to get in touch, and the temporary address CreateWebsite gave.
  */
 final class PublishChecks
 {
@@ -36,7 +36,7 @@ final class PublishChecks
         private readonly SectionRenderer $renderer,
         private readonly SectionLabels $labels,
         private readonly ProfileReader $profiles,
-        private readonly ValidationFactory $validation,
+        private readonly SectionCompleteness $completeness,
     ) {}
 
     public function run(Website $website, ?User $publisher = null): PublishReport
@@ -125,8 +125,8 @@ final class PublishChecks
     }
 
     /**
-     * Blocking when the default language misses required content; a warning per other
-     * language that does, and for a section the site cannot show.
+     * Blocking for each language that misses required content (incomplete_section in the
+     * default, missing_translation in another); a warning for a section the site cannot show.
      *
      * @return array{0: list<PublishProblem>, 1: list<PublishProblem>}
      */
@@ -140,10 +140,9 @@ final class PublishChecks
         }
 
         $problems = [];
-        $warnings = [];
 
         foreach ($website->languages() as $locale) {
-            $field = $this->firstIncompleteField($type, $section, $locale);
+            $field = $this->completeness->firstIncompleteField($type, $section, $locale);
 
             if ($field === null) {
                 continue;
@@ -155,42 +154,10 @@ final class PublishChecks
                 'language' => $locale->nativeName(),
             ];
 
-            if ($locale === $default) {
-                $problems[] = $this->blocking('incomplete_section', $replace, $section);
-            } else {
-                $warnings[] = $this->warning('missing_translation', $replace, $section);
-            }
+            $problems[] = $this->blocking($locale === $default ? 'incomplete_section' : 'missing_translation', $replace, $section);
         }
 
-        return [$problems, $warnings];
-    }
-
-    /**
-     * The label of the first field whose content in this language fails the type's rules, or null.
-     */
-    private function firstIncompleteField(SectionType $type, PageSection $section, Locale $locale): ?string
-    {
-        $content = $section->contentFor($locale->value);
-
-        if ($section->schema_version < $type->schemaVersion()) {
-            $content = $type->upgrade($content, $section->schema_version);
-        }
-
-        $validator = $this->validation->make($content, $type->rules());
-
-        if (! $validator->fails()) {
-            return null;
-        }
-
-        $key = explode('.', (string) array_key_first($validator->errors()->messages()))[0];
-
-        foreach ($type->fields() as $field) {
-            if ($field->key === $key) {
-                return __($field->label);
-            }
-        }
-
-        return $key;
+        return [$problems, []];
     }
 
     /**

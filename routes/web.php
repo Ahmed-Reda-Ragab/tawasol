@@ -37,6 +37,7 @@ use App\Modules\Sites\Http\Controllers\SectionPreviewController;
 use App\Modules\Sites\Http\Controllers\SectionUndoController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
 use App\Modules\Sites\Http\Controllers\WebsiteHeaderActionController;
+use App\Modules\Sites\Http\Controllers\WebsiteLanguageController;
 use App\Modules\Sites\Http\Controllers\WebsiteMediaController;
 use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
 use App\Modules\Sites\Http\Controllers\WebsitePublicationController;
@@ -110,6 +111,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // The header's main button (P1-45): the contact, service request or consultation form, or WhatsApp.
     Route::put('/websites/{website}/header-action', [WebsiteHeaderActionController::class, 'update'])->name('websites.header-action.update');
 
+    // The website's languages (P2-09): Arabic only, English only, or both with a default; nothing is deleted.
+    Route::put('/websites/{website}/languages', [WebsiteLanguageController::class, 'update'])->name('websites.languages.update');
+
     // Publishing (P1-09): store puts the draft online as a new version, destroy takes the website offline.
     Route::post('/websites/{website}/publication', [WebsitePublicationController::class, 'store'])->name('websites.publication.store');
     Route::delete('/websites/{website}/publication', [WebsitePublicationController::class, 'destroy'])->name('websites.publication.destroy');
@@ -117,7 +121,7 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // The share kit's QR code (P2-13) as a PNG or SVG download, while the website is online.
     Route::get('/websites/{website}/qr-code', [WebsiteQrCodeController::class, 'show'])->name('websites.qr-code.show');
 
-    // SEO settings (P1-24): title, description and social image per language, and indexing.
+    // SEO settings (P1-24, P2-10): title, description and social image per language, indexing, favicon and Search Console.
     Route::get('/websites/{website}/seo/edit', [WebsiteSeoController::class, 'edit'])->name('websites.seo.edit');
     Route::put('/websites/{website}/seo', [WebsiteSeoController::class, 'update'])->name('websites.seo.update');
 

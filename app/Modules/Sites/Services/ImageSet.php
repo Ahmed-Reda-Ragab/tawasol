@@ -103,6 +103,35 @@ final class ImageSet
     }
 
     /**
+     * The png conversions of the image chosen as the site icon (Website::FAVICON_SIZES) that
+     * exist, by conversion name; none for an image that is not marked as the icon. One still
+     * waiting for its queued job counts as pending, so the page is not cached without it.
+     *
+     * @return array<string, string> conversion name => url
+     */
+    public function favicon(string $uuid): array
+    {
+        $this->preload([$uuid]);
+        $media = $this->media[$uuid] ?? null;
+
+        if ($media === null || $media->getCustomProperty(Website::FAVICON) !== true) {
+            return [];
+        }
+
+        $urls = [];
+
+        foreach (array_keys(Website::FAVICON_SIZES) as $conversion) {
+            if ($media->hasGeneratedConversion($conversion)) {
+                $urls[$conversion] = $media->getUrl($conversion);
+            } else {
+                $this->pending = true;
+            }
+        }
+
+        return $urls;
+    }
+
+    /**
      * Whether an image looked up since the set was made is still waiting for its conversions.
      */
     public function hasPending(): bool

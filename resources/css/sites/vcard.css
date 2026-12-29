@@ -36,6 +36,11 @@ html {
     scroll-behavior: smooth;
 }
 
+/* The row of tabs sticks only when the owner asks (P2-08); then anchors clear it. */
+body[data-header-sticky='on'] {
+    --site-anchor-offset: 4rem;
+}
+
 /*
  * A tab sits on the card, which is already the surface colour, so there "alt" uses the
  * page colour instead. A toned tab gets padding and corners, so its colour does not touch the card's edges.

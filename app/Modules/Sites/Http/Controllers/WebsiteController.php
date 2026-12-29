@@ -99,6 +99,8 @@ class WebsiteController extends Controller
             'theme' => $themes->findOrDefault($website->template_key),
             'publication' => $publication->state($website, $user),
             'share' => $shareKits->for($website),
+            'languageChoices' => collect(SiteLanguages::cases())->mapWithKeys(static fn (SiteLanguages $choice): array => [$choice->value => $choice->label()])->all(),
+            'languageChoice' => SiteLanguages::of($website->languages()),
         ]);
     }
 

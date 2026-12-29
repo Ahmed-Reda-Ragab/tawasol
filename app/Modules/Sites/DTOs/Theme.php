@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Sites\DTOs;
 
 use App\Enums\Locale;
+use App\Modules\Sites\Enums\ButtonStyle;
+use App\Modules\Sites\Enums\FooterLayout;
+use App\Modules\Sites\Enums\HeaderLayout;
 use App\Support\Color\Contrast;
 use InvalidArgumentException;
 
@@ -15,7 +18,9 @@ use InvalidArgumentException;
  *
  * The owner's style (P1-08) changes the tokens within what the theme offers: one of its
  * curated palettes or custom primary and accent colours, one of its font pairs, and a
- * corner style. See withOverrides().
+ * corner style. Theme v1 (P2-08) adds the page chrome every layout honours: the header
+ * arrangement, whether the header sticks, the footer and the button style. Each theme
+ * declares its own defaults for them. See withOverrides().
  */
 final readonly class Theme
 {
@@ -41,7 +46,7 @@ final readonly class Theme
     /**
      * The parts of the style an owner may override, as stored in websites.theme.
      */
-    public const array OVERRIDES = ['palette', 'colors', 'font_pair', 'radius'];
+    public const array OVERRIDES = ['palette', 'colors', 'font_pair', 'radius', 'header', 'sticky_header', 'footer', 'buttons'];
 
     /**
      * Slugs the style panel uses for its own choices, so no palette or font pair may take them.
@@ -60,6 +65,10 @@ final readonly class Theme
      * @param  array<string, array<string, string>>  $fontPairs  the font pairs the owner may pick, keyed by slug,
      *                                                           each with heading and body aliases
      * @param  array<string, string>  $radii  the rem value of each RADII name; empty for DEFAULT_RADII
+     * @param  HeaderLayout  $header  how the layout arranges its header
+     * @param  bool  $stickyHeader  whether the header stays at the top while the page scrolls
+     * @param  FooterLayout  $footer  how the layout closes the page
+     * @param  ButtonStyle  $buttons  the look of the page's buttons
      */
     public function __construct(
         public string $key,
@@ -69,6 +78,10 @@ final readonly class Theme
         public array $palettes = [],
         public array $fontPairs = [],
         array $radii = [],
+        public HeaderLayout $header = HeaderLayout::Start,
+        public bool $stickyHeader = true,
+        public FooterLayout $footer = FooterLayout::Simple,
+        public ButtonStyle $buttons = ButtonStyle::Solid,
     ) {
         if (preg_match('/^[a-z0-9-]+$/D', $key) !== 1) {
             throw new InvalidArgumentException("Theme key [{$key}] may only use lowercase letters, digits and dashes.");
@@ -175,11 +188,15 @@ final readonly class Theme
      * - colors: a custom primary and accent (#rrggbb both) on this theme's other colours; on-primary
      *   becomes white or near-black, whichever reads better on the primary;
      * - font_pair: the slug of one of $fontPairs;
-     * - radius: sharp, soft or round, mapped to this theme's $radii.
+     * - radius: sharp, soft or round, mapped to this theme's $radii;
+     * - header: start, centered or minimal (HeaderLayout);
+     * - sticky_header: true or false, nothing else;
+     * - footer: simple or columns (FooterLayout);
+     * - buttons: solid, outline or pill (ButtonStyle).
      *
      * Contrast is not checked here: the style panel refuses low contrast (UpdateWebsiteStyleRequest).
      *
-     * @param  array<string, mixed>  $overrides  {palette?: string, colors?: array{primary: string, accent: string}, font_pair?: string, radius?: string}
+     * @param  array<string, mixed>  $overrides  {palette?: string, colors?: array{primary: string, accent: string}, font_pair?: string, radius?: string, header?: string, sticky_header?: bool, footer?: string, buttons?: string}
      *
      * @throws InvalidArgumentException when an override is unknown or invalid
      */
@@ -217,7 +234,38 @@ final readonly class Theme
             $radius = $this->radii[self::slugIn($overrides['radius'], $this->radii, "Theme [{$this->key}] has no radius")];
         }
 
-        return new self($this->key, $colors, $fonts, $radius, $this->palettes, $this->fontPairs, $this->radii);
+        if (array_key_exists('sticky_header', $overrides) && ! is_bool($overrides['sticky_header'])) {
+            throw new InvalidArgumentException("Theme [{$this->key}] takes the sticky header as true or false.");
+        }
+
+        return new self(
+            $this->key,
+            $colors,
+            $fonts,
+            $radius,
+            $this->palettes,
+            $this->fontPairs,
+            $this->radii,
+            array_key_exists('header', $overrides) ? self::caseOf(HeaderLayout::class, $overrides['header'], "Theme [{$this->key}] has no header layout") : $this->header,
+            array_key_exists('sticky_header', $overrides) ? $overrides['sticky_header'] : $this->stickyHeader,
+            array_key_exists('footer', $overrides) ? self::caseOf(FooterLayout::class, $overrides['footer'], "Theme [{$this->key}] has no footer layout") : $this->footer,
+            array_key_exists('buttons', $overrides) ? self::caseOf(ButtonStyle::class, $overrides['buttons'], "Theme [{$this->key}] has no button style") : $this->buttons,
+        );
+    }
+
+    /**
+     * The page chrome as the style panel names it: header, sticky_header, footer and buttons.
+     *
+     * @return array{header: string, sticky_header: bool, footer: string, buttons: string}
+     */
+    public function chrome(): array
+    {
+        return [
+            'header' => $this->header->value,
+            'sticky_header' => $this->stickyHeader,
+            'footer' => $this->footer->value,
+            'buttons' => $this->buttons->value,
+        ];
     }
 
     /**
@@ -270,6 +318,25 @@ final readonly class Theme
             'accent' => strtolower($custom['accent']),
             'on-primary' => Contrast::bestOn($primary, self::ON_PRIMARY_CANDIDATES),
         ];
+    }
+
+    /**
+     * The case of a string-backed enum with this value.
+     *
+     * @template TEnum of HeaderLayout|FooterLayout|ButtonStyle
+     *
+     * @param  class-string<TEnum>  $enum
+     * @return TEnum
+     */
+    private static function caseOf(string $enum, mixed $value, string $message): HeaderLayout|FooterLayout|ButtonStyle
+    {
+        $case = is_string($value) ? $enum::tryFrom($value) : null;
+
+        if ($case === null) {
+            throw new InvalidArgumentException($message.' ['.(is_scalar($value) ? $value : get_debug_type($value)).'].');
+        }
+
+        return $case;
     }
 
     /**

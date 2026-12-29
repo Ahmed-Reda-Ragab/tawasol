@@ -42,13 +42,13 @@
         @if ($hasButton || $hasSecondary)
             <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
                 @if ($hasButton)
-                    <a href="#contact" class="inline-flex items-center gap-2 rounded-site bg-primary px-7 py-3 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-page">
+                    <a href="#contact" class="site-button inline-flex items-center gap-2 rounded-site bg-primary px-7 py-3 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-page">
                         {{ $content['button_label'] }}
                         <svg class="size-4 rtl:-scale-x-100" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
                     </a>
                 @endif
                 @if ($hasSecondary)
-                    <x-sites.link :href="$content['secondary_url']" dir="auto" class="inline-flex items-center rounded-site border border-page/50 px-7 py-3 text-sm font-semibold text-page transition hover:bg-page/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-page">{{ $content['secondary_label'] }}</x-sites.link>
+                    <x-sites.link :href="$content['secondary_url']" dir="auto" class="site-button-secondary inline-flex items-center rounded-site border border-page/50 px-7 py-3 text-sm font-semibold text-page transition hover:bg-page/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-page">{{ $content['secondary_label'] }}</x-sites.link>
                 @endif
             </div>
         @endif

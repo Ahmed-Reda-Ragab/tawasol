@@ -14,9 +14,19 @@ use Illuminate\Support\Str;
  * websites.seo, where the owner edits them:
  *
  *     index        bool: whether search engines may index the site
- *     title        per locale, at most 60 characters: "{name} — {headline}"
- *     description  per locale, at most 160: the first ~155 characters of the bio, else the headline
+ *     title        per locale, generated within 60 characters: "{name} — {headline}"
+ *     description  per locale, generated within 160: the first ~155 characters of the bio, else the headline
  *     image        per locale, a library image uuid; null shows the profile photo
+ *
+ * and, once the owner sets them on the SEO page (P2-09), never generated:
+ *
+ *     favicon                   a library image uuid, the site icon (Website::FAVICON_SIZES)
+ *     google_site_verification  the content of Search Console's verification meta tag
+ *
+ * A language that is turned off keeps its values, so turning it on again brings them back.
+ *
+ * TITLE_MAX and DESCRIPTION_MAX are the lengths search results show in full: the SEO page
+ * counts against them and warns beyond, but accepts up to TITLE_LIMIT and DESCRIPTION_LIMIT.
  *
  * CreateWebsite fills them; older websites get them the first time their SEO page opens
  * or they are published. Runs inside the website's workspace (it reads the profile).
@@ -26,6 +36,15 @@ final class SeoDefaults
     public const int TITLE_MAX = 60;
 
     public const int DESCRIPTION_MAX = 160;
+
+    public const int TITLE_LIMIT = 120;
+
+    public const int DESCRIPTION_LIMIT = 320;
+
+    /**
+     * A Search Console verification token: what may be stored and printed in its meta tag.
+     */
+    public const string VERIFICATION_PATTERN = '/^[A-Za-z0-9_-]{1,100}$/D';
 
     private const int DESCRIPTION_FROM_BIO = 155;
 

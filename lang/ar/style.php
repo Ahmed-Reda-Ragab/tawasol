@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 /*
- * The style panel (P1-08): a website's colours, fonts and corners on top of its theme.
+ * The style panel (P1-08): a website's colours, fonts and corners on top of its theme, and
+ * its header, footer and buttons (P2-08).
  */
 return [
     'title' => 'تخصيص المظهر',
@@ -18,6 +19,11 @@ return [
         'accent' => 'لون التمييز',
         'font_pair' => 'الخطوط',
         'radius' => 'الزوايا',
+        'header' => 'تخطيط الترويسة',
+        'sticky_header' => 'تثبيت الترويسة',
+        'sticky_header_label' => 'إبقاء الترويسة في أعلى الشاشة أثناء التمرير',
+        'footer' => 'التذييل',
+        'buttons' => 'شكل الأزرار',
     ],
 
     'palettes' => [
@@ -58,6 +64,36 @@ return [
         'round' => 'مستديرة',
     ],
 
+    'chrome' => [
+        'title' => 'الترويسة والتذييل',
+        'intro' => 'طريقة ترتيب أعلى موقعك وأسفله، مع احتفاظ الثيم بطابعه الخاص.',
+    ],
+
+    'header' => [
+        'title' => 'الترويسة',
+        'start' => 'الاسم والقائمة',
+        'centered' => 'في الوسط',
+        'minimal' => 'زر القائمة فقط',
+        'sticky_hint' => 'يصل الزوار إلى القائمة من أي موضع في الصفحة.',
+    ],
+
+    'footer' => [
+        'title' => 'التذييل',
+        'simple' => 'بسيط',
+        'simple_hint' => 'روابط حساباتك الاجتماعية وسطر حقوق النشر.',
+        'columns' => 'أعمدة',
+        'columns_hint' => 'اسمك وروابط سريعة وبيانات التواصل وروابط حساباتك الاجتماعية.',
+    ],
+
+    'buttons' => [
+        'title' => 'الأزرار',
+        'intro' => 'شكل الأزرار في موقعك. تتبع الأزرار المصمتة والمحددة الزوايا المختارة أعلاه.',
+        'solid' => 'مصمتة',
+        'outline' => 'محددة بإطار',
+        'pill' => 'كبسولية',
+        'sample' => 'زر',
+    ],
+
     'preview' => [
         'title' => 'المعاينة',
         'intro' => 'تعرض اختياراتك قبل حفظها، ولا يراها الزوار.',
@@ -67,7 +103,7 @@ return [
 
     'save' => 'حفظ المظهر',
     'reset' => 'استعادة المظهر الافتراضي للثيم',
-    'reset_hint' => 'يمحو ألوانك وخطوطك وزواياك لهذا الثيم فقط.',
+    'reset_hint' => 'يمحو ألوانك وخطوطك وزواياك وترويستك وتذييلك وأزرارك لهذا الثيم فقط.',
 
     'status' => [
         'saved' => 'حُفظ المظهر.',

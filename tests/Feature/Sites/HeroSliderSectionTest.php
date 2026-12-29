@@ -136,6 +136,10 @@ it('plays by itself only when the owner turns autoplay on, with a pause button',
         ->and(sliderHtml(['autoplay' => true], $variant))->toContain('data-autoplay="true"', 'data-slider-toggle', 'Pause the slideshow');
 })->with(['fade', 'slide']);
 
+it('gives every slide\'s button the owner\'s button style', function (string $variant): void {
+    expect(sliderHtml(variant: $variant))->toContain('site-button mt-3 inline-flex');
+})->with(['fade', 'slide']);
+
 it('shows no controls for a single slide', function (string $variant): void {
     $html = sliderHtml(['slides' => [sliderSlide(), sliderSlide(['title' => ''])]], $variant);
 

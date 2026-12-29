@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\Locale;
 use App\Modules\Catalog\Models\Service;
 use App\Modules\Media\Models\Media;
 use App\Modules\Profile\Models\ProfessionalProfile;
@@ -10,6 +11,7 @@ use App\Modules\Sites\Enums\WebsiteStatus;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsiteVersion;
+use App\Modules\Sites\Services\PublishChecks;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\UploadedFile;
@@ -179,6 +181,64 @@ it('refuses to publish while a check fails, and lists the problem', function (Cl
     'a required field empty in the default language' => [fn (Website $website): PageSection => publishableFaq($website, ['ar' => '']), 'incomplete_section'],
 ]);
 
+it('refuses to publish while another language misses required text, naming that language, and publishes once it is written', function (): void {
+    $website = publishableWebsite('ar_en');
+    $faq = publishableFaq($website, ['ar' => 'غدًا', 'en' => '']);
+    $publish = route('websites.publication.store', $website);
+
+    $this->post($publish)->assertSessionHas('error', trans_choice('publishing.status.blocked', 1));
+
+    $problems = inPublishingWorkspace(fn (): array => app(PublishChecks::class)->run($website->fresh())->problems);
+    $missing = collect($problems)->firstWhere('code', 'missing_translation');
+
+    expect(WebsiteVersion::withoutWorkspaceScope()->exists())->toBeFalse()
+        ->and($missing)->not->toBeNull()
+        ->and($missing->blocking)->toBeTrue()
+        ->and($missing->sectionId)->toBe($faq->id)
+        ->and($missing->message)->toContain(Locale::English->nativeName())
+        ->and(collect($problems)->where('code', 'incomplete_section'))->toBeEmpty();
+
+    $this->get(route('websites.show', $website))->assertOk()->assertSee('data-check="missing_translation"', false);
+
+    inPublishingWorkspace(fn (): bool => $faq->update(['content' => [
+        ...$faq->content,
+        'en' => ['title' => 'FAQ', 'items' => [['id' => '01JFAQITEM0000000000000000', 'question' => 'When?', 'answer' => 'Tomorrow']]],
+    ]]));
+
+    $this->post($publish)->assertSessionHas('status', __('publishing.status.published', ['address' => 'sara.localhost']));
+
+    expect(WebsiteVersion::withoutWorkspaceScope()->count())->toBe(1);
+});
+
+it('marks a section in the editor with each language it misses required text in, until it is written', function (): void {
+    $website = publishableWebsite('ar_en');
+    $faq = publishableFaq($website, ['ar' => 'غدًا', 'en' => '']);
+    $editor = route('websites.sections.index', $website);
+
+    $html = $this->get($editor)->assertOk()->assertSee(__('editor.list.incomplete', ['language' => 'English']))->getContent();
+    preg_match('/<li[^>]*data-section-row="'.$faq->id.'".*?<\/li>/s', $html, $row);
+
+    expect(substr_count($html, 'data-incomplete="en"'))->toBe(1)
+        ->and($html)->not->toContain('data-incomplete="ar"')
+        ->and($row[0] ?? '')->toContain('data-incomplete="en"');
+
+    inPublishingWorkspace(fn (): bool => $faq->update(['content' => [
+        ...$faq->content,
+        'en' => ['title' => 'FAQ', 'items' => [['id' => '01JFAQITEM0000000000000000', 'question' => 'When?', 'answer' => 'Tomorrow']]],
+    ]]));
+
+    $this->get($editor)->assertOk()->assertDontSee('data-incomplete', false);
+});
+
+it('does not ask for a language the website is not in', function (): void {
+    $website = publishableWebsite('ar');
+    publishableFaq($website, ['ar' => 'غدًا', 'en' => '']);
+
+    $this->post(route('websites.publication.store', $website))->assertSessionHas('status');
+
+    expect(WebsiteVersion::withoutWorkspaceScope()->count())->toBe(1);
+});
+
 it('publishes with warnings, and lists them', function (string $languages, Closure $arrange, string $code): void {
     $website = publishableWebsite($languages);
     inPublishingWorkspace(fn (): mixed => $arrange($website));
@@ -188,7 +248,6 @@ it('publishes with warnings, and lists them', function (string $languages, Closu
     expect(WebsiteVersion::withoutWorkspaceScope()->count())->toBe(1);
     $this->get(route('websites.show', $website))->assertOk()->assertSee('data-check="'.$code.'"', false);
 })->with([
-    'a translation missing' => ['ar_en', fn (Website $website): PageSection => publishableFaq($website, ['ar' => 'غدًا', 'en' => '']), 'missing_translation'],
     'a button to a hidden section' => ['ar', fn (Website $website): bool => publishableSection($website, 'services')->update(['is_visible' => false]), 'broken_link'],
     'no way to get in touch' => ['ar', function (Website $website): void {
         publishableSection($website, 'contact')->update(['is_visible' => false]);

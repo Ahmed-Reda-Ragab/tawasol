@@ -11,8 +11,24 @@
       The first social section closes the footer (its links, note and copyright); without one,
       the footer lists the social links and prints the copyright itself.
     - A back-to-top button once the page has scrolled.
+
+    Page chrome (P2-08), from the theme: $header (HeaderLayout) arranges the header: the name at
+    the start with the menu and the main button at the end, the name centred over a centred menu,
+    or the name and the menu button only, whose panel then opens on every screen. $stickyHeader
+    keeps it at the top. $footer (FooterLayout): columns is the footer above; simple keeps only
+    its closing band (the social section, else the copyright line). $languageLinks: the page in
+    its other languages, in the header and in the menu (sites/partials/language-links).
 --}}
 @php
+    $header ??= \App\Modules\Sites\Enums\HeaderLayout::Start;
+    $stickyHeader ??= true;
+    $footer ??= \App\Modules\Sites\Enums\FooterLayout::Columns;
+    $languageLinks ??= [];
+    $onlyButton = $header === \App\Modules\Sites\Enums\HeaderLayout::Minimal;
+    $centered = $header === \App\Modules\Sites\Enums\HeaderLayout::Centered;
+    $columns = $footer === \App\Modules\Sites\Enums\FooterLayout::Columns;
+    $hasMenu = $nav !== [] || $headerButton || $languageLinks !== [];
+    $languageClass = 'inline-flex items-center gap-1.5 rounded-site px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink';
     $language = $site->locale->value;
     $profile = $site->profile;
     $email = filled($profile?->publicEmail) ? $profile->publicEmail : null;
@@ -80,9 +96,9 @@
 <header
     x-data="{ open: false }"
     x-on:keydown.escape.window="if (open) { open = false; $refs.toggle.focus() }"
-    class="sticky top-0 z-40 border-b border-line bg-page/95 backdrop-blur"
+    @class(['sticky top-0' => $stickyHeader, 'z-40 border-b border-line bg-page/95 backdrop-blur'])
 >
-    <div class="mx-auto flex h-18 max-w-6xl items-center justify-between gap-4 px-6">
+    <div @class(['mx-auto flex max-w-6xl items-center justify-between gap-4 px-6', 'h-18' => ! $centered, 'h-18 lg:h-auto lg:flex-col lg:justify-center lg:gap-3 lg:py-4' => $centered])>
         <a href="#top" class="flex min-w-0 items-center gap-3 font-heading text-lg font-bold">
             @if ($logo)
                 <img src="{{ $logo }}" alt="" class="size-9 shrink-0 rounded-site object-cover">
@@ -92,7 +108,30 @@
             <span dir="auto" class="truncate">{{ $siteName }}</span>
         </a>
 
-        @if ($nav !== [])
+        @if ($centered)
+            <div class="hidden flex-wrap items-center justify-center gap-2 lg:flex">
+                @if ($nav !== [])
+                    <nav aria-label="{{ $menuLabel }}">
+                        <ul class="flex flex-wrap items-center justify-center gap-1">
+                            @foreach ($nav as $item)
+                                <li>
+                                    <a href="#{{ $item['anchor'] }}" dir="auto" class="rounded-site px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink">{{ $item['label'] }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </nav>
+                @endif
+
+                @include('sites.partials.language-links', ['languageLinks' => $languageLinks, 'site' => $site, 'class' => 'flex items-center gap-1', 'linkClass' => $languageClass])
+
+                @if ($headerButton)
+                    <x-sites.header-button :button="$headerButton" :site="$site" data-tech-cta class="site-button ms-2 inline-flex items-center gap-2 rounded-site bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                        <span dir="auto">{{ $ctaLabel }}</span>
+                        <x-ui.icon name="arrow-end" class="size-4" />
+                    </x-sites.header-button>
+                @endif
+            </div>
+        @elseif ($nav !== [] && ! $onlyButton)
             <nav aria-label="{{ $menuLabel }}" class="hidden lg:block">
                 <ul class="flex items-center gap-1">
                     @foreach ($nav as $item)
@@ -104,23 +143,28 @@
             </nav>
         @endif
 
-        <div class="flex shrink-0 items-center gap-2">
-            @if ($headerButton)
-                <x-sites.header-button :button="$headerButton" :site="$site" data-tech-cta class="hidden items-center gap-2 rounded-site bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:inline-flex">
+        <div @class(['flex shrink-0 items-center gap-2', 'lg:hidden' => $centered])>
+            @unless ($onlyButton || $centered)
+                @include('sites.partials.language-links', ['languageLinks' => $languageLinks, 'site' => $site, 'class' => 'hidden items-center gap-1 lg:flex', 'linkClass' => $languageClass])
+            @endunless
+
+            @if ($headerButton && ! $onlyButton && ! $centered)
+                <x-sites.header-button :button="$headerButton" :site="$site" data-tech-cta class="site-button hidden items-center gap-2 rounded-site bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:inline-flex">
                     <span dir="auto">{{ $ctaLabel }}</span>
                     <x-ui.icon name="arrow-end" class="size-4" />
                 </x-sites.header-button>
             @endif
 
-            @if ($nav !== [] || $headerButton)
+            @if ($hasMenu)
                 <button
                     type="button"
                     x-ref="toggle"
+                    data-menu-button
                     x-on:click="open = ! open"
                     aria-controls="site-menu"
                     aria-expanded="false"
                     x-bind:aria-expanded="open.toString()"
-                    class="inline-flex size-11 items-center justify-center rounded-site border border-line text-ink transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:hidden"
+                    @class(['inline-flex size-11 items-center justify-center rounded-site border border-line text-ink transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary', 'lg:hidden' => ! $onlyButton])
                 >
                     <span class="sr-only" x-text="open ? @js(__('site.layout.close_menu', [], $language)) : @js(__('site.layout.open_menu', [], $language))">{{ __('site.layout.open_menu', [], $language) }}</span>
                     <x-ui.icon name="menu" class="size-5" x-show="! open" />
@@ -130,15 +174,15 @@
         </div>
     </div>
 
-    @if ($nav !== [] || $headerButton)
-        <div id="site-menu" x-show="open" x-cloak x-transition.opacity class="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-page lg:hidden">
+    @if ($hasMenu)
+        <div id="site-menu" x-show="open" x-cloak x-transition.opacity @class(['max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-page', 'lg:hidden' => ! $onlyButton])>
             <nav aria-label="{{ $menuLabel }}" class="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-4">
                 @foreach ($nav as $item)
                     <a href="#{{ $item['anchor'] }}" x-on:click="open = false" dir="auto" class="rounded-site px-3 py-3 font-medium transition hover:bg-surface hover:text-primary">{{ $item['label'] }}</a>
                 @endforeach
 
                 @if ($headerButton)
-                    <x-sites.header-button :button="$headerButton" :site="$site" x-on:click="open = false" class="mt-2 inline-flex items-center justify-center gap-2 rounded-site bg-primary px-5 py-3 text-sm font-semibold text-on-primary">
+                    <x-sites.header-button :button="$headerButton" :site="$site" x-on:click="open = false" class="site-button mt-2 inline-flex items-center justify-center gap-2 rounded-site bg-primary px-5 py-3 text-sm font-semibold text-on-primary">
                         <span dir="auto">{{ $ctaLabel }}</span>
                         <x-ui.icon name="arrow-end" class="size-4" />
                     </x-sites.header-button>
@@ -155,6 +199,13 @@
                     </div>
                 @endif
             </nav>
+
+            @include('sites.partials.language-links', [
+                'languageLinks' => $languageLinks,
+                'site' => $site,
+                'class' => 'mx-auto flex max-w-6xl flex-wrap gap-2 border-t border-line px-6 py-4',
+                'linkClass' => $languageClass,
+            ])
         </div>
     @endif
 </header>
@@ -166,7 +217,8 @@
 </main>
 
 <footer class="tech-night">
-    <div class="relative isolate overflow-hidden">
+    @if ($columns)
+    <div data-site-footer="columns" class="relative isolate overflow-hidden">
         <div aria-hidden="true" class="tech-dots pointer-events-none absolute end-0 top-0 -z-10 h-40 w-72 opacity-40"></div>
 
         <div @class(['mx-auto grid max-w-6xl gap-10 px-6 pt-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-12', 'pb-4' => $social !== null, 'pb-14' => $social === null])>
@@ -220,6 +272,7 @@
             @endif
         </div>
     </div>
+    @endif
 
     @if ($social)
         {{ $social->html }}

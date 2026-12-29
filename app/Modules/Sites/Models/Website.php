@@ -73,6 +73,17 @@ class Website extends Model implements HasMedia
     public const array IMAGE_WIDTHS = ['thumb' => 320, 'md' => 960, 'lg' => 1600];
 
     /**
+     * The png conversions of the image chosen as the site icon (P2-10) and their square
+     * size: the browser tab icon and the Apple touch icon. Only an image marked with the
+     * FAVICON custom property gets them (UpdateWebsiteSeo marks it).
+     *
+     * @var array<string, int>
+     */
+    public const array FAVICON_SIZES = ['favicon-32' => 32, 'favicon-180' => 180];
+
+    public const string FAVICON = 'favicon';
+
+    /**
      * The image types the library accepts. No SVG: it can carry scripts.
      *
      * @var list<string>
@@ -150,6 +161,7 @@ class Website extends Model implements HasMedia
      * image. spatie/image turns a photo upright from its EXIF orientation when it loads it.
      * They run in one queued job (media-library.queue_name); until it has run, the
      * owner sees the original through websites.media.show and visitors see nothing.
+     * The image chosen as the site icon also gets FAVICON_SIZES: squares, cropped to fill.
      */
     public function registerMediaConversions(?Media $media = null): void
     {
@@ -159,6 +171,18 @@ class Website extends Model implements HasMedia
                 ->queued()
                 ->format('webp')
                 ->fit(Fit::Max, $width);
+        }
+
+        if ($media?->getCustomProperty(self::FAVICON) !== true) {
+            return;
+        }
+
+        foreach (self::FAVICON_SIZES as $conversion => $size) {
+            $this->addMediaConversion($conversion)
+                ->performOnCollections(self::LIBRARY)
+                ->queued()
+                ->format('png')
+                ->fit(Fit::Crop, $size, $size);
         }
     }
 

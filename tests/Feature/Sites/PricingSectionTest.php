@@ -151,6 +151,16 @@ it('asks for its service when the page has a service request form, and only then
         ->and(pricingHtml(variant: $variant, types: ['pricing']))->not->toContain('data-request-service', 'Request this service');
 })->with(['cards', 'table']);
 
+it('gives the plan cards\' request buttons the owner\'s button style', function (): void {
+    $basic = Service::factory()->create(['name' => ['en' => 'Basic']]);
+    $pro = Service::factory()->create(['name' => ['en' => 'Pro']]);
+
+    $html = pricingHtml(['highlighted' => $pro->id], 'cards', types: ['pricing', 'service_request']);
+
+    expect(Str::between($html, 'data-request-service="'.$pro->id.'"', '>'))->toContain('site-button ')->not->toContain('site-button-secondary')
+        ->and(Str::between($html, 'data-request-service="'.$basic->id.'"', '>'))->toContain('site-button-secondary');
+});
+
 it('is left out without a service with a price, except in the preview', function (string $variant, string $theme): void {
     Service::factory()->priced(PriceType::Hidden)->create(['name' => ['en' => 'Secret price']]);
 

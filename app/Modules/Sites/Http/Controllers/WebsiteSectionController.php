@@ -22,6 +22,7 @@ use App\Modules\Sites\Http\Resources\WebsiteImageResource;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\Publication;
+use App\Modules\Sites\Services\SectionCompleteness;
 use App\Modules\Sites\Services\SectionHistory;
 use App\Modules\Sites\Services\SectionLabels;
 use App\Modules\Sites\Services\SectionMenu;
@@ -45,6 +46,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  *
  * Opening the editor without either (from the website page) records editor_opened;
  * moving around inside it does not.
+ *
+ * The section list marks each section with the website's languages it misses required
+ * text in ($incomplete, SectionCompleteness), the ones the pre-publish checks block on.
  */
 class WebsiteSectionController extends Controller
 {
@@ -53,7 +57,7 @@ class WebsiteSectionController extends Controller
     /** @var list<string> */
     public const array PANELS = ['sections', 'form', 'preview'];
 
-    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu, ThemeRegistry $themes, Publication $publication, ProductEvents $events, SectionHistory $history): View
+    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu, ThemeRegistry $themes, Publication $publication, ProductEvents $events, SectionHistory $history, SectionCompleteness $completeness): View
     {
         Gate::authorize('view', $website);
 
@@ -76,6 +80,9 @@ class WebsiteSectionController extends Controller
             'labels' => $labels,
             'menu' => $menu,
             'languages' => $languages,
+            'incomplete' => $sections->mapWithKeys(static fn (PageSection $section): array => [
+                $section->id => $completeness->incompleteLanguages($section, $languages),
+            ])->all(),
             'panel' => in_array($panel, self::PANELS, true) ? $panel : ($request->has('section') ? 'form' : 'sections'),
             'previewUrls' => collect($languages)->mapWithKeys(static fn (Locale $locale): array => [
                 $locale->value => route('websites.preview', ['website' => $website, 'embed' => 1, 'lang' => $locale->value]),
