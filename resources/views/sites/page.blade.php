@@ -26,6 +26,7 @@
     data-editor-frame, so resources/js/site/preview.js accepts the editor's live preview.
 
     Every page opens with a skip link to the content: each theme layout's <main id="top"> (P2-15).
+    The fonts come from SiteFonts, which preloads only the files of the page language's script.
 --}}
 @php
     $language = $site->locale->value;
@@ -51,7 +52,7 @@
         @else
             <title>{{ $pageTitle }}</title>
         @endisset
-        @fonts($theme->fontAliases())
+        {{ app(\App\Modules\Sites\Services\SiteFonts::class)->tags($theme, $site->locale) }}
         <style>{!! $theme->cssVariables() !!}</style>
         @vite([$theme->stylesheet(), 'resources/js/site.js'])
         @if (collect($sections)->contains(fn ($section): bool => str_contains($section->html->toHtml(), 'class="cf-turnstile"')))
