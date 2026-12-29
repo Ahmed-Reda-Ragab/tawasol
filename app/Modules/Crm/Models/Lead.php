@@ -41,6 +41,8 @@ use Illuminate\Support\Str;
  * @property string|null $lost_reason why a lost lead was lost, as the owner wrote it
  * @property Carbon|null $status_changed_at
  * @property Carbon|null $closed_at when the lead was won or lost; null while it is open
+ * @property Carbon|null $next_follow_up_at when to get back to the lead (UTC); cleared when it closes (P3-05)
+ * @property Carbon|null $follow_up_reminded_at when the follow-up.due reminder went out for next_follow_up_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -53,6 +55,7 @@ use Illuminate\Support\Str;
 #[Fillable([
     'contact_id', 'website_id', 'origin', 'form_type', 'status', 'service_id', 'submission_id', 'message',
     'value_amount', 'currency', 'lost_reason', 'status_changed_at', 'closed_at',
+    'next_follow_up_at', 'follow_up_reminded_at',
 ])]
 class Lead extends Model
 {
@@ -88,6 +91,14 @@ class Lead extends Model
         }
 
         return ($format ?? LocalizedFormatter::current())->money($this->value_amount, $this->currency);
+    }
+
+    /**
+     * True when the lead's follow-up time has passed (P3-05).
+     */
+    public function followUpIsOverdue(): bool
+    {
+        return $this->next_follow_up_at !== null && $this->next_follow_up_at->isPast();
     }
 
     /**
@@ -155,6 +166,8 @@ class Lead extends Model
             'value_amount' => 'integer',
             'status_changed_at' => 'datetime',
             'closed_at' => 'datetime',
+            'next_follow_up_at' => 'datetime',
+            'follow_up_reminded_at' => 'datetime',
         ];
     }
 }

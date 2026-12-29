@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Crm\Models;
 
 use App\Modules\Crm\Enums\FormType;
+use App\Modules\Crm\Enums\SpamReason;
 use App\Modules\Crm\Enums\SpamVerdict;
 use App\Support\Tenancy\BelongsToWorkspace;
 use Database\Factories\Modules\Crm\Models\FormSubmissionFactory;
@@ -38,6 +39,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $ip_hash
  * @property string|null $user_agent
  * @property SpamVerdict $spam_verdict
+ * @property SpamReason|null $spam_reason why it was held as spam (P3-08)
  * @property Carbon|null $processed_at null while the contact and lead are still to be made
  * @property string|null $contact_id
  * @property string|null $lead_id
@@ -49,7 +51,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'website_id', 'page_id', 'section_id', 'form_type', 'locale', 'answers', 'service_id',
     'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'referrer',
-    'ip_hash', 'user_agent', 'spam_verdict', 'processed_at', 'contact_id', 'lead_id',
+    'ip_hash', 'user_agent', 'spam_verdict', 'spam_reason', 'processed_at', 'contact_id', 'lead_id',
 ])]
 class FormSubmission extends Model
 {
@@ -88,6 +90,7 @@ class FormSubmission extends Model
             'form_type' => FormType::class,
             'answers' => 'encrypted:array',
             'spam_verdict' => SpamVerdict::class,
+            'spam_reason' => SpamReason::class,
             'processed_at' => 'datetime',
         ];
     }

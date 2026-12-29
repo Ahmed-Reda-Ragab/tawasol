@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Factories\Modules\Crm\Models;
 
 use App\Modules\Crm\Enums\FormType;
+use App\Modules\Crm\Enums\SpamReason;
 use App\Modules\Crm\Enums\SpamVerdict;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Sites\Models\Website;
@@ -42,5 +43,20 @@ class FormSubmissionFactory extends Factory
     public function spam(): static
     {
         return $this->state(['spam_verdict' => SpamVerdict::Spam, 'processed_at' => now()]);
+    }
+
+    /**
+     * Held in the spam folder for the given reason (P3-08), with a name, an email and a message.
+     */
+    public function held(SpamReason $reason = SpamReason::TooFast): static
+    {
+        return $this->spam()->state(fn (): array => [
+            'spam_reason' => $reason,
+            'answers' => [
+                ['key' => 'name', 'label' => 'الاسم', 'value' => fake()->name(), 'type' => 'text'],
+                ['key' => 'email', 'label' => 'البريد الإلكتروني', 'value' => fake()->unique()->safeEmail(), 'type' => 'email'],
+                ['key' => 'message', 'label' => 'رسالتك', 'value' => 'أرغب في الاستفسار عن خدماتكم.', 'type' => 'textarea'],
+            ],
+        ]);
     }
 }
