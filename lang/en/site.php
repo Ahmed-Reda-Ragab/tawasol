@@ -81,6 +81,11 @@ return [
         'no_about' => 'Write an introduction here or in your Profile.',
         'no_items' => 'Add items in the editor to show this section.',
         'no_whatsapp' => 'Add your WhatsApp number in the editor, or a phone in your Profile, to show this button.',
+        'no_experience' => 'Add your experience in your Profile, in the language of this page, to show it here.',
+        'no_education' => 'Add your education in your Profile, in the language of this page, to show it here.',
+        'no_skills' => 'Add your skills in your Profile, in the language of this page, to show them here.',
+        'no_projects' => 'Add your projects in your Profile, in the language of this page, to show them here.',
+        'no_certifications' => 'Add your certifications in your Profile, in the language of this page, to show them here.',
     ],
     'gallery' => [
         'open' => 'Open image :position',
@@ -105,6 +110,15 @@ return [
     ],
     'logos' => [
         'empty' => 'Add the logos of your clients in the editor to show them here.',
+    ],
+    'profile' => [
+        'present' => 'Present',
+        'until' => 'to',
+        'level' => 'Level :level of :max',
+        'issued' => 'Issued',
+        'expires' => 'Expires',
+        'credential' => 'Show credential',
+        'image_alt' => ':title, image :position',
     ],
     'new_tab' => '(opens in a new tab)',
     'report' => 'Report this site',

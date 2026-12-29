@@ -6,7 +6,12 @@ use App\Enums\Locale;
 use App\Modules\Catalog\Enums\PriceType;
 use App\Modules\Catalog\Models\Service;
 use App\Modules\Profile\Contracts\ProfileReader;
+use App\Modules\Profile\Models\Certification;
+use App\Modules\Profile\Models\Education;
+use App\Modules\Profile\Models\Experience;
 use App\Modules\Profile\Models\ProfessionalProfile;
+use App\Modules\Profile\Models\Project;
+use App\Modules\Profile\Models\Skill;
 use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\DTOs\Theme;
 use App\Modules\Sites\Models\PageSection;
@@ -203,8 +208,13 @@ describe('section wrapper', function (): void {
     it('prints the anchor, the tone and the section id on every section', function (string $type, string $theme): void {
         ProfessionalProfile::factory()->create(['social_links' => [['platform' => 'linkedin', 'url' => 'https://linkedin.com/in/sara']]]);
         Service::factory()->create();
+        Experience::factory()->create();
+        Education::factory()->create();
+        Skill::factory()->create();
+        Project::factory()->create();
+        Certification::factory()->create();
 
         expect(renderSection($theme, $type, Locale::English, settings: ['tone' => 'brand']))
             ->toMatch('/^\s*<(section|footer) id="'.$type.'" data-tone="brand" data-section-id="01JTESTSECTION0000000000000"/');
-    })->with(['hero', 'about', 'services', 'contact', 'social'])->with('themes');
+    })->with(['hero', 'about', 'services', 'contact', 'social', 'experience', 'education', 'skills', 'projects', 'certifications'])->with('themes');
 });

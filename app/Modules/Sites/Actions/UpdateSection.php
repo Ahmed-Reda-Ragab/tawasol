@@ -27,7 +27,7 @@ final class UpdateSection
      * was, so the editor can undo them (SectionHistory). A save that changes nothing is
      * not remembered.
      *
-     * @param  array{content?: array<string, mixed>, variant?: string, in_menu?: bool, tone?: SectionTone, is_visible?: bool}  $changes  validated input
+     * @param  array{content?: array<string, mixed>, variant?: string, in_menu?: bool, tone?: SectionTone, is_visible?: bool, binding?: array<string, mixed>}  $changes  validated input
      */
     public function handle(Website $website, PageSection $section, array $changes): PageSection
     {

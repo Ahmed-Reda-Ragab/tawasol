@@ -248,10 +248,27 @@ return [
         'is_visible' => 'visibility',
         'tone' => 'background',
         'direction' => 'direction',
+        'binding_mode' => 'items to show',
+        'binding_ids' => 'chosen items',
+        'binding_limit' => 'number of items',
     ],
 
     'hints' => [
         'in_menu' => 'Adds a link to this section to the menu at the top of the website.',
+    ],
+
+    'binding' => [
+        'title' => 'Items to show',
+        'intro' => 'Shown from your profile list “:list”, in the order you set there. A website page shows only the items written in its language.',
+        'mode' => 'Which items',
+        'all' => 'All items',
+        'chosen' => 'Only the items I choose',
+        'choose' => 'Choose the items',
+        'limit' => 'Show at most',
+        'limit_hint' => 'From 1 to :max items.',
+        'empty' => 'This list in your profile is empty for now. Add items there and they appear here.',
+        'manage' => 'Edit “:list” in your profile',
+        'choose_one' => 'Choose at least one item, or show all items.',
     ],
 
     'categories' => [
@@ -279,6 +296,11 @@ return [
         'service_request' => 'A quote request: the service, the details, a budget and a timeline. It can ask in steps.',
         'consultation' => 'A consultation request with the topic, how and when to talk, and a short description.',
         'whatsapp' => 'A button that opens a WhatsApp chat with you, a message already written. Each click is counted.',
+        'experience' => 'Your jobs from your profile, as a timeline or a list, always in step with it.',
+        'education' => 'Your degrees and studies from your profile, as a timeline or a list.',
+        'skills' => 'Your skills from your profile, as chips or as bars that show each level.',
+        'projects' => 'Your projects from your profile with their images, as a grid or a list.',
+        'certifications' => 'Your certifications from your profile, with links to check them.',
     ],
 
     'variants' => [
@@ -303,6 +325,9 @@ return [
         'card' => 'Compact card',
         'steps' => 'Steps',
         'floating' => 'Floating button',
+        'timeline' => 'Timeline',
+        'chips' => 'Chips',
+        'bars' => 'Bars with levels',
     ],
 
     'type_variants' => [

@@ -4,25 +4,32 @@ declare(strict_types=1);
 
 namespace App\Modules\Profile\Providers;
 
+use App\Modules\Profile\Contracts\ProfileCollections;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Profile\Models\ProfessionalProfile;
+use App\Modules\Profile\Models\Project;
+use App\Modules\Profile\Services\EloquentProfileCollections;
 use App\Modules\Profile\Services\EloquentProfileReader;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Profile module: the workspace's professional profile and, from Phase 2, its
- * portfolio collections (plan §4.3).
+ * Profile module: the workspace's professional profile and its lists (experience,
+ * education, skills, projects, certifications), shown live by websites (plan §4.3).
  */
 class ProfileServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->singleton(ProfileReader::class, EloquentProfileReader::class);
+        $this->app->singleton(ProfileCollections::class, EloquentProfileCollections::class);
     }
 
     public function boot(): void
     {
-        Relation::morphMap(['professional_profile' => ProfessionalProfile::class]);
+        Relation::morphMap([
+            'professional_profile' => ProfessionalProfile::class,
+            'project' => Project::class,
+        ]);
     }
 }
