@@ -64,7 +64,7 @@ The dashboard uses only cookies that are strictly necessary for it to work:
 
 - **Session cookie**: keeps you signed in while you use the dashboard.
 - **XSRF-TOKEN**: protects your actions against cross-site request forgery.
-- **Remember cookie**: only when you tick "Keep me signed in on this device" when signing in.
+- **Remember cookie**: only when you tick "Keep me signed in on this device" when signing in. It keeps you signed in for up to 30 days.
 
 The editor also remembers, in your browser's local storage, which preview device you chose last.
 

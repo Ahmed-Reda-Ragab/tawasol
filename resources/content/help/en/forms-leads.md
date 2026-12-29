@@ -24,6 +24,8 @@ Under **Your own questions**, add up to 5 questions, each with an answer type: *
 
 Each form has a **Consent** field, hidden by default. Show it, and make it required if visitors must agree before sending. Write your own **Consent text**, or keep the default: "I agree to be contacted about my request." Use this text, or the section's introduction, to tell visitors how you use their details.
 
+Under every form, your website also shows a short line saying that you receive the details the visitor sends, with a link to your website's **Privacy notice**. That page is at `/privacy` on your website, in each of its languages. It names you as the one who receives the details and explains what Tawasol keeps on your behalf. You don't need to set it up.
+
 ## The leads inbox
 
 Every form sent from your websites becomes a lead on the **Leads** page, newest first, and we email you. The number beside **Leads** in the sidebar shows how many new leads are waiting.
