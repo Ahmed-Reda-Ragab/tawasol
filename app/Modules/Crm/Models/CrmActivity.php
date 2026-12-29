@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Modules\Crm\Enums\ActivityType;
 use App\Modules\Crm\Enums\AppointmentStatus;
 use App\Modules\Crm\Enums\FormType;
+use App\Modules\Crm\Enums\LeadOrigin;
 use App\Modules\Crm\Enums\LeadStatus;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\BelongsToWorkspace;
@@ -66,6 +67,22 @@ class CrmActivity extends Model
                 : __('crm.activity.note_added_by_former_member');
         }
 
+        if ($this->type === ActivityType::FollowUpChanged) {
+            $key = ($payload['at'] ?? null) !== null ? 'follow_up_set' : 'follow_up_cleared';
+
+            return $this->actor !== null
+                ? __('crm.activity.'.$key, ['actor' => $this->actor->name])
+                : __('crm.activity.'.$key.'_by_former_member');
+        }
+
+        if ($this->type === ActivityType::ContactMerged) {
+            $replace = ['name' => is_string($payload['name'] ?? null) && $payload['name'] !== '' ? $payload['name'] : __('crm.unnamed')];
+
+            return $this->actor !== null
+                ? __('crm.activity.contact_merged', [...$replace, 'actor' => $this->actor->name])
+                : __('crm.activity.contact_merged_by_former_member', $replace);
+        }
+
         if ($this->type === ActivityType::StatusChanged) {
             $replace = [
                 'from' => $this->statusLabel($payload['from'] ?? null),
@@ -83,6 +100,12 @@ class CrmActivity extends Model
                 : __('crm.activity.contact_erased_by_system');
         }
 
+        if (($payload['origin'] ?? null) === LeadOrigin::Manual->value) {
+            return $this->actor !== null
+                ? __('crm.activity.created_manually', ['actor' => $this->actor->name])
+                : __('crm.activity.created_manually_by_former_member');
+        }
+
         $formType ??= FormType::tryFrom((string) ($payload['form_type'] ?? ''));
 
         return $formType !== null
@@ -91,12 +114,33 @@ class CrmActivity extends Model
     }
 
     /**
-     * The second line of a status change that closed the lead: the value it was
-     * won for, or the reason it was lost. Null for anything else.
+     * The second line of an entry: who moved a lead out of spam, when a follow-up
+     * is due, what a merge moved, the value a lead was won for, or the reason it
+     * was lost. Null for anything else.
      */
     public function detail(?LocalizedFormatter $format = null): ?string
     {
         $payload = $this->payload ?? [];
+
+        if ($this->type === ActivityType::Created && ($payload['released'] ?? false) === true) {
+            return $this->actor !== null
+                ? __('crm.activity.released', ['actor' => $this->actor->name])
+                : __('crm.activity.released_by_former_member');
+        }
+
+        if ($this->type === ActivityType::FollowUpChanged) {
+            $at = is_string($payload['at'] ?? null) ? Carbon::parse($payload['at']) : null;
+
+            return $at !== null ? __('crm.activity.follow_up_at', ['time' => ($format ?? LocalizedFormatter::current())->dateTime($at)]) : null;
+        }
+
+        if ($this->type === ActivityType::ContactMerged) {
+            return __('crm.activity.contact_merged_detail', [
+                'leads' => (int) ($payload['leads'] ?? 0),
+                'notes' => (int) ($payload['notes'] ?? 0),
+                'details' => implode(' · ', array_filter([$payload['email'] ?? null, $payload['phone'] ?? null], is_string(...))) ?: '—',
+            ]);
+        }
 
         if ($this->type !== ActivityType::StatusChanged) {
             return null;

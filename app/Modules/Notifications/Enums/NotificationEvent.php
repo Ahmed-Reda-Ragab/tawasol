@@ -6,8 +6,8 @@ namespace App\Modules\Notifications\Enums;
 
 /**
  * The event catalog (plan §8.2): what an owner can be told about. Every event
- * is on for every channel until the owner turns it off. Follow-ups and billing
- * join with their phases.
+ * is on for every channel until the owner turns it off. Billing joins with its
+ * phase: a new case shows on the settings page by itself.
  */
 enum NotificationEvent: string
 {
@@ -16,6 +16,20 @@ enum NotificationEvent: string
 
     /** A visitor requests an appointment (Crm\Events\AppointmentRequested, P3-16); its lead raises no lead.created. */
     case AppointmentRequested = 'appointment.requested';
+
+    /** A lead's follow-up time has come (Crm\Events\LeadFollowUpDue, P3-05). */
+    case FollowUpDue = 'followup.due';
+
+    /** A channel failed several alerts in a row (AlertFailingChannel, P3-10); by email only. */
+    case ChannelFailing = 'channel.failing';
+
+    /**
+     * Whether the event can be sent through this kind of channel.
+     */
+    public function allowsChannel(ChannelType $type): bool
+    {
+        return $this !== self::ChannelFailing || $type === ChannelType::Mail;
+    }
 
     /**
      * Its name on the notification settings page.

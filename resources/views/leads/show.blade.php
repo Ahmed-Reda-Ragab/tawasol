@@ -2,8 +2,9 @@
     One lead (P1-13): badges, quick actions (call, WhatsApp, email) and the status
     change first (Won asks for the value, Lost for the reason: P3-02), then the
     form answers with the labels the visitor saw, the notes and timeline (P3-04),
-    the tags (P3-07), the contact (with its appointment, P3-16) and the source.
-    Visitor text gets dir="auto"; phone numbers and emails are isolated left to right.
+    the follow-up (P3-05), the tags (P3-07), the contact (with its appointment, P3-16)
+    and the source. Visitor text gets dir="auto"; phone numbers and emails are
+    isolated left to right.
 --}}
 @php
     $name = $contact->displayName();
@@ -132,6 +133,10 @@
             @if ($lead->appointment !== null)
                 @include('appointments.partials.lead-card', ['appointment' => $lead->appointment])
             @endif
+
+            <x-ui.card :title="__('crm.follow_up.title')">
+                @include('leads.partials.follow-up', ['lead' => $lead, 'format' => $format, 'timezone' => $timezone])
+            </x-ui.card>
 
             <x-ui.card :title="__('crm.tags.title')">
                 @include('leads.partials.tag-picker', [

@@ -10,9 +10,11 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * The alerts table on the notification settings page (P1-18): channels[] lists
- * every channel shown, events[{channel id}][] the events ticked for it. An
- * event left out of a shown channel is turned off.
+ * The alerts table on the notification settings page (P1-18, P3-10): channels[]
+ * lists every channel shown, events_shown[] every event shown, events[{channel
+ * id}][] the events ticked for a channel. A shown event left out of a shown
+ * channel is turned off. A form without events_shown counts as showing every
+ * event of the catalog.
  */
 class UpdateNotificationPreferencesRequest extends FormRequest
 {
@@ -35,6 +37,8 @@ class UpdateNotificationPreferencesRequest extends FormRequest
             'events' => ['nullable', 'array'],
             'events.*' => ['array'],
             'events.*.*' => ['string', Rule::enum(NotificationEvent::class)],
+            'events_shown' => ['nullable', 'array', 'max:20'],
+            'events_shown.*' => ['string', 'distinct', Rule::enum(NotificationEvent::class)],
         ];
     }
 
@@ -54,6 +58,22 @@ class UpdateNotificationPreferencesRequest extends FormRequest
     public function channelIds(): array
     {
         return array_values(array_map(strval(...), (array) $this->validated('channels')));
+    }
+
+    /**
+     * The events the form showed.
+     *
+     * @return list<NotificationEvent>
+     */
+    public function shownEvents(): array
+    {
+        $shown = $this->validated('events_shown');
+
+        if (! is_array($shown)) {
+            return NotificationEvent::cases();
+        }
+
+        return array_values(array_map(static fn (mixed $event): NotificationEvent => NotificationEvent::from((string) $event), $shown));
     }
 
     /**

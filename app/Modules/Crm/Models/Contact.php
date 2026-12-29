@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $email_normalized trimmed and lowercased; dots are kept
  * @property string|null $phone as typed
  * @property string|null $phone_e164
+ * @property string|null $company set by the owner (P3-03)
  * @property string|null $locale
  * @property ContactLifecycleStage $lifecycle_stage
  * @property LeadOrigin $source_origin how the contact first arrived
@@ -46,7 +47,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, CrmActivity> $activities
  */
 #[Fillable([
-    'name', 'email', 'email_normalized', 'phone', 'phone_e164', 'locale', 'lifecycle_stage',
+    'name', 'email', 'email_normalized', 'phone', 'phone_e164', 'company', 'locale', 'lifecycle_stage',
     'source_origin', 'source_website_id', 'first_seen_at', 'last_activity_at',
 ])]
 class Contact extends Model

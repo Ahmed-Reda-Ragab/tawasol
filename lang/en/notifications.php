@@ -44,6 +44,55 @@ return [
         'visitor' => 'Visitor',
         'reason' => 'You receive this email because appointment request alerts are on for your account.',
     ],
+    'follow_up_due' => [
+        'subject' => 'Follow up with :name',
+        'heading' => 'Time to follow up',
+        'intro' => 'You planned to follow up with this lead now.',
+        'due' => 'Follow-up',
+        'status' => 'Status',
+        'reason' => 'You receive this email because follow-up reminders are on for your account.',
+    ],
+
+    'channel_failing' => [
+        'subject' => 'Your :channel alerts are not getting through',
+        'heading' => 'Alerts are not getting through',
+        'intro' => 'The last :count alerts sent by :channel failed, so you may be missing new leads. Your leads are still saved in Tawasol.',
+        'channel' => 'Channel',
+        'since' => 'Failing since',
+        'last_error' => 'Last error',
+        'open' => 'Open the delivery log',
+        'reason' => 'You receive this email at most once a day while a channel keeps failing.',
+    ],
+
+    'deliveries' => [
+        'title' => 'Delivery log',
+        'intro' => 'Every alert Tawasol sent you or tried to send, newest first. The owner can send a failed alert again.',
+        'open' => 'Delivery log',
+        'filters' => 'Filter the delivery log',
+        'status' => 'Status',
+        'event' => 'Event',
+        'channel' => 'Channel',
+        'any' => 'All',
+        'apply' => 'Filter',
+        'reset' => 'Clear filters',
+        'time' => 'Time',
+        'attempts' => 'Attempts',
+        'attempts_count' => 'Attempts: :count',
+        'error' => 'Error',
+        'caption' => 'Alerts sent and tried',
+        'statuses' => [
+            'pending' => 'Waiting',
+            'sent' => 'Sent',
+            'failed' => 'Failed',
+            'skipped' => 'Skipped',
+        ],
+        'retry' => 'Send again',
+        'retried' => 'The alert will be sent again.',
+        'not_failed' => 'This alert has not failed, so it was not sent again.',
+        'empty_title' => 'No alerts yet',
+        'empty_body' => 'Alerts appear here once Tawasol sends them.',
+        'no_match' => 'No alert matches these filters.',
+    ],
 
     'events' => [
         'lead' => [
@@ -51,6 +100,12 @@ return [
         ],
         'appointment' => [
             'requested' => 'Appointment request',
+        ],
+        'followup' => [
+            'due' => 'Follow-up reminder',
+        ],
+        'channel' => [
+            'failing' => 'A channel keeps failing',
         ],
     ],
 
@@ -60,6 +115,12 @@ return [
         ],
         'appointment' => [
             'requested' => 'A visitor asks for an appointment on one of your websites.',
+        ],
+        'followup' => [
+            'due' => 'The follow-up time you set for a lead comes.',
+        ],
+        'channel' => [
+            'failing' => 'Several alerts in a row could not be sent through a channel. By email, at most once a day.',
         ],
     ],
 
@@ -81,6 +142,7 @@ return [
             'save' => 'Save alerts',
             'saved' => 'Your alert settings are saved.',
             'read_only' => 'Only the workspace owner can change these settings.',
+            'not_available' => ':event cannot be sent by :channel.',
         ],
 
         'telegram' => [
@@ -129,6 +191,9 @@ return [
     ],
 
     'telegram' => [
+        'follow_up_due' => [
+            'title' => 'Time to follow up',
+        ],
         'new_lead' => [
             'title' => 'New lead: :type',
             'contact_hidden' => 'Contact details are hidden in Telegram. Open the lead to see them.',

@@ -15,4 +15,13 @@ return [
      */
     'phone_region' => env('CRM_PHONE_REGION', 'EG'),
 
+    /*
+     * The spam folder (P3-08). A website submission whose text holds more links than
+     * max_links is held as spam. Held submissions are deleted after purge_after_days.
+     */
+    'spam' => [
+        'max_links' => (int) env('CRM_SPAM_MAX_LINKS', 2),
+        'purge_after_days' => 30,
+    ],
+
 ];

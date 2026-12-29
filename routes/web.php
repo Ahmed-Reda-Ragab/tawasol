@@ -21,15 +21,21 @@ use App\Modules\Crm\Http\Controllers\AppointmentProposalController;
 use App\Modules\Crm\Http\Controllers\AppointmentStatusController;
 use App\Modules\Crm\Http\Controllers\ContactController;
 use App\Modules\Crm\Http\Controllers\ContactErasureController;
+use App\Modules\Crm\Http\Controllers\ContactMergeController;
 use App\Modules\Crm\Http\Controllers\ContactNoteController;
 use App\Modules\Crm\Http\Controllers\ContactTagController;
 use App\Modules\Crm\Http\Controllers\CrmExportController;
 use App\Modules\Crm\Http\Controllers\LeadBoardController;
 use App\Modules\Crm\Http\Controllers\LeadController;
+use App\Modules\Crm\Http\Controllers\LeadFollowUpController;
 use App\Modules\Crm\Http\Controllers\LeadNoteController;
 use App\Modules\Crm\Http\Controllers\LeadTagController;
 use App\Modules\Crm\Http\Controllers\NoteController;
+use App\Modules\Crm\Http\Controllers\SpamBlockController;
+use App\Modules\Crm\Http\Controllers\SpamController;
 use App\Modules\Crm\Http\Controllers\TagController;
+use App\Modules\Notifications\Http\Controllers\NotificationDeliveryController;
+use App\Modules\Notifications\Http\Controllers\NotificationDeliveryRetryController;
 use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
 use App\Modules\Notifications\Http\Controllers\TelegramChannelController;
 use App\Modules\Notifications\Http\Controllers\TelegramConnectionController;
@@ -60,6 +66,7 @@ use App\Modules\Sites\Http\Controllers\SectionPositionController;
 use App\Modules\Sites\Http\Controllers\SectionPreviewController;
 use App\Modules\Sites\Http\Controllers\SectionUndoController;
 use App\Modules\Sites\Http\Controllers\WebsiteAppointmentsController;
+use App\Modules\Sites\Http\Controllers\WebsiteAutoReplyController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
 use App\Modules\Sites\Http\Controllers\WebsiteHeaderActionController;
 use App\Modules\Sites\Http\Controllers\WebsiteLanguageController;
@@ -133,8 +140,12 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // which the pipeline board (P3-02) also posts to. Spam makes no lead, so it never shows here.
     // The board is registered first, so "board" is never read as a lead id.
     Route::get('/leads/board', [LeadBoardController::class, 'index'])->name('leads.board');
-    Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
-    Route::resource('contacts', ContactController::class)->only(['show']);
+    Route::resource('leads', LeadController::class)->only(['index', 'create', 'store', 'show', 'update']);
+    Route::resource('contacts', ContactController::class)->only(['index', 'show', 'edit', 'update']);
+
+    // Merging a duplicate into a contact (P3-03): pick and preview, then merge.
+    Route::get('/contacts/{contact}/merge', [ContactMergeController::class, 'create'])->name('contacts.merge.create');
+    Route::post('/contacts/{contact}/merge', [ContactMergeController::class, 'store'])->name('contacts.merge.store');
 
     // Tags (P3-07): managed on their own screen, set on a lead or a contact from its page.
     Route::resource('tags', TagController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -157,6 +168,16 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     // Crm module: the CSV exports of contacts and leads (P3-13), behind the crm.export plan feature.
     Route::get('/exports/{dataset}', [CrmExportController::class, 'show'])->whereIn('dataset', ['contacts', 'leads'])->name('exports.show');
+    // A lead's follow-up (P3-05): set from a quick pick or a custom time, or cleared.
+    Route::put('/leads/{lead}/follow-up', [LeadFollowUpController::class, 'update'])->name('leads.follow-up.update');
+    Route::delete('/leads/{lead}/follow-up', [LeadFollowUpController::class, 'destroy'])->name('leads.follow-up.destroy');
+
+    // The spam folder (P3-08): held submissions; update is "Not spam" (the lead is made and
+    // announced), destroy deletes one. The block list of emails and IP hashes sits beside it.
+    Route::get('/spam', [SpamController::class, 'index'])->name('spam.index');
+    Route::patch('/spam/{submission}', [SpamController::class, 'update'])->name('spam.update');
+    Route::delete('/spam/{submission}', [SpamController::class, 'destroy'])->name('spam.destroy');
+    Route::resource('spam-blocks', SpamBlockController::class)->only(['store', 'destroy']);
 
     // Sites module: the onboarding wizard (P2-12), one step at a time; {step} is an OnboardingStep.
     // index resumes on the right step, destroy skips the wizard for the dashboard.
@@ -184,6 +205,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     // The website's languages (P2-09): Arabic only, English only, or both with a default; nothing is deleted.
     Route::put('/websites/{website}/languages', [WebsiteLanguageController::class, 'update'])->name('websites.languages.update');
+
+    // The auto-reply to visitors who leave an email (P3-09): on or off, and its text per language.
+    Route::put('/websites/{website}/auto-reply', [WebsiteAutoReplyController::class, 'update'])->name('websites.auto-reply.update');
 
     // Publishing (P1-09): store puts the draft online as a new version, destroy takes the website offline.
     Route::post('/websites/{website}/publication', [WebsitePublicationController::class, 'store'])->name('websites.publication.store');
@@ -230,10 +254,13 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::post('/settings/data/export', [WorkspaceExportController::class, 'store'])->middleware('throttle:workspace-exports')->name('settings.data.export.store');
     Route::get('/settings/data/export/{export}', [WorkspaceExportController::class, 'show'])->whereUlid('export')->middleware('signed')->name('settings.data.export.show');
 
-    // Notifications module (P1-16 – P1-18): which alerts go to which channel, and the Telegram
-    // connection. "store" makes a one-time t.me link; "show" answers the page's status polling.
+    // Notifications module (P1-16 – P1-18, P3-10): which alerts go to which channel, the delivery
+    // log with "send again", and the Telegram connection. "store" makes a one-time t.me link;
+    // "show" answers the page's status polling.
     Route::get('/settings/notifications', [NotificationSettingsController::class, 'edit'])->name('settings.notifications');
     Route::put('/settings/notifications', [NotificationSettingsController::class, 'update'])->name('settings.notifications.update');
+    Route::get('/settings/notifications/deliveries', [NotificationDeliveryController::class, 'index'])->name('settings.notifications.deliveries');
+    Route::post('/settings/notifications/deliveries/{delivery}/retry', [NotificationDeliveryRetryController::class, 'store'])->name('settings.notifications.deliveries.retry');
     Route::get('/settings/notifications/telegram', [TelegramConnectionController::class, 'show'])->name('settings.notifications.telegram.show');
     Route::post('/settings/notifications/telegram', [TelegramConnectionController::class, 'store'])
         ->middleware('throttle:telegram-link')
