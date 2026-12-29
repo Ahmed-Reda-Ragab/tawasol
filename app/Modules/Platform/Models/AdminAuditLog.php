@@ -13,8 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * One thing a staff member did in the admin area (P1-20), with the reason they gave.
- * Rows are only ever added (AuditTrail).
+ * One thing a staff member did in the admin area (P1-20), with the reason they gave, or
+ * an owner action the plan audits (exports, deletion, erasure: the AuditLog contract).
+ * Rows are only ever added (AuditTrail, DatabaseAuditLog).
  *
  * @property int $id
  * @property int|null $actor_id
