@@ -1,11 +1,23 @@
-{{-- Owner dashboard navigation (roadmap P0-08). Screens arrive in Phase 1; until then items show as "soon". --}}
+{{--
+    Owner dashboard navigation (roadmap P0-08). An item whose screen does not exist yet shows as "soon".
+    $newLeadsCount comes from the Crm module's view composer (CrmServiceProvider).
+--}}
+@php($newLeads = $newLeadsCount ?? 0)
+
 @include('partials.nav-list', [
     'label' => __('nav.main'),
     'variant' => 'app',
     'items' => [
         ['route' => 'dashboard', 'active' => 'dashboard', 'label' => __('nav.dashboard'), 'icon' => 'home'],
         ['route' => 'websites.index', 'active' => 'websites.*', 'label' => __('nav.websites'), 'icon' => 'globe'],
-        ['route' => 'leads.index', 'active' => 'leads.*', 'label' => __('nav.leads'), 'icon' => 'inbox'],
+        [
+            'route' => 'leads.index',
+            'active' => 'leads.*',
+            'label' => __('nav.leads'),
+            'icon' => 'inbox',
+            'badge' => $newLeads > 0 ? ($newLeads > 99 ? '99+' : (string) $newLeads) : null,
+            'badge_label' => __('crm.new_count', ['count' => $newLeads]),
+        ],
         ['route' => 'profile.edit', 'active' => 'profile.*', 'label' => __('nav.profile'), 'icon' => 'user'],
         ['route' => 'services.index', 'active' => 'services.*', 'label' => __('nav.services'), 'icon' => 'briefcase'],
         ['route' => 'settings.account', 'active' => 'settings.*', 'label' => __('nav.settings'), 'icon' => 'cog'],

@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * An inquiry from a contact, moving through the pipeline (plan §6.1, §6.4).
@@ -51,6 +52,20 @@ class Lead extends Model
     protected $attributes = [
         'status' => 'new',
     ];
+
+    /**
+     * The first line of the visitor's message, shortened for the inbox list.
+     */
+    public function messagePreview(int $length = 140): ?string
+    {
+        foreach (preg_split('/\R/u', (string) $this->message) ?: [] as $line) {
+            if (trim($line) !== '') {
+                return Str::limit(trim($line), $length);
+            }
+        }
+
+        return null;
+    }
 
     /**
      * @return BelongsTo<Contact, $this>
