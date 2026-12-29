@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\Locale;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
@@ -20,16 +21,24 @@ use App\Modules\Notifications\Http\Controllers\TelegramConnectionController;
 use App\Modules\Notifications\Http\Controllers\TelegramTestMessageController;
 use App\Modules\Platform\Http\Controllers\AbuseReportController;
 use App\Modules\Platform\Http\Controllers\Admin\AbuseReportController as AdminAbuseReportController;
+use App\Modules\Platform\Http\Controllers\Admin\BetaInviteController as AdminBetaInviteController;
+use App\Modules\Platform\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
+use App\Modules\Platform\Http\Controllers\Admin\WaitlistController as AdminWaitlistController;
+use App\Modules\Platform\Http\Controllers\Admin\WaitlistInvitationController as AdminWaitlistInvitationController;
 use App\Modules\Platform\Http\Controllers\Admin\WebsiteController as AdminWebsiteController;
 use App\Modules\Platform\Http\Controllers\Admin\WebsiteSuspensionController as AdminWebsiteSuspensionController;
+use App\Modules\Platform\Http\Controllers\FeedbackController;
+use App\Modules\Platform\Http\Controllers\WaitlistController;
 use App\Modules\Profile\Http\Controllers\CertificationController;
 use App\Modules\Profile\Http\Controllers\EducationController;
 use App\Modules\Profile\Http\Controllers\ExperienceController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
+use App\Modules\Profile\Http\Controllers\ProfileCvController;
 use App\Modules\Profile\Http\Controllers\ProfileItemPositionController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Profile\Http\Controllers\ProjectController;
 use App\Modules\Profile\Http\Controllers\SkillController;
+use App\Modules\Sites\Http\Controllers\OnboardingController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
 use App\Modules\Sites\Http\Controllers\SectionPreviewController;
@@ -40,6 +49,7 @@ use App\Modules\Sites\Http\Controllers\WebsiteLanguageController;
 use App\Modules\Sites\Http\Controllers\WebsiteMediaController;
 use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
 use App\Modules\Sites\Http\Controllers\WebsitePublicationController;
+use App\Modules\Sites\Http\Controllers\WebsiteQrCodeController;
 use App\Modules\Sites\Http\Controllers\WebsiteSectionController;
 use App\Modules\Sites\Http\Controllers\WebsiteSeoController;
 use App\Modules\Sites\Http\Controllers\WebsiteStyleController;
@@ -59,6 +69,13 @@ Route::get('/ui-kit', UiKitController::class)->name('ui-kit');
 Route::get('/report/{site}', [AbuseReportController::class, 'create'])->where('site', '[a-z0-9-]{3,40}')->name('abuse-reports.create');
 Route::post('/report/{site}', [AbuseReportController::class, 'store'])->where('site', '[a-z0-9-]{3,40}')->middleware('throttle:abuse-reports')->name('abuse-reports.store');
 
+// Platform module: the private beta's waitlist (P2-16). In waitlist mode the sign-up page posts
+// here instead of creating an account, then shows the thank-you page; in other modes both are a 404.
+Route::middleware('guest')->group(function (): void {
+    Route::post('/waitlist', [WaitlistController::class, 'store'])->middleware('throttle:waitlist')->name('waitlist.store');
+    Route::get('/waitlist', [WaitlistController::class, 'show'])->name('waitlist.show');
+});
+
 /*
  * Owner dashboard: signed in and inside their workspace (SetCurrentWorkspace).
  * Authentication screens and actions are registered by Fortify.
@@ -70,6 +87,13 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/photo', [ProfilePhotoController::class, 'destroy'])->name('profile.photo.destroy');
+
+    // The profile's CV, one PDF per language (P2-18): the owner's download, upload and removal.
+    Route::controller(ProfileCvController::class)->prefix('profile/cv')->name('profile.cv.')->whereIn('locale', array_map(static fn (Locale $locale): string => $locale->value, Locale::cases()))->group(function (): void {
+        Route::get('/{locale}', 'show')->name('show');
+        Route::put('/{locale}', 'update')->name('update');
+        Route::delete('/{locale}', 'destroy')->name('destroy');
+    });
 
     // The profile's lists (P2-02), in the order websites show them; {collection} is a ProfileCollection.
     Route::prefix('profile')->name('profile.')->group(function (): void {
@@ -87,6 +111,13 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     // Crm module: the leads inbox and a lead's status change. Spam makes no lead, so it never shows here.
     Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
+
+    // Sites module: the onboarding wizard (P2-12), one step at a time; {step} is an OnboardingStep.
+    // index resumes on the right step, destroy skips the wizard for the dashboard.
+    Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding.index');
+    Route::delete('/onboarding', [OnboardingController::class, 'destroy'])->name('onboarding.destroy');
+    Route::get('/onboarding/{step}', [OnboardingController::class, 'show'])->name('onboarding.show');
+    Route::put('/onboarding/{step}', [OnboardingController::class, 'update'])->name('onboarding.update');
 
     // Sites module: websites built from presets; the draft preview is for the owner only.
     Route::resource('websites', WebsiteController::class)->except('edit');
@@ -108,6 +139,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // Publishing (P1-09): store puts the draft online as a new version, destroy takes the website offline.
     Route::post('/websites/{website}/publication', [WebsitePublicationController::class, 'store'])->name('websites.publication.store');
     Route::delete('/websites/{website}/publication', [WebsitePublicationController::class, 'destroy'])->name('websites.publication.destroy');
+
+    // The share kit's QR code (P2-13) as a PNG or SVG download, while the website is online.
+    Route::get('/websites/{website}/qr-code', [WebsiteQrCodeController::class, 'show'])->name('websites.qr-code.show');
 
     // SEO settings (P1-24, P2-10): title, description and social image per language, indexing, favicon and Search Console.
     Route::get('/websites/{website}/seo/edit', [WebsiteSeoController::class, 'edit'])->name('websites.seo.edit');
@@ -133,6 +167,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
         Route::post('/websites/{website}/sections/{section}/preview', [SectionPreviewController::class, 'store'])->name('websites.sections.preview');
         Route::post('/websites/{website}/undo', [SectionUndoController::class, 'store'])->name('websites.undo.store');
     });
+
+    // Platform module: the feedback button of every dashboard page (P2-16), rate limited per user.
+    Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('throttle:feedback')->name('feedback.store');
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
     Route::get('/settings/storage', [StorageController::class, 'show'])->name('settings.storage');
@@ -173,4 +210,10 @@ Route::middleware(['auth', 'admin', 'password.confirm'])->prefix('admin')->name(
     Route::delete('/websites/{website}/suspension', [AdminWebsiteSuspensionController::class, 'destroy'])->whereUlid('website')->name('websites.suspension.destroy');
     Route::get('/abuse-reports', [AdminAbuseReportController::class, 'index'])->name('abuse-reports.index');
     Route::patch('/abuse-reports/{abuseReport}', [AdminAbuseReportController::class, 'update'])->name('abuse-reports.update');
+
+    // Platform module: the private beta (P2-16): invite codes, the waitlist and its approvals, and owners' feedback.
+    Route::resource('invites', AdminBetaInviteController::class)->except('show');
+    Route::get('/waitlist', [AdminWaitlistController::class, 'index'])->name('waitlist.index');
+    Route::post('/waitlist/{waitlistEntry}/invitation', [AdminWaitlistInvitationController::class, 'store'])->whereUlid('waitlistEntry')->name('waitlist.invitation.store');
+    Route::get('/feedback', [AdminFeedbackController::class, 'index'])->name('feedback.index');
 });

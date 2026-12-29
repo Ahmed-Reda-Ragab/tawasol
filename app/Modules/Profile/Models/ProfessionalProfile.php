@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Profile\Models;
 
+use App\Enums\Locale;
 use App\Support\Localization\TranslatedContent;
 use App\Support\Tenancy\BelongsToWorkspace;
 use Database\Factories\Modules\Profile\Models\ProfessionalProfileFactory;
@@ -23,7 +24,9 @@ use Spatie\Translatable\HasTranslations;
  * website (plan §4.3, D10). One per workspace in the MVP.
  *
  * The avatar's original upload stays on the private disk; only its re-encoded
- * conversions (EXIF stripped) are public (ADR-008).
+ * conversions (EXIF stripped) are public (ADR-008). The CV, one PDF per language
+ * (P2-18), stays on the private disk too, with no conversions: it is only streamed by
+ * the download routes.
  *
  * @property string $id
  * @property string $workspace_id
@@ -45,6 +48,8 @@ class ProfessionalProfile extends Model implements HasMedia, TranslatedContent
 
     public const string AVATAR = 'avatar';
 
+    public const string CV = 'cv';
+
     /** @var list<string> */
     public array $translatable = ['name', 'headline', 'bio', 'location'];
 
@@ -55,6 +60,29 @@ class ProfessionalProfile extends Model implements HasMedia, TranslatedContent
             ->useDisk((string) config('media.disks.originals'))
             ->storeConversionsOnDisk((string) config('media.disks.conversions'))
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+
+        foreach (Locale::cases() as $locale) {
+            $this->addMediaCollection(self::cvCollection($locale))
+                ->singleFile()
+                ->useDisk((string) config('media.disks.originals'))
+                ->acceptsMimeTypes(['application/pdf']);
+        }
+    }
+
+    /**
+     * The media collection of the CV in the language, e.g. "cv_ar".
+     */
+    public static function cvCollection(Locale $locale): string
+    {
+        return self::CV.'_'.$locale->value;
+    }
+
+    /**
+     * The CV uploaded for the language, or null.
+     */
+    public function cv(Locale $locale): ?Media
+    {
+        return $this->getFirstMedia(self::cvCollection($locale));
     }
 
     public function registerMediaConversions(?Media $media = null): void

@@ -311,6 +311,14 @@ describe('sections', function (): void {
         'social footer' => ['social', 'footer'],
     ]);
 
+    it('rings the hero buttons in the accent on the navy and in the primary in other tones', function (string $variant): void {
+        $night = techSectionHtml('hero', $variant);
+        $alt = techSectionHtml('hero', $variant, settings: ['tone' => 'alt']);
+
+        expect($night)->toContain('focus-visible:outline-accent')->not->toContain('focus-visible:outline-primary')
+            ->and($alt)->toContain('focus-visible:outline-primary')->not->toContain('focus-visible:outline-accent');
+    })->with(['split', 'centered']);
+
     it('introduces the owner on the split hero only when the title is the owner\'s own words', function (): void {
         ProfessionalProfile::factory()->create();
 

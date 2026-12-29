@@ -31,7 +31,7 @@
             <p class="mt-5 max-w-xl text-lg leading-relaxed text-pretty text-muted sm:text-xl">{{ $subtitle }}</p>
         @endif
 
-        @if ($hasButton || $hasSecondary)
+        @if ($hasButton || $hasSecondary || ($cv ?? null))
             <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
                 @if ($hasButton)
                     <a href="#contact" class="site-button inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -42,6 +42,7 @@
                 @if ($hasSecondary)
                     <x-sites.link :href="$content['secondary_url']" dir="auto" class="site-button-secondary inline-flex items-center rounded-full border border-line px-7 py-3 text-sm font-semibold transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ $content['secondary_label'] }}</x-sites.link>
                 @endif
+                <x-sites.cv-button :cv="$cv ?? null" class="site-button-secondary inline-flex items-center gap-2 rounded-full border border-line px-7 py-3 text-sm font-semibold transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
             </div>
         @endif
     </div>

@@ -17,6 +17,7 @@ use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\Publication;
 use App\Modules\Sites\Services\SectionRegistry;
+use App\Modules\Sites\Services\ShareKits;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\CurrentWorkspace;
@@ -74,7 +75,7 @@ class WebsiteController extends Controller
         return to_route('websites.show', $website)->with('status', __('websites.status_messages.created'));
     }
 
-    public function show(Request $request, Website $website, SectionRegistry $sections, PresetRegistry $presets, ThemeRegistry $themes, Publication $publication): View
+    public function show(Request $request, Website $website, SectionRegistry $sections, PresetRegistry $presets, ThemeRegistry $themes, Publication $publication, ShareKits $shareKits): View
     {
         Gate::authorize('view', $website);
 
@@ -97,6 +98,7 @@ class WebsiteController extends Controller
             'preset' => $presets->find($website->preset_key),
             'theme' => $themes->findOrDefault($website->template_key),
             'publication' => $publication->state($website, $user),
+            'share' => $shareKits->for($website),
             'languageChoices' => collect(SiteLanguages::cases())->mapWithKeys(static fn (SiteLanguages $choice): array => [$choice->value => $choice->label()])->all(),
             'languageChoice' => SiteLanguages::of($website->languages()),
         ]);

@@ -18,6 +18,10 @@ final class AuditTrail
 
     public const string ABUSE_REPORT = 'abuse_report';
 
+    public const string BETA_INVITE = 'beta_invite';
+
+    public const string WAITLIST_ENTRY = 'waitlist_entry';
+
     /**
      * @param  string  $action  e.g. website.suspended
      * @param  array<string, scalar|null>  $meta  facts about the change; no personal data

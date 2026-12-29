@@ -85,6 +85,10 @@ return [
             'website_suspended' => 'تعليق الموقع',
             'website_unsuspended' => 'رفع التعليق',
             'abuse_report_status_changed' => 'تغيير حالة البلاغ',
+            'beta_invite_created' => 'إنشاء الدعوة',
+            'beta_invite_updated' => 'تعديل الدعوة',
+            'beta_invite_deleted' => 'سحب الدعوة',
+            'waitlist_approved' => 'دعوة من قائمة الانتظار',
         ],
     ],
 

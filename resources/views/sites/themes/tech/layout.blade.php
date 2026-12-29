@@ -1,7 +1,6 @@
 {{--
     Tech: an IT-services site on a light page, with navy blocks (tech-night) at the top and bottom.
 
-    - A skip link to the content.
     - A top bar with the public phone and email from the profile, its location and social links;
       only when there is a phone or an email, and only from tablet width up.
     - A sticky header: the photo or initial and the name, the menu ($nav), the main button
@@ -45,8 +44,6 @@
     $rights = explode(':year', __('site.footer.rights', ['name' => $siteName], $language), 2);
     $ctaLabel = $headerButton?->action->value === 'contact' ? __('site.layout.cta', [], $language) : $headerButton?->label;
 @endphp
-
-<a href="#top" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-site focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-primary">{{ __('site.layout.skip', [], $language) }}</a>
 
 @if ($email !== null || $phone !== null)
     <div data-tech-bar class="tech-night hidden border-b border-line text-sm md:block">

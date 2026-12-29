@@ -68,6 +68,27 @@
             <x-ui.checkbox :name="$name" :label="$label" :hint="$hint" :checked="(bool) $value" />
             @break
 
+        @case('cv_toggle')
+            @php
+                $cvLocales = app(\App\Modules\Profile\Contracts\ProfileCvs::class)->locales();
+            @endphp
+            @if ($cvLocales !== [])
+                <input type="hidden" name="{{ $name }}" value="0">
+                <x-ui.checkbox
+                    :name="$name"
+                    :label="$label"
+                    :hint="__($field->hint ?? 'sections.hints.show_cv', ['languages' => collect($cvLocales)->map(fn (\App\Enums\Locale $cvLocale): string => $cvLocale->nativeName())->join(__('sections.list_separator'))])"
+                    :checked="(bool) $value"
+                />
+            @else
+                <input type="hidden" name="{{ $name }}" value="{{ $value ? '1' : '0' }}">
+                <p class="text-sm text-stone-500" data-cv-missing>
+                    {{ __('sections.hints.show_cv_missing') }}
+                    <a href="{{ route('profile.edit') }}#cv" class="font-medium text-brand-700 hover:underline">{{ __('sections.hints.show_cv_upload') }}</a>
+                </p>
+            @endif
+            @break
+
         @case('number')
             <x-ui.input
                 type="number"

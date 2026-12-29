@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Providers;
 
 use App\Modules\Billing\Contracts\Entitlements;
+use App\Modules\Sites\Contracts\OnboardingStatus;
 use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\Contracts\WebsiteDirectory;
 use App\Modules\Sites\Contracts\WebsiteModeration;
@@ -40,6 +41,7 @@ use App\Modules\Sites\Sections\StatsSection;
 use App\Modules\Sites\Sections\TeamSection;
 use App\Modules\Sites\Sections\TestimonialsSection;
 use App\Modules\Sites\Sections\WhatsappSection;
+use App\Modules\Sites\Services\EloquentOnboardingStatus;
 use App\Modules\Sites\Services\EloquentWebsiteDirectory;
 use App\Modules\Sites\Services\EloquentWebsiteModeration;
 use App\Modules\Sites\Services\FormSchemas;
@@ -138,6 +140,7 @@ class SitesServiceProvider extends ServiceProvider
         $this->app->scoped(FormSchemas::class);
         $this->app->singleton(WebsiteDirectory::class, EloquentWebsiteDirectory::class);
         $this->app->singleton(WebsiteModeration::class, EloquentWebsiteModeration::class);
+        $this->app->bind(OnboardingStatus::class, EloquentOnboardingStatus::class);
     }
 
     /**
@@ -172,6 +175,7 @@ class SitesServiceProvider extends ServiceProvider
      * Rate limits of the public endpoints (P1-11, P1-44), per visitor (a hash of the IP) and
      * per website (its address), from config sites.forms.limits and sites.clicks. A refused
      * request gets 429 with a localized message, or the status page without JavaScript.
+     * The CV download (P2-18) takes 20 a minute per visitor.
      */
     private function publicLimits(): void
     {
@@ -194,5 +198,9 @@ class SitesServiceProvider extends ServiceProvider
                 Limit::perHour((int) config('sites.clicks.website_per_hour', 1000))->by('website:'.$request->route('site'))->response($refuse),
             ];
         });
+
+        RateLimiter::for('site-downloads', static fn (Request $request): Limit => Limit::perMinute(20)
+            ->by('visitor:'.IpHash::of($request->ip()))
+            ->response($refuse));
     }
 }

@@ -96,7 +96,8 @@ it('takes a new owner from sign-up to a published website, and a visitor\'s requ
     $heroTitle = $language === 'ar' ? 'استوديو سارة للتصميم' : 'Sara Design Studio';
     $message = $language === 'ar' ? 'أحتاج هوية بصرية لمقهى جديد.' : 'I need a brand identity for a new café.';
 
-    // 1. Sign up in the browser's language, then open the link of the verification email.
+    // 1. Sign up in the browser's language: a new account starts in the onboarding wizard,
+    //    which this journey skips. Then open the link of the verification email.
     $page = visit(route('register'))->withLocale($browserLocale);
     $page->assertSee($copy('auth.register.title'))
         ->assertNoJavaScriptErrors()
@@ -105,7 +106,11 @@ it('takes a new owner from sign-up to a published website, and a visitor\'s requ
         ->fill('password', 'journey-password-2026')
         ->fill('password_confirmation', 'journey-password-2026')
         ->press($copy('auth.register.submit'))
-        ->assertPathIs('/dashboard')
+        ->assertPathIs('/onboarding/language')
+        ->assertSee($copy('onboarding.steps.language.title'))
+        ->assertNoJavaScriptErrors();
+
+    $page->navigate(route('dashboard'))
         ->assertSee($copy('dashboard.greeting', ['name' => 'Sara Ahmed']))
         ->assertNoJavaScriptErrors();
 

@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T14:56:31+02:00",
+  updatedAt: "2026-12-29T16:48:06+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S12",
+  currentSprint: "S13",
 
   sprints: [
     {
@@ -299,28 +299,13 @@ window.BOARD = {
         {"id":"S12-01","ticket":"P2-11","owner":"dev","size":"M","status":"done","title":"قوالب جاهزة: استشاري، وبورتفوليو، وCV، وفاضي، بمحتوى تجريبي عربي وإنجليزي","note":""},
         {"id":"S12-02","ticket":"P2-12","owner":"dev","size":"L","status":"done","title":"معالج البداية: اللغة ← المهنة ← الاسم والخدمات ← الثيم ← الموقع ← النشر ← المشاركة","note":""},
         {"id":"S12-03","ticket":"P2-13","owner":"dev","size":"S","status":"done","title":"المشاركة: نسخ اللينك، وQR code (PNG وSVG)، ونص جاهز لواتساب وTelegram","note":""},
-        {"id":"S12-04","ticket":"P2-15","owner":"dev","size":"M","status":"todo","title":"مراجعة الثيمات بالمتصفح: صور بالعربي والإنجليزي على موبايل وديسكتوب، والكيبورد، والتباين","note":""},
-        {"id":"S12-05","ticket":"P2-15","owner":"dev","size":"S","status":"todo","title":"الأداء: LCP وCLS لكل ثيم، وإصلاح أي ثيم مش واصل للحد","note":""},
+        {"id":"S12-04","ticket":"P2-15","owner":"dev","size":"M","status":"done","title":"مراجعة الثيمات بالمتصفح: صور بالعربي والإنجليزي على موبايل وديسكتوب، والكيبورد، والتباين","note":"اتعمل: تست بالمتصفح لكل ثيم بالعربي والإنجليزي على موبايل وكمبيوتر، ومراجعة الكيبورد والـ focus، وskip link في كل الثيمات."},
+        {"id":"S12-05","ticket":"P2-15","owner":"dev","size":"S","status":"done","title":"الأداء: LCP وCLS لكل ثيم، وإصلاح أي ثيم مش واصل للحد","note":"كل الثيمات تحت 2.5 ثانية حتى على 4G بطيء، وCLS صفر. الصفحات الإنجليزي بقت أخف لحد 65%، واتصلّح التباين في Modern وفي زراير Tech. Q5 لسه مستني ردك."},
         {"id":"S12-06","ticket":"P2-16","owner":"dev","size":"S","status":"done","title":"الـ beta: دعوات بكود أو قائمة انتظار بموافقة الأدمن، وworkspaces الـ beta بتاخد مميزات Pro","note":""},
         {"id":"S12-07","ticket":"P2-16","owner":"dev","size":"S","status":"done","title":"زرار ملاحظات في التطبيق، وإيميل ترحيب للـ beta بالعربي والإنجليزي","note":""},
         {"id":"S12-08","ticket":"P2-18","owner":"dev","size":"S","status":"done","title":"رفع CV بصيغة PDF لكل لغة في البروفايل، وتحميله من الموقع المنشور بس","note":""},
         {"id":"S12-09","ticket":"P2-18","owner":"dev","size":"S","status":"done","title":"زرار «حمّل الـ CV» في الـ Hero والـ About","note":""},
-        {"id":"S12-10","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة نهائية للـ beta، والتستات على MySQL","note":""},
-        {"id":"S12-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تجيب 10–20 فريلانسر واستشاري للـ beta wave 1 وتبعتلهم الدعوات","note":"بعد ما S12 يخلص."},
-        {"id":"S9-01","ticket":"P1-15","owner":"you","size":"S","status":"todo","title":"Dogfood: تنشر موقعك على staging ويوصلك lead حقيقي على الإيميل","note":"مستنية الـ staging (S2-21). (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S9-11","ticket":"P1-23","owner":"you","size":"M","status":"todo","title":"Production: السيرفر، والمفاتيح الحقيقية، والـ backups، و3–5 مستخدمين alpha","note":"مستنية قرار الاستضافة (سؤال 1 في open-questions.md). (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"},
-        {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11)"}
+        {"id":"S12-10","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة نهائية للـ beta، والتستات على MySQL","note":"كل التستات عدّت: 3394 على SQLite و3394 على MySQL و7 تستات متصفح."}
       ]
     },
     {
@@ -337,12 +322,27 @@ window.BOARD = {
         {"id":"S13-05","ticket":"P3-16","owner":"dev","size":"M","status":"doing","title":"صاحب الموقع يأكّد الموعد (إيميل بملف .ics أو لينك واتساب جاهز)، أو يقترح وقت تاني، أو يرفض، وقايمة المواعيد الجاية","note":""},
         {"id":"S13-06","ticket":"P3-17","owner":"dev","size":"M","status":"doing","title":"قوالب للدكاترة والمحامين والمحاسبين، ومعاها حماية البيانات الطبية","note":""},
         {"id":"S13-07","ticket":"QA","owner":"dev","size":"S","status":"doing","title":"مراجعة الحجز والفروع، وتستات العزل بين الـ workspaces","note":""},
-        {"id":"S13-08","ticket":"P3-01","owner":"dev","size":"M","status":"doing","title":"قايمة الـ leads: فلتر بالحالة والموقع والخدمة والتاج والتاريخ، وبحث بالاسم والإيميل والتليفون","note":"فرع s13-crm."},
-        {"id":"S13-09","ticket":"P3-02","owner":"dev","size":"M","status":"doing","title":"لوحة الـ pipeline: سحب وإفلات من غير مكتبة، وقايمة «انقل إلى»، وسبب لـ Lost وقيمة لـ Won","note":"سؤال Q8 في open-questions.md."},
-        {"id":"S13-10","ticket":"P3-07","owner":"dev","size":"S","status":"doing","title":"التاجات على الـ contacts والـ leads، والفلتر بالتاج","note":""},
-        {"id":"S13-11","ticket":"P3-04","owner":"dev","size":"S","status":"doing","title":"ملاحظات على الـ lead والـ contact، متشفّرة، وبتظهر في الـ timeline","note":""},
+        {"id":"S13-08","ticket":"P3-01","owner":"dev","size":"M","status":"done","title":"قايمة الـ leads: فلتر بالحالة والموقع والخدمة والتاج والتاريخ، وبحث بالاسم والإيميل والتليفون","note":"فرع s13-crm."},
+        {"id":"S13-09","ticket":"P3-02","owner":"dev","size":"M","status":"done","title":"لوحة الـ pipeline: سحب وإفلات من غير مكتبة، وقايمة «انقل إلى»، وسبب لـ Lost وقيمة لـ Won","note":"فرع s13-crm. السحب والإفلات من غير مكتبة، ولكل كارت قايمة «انقل إلى» بتشتغل بالكيبورد والموبايل."},
+        {"id":"S13-10","ticket":"P3-07","owner":"dev","size":"S","status":"done","title":"التاجات على الـ contacts والـ leads، والفلتر بالتاج","note":""},
+        {"id":"S13-11","ticket":"P3-04","owner":"dev","size":"S","status":"done","title":"ملاحظات على الـ lead والـ contact، متشفّرة، وبتظهر في الـ timeline","note":""},
         {"id":"S13-12","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة الـ CRM، والتستات على MySQL","note":""},
-        {"id":"S13-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تفتح beta wave 2 للدكاترة والمحامين والمحاسبين","note":"بعد ما S13 يخلص."}
+        {"id":"S13-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تفتح beta wave 2 للدكاترة والمحامين والمحاسبين","note":"بعد ما S13 يخلص."},
+        {"id":"S12-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تجيب 10–20 فريلانسر واستشاري للـ beta wave 1 وتبعتلهم الدعوات","note":"بعد ما S12 يخلص. (اتنقلت من S12)"},
+        {"id":"S9-01","ticket":"P1-15","owner":"you","size":"S","status":"todo","title":"Dogfood: تنشر موقعك على staging ويوصلك lead حقيقي على الإيميل","note":"مستنية الـ staging (S2-21). (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S9-11","ticket":"P1-23","owner":"you","size":"M","status":"todo","title":"Production: السيرفر، والمفاتيح الحقيقية، والـ backups، و3–5 مستخدمين alpha","note":"مستنية قرار الاستضافة (سؤال 1 في open-questions.md). (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"},
+        {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12)"}
       ]
     },
     {
@@ -352,12 +352,12 @@ window.BOARD = {
       start: "2027-06-14",
       end: "2027-06-27",
       tasks: [
-        {"id":"S14-01","ticket":"P3-03","owner":"dev","size":"L","status":"todo","title":"صفحة الـ contact: البيانات، وكل الـ leads بتاعته، والـ timeline، والتعديل، ودمج اتنين متكررين","note":""},
-        {"id":"S14-02","ticket":"P3-05","owner":"dev","size":"M","status":"todo","title":"المتابعات: ميعاد المتابعة الجاية، وقايمة «النهارده / متأخر»، وتنبيه لما المتابعة يجي ميعادها","note":""},
-        {"id":"S14-03","ticket":"P3-06","owner":"dev","size":"S","status":"todo","title":"إضافة contact وlead بإيدك من الموبايل","note":""},
-        {"id":"S14-04","ticket":"P3-08","owner":"dev","size":"S","status":"todo","title":"فولدر الـ spam: «مش spam» بيعمل الـ lead، وحظر إيميل أو IP، ومسح بعد 30 يوم","note":""},
-        {"id":"S14-05","ticket":"P3-09","owner":"dev","size":"S","status":"todo","title":"رد تلقائي للزائر بعد ما يبعت الفورم، بنص صاحب الموقع وبلغة الزائر","note":""},
-        {"id":"S14-06","ticket":"P3-10","owner":"dev","size":"M","status":"todo","title":"إعدادات التنبيهات v1 وسجل الإرسال، وإعادة الإرسال بإيدك، وتنبيه لو قناة بتفشل","note":""},
+        {"id":"S14-01","ticket":"P3-03","owner":"dev","size":"L","status":"doing","title":"صفحة الـ contact: البيانات، وكل الـ leads بتاعته، والـ timeline، والتعديل، ودمج اتنين متكررين","note":""},
+        {"id":"S14-02","ticket":"P3-05","owner":"dev","size":"M","status":"doing","title":"المتابعات: ميعاد المتابعة الجاية، وقايمة «النهارده / متأخر»، وتنبيه لما المتابعة يجي ميعادها","note":""},
+        {"id":"S14-03","ticket":"P3-06","owner":"dev","size":"S","status":"doing","title":"إضافة contact وlead بإيدك من الموبايل","note":""},
+        {"id":"S14-04","ticket":"P3-08","owner":"dev","size":"S","status":"doing","title":"فولدر الـ spam: «مش spam» بيعمل الـ lead، وحظر إيميل أو IP، ومسح بعد 30 يوم","note":""},
+        {"id":"S14-05","ticket":"P3-09","owner":"dev","size":"S","status":"doing","title":"رد تلقائي للزائر بعد ما يبعت الفورم، بنص صاحب الموقع وبلغة الزائر","note":""},
+        {"id":"S14-06","ticket":"P3-10","owner":"dev","size":"M","status":"doing","title":"إعدادات التنبيهات v1 وسجل الإرسال، وإعادة الإرسال بإيدك، وتنبيه لو قناة بتفشل","note":""},
         {"id":"S14-07","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة S14، والتستات على MySQL","note":""}
       ]
     },
@@ -368,14 +368,14 @@ window.BOARD = {
       start: "2027-06-28",
       end: "2027-07-11",
       tasks: [
-        {"id":"S15-01","ticket":"P3-11","owner":"dev","size":"M","status":"doing","title":"عدد الزيارات لكل موقع وصفحة من غير cookies، ومن غير الـ bots","note":"فرع s15-insights."},
-        {"id":"S15-02","ticket":"P3-11","owner":"dev","size":"S","status":"doing","title":"«الزيارات والـ leads الأسبوع ده» لكل موقع، ورسم بسيط","note":""},
-        {"id":"S15-03","ticket":"P3-12","owner":"dev","size":"M","status":"doing","title":"الصفحة الرئيسية لصاحب الحساب: الـ leads الجديدة، والزيارات، وقايمة خطوات البداية","note":""},
-        {"id":"S15-04","ticket":"P3-13","owner":"dev","size":"S","status":"doing","title":"تصدير الـ contacts والـ leads لملف CSV بيفتح العربي صح في Excel","note":""},
-        {"id":"S15-05","ticket":"P3-13","owner":"dev","size":"S","status":"doing","title":"تصدير كل بيانات الـ workspace في ملف JSON بيتبعت بلينك مؤقت","note":""},
-        {"id":"S15-06","ticket":"P3-13","owner":"dev","size":"M","status":"doing","title":"حذف الحساب أو الـ workspace بعد مهلة 14 يوم، وتقدر تلغي الحذف في المهلة","note":""},
-        {"id":"S15-07","ticket":"P3-13","owner":"dev","size":"S","status":"doing","title":"مسح بيانات contact معيّن مع الاحتفاظ بالأرقام الإجمالية","note":""},
-        {"id":"S15-08","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة S15، والتستات على MySQL","note":""},
+        {"id":"S15-01","ticket":"P3-11","owner":"dev","size":"M","status":"done","title":"عدد الزيارات لكل موقع وصفحة من غير cookies، ومن غير الـ bots","note":"فرع s15-insights."},
+        {"id":"S15-02","ticket":"P3-11","owner":"dev","size":"S","status":"done","title":"«الزيارات والـ leads الأسبوع ده» لكل موقع، ورسم بسيط","note":""},
+        {"id":"S15-03","ticket":"P3-12","owner":"dev","size":"M","status":"done","title":"الصفحة الرئيسية لصاحب الحساب: الـ leads الجديدة، والزيارات، وقايمة خطوات البداية","note":""},
+        {"id":"S15-04","ticket":"P3-13","owner":"dev","size":"S","status":"done","title":"تصدير الـ contacts والـ leads لملف CSV بيفتح العربي صح في Excel","note":""},
+        {"id":"S15-05","ticket":"P3-13","owner":"dev","size":"S","status":"done","title":"تصدير كل بيانات الـ workspace في ملف JSON بيتبعت بلينك مؤقت","note":""},
+        {"id":"S15-06","ticket":"P3-13","owner":"dev","size":"M","status":"done","title":"حذف الحساب أو الـ workspace بعد مهلة 14 يوم، وتقدر تلغي الحذف في المهلة","note":""},
+        {"id":"S15-07","ticket":"P3-13","owner":"dev","size":"S","status":"done","title":"مسح بيانات contact معيّن مع الاحتفاظ بالأرقام الإجمالية","note":""},
+        {"id":"S15-08","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة S15، والتستات على MySQL","note":""},
         {"id":"S15-F1","ticket":"P4-01","owner":"you","size":"S","status":"todo","title":"تختار بوابة الدفع وبلد الشركة (Q4)","note":"مستني ردك على Q4."},
         {"id":"S15-09","ticket":"P4-02","owner":"dev","size":"L","status":"todo","title":"ربط بوابة الدفع: صفحة الدفع، والـ webhook، وتجربة sandbox","note":"مستني S15-F1."}
       ]

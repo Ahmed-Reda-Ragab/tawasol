@@ -34,6 +34,14 @@ class WorkspaceFactory extends Factory
         ];
     }
 
+    /**
+     * Created through the private beta (P2-16).
+     */
+    public function beta(): static
+    {
+        return $this->state(fn (array $attributes): array => ['beta_joined_at' => now()]);
+    }
+
     public function configure(): static
     {
         return $this->afterCreating(static function (Workspace $workspace): void {

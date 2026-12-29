@@ -85,6 +85,10 @@ return [
             'website_suspended' => 'Suspended',
             'website_unsuspended' => 'Suspension lifted',
             'abuse_report_status_changed' => 'Report status changed',
+            'beta_invite_created' => 'Invite created',
+            'beta_invite_updated' => 'Invite changed',
+            'beta_invite_deleted' => 'Invite withdrawn',
+            'waitlist_approved' => 'Invited from the waitlist',
         ],
     ],
 
