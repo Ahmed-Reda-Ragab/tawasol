@@ -18,7 +18,15 @@ use App\Modules\Crm\Http\Controllers\AppointmentConfirmationController;
 use App\Modules\Crm\Http\Controllers\AppointmentController;
 use App\Modules\Crm\Http\Controllers\AppointmentProposalController;
 use App\Modules\Crm\Http\Controllers\AppointmentStatusController;
+use App\Modules\Crm\Http\Controllers\ContactController;
+use App\Modules\Crm\Http\Controllers\ContactNoteController;
+use App\Modules\Crm\Http\Controllers\ContactTagController;
+use App\Modules\Crm\Http\Controllers\LeadBoardController;
 use App\Modules\Crm\Http\Controllers\LeadController;
+use App\Modules\Crm\Http\Controllers\LeadNoteController;
+use App\Modules\Crm\Http\Controllers\LeadTagController;
+use App\Modules\Crm\Http\Controllers\NoteController;
+use App\Modules\Crm\Http\Controllers\TagController;
 use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
 use App\Modules\Notifications\Http\Controllers\TelegramChannelController;
 use App\Modules\Notifications\Http\Controllers\TelegramConnectionController;
@@ -116,8 +124,22 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::resource('services', ServiceController::class)->except('show');
     Route::patch('/services/{service}/position', [ServicePositionController::class, 'update'])->name('services.position.update');
 
-    // Crm module: the leads inbox and a lead's status change. Spam makes no lead, so it never shows here.
+    // Crm module: the leads inbox with its filters and search (P3-01) and a lead's status change,
+    // which the pipeline board (P3-02) also posts to. Spam makes no lead, so it never shows here.
+    // The board is registered first, so "board" is never read as a lead id.
+    Route::get('/leads/board', [LeadBoardController::class, 'index'])->name('leads.board');
     Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
+    Route::resource('contacts', ContactController::class)->only(['show']);
+
+    // Tags (P3-07): managed on their own screen, set on a lead or a contact from its page.
+    Route::resource('tags', TagController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::put('/leads/{lead}/tags', [LeadTagController::class, 'update'])->name('leads.tags.update');
+    Route::put('/contacts/{contact}/tags', [ContactTagController::class, 'update'])->name('contacts.tags.update');
+
+    // Notes (P3-04): written on a lead or a contact; only their author edits or deletes them.
+    Route::post('/leads/{lead}/notes', [LeadNoteController::class, 'store'])->name('leads.notes.store');
+    Route::post('/contacts/{contact}/notes', [ContactNoteController::class, 'store'])->name('contacts.notes.store');
+    Route::resource('notes', NoteController::class)->only(['update', 'destroy']);
 
     // Crm module: appointment requests (P3-16): the list and one appointment, then the owner's
     // decisions: confirm with a time, propose another time, and the later statuses.

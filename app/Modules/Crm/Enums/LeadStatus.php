@@ -17,6 +17,14 @@ enum LeadStatus: string
     case Won = 'won';
     case Lost = 'lost';
 
+    /**
+     * Won and Lost close a lead; the others keep it open.
+     */
+    public function isClosed(): bool
+    {
+        return $this === self::Won || $this === self::Lost;
+    }
+
     public function label(): string
     {
         return __('crm.statuses.'.$this->value);

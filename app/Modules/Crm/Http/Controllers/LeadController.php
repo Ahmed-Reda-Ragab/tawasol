@@ -13,12 +13,15 @@ use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Http\Requests\UpdateLeadRequest;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Models\Lead;
+use App\Modules\Crm\Models\Tag;
 use App\Modules\Crm\Services\AnswerText;
 use App\Modules\Crm\Services\ContactLinks;
+use App\Modules\Crm\Services\LeadFilterChoices;
 use App\Modules\Sites\Contracts\WebsiteDirectory;
 use App\Support\Localization\LocalizedFormatter;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -26,66 +29,73 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
- * The leads inbox (P1-13): the list with its status and website filters, one
- * lead with its answers, source and timeline, and its status change.
- * Spam never reaches it: spam submissions make no lead.
+ * The leads inbox (P1-13, P3-01): the list with its filters and search, one
+ * lead with its answers, source, tags and timeline, and its status change,
+ * which the pipeline board uses too. Spam never reaches it: spam submissions
+ * make no lead.
  */
 class LeadController extends Controller
 {
     private const int PER_PAGE = 20;
 
-    public function index(Request $request, WebsiteDirectory $websites): View
+    public function index(Request $request, LeadFilterChoices $choices): View
     {
         Gate::authorize('viewAny', Lead::class);
 
-        $websiteNames = $websites->names(
-            Lead::query()->whereNotNull('website_id')->distinct()->pluck('website_id')->all(),
-        );
-        asort($websiteNames);
+        ['filters' => $filters, 'websites' => $websiteNames, 'services' => $serviceNames, 'tags' => $tags] = $choices->read($request);
 
-        $websiteId = $request->query('website');
-        $websiteId = is_string($websiteId) && array_key_exists($websiteId, $websiteNames) ? $websiteId : null;
-        $status = LeadStatus::tryFrom((string) $request->query('status'));
-
-        $inWebsite = Lead::query()->when($websiteId !== null, static fn (Builder $query): Builder => $query->where('website_id', $websiteId));
+        $filtered = $filters->apply(Lead::query());
 
         /** @var array<string, int> $counts */
-        $counts = (clone $inWebsite)->toBase()
+        $counts = (clone $filtered)->toBase()
             ->selectRaw('status, count(*) as aggregate')
             ->groupBy('status')
             ->pluck('aggregate', 'status')
             ->map(static fn (mixed $count): int => (int) $count)
             ->all();
 
-        $leads = (clone $inWebsite)
-            ->with(['contact' => static fn (BelongsTo $contact): BelongsTo => $contact->withTrashed()])
-            ->when($status !== null, static fn (Builder $query): Builder => $query->where('status', $status))
+        $leads = $filters->applyStatus(clone $filtered)
+            ->with([
+                'contact' => static fn (BelongsTo $contact): BelongsTo => $contact->withTrashed(),
+                'contact.tags',
+                'tags',
+            ])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
+        $openCount = array_sum(array_map(
+            static fn (LeadStatus $status): int => $counts[$status->value] ?? 0,
+            array_filter(LeadStatus::cases(), static fn (LeadStatus $status): bool => ! $status->isClosed()),
+        ));
+
         return view('leads.index', [
             'leads' => $leads,
             'statuses' => LeadStatus::cases(),
-            'status' => $status,
+            'filters' => $filters,
             'statusCounts' => $counts,
+            'openCount' => $openCount,
             'totalCount' => array_sum($counts),
+            'hasLeads' => $filters->narrowsBesidesStatus() ? Lead::query()->exists() : array_sum($counts) > 0,
             'websiteNames' => $websiteNames,
-            'websiteId' => $websiteId,
-            'isFiltered' => $status !== null || $websiteId !== null,
+            'serviceNames' => $serviceNames,
+            'tags' => $tags,
             'format' => LocalizedFormatter::current(),
         ]);
     }
 
-    public function show(Lead $lead, WebsiteDirectory $websites, ServiceCatalog $services): View
+    public function show(Lead $lead, WebsiteDirectory $websites, ServiceCatalog $services, CurrentWorkspace $workspace): View
     {
         Gate::authorize('view', $lead);
 
         $lead->load([
             'contact' => static fn (BelongsTo $contact): BelongsTo => $contact->withTrashed(),
+            'contact.tags',
             'submission',
             'activities.actor',
+            'activities.note',
+            'tags',
         ]);
 
         $contact = $lead->contact;
@@ -103,20 +113,42 @@ class LeadController extends Controller
             ],
             'source' => $this->source($lead, $visitorLocale, $websites, $services, $format),
             'statuses' => LeadStatus::cases(),
+            'tags' => Tag::query()->orderBy('name')->get(),
+            'currency' => $workspace->require()->currency,
             'format' => $format,
         ]);
     }
 
-    public function update(UpdateLeadRequest $request, Lead $lead, ChangeLeadStatus $changeStatus): RedirectResponse
+    /**
+     * The status change from the lead's page and the pipeline board. A fetch
+     * (Accept: application/json) gets the lead's new state; a plain form goes
+     * back to the page it came from, the lead's page by default.
+     */
+    public function update(UpdateLeadRequest $request, Lead $lead, ChangeLeadStatus $changeStatus): JsonResponse|RedirectResponse
     {
         Gate::authorize('update', $lead);
 
         /** @var User $member */
         $member = $request->user();
 
-        $changeStatus->handle($lead, $request->status(), $member);
+        $changeStatus->handle($lead, $request->status(), $member, $request->lostReason(), $request->valueInMinorUnits());
 
-        return to_route('leads.show', $lead)->with('status', __('crm.status_updated'));
+        if ($request->expectsJson()) {
+            $lead->loadMissing(['contact' => static fn (BelongsTo $contact): BelongsTo => $contact->withTrashed()]);
+
+            return response()->json([
+                'message' => __('crm.board.moved', ['name' => $lead->contact->displayName(), 'status' => $lead->status->label()]),
+                'lead' => [
+                    'id' => $lead->id,
+                    'status' => $lead->status->value,
+                    'status_label' => $lead->status->label(),
+                    'value' => $lead->formattedValue(),
+                    'lost_reason' => $lead->lost_reason,
+                ],
+            ]);
+        }
+
+        return redirect()->back(fallback: route('leads.show', $lead))->with('status', __('crm.status_updated'));
     }
 
     /**

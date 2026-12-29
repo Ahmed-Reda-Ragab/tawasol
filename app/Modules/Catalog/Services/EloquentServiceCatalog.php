@@ -40,4 +40,23 @@ final class EloquentServiceCatalog implements ServiceCatalog
 
         return ($limit !== null ? $cards->take($limit) : $cards)->all();
     }
+
+    public function names(Locale $locale, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return Service::query()
+            ->withTrashed()
+            ->whereKey($ids)
+            ->get()
+            ->mapWithKeys(static function (Service $service) use ($locale): array {
+                $names = array_filter(array_map(strval(...), $service->getTranslations('name')), static fn (string $name): bool => trim($name) !== '');
+
+                return [$service->id => $names[$locale->value] ?? (reset($names) ?: '')];
+            })
+            ->filter(static fn (string $name): bool => $name !== '')
+            ->all();
+    }
 }

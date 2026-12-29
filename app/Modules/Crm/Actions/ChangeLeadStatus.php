@@ -12,20 +12,32 @@ use App\Modules\Crm\Events\LeadStatusChanged;
 use App\Modules\Crm\Models\Contact;
 use App\Modules\Crm\Models\CrmActivity;
 use App\Modules\Crm\Models\Lead;
+use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Moves a lead along the pipeline (plan §6.4). Every change writes a
- * status_changed activity with the old and new status and the member who made
- * it, and stamps status_changed_at for the "acted on within 48h" metric.
- * Choosing the status the lead already has changes nothing. LeadStatusChanged
- * follows the commit (product events).
+ * Moves a lead along the pipeline (plan §6.4), from the lead's page or the
+ * pipeline board. Every change writes a status_changed activity with the old
+ * and new status and the member who made it, and stamps status_changed_at for
+ * the "acted on within 48h" metric. Choosing the status the lead already has
+ * changes nothing. LeadStatusChanged follows the commit (product events).
+ *
+ * Won and Lost close the lead (closed_at). Won keeps the optional value, in
+ * minor units of the workspace currency; Lost keeps the optional reason. Both
+ * are written on the activity too, so the timeline keeps them after the lead
+ * moves again; reopening a lead clears them from the lead.
  *
  * A won lead makes its contact a customer (plan §6.1); nothing is copied.
  */
-final class ChangeLeadStatus
+final readonly class ChangeLeadStatus
 {
-    public function handle(Lead $lead, LeadStatus $status, User $actor): void
+    public function __construct(private CurrentWorkspace $workspace) {}
+
+    /**
+     * @param  string|null  $lostReason  kept when the lead moves to Lost
+     * @param  int|null  $value  minor units, kept when the lead moves to Won
+     */
+    public function handle(Lead $lead, LeadStatus $status, User $actor, ?string $lostReason = null, ?int $value = null): void
     {
         $from = $lead->status;
 
@@ -33,14 +45,31 @@ final class ChangeLeadStatus
             return;
         }
 
-        DB::transaction(function () use ($lead, $from, $status, $actor): void {
-            $lead->update(['status' => $status, 'status_changed_at' => now()]);
+        $value = $status === LeadStatus::Won ? $value : null;
+        $lostReason = $status === LeadStatus::Lost && $lostReason !== null && trim($lostReason) !== '' ? trim($lostReason) : null;
+        $currency = $value !== null ? $this->workspace->require()->currency : null;
+
+        DB::transaction(function () use ($lead, $from, $status, $actor, $value, $currency, $lostReason): void {
+            $lead->update([
+                'status' => $status,
+                'status_changed_at' => now(),
+                'closed_at' => in_array($status, [LeadStatus::Won, LeadStatus::Lost], true) ? now() : null,
+                'value_amount' => $value,
+                'currency' => $currency,
+                'lost_reason' => $lostReason,
+            ]);
 
             CrmActivity::query()->create([
                 'lead_id' => $lead->id,
                 'contact_id' => $lead->contact_id,
                 'type' => ActivityType::StatusChanged,
-                'payload' => ['from' => $from->value, 'to' => $status->value],
+                'payload' => array_filter([
+                    'from' => $from->value,
+                    'to' => $status->value,
+                    'value' => $value,
+                    'currency' => $currency,
+                    'reason' => $lostReason,
+                ], static fn (string|int|null $item): bool => $item !== null),
                 'actor_id' => $actor->getKey(),
                 'occurred_at' => now(),
             ]);

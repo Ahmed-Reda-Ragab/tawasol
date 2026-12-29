@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -39,6 +40,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  * @property-read Collection<int, Lead> $leads
+ * @property-read Collection<int, Tag> $tags
+ * @property-read Collection<int, CrmNote> $notes
+ * @property-read Collection<int, CrmActivity> $activities
  */
 #[Fillable([
     'name', 'email', 'email_normalized', 'phone', 'phone_e164', 'locale', 'lifecycle_stage',
@@ -74,6 +78,33 @@ class Contact extends Model
     public function leads(): HasMany
     {
         return $this->hasMany(Lead::class);
+    }
+
+    /**
+     * @return MorphToMany<Tag, $this, Taggable>
+     */
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable')->using(Taggable::class)->orderBy('name');
+    }
+
+    /**
+     * @return HasMany<CrmNote, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(CrmNote::class);
+    }
+
+    /**
+     * Everything that happened with this person and their leads, newest first:
+     * the contact's timeline (plan §6.4).
+     *
+     * @return HasMany<CrmActivity, $this>
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(CrmActivity::class)->latest('occurred_at')->latest('id');
     }
 
     /**

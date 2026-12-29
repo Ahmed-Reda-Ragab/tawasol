@@ -13,7 +13,7 @@
         ['route' => 'websites.index', 'active' => 'websites.*', 'label' => __('nav.websites'), 'icon' => 'globe'],
         [
             'route' => 'leads.index',
-            'active' => 'leads.*',
+            'active' => ['leads.*', 'contacts.*', 'tags.*'],
             'label' => __('nav.leads'),
             'icon' => 'inbox',
             'badge' => $newLeads > 0 ? ($newLeads > 99 ? '99+' : (string) $newLeads) : null,

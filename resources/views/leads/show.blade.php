@@ -1,8 +1,9 @@
 {{--
     One lead (P1-13): badges, quick actions (call, WhatsApp, email) and the status
-    change first, then the form answers with the labels the visitor saw, the
-    contact (with its appointment, P3-16), the source and the timeline. Visitor text gets dir="auto"; phone
-    numbers and emails are isolated left to right.
+    change first (Won asks for the value, Lost for the reason: P3-02), then the
+    form answers with the labels the visitor saw, the notes and timeline (P3-04),
+    the tags (P3-07), the contact (with its appointment, P3-16) and the source.
+    Visitor text gets dir="auto"; phone numbers and emails are isolated left to right.
 --}}
 @php
     $name = $contact->displayName();
@@ -26,7 +27,14 @@
             <time datetime="{{ $lead->created_at?->toIso8601String() }}" title="{{ $format->dateTime($lead->created_at ?? now()) }}">
                 {{ __('crm.show.received', ['time' => $format->relative($lead->created_at ?? now())]) }}
             </time>
+            @if ($lead->formattedValue($format) !== null)
+                <span class="font-medium text-emerald-700" data-lead="value">{{ __('crm.show.value', ['value' => $lead->formattedValue($format)]) }}</span>
+            @endif
         </div>
+
+        @if ($lead->lost_reason !== null)
+            <p class="text-sm text-stone-600" data-lead="lost-reason">{{ __('crm.show.lost_reason') }} <span dir="auto">{{ $lead->lost_reason }}</span></p>
+        @endif
 
         @if ($quickActions !== [])
             <div role="group" aria-label="{{ __('crm.show.actions') }}" class="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
@@ -48,20 +56,51 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('leads.update', $lead) }}" class="flex items-end gap-2 sm:max-w-md">
+        <form
+            method="POST"
+            action="{{ route('leads.update', $lead) }}"
+            class="flex flex-col gap-3 sm:max-w-md"
+            x-data="{ status: @js((string) old('status', $lead->status->value)) }"
+            data-lead="status-form"
+        >
             @csrf
             @method('PATCH')
 
-            <div class="min-w-0 flex-1">
-                <x-ui.select
-                    name="status"
-                    :label="__('crm.show.status_field')"
-                    :options="collect($statuses)->mapWithKeys(static fn ($status): array => [$status->value => $status->label()])->all()"
-                    :value="$lead->status"
+            <div class="flex items-end gap-2">
+                <div class="min-w-0 flex-1">
+                    <x-ui.select
+                        name="status"
+                        :label="__('crm.show.status_field')"
+                        :options="collect($statuses)->mapWithKeys(static fn ($status): array => [$status->value => $status->label()])->all()"
+                        :value="$lead->status"
+                        x-model="status"
+                    />
+                </div>
+
+                <x-ui.button type="submit">{{ __('crm.show.save_status') }}</x-ui.button>
+            </div>
+
+            <div x-show="status === @js(\App\Modules\Crm\Enums\LeadStatus::Won->value)" x-cloak>
+                <x-ui.input
+                    name="value"
+                    :label="__('crm.outcome.value_in', ['currency' => $currency])"
+                    :hint="__('crm.outcome.value_hint')"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    dir="ltr"
                 />
             </div>
 
-            <x-ui.button type="submit">{{ __('crm.show.save_status') }}</x-ui.button>
+            <div x-show="status === @js(\App\Modules\Crm\Enums\LeadStatus::Lost->value)" x-cloak>
+                <x-ui.textarea
+                    name="lost_reason"
+                    :label="__('crm.outcome.reason')"
+                    :hint="__('crm.outcome.reason_hint')"
+                    rows="2"
+                    maxlength="{{ \App\Modules\Crm\Http\Requests\UpdateLeadRequest::LOST_REASON_MAX_LENGTH }}"
+                    dir="auto"
+                />
+            </div>
         </form>
     </div>
 
@@ -94,6 +133,15 @@
                 @include('appointments.partials.lead-card', ['appointment' => $lead->appointment])
             @endif
 
+            <x-ui.card :title="__('crm.tags.title')">
+                @include('leads.partials.tag-picker', [
+                    'action' => route('leads.tags.update', $lead),
+                    'selected' => $lead->tags,
+                    'tags' => $tags,
+                    'idPrefix' => 'lead',
+                ])
+            </x-ui.card>
+
             <x-ui.card :title="__('crm.show.contact')">
                 <dl class="flex flex-col gap-3 text-sm">
                     <div class="flex flex-col gap-0.5">
@@ -120,7 +168,20 @@
                             @endif
                         </dd>
                     </div>
+                    @if ($contact->tags->isNotEmpty())
+                        <div class="flex flex-col gap-1">
+                            <dt class="text-stone-500">{{ __('crm.show.contact_tags') }}</dt>
+                            <dd>@include('leads.partials.tag-badges', ['tags' => $contact->tags])</dd>
+                        </div>
+                    @endif
                 </dl>
+
+                @if (! $contact->trashed())
+                    <a href="{{ route('contacts.show', $contact) }}" class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600" data-lead="contact-link">
+                        {{ __('crm.show.open_contact') }}
+                        <x-ui.icon name="chevron-end" class="size-4" />
+                    </a>
+                @endif
             </x-ui.card>
 
             <x-ui.card :title="__('crm.show.source')">
@@ -142,17 +203,11 @@
         </div>
 
         <x-ui.card :title="__('crm.show.activity')" class="lg:col-span-2">
-            <ol class="flex flex-col gap-4" data-lead="timeline">
-                @foreach ($lead->activities as $activity)
-                    <li class="flex gap-3">
-                        <span class="mt-1.5 size-2 shrink-0 rounded-full bg-stone-300" aria-hidden="true"></span>
-                        <div class="flex min-w-0 flex-col gap-0.5">
-                            <p class="text-sm text-stone-800">{{ $activity->summary($lead->form_type) }}</p>
-                            <time class="text-xs text-stone-500" datetime="{{ $activity->occurred_at->toIso8601String() }}" title="{{ $format->dateTime($activity->occurred_at) }}">{{ $format->relative($activity->occurred_at) }}</time>
-                        </div>
-                    </li>
-                @endforeach
-            </ol>
+            <div class="flex flex-col gap-6">
+                @include('leads.partials.note-form', ['action' => route('leads.notes.store', $lead)])
+
+                @include('leads.partials.timeline', ['activities' => $lead->activities, 'formType' => $lead->form_type, 'format' => $format])
+            </div>
         </x-ui.card>
     </div>
 </x-layouts::app>
