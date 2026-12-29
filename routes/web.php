@@ -12,8 +12,14 @@ use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
+use App\Modules\Profile\Http\Controllers\CertificationController;
+use App\Modules\Profile\Http\Controllers\EducationController;
+use App\Modules\Profile\Http\Controllers\ExperienceController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
+use App\Modules\Profile\Http\Controllers\ProfileItemPositionController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
+use App\Modules\Profile\Http\Controllers\ProjectController;
+use App\Modules\Profile\Http\Controllers\SkillController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
@@ -46,6 +52,16 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/photo', [ProfilePhotoController::class, 'destroy'])->name('profile.photo.destroy');
+
+    // The profile's lists (P2-02), in the order websites show them; {collection} is a ProfileCollection.
+    Route::prefix('profile')->name('profile.')->group(function (): void {
+        Route::resource('experience', ExperienceController::class)->except('show');
+        Route::resource('education', EducationController::class)->except('show');
+        Route::resource('skills', SkillController::class)->except('show');
+        Route::resource('projects', ProjectController::class)->except('show');
+        Route::resource('certifications', CertificationController::class)->except('show');
+        Route::patch('/{collection}/{item}/position', [ProfileItemPositionController::class, 'update'])->name('items.position');
+    });
 
     // Catalog module: the services offered, in the order websites show them.
     Route::resource('services', ServiceController::class)->except('show');

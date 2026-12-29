@@ -55,6 +55,13 @@ it('names months in the formatter\'s language', function (Locale $locale, string
     'English' => [Locale::English, 'December 27, 2026'],
 ]);
 
+it('names a month of a year without a day, in the formatter\'s language', function (Locale $locale, string $expected): void {
+    expect((new LocalizedFormatter($locale))->monthYear(2021, 3))->toBe($expected);
+})->with([
+    'Arabic' => [Locale::Arabic, 'مارس 2021'],
+    'English' => [Locale::English, 'March 2021'],
+]);
+
 it('describes past times relative to now in the formatter\'s language', function (Locale $locale, string $expected): void {
     CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-12-27 12:00:00', 'UTC'));
 

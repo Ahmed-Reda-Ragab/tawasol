@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Models\Service;
+use App\Modules\Profile\Models\Skill;
 use App\Modules\Workspace\Models\Workspace;
 use Illuminate\Support\Facades\Storage;
 
@@ -62,4 +63,25 @@ it('moves with every change to the services catalog', function (): void {
 
     expect(versionOf($this->workspace))->toBe(5)
         ->and(versionOf($this->bystander))->toBe(1);
+});
+
+it('moves with every change to a profile list', function (): void {
+    $form = ['name' => ['ar' => 'تصميم الشعارات'], 'level' => '3'];
+
+    $this->post(route('profile.skills.store'), $form)->assertSessionHasNoErrors();
+    $id = Skill::withoutWorkspaceScope()->where('workspace_id', $this->workspace->id)->value('id');
+    expect(versionOf($this->workspace))->toBe(2);
+
+    $this->put(route('profile.skills.update', $id), $form);
+    $this->patch(route('profile.items.position', ['collection' => 'skills', 'item' => $id]), ['direction' => 'up']);
+    $this->delete(route('profile.skills.destroy', $id));
+
+    expect(versionOf($this->workspace))->toBe(5)
+        ->and(versionOf($this->bystander))->toBe(1);
+});
+
+it('stays put when a profile list form is rejected', function (): void {
+    $this->post(route('profile.experience.store'), ['role' => ['ar' => '']])->assertSessionHasErrors('role.ar');
+
+    expect(versionOf($this->workspace))->toBe(1);
 });
