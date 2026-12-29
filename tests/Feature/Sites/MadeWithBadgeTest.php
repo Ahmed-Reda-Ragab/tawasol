@@ -51,7 +51,7 @@ it('shows the badge on a free-plan website in its language, linking home with th
         ->assertSee('href="'.e($expected).'"', false)
         ->assertSeeText($label);
 })->with([
-    'Arabic' => ['/', 'ar', 'صُمِّم بواسطة تواصل'],
+    'Arabic' => ['/', 'ar', 'صُنع بواسطة تواصل'],
     'English' => ['/en', 'en', 'Made with Tawasol'],
 ]);
 
