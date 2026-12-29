@@ -79,7 +79,7 @@ it('gives the owner a mail channel on the first alert and queues one delivery fo
 it('retries a delivery four times, 1, 5 and 15 minutes apart', function (): void {
     $job = new SendDelivery('01J00000000000000000000000');
 
-    expect($job->tries)->toBe(4)
+    expect($job->maxExceptions)->toBe(4)
         ->and($job->backoff())->toBe([60, 300, 900]);
 });
 
