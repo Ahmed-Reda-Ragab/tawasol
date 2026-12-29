@@ -405,7 +405,7 @@ final class SubscriptionLifecycle
 
         $this->watchingPlan($workspace, $subscription, function () use ($subscription, $actorId): void {
             $this->move($subscription, SubscriptionStatus::Expired, ['ended_at' => now()], $actorId);
-        });
+        }, $this->planKey($subscription));
 
         $plan = $this->planKey($subscription);
         $fallback = $this->plans->fallbackFor($workspace);
@@ -448,11 +448,13 @@ final class SubscriptionLifecycle
      * @template TResult
      *
      * @param  Closure(): TResult  $change
+     * @param  string|null  $before  the plan the change takes away, when it is not the one in force (a
+     *                               canceled period already over still ends its plan when it expires)
      * @return TResult
      */
-    private function watchingPlan(WorkspaceContext $workspace, ?Subscription $subscription, Closure $change): mixed
+    private function watchingPlan(WorkspaceContext $workspace, ?Subscription $subscription, Closure $change, ?string $before = null): mixed
     {
-        $before = $this->plans->keyFor($workspace);
+        $before ??= $this->plans->keyFor($workspace);
         $result = $change();
         $after = $this->plans->keyFor($workspace);
 
