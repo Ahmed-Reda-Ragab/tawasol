@@ -11,7 +11,9 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
  * Previous and next wrap around. The arrow keys follow the reading direction: in RTL,
  * ArrowLeft shows the next slide. Home and End jump to the first and last. In the strip,
  * scrollLeft runs from 0 to negative values in RTL, so a step toward the end is negative,
- * and the slide shown after a swipe is read once scrolling settles.
+ * and the slide shown after a swipe is read once scrolling settles. When the strip changes
+ * size (a turned phone, or a vCard tab shown again after display: none reset its scroll),
+ * it is put back on the current slide at once.
  *
  * Autoplay runs only when the owner turned it on and the visitor has not asked for reduced
  * motion. It waits while the pointer or the focus is inside, while the tab is hidden, and
@@ -29,6 +31,7 @@ export default () => ({
     focused: false,
     timer: null,
     settle: null,
+    resizes: null,
 
     init() {
         const root = this.$root;
@@ -40,6 +43,12 @@ export default () => ({
         this.playing = this.autoplay;
         this.onVisibility = () => this.schedule();
         document.addEventListener('visibilitychange', this.onVisibility);
+
+        if (this.mode === 'slide' && 'ResizeObserver' in window) {
+            this.resizes = new ResizeObserver(() => this.align('instant'));
+            this.resizes.observe(this.$refs.track);
+        }
+
         this.schedule();
     },
 
@@ -47,6 +56,7 @@ export default () => ({
         clearTimeout(this.timer);
         clearTimeout(this.settle);
         document.removeEventListener('visibilitychange', this.onVisibility);
+        this.resizes?.disconnect();
     },
 
     get held() {
@@ -77,15 +87,16 @@ export default () => ({
         this.index = (position + this.count) % this.count;
 
         if (this.mode === 'slide') {
-            const track = this.$refs.track;
-
-            track.scrollTo({
-                left: (isRtl(track) ? -1 : 1) * this.index * track.clientWidth,
-                behavior: scrollBehavior(),
-            });
+            this.align(scrollBehavior());
         }
 
         this.schedule();
+    },
+
+    align(behavior) {
+        const track = this.$refs.track;
+
+        track.scrollTo({ left: (isRtl(track) ? -1 : 1) * this.index * track.clientWidth, behavior });
     },
 
     next() {
