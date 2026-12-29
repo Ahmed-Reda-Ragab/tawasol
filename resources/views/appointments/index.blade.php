@@ -2,7 +2,7 @@
     Appointment requests (P3-16, plan §7.3): the requests waiting for an answer, the upcoming
     confirmed appointments (soonest first) and the most recent closed ones.
 --}}
-<x-layouts::app :title="__('appointments.title')" :breadcrumbs="[['label' => __('appointments.title')]]">
+<x-layouts::app help="appointments" :title="__('appointments.title')" :breadcrumbs="[['label' => __('appointments.title')]]">
     <p class="max-w-2xl text-sm text-stone-600">{{ __('appointments.intro') }}</p>
 
     @if ($requests->isEmpty() && $upcoming->isEmpty() && $past->isEmpty())

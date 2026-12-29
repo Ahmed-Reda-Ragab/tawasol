@@ -4,7 +4,7 @@
     details are what visitors typed: dir="auto", phone numbers and emails isolated
     left to right.
 --}}
-<x-layouts::app :title="__('crm.contacts.title')" :breadcrumbs="[['label' => __('crm.title'), 'url' => route('leads.index')], ['label' => __('crm.contacts.title')]]">
+<x-layouts::app help="crm" :title="__('crm.contacts.title')" :breadcrumbs="[['label' => __('crm.title'), 'url' => route('leads.index')], ['label' => __('crm.contacts.title')]]">
     @include('leads.partials.crm-nav')
 
     <p class="max-w-2xl text-sm text-stone-600">{{ __('crm.contacts.intro') }}</p>

@@ -15,7 +15,7 @@
     ], static fn (array $action): bool => $action['href'] !== null);
 @endphp
 
-<x-layouts::app
+<x-layouts::app help="forms-leads"
     :title="$name"
     :breadcrumbs="[['label' => __('crm.title'), 'url' => route('leads.index')], ['label' => $name]]"
 >
