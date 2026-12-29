@@ -13,6 +13,10 @@ use App\Http\Controllers\Settings\StorageController;
 use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
+use App\Modules\Crm\Http\Controllers\AppointmentConfirmationController;
+use App\Modules\Crm\Http\Controllers\AppointmentController;
+use App\Modules\Crm\Http\Controllers\AppointmentProposalController;
+use App\Modules\Crm\Http\Controllers\AppointmentStatusController;
 use App\Modules\Crm\Http\Controllers\LeadController;
 use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
 use App\Modules\Notifications\Http\Controllers\TelegramChannelController;
@@ -92,6 +96,13 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     // Crm module: the leads inbox and a lead's status change. Spam makes no lead, so it never shows here.
     Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
+
+    // Crm module: appointment requests (P3-16): the list and one appointment, then the owner's
+    // decisions: confirm with a time, propose another time, and the later statuses.
+    Route::resource('appointments', AppointmentController::class)->only(['index', 'show']);
+    Route::post('/appointments/{appointment}/confirmation', [AppointmentConfirmationController::class, 'store'])->name('appointments.confirmation.store');
+    Route::post('/appointments/{appointment}/proposal', [AppointmentProposalController::class, 'store'])->name('appointments.proposal.store');
+    Route::put('/appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
 
     // Sites module: the onboarding wizard (P2-12), one step at a time; {step} is an OnboardingStep.
     // index resumes on the right step, destroy skips the wizard for the dashboard.

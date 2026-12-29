@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Models;
 
+use App\Enums\Locale;
 use App\Models\User;
 use App\Modules\Crm\Enums\ActivityType;
+use App\Modules\Crm\Enums\AppointmentStatus;
 use App\Modules\Crm\Enums\FormType;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\BelongsToWorkspace;
+use Carbon\CarbonImmutable;
 use Database\Factories\Modules\Crm\Models\CrmActivityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -48,6 +52,10 @@ class CrmActivity extends Model
     public function summary(?FormType $formType = null): string
     {
         $payload = $this->payload ?? [];
+
+        if ($this->type === ActivityType::Appointment) {
+            return $this->appointmentSummary($payload);
+        }
 
         if ($this->type === ActivityType::StatusChanged) {
             $replace = [
@@ -89,6 +97,36 @@ class CrmActivity extends Model
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');
+    }
+
+    /**
+     * "Sara confirmed the appointment for Saturday, January 2, 2027, 5:30 PM (the visitor was emailed)".
+     *
+     * @param  array<string, mixed>  $payload  action (confirmed, proposed or status), to, starts_at (UTC), timezone, notified
+     */
+    private function appointmentSummary(array $payload): string
+    {
+        $actor = $this->actor !== null ? $this->actor->name : __('crm.activity.someone');
+        $startsAt = is_string($payload['starts_at'] ?? null) ? CarbonImmutable::parse($payload['starts_at']) : null;
+        $timezone = is_string($payload['timezone'] ?? null) ? $payload['timezone'] : LocalizedFormatter::DEFAULT_TIMEZONE;
+        $time = $startsAt !== null ? (new LocalizedFormatter(Locale::current(), $timezone))->dayAndTime($startsAt) : '';
+
+        $line = match ($payload['action'] ?? null) {
+            'confirmed' => __('crm.activity.appointment_confirmed', ['actor' => $actor, 'time' => $time]),
+            'proposed' => __('crm.activity.appointment_proposed', ['actor' => $actor, 'time' => $time]),
+            default => __('crm.activity.appointment_status', [
+                'actor' => $actor,
+                'to' => AppointmentStatus::tryFrom((string) ($payload['to'] ?? ''))?->label() ?? (string) ($payload['to'] ?? ''),
+            ]),
+        };
+
+        $notified = match ($payload['notified'] ?? null) {
+            'email' => ' '.__('crm.activity.notified_email'),
+            'whatsapp' => ' '.__('crm.activity.notified_whatsapp'),
+            default => '',
+        };
+
+        return $line.$notified;
     }
 
     private function statusLabel(mixed $status): string

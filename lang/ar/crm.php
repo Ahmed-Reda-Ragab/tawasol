@@ -97,6 +97,12 @@ return [
         'created_without_form' => 'أُضيف العميل المحتمل',
         'status_changed' => 'غيّر :actor الحالة من «:from» إلى «:to»',
         'status_changed_by_system' => 'تغيّرت الحالة من «:from» إلى «:to»',
+        'appointment_confirmed' => 'أكّد :actor الموعد في :time',
+        'appointment_proposed' => 'اقترح :actor موعدًا آخر: :time',
+        'appointment_status' => 'غيّر :actor حالة الموعد إلى «:to»',
+        'notified_email' => '(أُرسل بريد إلكتروني إلى الزائر)',
+        'notified_whatsapp' => '(جُهّزت رسالة واتساب)',
+        'someone' => 'أحد أعضاء الفريق',
     ],
 
     'status_updated' => 'تم تحديث حالة العميل المحتمل.',

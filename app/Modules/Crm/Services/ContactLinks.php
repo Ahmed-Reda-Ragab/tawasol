@@ -37,7 +37,22 @@ final class ContactLinks
             ? __('crm.whatsapp.greeting', ['name' => trim($name)], $locale)
             : __('crm.whatsapp.greeting_unnamed', [], $locale);
 
-        return 'https://wa.me/'.$digits.'?text='.rawurlencode($greeting);
+        return self::whatsappText($phoneE164, $greeting);
+    }
+
+    /**
+     * A wa.me chat with the contact, with this message already written (an appointment
+     * confirmation, P3-16); null without an E.164 number.
+     */
+    public static function whatsappText(?string $phoneE164, string $text): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $phoneE164);
+
+        if ($digits === null || $digits === '') {
+            return null;
+        }
+
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($text);
     }
 
     /**

@@ -7,7 +7,9 @@ namespace App\Modules\Crm\Providers;
 use App\Modules\Crm\Contracts\ContactIntents;
 use App\Modules\Crm\Contracts\Intake;
 use App\Modules\Crm\Contracts\LeadReader;
+use App\Modules\Crm\Enums\AppointmentStatus;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Services\ContactIntentLog;
 use App\Modules\Crm\Services\EloquentLeadReader;
@@ -34,14 +36,16 @@ class CrmServiceProvider extends ServiceProvider
     }
 
     /**
-     * The dashboard navigation shows how many leads are still new.
+     * The dashboard navigation shows how many leads are still new, and how many
+     * appointment requests wait for an answer.
      */
     public function boot(): void
     {
         ViewFactory::composer('partials.app.sidebar', static function (View $view): void {
-            $view->with('newLeadsCount', app(CurrentWorkspace::class)->has()
-                ? Lead::query()->where('status', LeadStatus::New)->count()
-                : 0);
+            $inWorkspace = app(CurrentWorkspace::class)->has();
+
+            $view->with('newLeadsCount', $inWorkspace ? Lead::query()->where('status', LeadStatus::New)->count() : 0);
+            $view->with('requestedAppointmentsCount', $inWorkspace ? Appointment::query()->where('status', AppointmentStatus::Requested)->count() : 0);
         });
     }
 }

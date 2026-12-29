@@ -118,6 +118,15 @@ final readonly class LocalizedFormatter
     }
 
     /**
+     * A moment with its weekday, such as a confirmed appointment: "السبت، 2 يناير 2027، 17:30" /
+     * "Saturday, January 2, 2027, 5:30 PM", in the formatter's time zone.
+     */
+    public function dayAndTime(DateTimeInterface $value): string
+    {
+        return $this->inDisplayZone($value)->isoFormat($this->locale === Locale::Arabic ? 'dddd، LL، LT' : 'dddd, LL, LT');
+    }
+
+    /**
      * "منذ 5 دقائق" / "5 minutes ago".
      */
     public function relative(DateTimeInterface $value): string

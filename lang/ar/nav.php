@@ -10,6 +10,7 @@ return [
     'dashboard' => 'الرئيسية',
     'websites' => 'المواقع',
     'leads' => 'العملاء المحتملون',
+    'appointments' => 'المواعيد',
     'profile' => 'الملف المهني',
     'services' => 'الخدمات',
     'settings' => 'الإعدادات',

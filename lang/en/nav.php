@@ -10,6 +10,7 @@ return [
     'dashboard' => 'Dashboard',
     'websites' => 'Websites',
     'leads' => 'Leads',
+    'appointments' => 'Appointments',
     'profile' => 'Profile',
     'services' => 'Services',
     'settings' => 'Settings',

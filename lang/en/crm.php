@@ -97,6 +97,12 @@ return [
         'created_without_form' => 'Lead added',
         'status_changed' => ':actor changed the status from ":from" to ":to"',
         'status_changed_by_system' => 'The status changed from ":from" to ":to"',
+        'appointment_confirmed' => ':actor confirmed the appointment for :time',
+        'appointment_proposed' => ':actor proposed another time: :time',
+        'appointment_status' => ':actor marked the appointment ":to"',
+        'notified_email' => '(the visitor was emailed)',
+        'notified_whatsapp' => '(a WhatsApp message was prepared)',
+        'someone' => 'A team member',
     ],
 
     'status_updated' => 'Lead status updated.',

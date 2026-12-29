@@ -1,7 +1,7 @@
 {{--
     One lead (P1-13): badges, quick actions (call, WhatsApp, email) and the status
     change first, then the form answers with the labels the visitor saw, the
-    contact, the source and the timeline. Visitor text gets dir="auto"; phone
+    contact (with its appointment, P3-16), the source and the timeline. Visitor text gets dir="auto"; phone
     numbers and emails are isolated left to right.
 --}}
 @php
@@ -90,6 +90,10 @@
         </x-ui.card>
 
         <div class="flex flex-col gap-6 lg:col-start-3 lg:row-span-2 lg:row-start-1">
+            @if ($lead->appointment !== null)
+                @include('appointments.partials.lead-card', ['appointment' => $lead->appointment])
+            @endif
+
             <x-ui.card :title="__('crm.show.contact')">
                 <dl class="flex flex-col gap-3 text-sm">
                     <div class="flex flex-col gap-0.5">
