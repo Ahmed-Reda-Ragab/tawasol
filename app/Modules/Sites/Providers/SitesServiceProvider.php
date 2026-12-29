@@ -6,6 +6,7 @@ namespace App\Modules\Sites\Providers;
 
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Sites\Contracts\OnboardingStatus;
+use App\Modules\Sites\Contracts\PublishedWebsites;
 use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\Contracts\WebsiteDirectory;
 use App\Modules\Sites\Contracts\WebsiteList;
@@ -43,6 +44,7 @@ use App\Modules\Sites\Sections\TeamSection;
 use App\Modules\Sites\Sections\TestimonialsSection;
 use App\Modules\Sites\Sections\WhatsappSection;
 use App\Modules\Sites\Services\EloquentOnboardingStatus;
+use App\Modules\Sites\Services\EloquentPublishedWebsites;
 use App\Modules\Sites\Services\EloquentWebsiteDirectory;
 use App\Modules\Sites\Services\EloquentWebsiteList;
 use App\Modules\Sites\Services\EloquentWebsiteModeration;
@@ -145,6 +147,7 @@ class SitesServiceProvider extends ServiceProvider
         $this->app->singleton(WebsiteDirectory::class, EloquentWebsiteDirectory::class);
         $this->app->singleton(WebsiteList::class, EloquentWebsiteList::class);
         $this->app->singleton(WebsiteModeration::class, EloquentWebsiteModeration::class);
+        $this->app->bind(PublishedWebsites::class, EloquentPublishedWebsites::class);
         $this->app->bind(OnboardingStatus::class, EloquentOnboardingStatus::class);
         $this->app->tag([SitesWorkspaceExport::class], WorkspaceExportSection::TAG);
     }
@@ -157,6 +160,10 @@ class SitesServiceProvider extends ServiceProvider
     {
         $this->callAfterResolving(Entitlements::class, static function (Entitlements $entitlements): void {
             $entitlements->meterUsing('websites.max', static fn (): int => Website::query()->count());
+            $entitlements->meterUsing('websites.published.max', static fn (): int => Website::query()
+                ->where('status', WebsiteStatus::Published)
+                ->whereNotNull('published_version_id')
+                ->count());
         });
 
         RateLimiter::for('website-media', static fn (Request $request): Limit => Limit::perMinute(30)
