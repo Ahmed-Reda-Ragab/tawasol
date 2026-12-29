@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-28T23:05:36+02:00",
+  updatedAt: "2026-12-29T09:24:18+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S7",
@@ -252,13 +252,13 @@ window.BOARD = {
       end: "2027-04-18",
       tasks: [
         {"id":"S9-01","ticket":"P1-15","owner":"you","size":"S","status":"todo","title":"Dogfood: تنشر موقعك على staging ويوصلك lead حقيقي على الإيميل","note":"مستنية الـ staging (S2-21)."},
-        {"id":"S9-02","ticket":"P1-16","owner":"dev","size":"M","status":"doing","title":"ربط Telegram: token لمرة واحدة صالح 15 دقيقة، وdeep link، وwebhook متأمّن بسر","note":""},
-        {"id":"S9-03","ticket":"P1-16","owner":"dev","size":"M","status":"doing","title":"Telegram: ‏/stop والبوت المحظور بيوقفوا القناة، وصفحة الحالة، ورسالة تجربة، وفصل، وأمر telegram:poll","note":""},
-        {"id":"S9-04","ticket":"P1-17","owner":"dev","size":"S","status":"doing","title":"رسالة lead جديد على Telegram بلغة صاحب الموقع، مع خيار إخفاء بيانات التواصل","note":""},
-        {"id":"S9-05","ticket":"P1-18","owner":"dev","size":"S","status":"doing","title":"إعدادات التنبيهات: تشغيل وإيقاف لكل حدث × قناة","note":""},
-        {"id":"S9-06","ticket":"P1-19","owner":"dev","size":"S","status":"doing","title":"أحداث المنتج (product_events): التسجيل، وإنشاء موقع، والنشر، والـ lead، وفتح الـ editor","note":""},
-        {"id":"S9-07","ticket":"P1-20","owner":"dev","size":"M","status":"doing","title":"أدمن v0: بحث في المستخدمين والـ workspaces والمواقع، وإيقاف موقع بسبب متسجل، وعدد الـ jobs الفاشلة","note":""},
-        {"id":"S9-08","ticket":"P1-21","owner":"dev","size":"S","status":"doing","title":"الـ abuse: النشر محتاج إيميل متأكد، ولينك «بلّغ عن الموقع» في كل footer، وقائمة مراجعة للأدمن","note":""},
+        {"id":"S9-02","ticket":"P1-16","owner":"dev","size":"M","status":"done","title":"ربط Telegram: token لمرة واحدة صالح 15 دقيقة، وdeep link، وwebhook متأمّن بسر","note":"خلص (فرع s9-telegram). لينك الربط token عشوائي، بيتخزّن hash بس، وبيخلص بعد 15 دقيقة، وبيتستخدم مرة واحدة. الـ webhook بيتشيّك على السر بمقارنة آمنة."},
+        {"id":"S9-03","ticket":"P1-16","owner":"dev","size":"M","status":"done","title":"Telegram: ‏/stop والبوت المحظور بيوقفوا القناة، وصفحة الحالة، ورسالة تجربة، وفصل، وأمر telegram:poll","note":"خلص. ‏/stop والبوت المحظور وأي 403 بيوقفوا القناة، وصفحة الإعدادات بتقول السبب. فيه رسالة تجربة وفصل، وأوامر telegram:poll وtelegram:set-webhook."},
+        {"id":"S9-04","ticket":"P1-17","owner":"dev","size":"S","status":"done","title":"رسالة lead جديد على Telegram بلغة صاحب الموقع، مع خيار إخفاء بيانات التواصل","note":"خلص. الرسالة قصيرة بلغة صاحب الموقع، وكل كلام الزائر متأمّن (escaped)، وفيه خيار إخفاء التليفون والإيميل، ولينك للـ lead. الـ 429 بيأجّل الإرسال، ومن غير تكرار."},
+        {"id":"S9-05","ticket":"P1-18","owner":"dev","size":"S","status":"done","title":"إعدادات التنبيهات: تشغيل وإيقاف لكل حدث × قناة","note":"خلص. صفحة الإعدادات ← التنبيهات: مفتاح لكل حدث × قناة (إيميل وTelegram). صاحب الـ workspace بس اللي يقدر يغيّر."},
+        {"id":"S9-06","ticket":"P1-19","owner":"dev","size":"S","status":"done","title":"أحداث المنتج (product_events): التسجيل، وإنشاء موقع، والنشر، والـ lead، وفتح الـ editor","note":"خلص (فرع s9-ops). موديول Analytics جديد: بيتسجّل التسجيل، وإنشاء موقع، والنشر، والـ lead، وتغيير حالته، وأول فتح للـ editor. أي بيانات شخصية بتتشال قبل الحفظ، وأي خطأ ما بيوقفش الطلب."},
+        {"id":"S9-07","ticket":"P1-20","owner":"dev","size":"M","status":"done","title":"أدمن v0: بحث في المستخدمين والـ workspaces والمواقع، وإيقاف موقع بسبب متسجل، وعدد الـ jobs الفاشلة","note":"خلص. الأدمن يقدر يدوّر في المستخدمين والـ workspaces والمواقع، ويوقف موقع أو يرجّعه بسبب بيتسجّل في سجل الأدمن. الموقع الموقوف بيرجّع 410 «الموقع غير متاح» بلغته، وصاحبه بيشوف تنبيه ومش هيقدر ينشر. وصفحة الأدمن الرئيسية بتعرض الـ jobs الفاشلة والتنبيهات اللي ما وصلتش."},
+        {"id":"S9-08","ticket":"P1-21","owner":"dev","size":"S","status":"done","title":"الـ abuse: النشر محتاج إيميل متأكد، ولينك «بلّغ عن الموقع» في كل footer، وقائمة مراجعة للأدمن","note":"خلص. النشر كان محتاج إيميل متأكد من S7، واتضاف التست. لينك «بلّغ عن الموقع» في footer الخمس ثيمات، والفورم على دومين المنصة، وفيه honeypot وحد 5 بلاغات في الساعة. والأدمن عنده قائمة مراجعة."},
         {"id":"S9-09","ticket":"P1-22","owner":"dev","size":"M","status":"todo","title":"تستات end-to-end بالمتصفح: تسجيل ← إنشاء ← نشر ← فورم ← lead ← Telegram","note":""},
         {"id":"S9-10","ticket":"P1-22","owner":"dev","size":"S","status":"todo","title":"تستات المرونة: لو Telegram أو الإيميل رجّعوا 500، الطلب يفضل محفوظ والإرسال يتعاد من غير تكرار","note":""},
         {"id":"S9-11","ticket":"P1-23","owner":"you","size":"M","status":"todo","title":"Production: السيرفر، والمفاتيح الحقيقية، والـ backups، و3–5 مستخدمين alpha","note":"مستنية قرار الاستضافة (سؤال 1 في open-questions.md)."},
