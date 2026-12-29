@@ -276,6 +276,201 @@ return [
             ],
         ],
     ],
+    'doctor' => [
+        'name' => 'Doctor or clinic',
+        'description' => 'For doctors and clinics: your services, address, opening hours and appointment requests, with health details kept private.',
+        'sections' => [
+            'hero' => [
+                'eyebrow' => 'Medical clinic',
+                'button_label' => 'Contact the clinic',
+                'secondary_label' => 'Book an appointment',
+                'secondary_url' => '#appointment',
+            ],
+            'about' => [
+                'title' => 'About the doctor',
+                'checklist' => [
+                    ['text' => 'Time to listen and explain at every visit'],
+                    ['text' => 'Your information kept private'],
+                    ['text' => 'Every appointment confirmed before your visit'],
+                ],
+                'button_label' => 'Book an appointment',
+                'button_url' => '#appointment',
+            ],
+            'services' => [
+                'title' => 'Services',
+                'intro' => 'The consultations and services offered at the clinic.',
+                'show_prices' => false,
+            ],
+            'appointment' => [
+                'title' => 'Book an appointment',
+                'intro' => 'Choose a day and a time that suit you, and we will contact you to confirm. This form is not for emergencies: in an emergency, call your local emergency number or go to the nearest emergency department.',
+                'button_label' => 'Request an appointment',
+                'success_message' => 'Thank you. We will contact you soon to confirm your appointment.',
+                'notes_hint' => 'Please do not include symptoms or other medical details. The doctor will ask about them at your visit.',
+            ],
+            'locations' => [
+                'title' => 'Clinic address and opening hours',
+            ],
+            'faq' => [
+                'title' => 'Frequently asked questions',
+                'intro' => 'What patients often ask before their first visit.',
+                'items' => [
+                    ['question' => 'How do I book an appointment?', 'answer' => 'Send a request with the day and the time that suit you. We will contact you to confirm the appointment or to suggest another time.'],
+                    ['question' => 'What should I bring to my first visit?', 'answer' => 'Your ID, any previous reports or test results, and a list of the medicines you take.'],
+                    ['question' => 'Can I change or cancel my appointment?', 'answer' => 'Yes. Please let us know as early as you can, by phone or message, so we can offer the time to another patient.'],
+                    ['question' => 'What should I do in an emergency?', 'answer' => 'Do not use this website. Call your local emergency number or go to the nearest emergency department.'],
+                ],
+            ],
+            'contact' => [
+                'title' => 'Contact the clinic',
+                'intro' => 'For general questions only. Please do not send medical details through this form.',
+                'button_label' => 'Send message',
+                'show_phone' => true,
+            ],
+            'social' => [
+                'title' => 'Follow the clinic',
+                'note' => 'Clinic news and opening hours.',
+            ],
+        ],
+    ],
+    'lawyer' => [
+        'name' => 'Lawyer or law firm',
+        'description' => 'For lawyers and law firms: your practice areas, how you work, office hours and consultation appointments.',
+        'sections' => [
+            'hero' => [
+                'eyebrow' => 'Law office',
+                'button_label' => 'Contact the office',
+                'secondary_label' => 'Book a consultation',
+                'secondary_url' => '#appointment',
+            ],
+            'about' => [
+                'title' => 'About the office',
+                'checklist' => [
+                    ['text' => 'A clear explanation of your legal options'],
+                    ['text' => 'Strict confidentiality for every client'],
+                    ['text' => 'Regular updates on your matter'],
+                ],
+                'button_label' => 'Book a consultation',
+                'button_url' => '#appointment',
+            ],
+            'services' => [
+                'title' => 'Practice areas',
+                'intro' => 'The legal matters we advise on and handle for individuals and companies.',
+                'show_prices' => false,
+            ],
+            'process' => [
+                'title' => 'How we work',
+                'intro' => 'From the first consultation to the follow-up of your matter.',
+                'items' => [
+                    ['icon' => 'chat', 'title' => 'A first consultation', 'text' => 'You explain your situation and we listen, in confidence.'],
+                    ['icon' => 'search', 'title' => 'Review of the documents', 'text' => 'We study your documents and the facts that matter.'],
+                    ['icon' => 'light-bulb', 'title' => 'Your options', 'text' => 'We explain the possible routes, with their steps, costs and timelines.'],
+                    ['icon' => 'briefcase', 'title' => 'Follow-up', 'text' => 'We handle the agreed steps and keep you informed at each stage.'],
+                ],
+            ],
+            'faq' => [
+                'title' => 'Frequently asked questions',
+                'intro' => 'What clients usually ask before a first consultation.',
+                'items' => [
+                    ['question' => 'Is what I tell you confidential?', 'answer' => 'Yes. Everything you share with us is covered by professional confidentiality.'],
+                    ['question' => 'What should I bring to the consultation?', 'answer' => 'Any contracts, letters, notices or court papers related to your matter, and a short summary of the dates.'],
+                    ['question' => 'Can you tell me in advance how my case will end?', 'answer' => 'No lawyer can promise an outcome. After reviewing the documents, we explain your options and the likely steps honestly.'],
+                ],
+            ],
+            'appointment' => [
+                'title' => 'Book a consultation',
+                'intro' => 'Choose a day and a time that suit you, and the office will contact you to confirm the appointment.',
+                'button_label' => 'Request a consultation',
+                'success_message' => 'Thank you. The office will contact you soon to confirm your consultation.',
+                'notes_hint' => 'A short summary of the subject, without confidential details.',
+            ],
+            'locations' => [
+                'title' => 'Office address and hours',
+            ],
+            'contact' => [
+                'title' => 'Contact the office',
+                'intro' => 'For general questions. Please keep the details of your matter for the consultation.',
+                'button_label' => 'Send message',
+                'show_phone' => true,
+            ],
+            'social' => [
+                'title' => 'Follow the office',
+            ],
+        ],
+    ],
+    'accountant' => [
+        'name' => 'Accountant or accounting firm',
+        'description' => 'For accountants and accounting firms: your services, how you work, office hours and meeting requests.',
+        'sections' => [
+            'hero' => [
+                'eyebrow' => 'Accounting and tax services',
+                'button_label' => 'Contact us',
+                'secondary_label' => 'Book a meeting',
+                'secondary_url' => '#appointment',
+            ],
+            'about' => [
+                'title' => 'About us',
+                'checklist' => [
+                    ['text' => 'Accurate, organised books all year round'],
+                    ['text' => 'Reminders before tax and filing deadlines'],
+                    ['text' => 'Confidential handling of your financial data'],
+                ],
+                'button_label' => 'Book a meeting',
+                'button_url' => '#appointment',
+            ],
+            'services' => [
+                'title' => 'Our services',
+                'intro' => 'Accounting, tax and advisory services for individuals, freelancers and companies.',
+                'show_prices' => false,
+            ],
+            'features' => [
+                'title' => 'How we support you',
+                'intro' => 'A steady, organised way of working that keeps your finances clear.',
+                'items' => [
+                    ['icon' => 'calendar', 'title' => 'On top of the deadlines', 'text' => 'We track the filing and payment dates that apply to you and remind you in time.'],
+                    ['icon' => 'chart', 'title' => 'Clear reports', 'text' => 'Regular reports in plain language, so you know where your business stands.'],
+                    ['icon' => 'lock', 'title' => 'Confidential', 'text' => 'Your financial data is handled with care and shared with no one without your consent.'],
+                ],
+            ],
+            'process' => [
+                'title' => 'How we start',
+                'intro' => 'Three simple steps to put your accounts in order.',
+                'items' => [
+                    ['icon' => 'chat', 'title' => 'A first meeting', 'text' => 'We learn about your activity and what you need.'],
+                    ['icon' => 'search', 'title' => 'Review', 'text' => 'We review your current books and documents.'],
+                    ['icon' => 'check-circle', 'title' => 'A clear plan', 'text' => 'You receive the agreed services, the schedule and the fees in writing.'],
+                ],
+            ],
+            'faq' => [
+                'title' => 'Frequently asked questions',
+                'intro' => 'What clients usually ask before we start.',
+                'items' => [
+                    ['question' => 'Do you work with small businesses and freelancers?', 'answer' => 'Yes. We work with individuals, freelancers and companies of every size.'],
+                    ['question' => 'Which documents do you need to start?', 'answer' => 'Your commercial and tax registration, recent invoices and bank statements, and your previous returns, if any.'],
+                    ['question' => 'Can we work together online?', 'answer' => 'Yes. Documents can be shared electronically, and meetings can be held online or at the office.'],
+                ],
+            ],
+            'appointment' => [
+                'title' => 'Book a meeting',
+                'intro' => 'Choose a day and a time that suit you, and we will contact you to confirm the meeting.',
+                'button_label' => 'Request a meeting',
+                'success_message' => 'Thank you. We will contact you soon to confirm the meeting.',
+                'notes_hint' => 'The subject of the meeting, for example bookkeeping or a tax return.',
+            ],
+            'locations' => [
+                'title' => 'Office address and hours',
+            ],
+            'contact' => [
+                'title' => 'Contact us',
+                'intro' => 'A question about our services? Write to us and we will reply within one working day.',
+                'button_label' => 'Send message',
+                'show_phone' => true,
+            ],
+            'social' => [
+                'title' => 'Follow us',
+            ],
+        ],
+    ],
     'blank' => [
         'name' => 'Blank website',
         'description' => 'Only an opening section and a contact form. You add the other sections yourself.',

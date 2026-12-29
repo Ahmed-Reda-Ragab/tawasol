@@ -11,6 +11,7 @@ use App\Modules\Crm\Events\AppointmentRequested;
 use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Models\Lead;
+use App\Modules\Notifications\Models\NotificationChannel;
 use App\Modules\Profile\Models\Location;
 use App\Modules\Profile\Models\ProfessionalProfile;
 use App\Modules\Sites\Actions\CreateWebsite;
@@ -31,9 +32,12 @@ use App\Modules\Sites\Services\SectionRenderer;
 use App\Modules\Sites\Themes\Themes;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 
 /*
@@ -67,20 +71,21 @@ function inAppointmentWorkspace(Closure $callback): mixed
 }
 
 /**
- * A Freelancer website at clinic.{sites.domain} in Arabic and English, with a profile, one
- * service and a location open Saturday to Thursday (closed on Friday), its appointments on
- * unless $enabled is false, published unless $publish is false. $arrange runs on the draft.
+ * A website from the preset (Freelancer unless another is given) at clinic.{sites.domain} in
+ * Arabic and English, with a profile, one service and a location open Saturday to Thursday
+ * (closed on Friday), its appointments turned on unless $enabled is false, published unless
+ * $publish is false. $arrange runs on the draft.
  *
  * @param  (Closure(Website): mixed)|null  $arrange
  */
-function appointmentWebsite(bool $enabled = true, bool $sensitive = false, bool $publish = true, ?Closure $arrange = null): Website
+function appointmentWebsite(bool $enabled = true, bool $sensitive = false, bool $publish = true, ?Closure $arrange = null, string $preset = 'freelancer'): Website
 {
-    return inAppointmentWorkspace(function () use ($enabled, $sensitive, $publish, $arrange): Website {
+    return inAppointmentWorkspace(function () use ($enabled, $sensitive, $publish, $arrange, $preset): Website {
         ProfessionalProfile::factory()->create(['public_phone' => '01001234567']);
         Service::factory()->create(['name' => ['ar' => 'كشف عام', 'en' => 'General check-up']]);
         Location::factory()->openOn(['sat', 'sun', 'mon', 'tue', 'wed', 'thu'])->create();
 
-        $website = app(CreateWebsite::class)->handle('Clinic', app(PresetRegistry::class)->find('freelancer'), SiteLanguages::ArabicAndEnglish->locales());
+        $website = app(CreateWebsite::class)->handle('Clinic', app(PresetRegistry::class)->find($preset), SiteLanguages::ArabicAndEnglish->locales());
         $website->update(['slug' => 'clinic']);
 
         if ($enabled) {
@@ -255,6 +260,30 @@ describe('a request from the website', function (): void {
         sendAppointment(appointmentAnswers($website))->assertOk();
 
         expect(Appointment::withoutWorkspaceScope()->sole()->sensitive)->toBeTrue();
+    });
+
+    it('keeps a Doctor website request private: Telegram gets only the name and the requested time', function (): void {
+        config(['services.telegram.bot_token' => '123456:TEST-BOT-TOKEN', 'services.telegram.bot_username' => 'TawasolTestBot']);
+        Http::preventStrayRequests();
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 42]])]);
+        Mail::fake();
+        $this->workspace->owner->forceFill(['locale' => 'en'])->save();
+        inAppointmentWorkspace(fn (): NotificationChannel => NotificationChannel::factory()->for($this->workspace->owner, 'user')->telegram('777000111')
+            ->create(['settings' => ['hide_contact_details' => false, 'chat_name' => 'Clinic']]));
+        $website = appointmentWebsite(enabled: false, preset: 'doctor');
+
+        sendAppointment(appointmentAnswers($website))->assertOk();
+
+        expect(Appointment::withoutWorkspaceScope()->sole()->sensitive)->toBeTrue()
+            ->and((string) DB::table('appointments')->value('notes'))->not->toContain('أفضّل');
+        Http::assertSentCount(1);
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text'], 'منى سالم')
+            && str_contains($request['text'], 'Saturday, January 9, 2027 · 5:30 PM')
+            && ! str_contains($request['text'], '01012345678')
+            && ! str_contains($request['text'], 'mona@example.com')
+            && ! str_contains($request['text'], 'أفضّل')
+            && ! str_contains($request['text'], 'كشف عام')
+            && ! str_contains($request['text'], 'Clinic'));
     });
 
     it('refuses a day the owner is closed, naming it in the visitor language', function (string $language, string $day): void {

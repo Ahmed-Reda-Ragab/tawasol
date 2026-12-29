@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Sites\Presets;
 
+use App\Modules\Sites\DTOs\AppointmentSettings;
 use App\Modules\Sites\DTOs\Preset;
+use App\Modules\Sites\Enums\HeaderAction;
 
 /**
  * The presets offered when creating a website, in the order the create screen and the
@@ -22,6 +24,12 @@ final class Presets
     public const string CV = 'cv';
 
     public const string TECH = 'tech';
+
+    public const string DOCTOR = 'doctor';
+
+    public const string LAWYER = 'lawyer';
+
+    public const string ACCOUNTANT = 'accountant';
 
     public const string BLANK = 'blank';
 
@@ -135,6 +143,90 @@ final class Presets
                     'faq' => ['tone' => 'alt'],
                     'contact' => ['in_menu' => false],
                 ],
+            ),
+
+            /*
+             * Doctors and clinics (P3-17), with conservative defaults: no testimonials and no
+             * prices. Appointment requests start on, marked as a health website, so alerts carry
+             * only the visitor's name and the requested time; the request form has no symptoms
+             * field, and its notes hint asks visitors to leave medical details out (plan §7.3, §13).
+             */
+            new Preset(
+                self::DOCTOR,
+                'minimal',
+                ['hero', 'about', 'services', 'appointment', 'locations', 'faq', 'contact', 'social'],
+                variants: [
+                    'hero' => 'centered',
+                    'about' => 'text',
+                    'services' => 'cards',
+                    'appointment' => 'form',
+                    'locations' => 'cards',
+                    'faq' => 'accordion',
+                    'contact' => 'split',
+                ],
+                settings: [
+                    'services' => ['tone' => 'alt'],
+                    'appointment' => ['in_menu' => true],
+                    'locations' => ['tone' => 'alt', 'in_menu' => true],
+                ],
+                appointments: new AppointmentSettings(enabled: true, sensitive: true),
+                headerAction: HeaderAction::BookAppointment,
+            ),
+
+            /*
+             * Lawyers and law firms (P3-17) on the Executive theme: practice areas, how the work
+             * goes and consultation appointments. No testimonials, no prices and no promised outcomes.
+             */
+            new Preset(
+                self::LAWYER,
+                'executive',
+                ['hero', 'about', 'services', 'process', 'faq', 'appointment', 'locations', 'contact', 'social'],
+                variants: [
+                    'hero' => 'centered',
+                    'about' => 'text',
+                    'services' => 'cards',
+                    'process' => 'steps',
+                    'faq' => 'accordion',
+                    'appointment' => 'card',
+                    'locations' => 'list',
+                    'contact' => 'split',
+                ],
+                settings: [
+                    'process' => ['tone' => 'alt'],
+                    'appointment' => ['in_menu' => true],
+                    'locations' => ['tone' => 'alt', 'in_menu' => true],
+                ],
+                appointments: new AppointmentSettings(enabled: true),
+                headerAction: HeaderAction::BookAppointment,
+            ),
+
+            /*
+             * Accountants and accounting firms (P3-17) on the Executive theme: services, the way of
+             * working and meeting requests. No testimonials and no prices.
+             */
+            new Preset(
+                self::ACCOUNTANT,
+                'executive',
+                ['hero', 'about', 'services', 'features', 'process', 'faq', 'appointment', 'locations', 'contact', 'social'],
+                variants: [
+                    'hero' => 'centered',
+                    'about' => 'text',
+                    'services' => 'icons',
+                    'features' => 'cards',
+                    'process' => 'cards',
+                    'faq' => 'columns',
+                    'appointment' => 'form',
+                    'locations' => 'cards',
+                    'contact' => 'form',
+                ],
+                settings: [
+                    'features' => ['tone' => 'alt'],
+                    'faq' => ['tone' => 'alt'],
+                    'appointment' => ['in_menu' => true],
+                    'locations' => ['in_menu' => true],
+                ],
+                appointments: new AppointmentSettings(enabled: true),
+                headerAction: HeaderAction::BookAppointment,
             ),
 
             /*

@@ -107,7 +107,7 @@ it('validates the new website', function (array $input, string $field): void {
     'no name' => [['name' => ''], 'name'],
     'name too long' => [['name' => str_repeat('a', 121)], 'name'],
     'unknown language choice' => [['languages' => 'fr'], 'languages'],
-    'unknown preset' => [['preset' => 'doctor'], 'preset'],
+    'unknown preset' => [['preset' => 'bakery'], 'preset'],
 ]);
 
 it('lists the websites with their status and languages', function (): void {

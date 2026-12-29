@@ -25,7 +25,8 @@ use Illuminate\Support\Str;
  * layout and with the settings the preset gives it, starting with its demo copy in every
  * website language, and SEO settings generated from the profile (P1-24). The copy is
  * cleaned like an editor save (SectionForm), so shared values match across languages and
- * repeater items get their ids. WebsiteCreated follows the commit.
+ * repeater items get their ids. The preset's website settings come along (appointment
+ * requests while the plan includes them, the header button). WebsiteCreated follows the commit.
  */
 final class CreateWebsite
 {
@@ -49,7 +50,9 @@ final class CreateWebsite
             throw WebsiteLimitReached::create();
         }
 
-        return DB::transaction(function () use ($name, $preset, $locales, $theme): Website {
+        $appointmentsAllowed = $this->entitlements->for($this->current->require())->allows('appointments.requests');
+
+        return DB::transaction(function () use ($name, $preset, $locales, $theme, $appointmentsAllowed): Website {
             $website = Website::create([
                 'name' => $name,
                 'slug' => $this->provisionalSlug(),
@@ -58,6 +61,7 @@ final class CreateWebsite
                 'default_locale' => $locales[0],
                 'locales' => array_map(static fn (Locale $locale): string => $locale->value, $locales),
                 'seo' => $this->seo->generate($locales, $name),
+                'settings' => $preset->websiteSettings($appointmentsAllowed),
             ]);
 
             $home = $website->pages()->create([
