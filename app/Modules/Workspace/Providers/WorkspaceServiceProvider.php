@@ -8,8 +8,10 @@ use App\Modules\Workspace\Actions\ProvisionWorkspace;
 use App\Modules\Workspace\Contracts\ContentVersions;
 use App\Modules\Workspace\Contracts\ProvisionsWorkspaces;
 use App\Modules\Workspace\Contracts\WorkspaceDirectory;
+use App\Modules\Workspace\Contracts\WorkspaceOwners;
 use App\Modules\Workspace\Services\EloquentContentVersions;
 use App\Modules\Workspace\Services\EloquentWorkspaceDirectory;
+use App\Modules\Workspace\Services\EloquentWorkspaceOwners;
 use App\Modules\Workspace\Services\EloquentWorkspaceResolver;
 use App\Support\Tenancy\WorkspaceResolver;
 use Illuminate\Support\ServiceProvider;
@@ -30,5 +32,6 @@ class WorkspaceServiceProvider extends ServiceProvider
         $this->app->singleton(ProvisionsWorkspaces::class, ProvisionWorkspace::class);
         $this->app->singleton(WorkspaceDirectory::class, EloquentWorkspaceDirectory::class);
         $this->app->singleton(ContentVersions::class, EloquentContentVersions::class);
+        $this->app->singleton(WorkspaceOwners::class, EloquentWorkspaceOwners::class);
     }
 }

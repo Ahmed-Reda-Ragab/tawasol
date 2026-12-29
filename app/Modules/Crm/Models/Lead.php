@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * An inquiry from a contact, moving through the pipeline (plan §6.1, §6.4).
@@ -53,6 +54,20 @@ class Lead extends Model
     ];
 
     /**
+     * The first line of the visitor's message, shortened for the inbox list.
+     */
+    public function messagePreview(int $length = 140): ?string
+    {
+        foreach (preg_split('/\R/u', (string) $this->message) ?: [] as $line) {
+            if (trim($line) !== '') {
+                return Str::limit(trim($line), $length);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return BelongsTo<Contact, $this>
      */
     public function contact(): BelongsTo
@@ -69,13 +84,13 @@ class Lead extends Model
     }
 
     /**
-     * The lead's timeline, newest first.
+     * The lead's timeline, newest first. Events in the same second keep the order they were written in.
      *
      * @return HasMany<CrmActivity, $this>
      */
     public function activities(): HasMany
     {
-        return $this->hasMany(CrmActivity::class)->latest('occurred_at');
+        return $this->hasMany(CrmActivity::class)->latest('occurred_at')->latest('id');
     }
 
     /**

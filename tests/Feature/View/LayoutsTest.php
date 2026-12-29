@@ -31,38 +31,59 @@ describe('app layout', function (): void {
             ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     });
 
-    it('lists a navigation item as coming soon until its screen exists', function (): void {
+    it('links every dashboard screen', function (): void {
         app()->setLocale('en');
 
         $html = (string) $this->blade('<x-layouts::app>Body</x-layouts::app>');
 
-        // Leads arrives in Sprint 5 (P1-13); Websites, Profile and Services exist since Sprint 3.
-        expect($html)->toMatch('#<span\s+aria-disabled="true"[^>]*>.*?<span>Leads</span>.*?Soon#s')
-            ->toContain(
-                'href="'.route('dashboard').'"',
-                'href="'.route('websites.index').'"',
-                'href="'.route('profile.edit').'"',
-                'href="'.route('services.index').'"',
-                'href="'.route('settings.account').'"',
-            );
+        expect($html)->toContain(
+            'href="'.route('dashboard').'"',
+            'href="'.route('websites.index').'"',
+            'href="'.route('leads.index').'"',
+            'href="'.route('profile.edit').'"',
+            'href="'.route('services.index').'"',
+            'href="'.route('settings.account').'"',
+        )->not->toContain('aria-disabled="true"');
+    });
 
-        foreach (['Websites', 'Profile', 'Services'] as $screen) {
-            expect($html)->not->toMatch('#<span\s+aria-disabled="true"[^>]*>(?:(?!</li>).)*<span>'.$screen.'</span>#s');
-        }
+    it('lists a navigation item as coming soon until its screen exists', function (): void {
+        app()->setLocale('en');
+        expect(Route::has('calendar.index'))->toBeFalse();
+
+        $html = Blade::render('@include("partials.nav-list", ["label" => "Main", "variant" => "app", "items" => $items])', [
+            'items' => [
+                ['route' => 'websites.index', 'active' => 'websites.*', 'label' => 'Websites', 'icon' => 'globe'],
+                ['route' => 'calendar.index', 'active' => 'calendar.*', 'label' => 'Calendar', 'icon' => 'calendar'],
+            ],
+        ]);
+
+        expect($html)->toMatch('#<span\s+aria-disabled="true"[^>]*>.*?<span>Calendar</span>.*?Soon#s')
+            ->toContain('href="'.route('websites.index').'"')
+            ->not->toMatch('#<span\s+aria-disabled="true"[^>]*>(?:(?!</li>).)*<span>Websites</span>#s');
     });
 
     it('links a screen once its route exists and marks the current one', function (): void {
-        expect(Route::has('leads.index'))->toBeFalse();
+        expect(Route::has('calendar.index'))->toBeFalse();
 
         Route::middleware('web')
-            ->get('/_test/leads', fn (): string => Blade::render('<x-layouts::app>Body</x-layouts::app>'))
-            ->name('leads.index');
+            ->get('/_test/calendar', fn (): string => Blade::render(
+                '@include("partials.nav-list", ["label" => "Main", "variant" => "app", "items" => [["route" => "calendar.index", "active" => "calendar.*", "label" => "Calendar", "icon" => "calendar"]]])',
+            ))
+            ->name('calendar.index');
         app('router')->getRoutes()->refreshNameLookups();
 
-        $html = $this->withHeader('Accept-Language', 'en')->get('/_test/leads')->getContent();
+        $html = $this->withHeader('Accept-Language', 'en')->get('/_test/calendar')->getContent();
 
-        expect($html)->toMatch('#<a\s+href="'.preg_quote(route('leads.index'), '#').'"\s+aria-current="page"#')
-            ->not->toMatch('#<span\s+aria-disabled="true"[^>]*>(?:(?!</li>).)*<span>Leads</span>#s');
+        expect($html)->toMatch('#<a\s+href="'.preg_quote(route('calendar.index'), '#').'"\s+aria-current="page"#')
+            ->not->toMatch('#<span\s+aria-disabled="true"[^>]*>(?:(?!</li>).)*<span>Calendar</span>#s');
+    });
+
+    it('shows a count after a navigation item, with words for screen readers', function (): void {
+        $html = Blade::render('@include("partials.nav-list", ["label" => "Main", "variant" => "app", "items" => $items])', [
+            'items' => [['route' => 'websites.index', 'active' => 'websites.*', 'label' => 'Websites', 'icon' => 'globe', 'badge' => '3', 'badge_label' => 'New: 3']],
+        ]);
+
+        expect($html)->toContain('<span aria-hidden="true">3</span>', '<span class="sr-only">New: 3</span>');
     });
 
     it('shows header actions next to the title', function (): void {
