@@ -27,7 +27,7 @@
             @include('sites.partials.contact-form', ['styles' => [
                 'label' => 'text-sm font-medium',
                 'field' => 'block w-full rounded-site border border-line bg-page px-4 py-3 text-ink outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15',
-                'button' => 'inline-flex items-center gap-2 rounded-site bg-primary px-7 py-3.5 text-sm font-semibold text-on-primary shadow-lg shadow-primary/20',
+                'button' => 'site-button inline-flex items-center gap-2 rounded-site bg-primary px-7 py-3.5 text-sm font-semibold text-on-primary shadow-lg shadow-primary/20',
                 'note' => 'text-sm text-muted',
             ]])
         </div>

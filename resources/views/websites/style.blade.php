@@ -8,6 +8,9 @@
     $selected (the saved choices), $fontPairs ('default' and the other pairs, by slug),
     $fontAliases (every font the cards show), $fontNames (family names by alias).
 
+    Page chrome (P2-08): $chrome (the saved header, sticky_header, footer and buttons),
+    $chromeDefaults (the theme's), $headers, $footers and $buttonStyles (the enum cases offered).
+
     Family names are wrapped in Unicode isolates (FSI…PDI), so a Latin name keeps its
     place inside an Arabic sentence.
 --}}
@@ -19,7 +22,12 @@
         'accent' => $old('colors.accent', $selected['accent']),
         'fontPair' => $old('font_pair', $selected['font_pair']),
         'radius' => $old('radius', $selected['radius']),
+        'header' => $old('header', $chrome['header']),
+        'stickyHeader' => old('sticky_header') !== null ? (bool) old('sticky_header') : $chrome['sticky_header'],
+        'footer' => $old('footer', $chrome['footer']),
+        'buttons' => $old('buttons', $chrome['buttons']),
         'background' => $theme->colors['bg'],
+        'radii' => $theme->radii,
         'previewUrl' => route('websites.preview', ['website' => $website, 'embed' => 1]),
         'messages' => [
             'ratio' => __('style.contrast.ratio'),
@@ -180,6 +188,110 @@
                     </div>
 
                     <x-ui.error for="radius" />
+                </fieldset>
+            </x-ui.card>
+
+            <x-ui.card :title="__('style.chrome.title')" :description="__('style.chrome.intro')">
+                <div class="flex flex-col gap-6">
+                    <fieldset class="flex flex-col gap-3">
+                        <legend class="mb-1 text-sm font-medium text-stone-800">{{ __('style.header.title') }}</legend>
+
+                        <div class="grid gap-3 sm:grid-cols-3">
+                            @foreach ($headers as $layout)
+                                <label class="{{ $card }}" data-header-layout="{{ $layout->value }}">
+                                    <input type="radio" name="header" value="{{ $layout->value }}" x-model="header" class="sr-only" @checked($config['header'] === $layout->value)>
+                                    <span aria-hidden="true" @class([
+                                        'flex h-10 items-center gap-1.5 rounded-md border border-stone-200 bg-stone-50 px-2',
+                                        'justify-between' => $layout !== \App\Modules\Sites\Enums\HeaderLayout::Centered,
+                                        'flex-col justify-center gap-1' => $layout === \App\Modules\Sites\Enums\HeaderLayout::Centered,
+                                    ])>
+                                        <span class="h-2 w-8 rounded-sm bg-stone-400"></span>
+                                        @if ($layout === \App\Modules\Sites\Enums\HeaderLayout::Minimal)
+                                            <span class="flex flex-col gap-0.5"><span class="h-0.5 w-3 bg-stone-400"></span><span class="h-0.5 w-3 bg-stone-400"></span><span class="h-0.5 w-3 bg-stone-400"></span></span>
+                                        @else
+                                            <span class="flex gap-1"><span class="h-1 w-4 rounded-sm bg-stone-300"></span><span class="h-1 w-4 rounded-sm bg-stone-300"></span><span class="h-1 w-4 rounded-sm bg-stone-300"></span></span>
+                                        @endif
+                                    </span>
+                                    <span class="flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-stone-800">
+                                        {{ $layout->label() }}
+                                        @if ($layout->value === $chromeDefaults['header'])
+                                            <x-ui.badge>{{ __('style.theme_default') }}</x-ui.badge>
+                                        @endif
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+
+                        <x-ui.error for="header" />
+                    </fieldset>
+
+                    <div class="flex flex-col gap-1">
+                        <input type="hidden" name="sticky_header" value="0">
+                        <x-ui.checkbox name="sticky_header" :label="__('style.fields.sticky_header_label')" :hint="__('style.header.sticky_hint')" :checked="$config['stickyHeader']" x-model="stickyHeader" />
+                        <x-ui.error for="sticky_header" />
+                    </div>
+
+                    <fieldset class="flex flex-col gap-3">
+                        <legend class="mb-1 text-sm font-medium text-stone-800">{{ __('style.footer.title') }}</legend>
+
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            @foreach ($footers as $layout)
+                                <label class="{{ $card }}" data-footer-layout="{{ $layout->value }}">
+                                    <input type="radio" name="footer" value="{{ $layout->value }}" x-model="footer" class="sr-only" @checked($config['footer'] === $layout->value)>
+                                    <span aria-hidden="true" class="flex h-10 items-end gap-1.5 rounded-md border border-stone-200 bg-stone-50 p-1.5">
+                                        @if ($layout === \App\Modules\Sites\Enums\FooterLayout::Columns)
+                                            @foreach ([1, 2, 3] as $column)
+                                                <span class="flex flex-1 flex-col gap-0.5"><span class="h-1 w-full rounded-sm bg-stone-400"></span><span class="h-1 w-2/3 rounded-sm bg-stone-300"></span><span class="h-1 w-1/2 rounded-sm bg-stone-300"></span></span>
+                                            @endforeach
+                                        @else
+                                            <span class="h-1.5 w-full rounded-sm bg-stone-300"></span>
+                                        @endif
+                                    </span>
+                                    <span class="flex flex-col gap-1 text-sm">
+                                        <span class="flex flex-wrap items-center justify-between gap-2 font-medium text-stone-800">
+                                            {{ $layout->label() }}
+                                            @if ($layout->value === $chromeDefaults['footer'])
+                                                <x-ui.badge>{{ __('style.theme_default') }}</x-ui.badge>
+                                            @endif
+                                        </span>
+                                        <span class="text-stone-500">{{ __('style.footer.'.$layout->value.'_hint') }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+
+                        <x-ui.error for="footer" />
+                    </fieldset>
+                </div>
+            </x-ui.card>
+
+            <x-ui.card :title="__('style.buttons.title')" :description="__('style.buttons.intro')">
+                <fieldset class="flex flex-col gap-4">
+                    <legend class="sr-only">{{ __('style.buttons.title') }}</legend>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        @foreach ($buttonStyles as $buttonStyle)
+                            <label class="{{ $card }} items-center text-center" data-button-style="{{ $buttonStyle->value }}">
+                                <input type="radio" name="buttons" value="{{ $buttonStyle->value }}" x-model="buttons" class="sr-only" @checked($config['buttons'] === $buttonStyle->value)>
+                                <span
+                                    aria-hidden="true"
+                                    @class([
+                                        'inline-flex h-8 items-center px-4 text-xs font-semibold',
+                                        'bg-stone-800 text-white' => $buttonStyle !== \App\Modules\Sites\Enums\ButtonStyle::Outline,
+                                        'border-2 border-stone-800 text-stone-800' => $buttonStyle === \App\Modules\Sites\Enums\ButtonStyle::Outline,
+                                        'rounded-full' => $buttonStyle === \App\Modules\Sites\Enums\ButtonStyle::Pill,
+                                    ])
+                                    @if ($buttonStyle !== \App\Modules\Sites\Enums\ButtonStyle::Pill) x-bind:style="'border-radius: ' + radiusValue()" style="border-radius: {{ $theme->radii[$config['radius']] ?? $theme->radius }}" @endif
+                                >{{ __('style.buttons.sample') }}</span>
+                                <span class="text-sm font-medium text-stone-800">{{ $buttonStyle->label() }}</span>
+                                @if ($buttonStyle->value === $chromeDefaults['buttons'])
+                                    <x-ui.badge>{{ __('style.theme_default') }}</x-ui.badge>
+                                @endif
+                            </label>
+                        @endforeach
+                    </div>
+
+                    <x-ui.error for="buttons" />
                 </fieldset>
             </x-ui.card>
 

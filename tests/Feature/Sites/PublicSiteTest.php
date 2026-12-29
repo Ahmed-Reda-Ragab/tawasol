@@ -96,8 +96,8 @@ it('serves the published website in each of its languages', function (string $pa
         ->assertSee('<meta property="og:locale" content="'.$ogLocale.'">', false)
         ->assertSee('<meta name="robots" content="index, follow">', false);
 })->with([
-    'Arabic at the root' => ['home', 'ar', 'rtl', ['سارة منصور', 'تصميم شعار', 'English'], 'ar_AR'],
-    'English at /en' => ['english', 'en', 'ltr', ['Sara Mansour', 'Logo design', 'العربية'], 'en_US'],
+    'Arabic at the root' => ['home', 'ar', 'rtl', ['سارة منصور', 'English', 'تصميم شعار'], 'ar_AR'],
+    'English at /en' => ['english', 'en', 'ltr', ['Sara Mansour', 'العربية', 'Logo design'], 'en_US'],
 ]);
 
 it('links each language to the other one', function (): void {
@@ -105,6 +105,16 @@ it('links each language to the other one', function (): void {
 
     $this->get($this->home)->assertSee('href="'.$this->english.'"', false);
     $this->get($this->english)->assertSee('href="'.$this->home.'"', false);
+});
+
+it('draws the page chrome saved for the published theme', function (): void {
+    publicSiteWebsite(arrange: fn (Website $website): bool => $website->update(['theme' => [$website->template_key => ['header' => 'minimal', 'sticky_header' => false, 'footer' => 'columns', 'buttons' => 'pill']]]));
+
+    $this->get($this->home)
+        ->assertOk()
+        ->assertSee('data-header="minimal" data-header-sticky="off" data-buttons="pill"', false)
+        ->assertSee('data-site-footer="columns"', false)
+        ->assertSee('data-menu-button', false);
 });
 
 it('describes the website to search engines and social networks', function (): void {

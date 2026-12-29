@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 /*
- * The style panel (P1-08): a website's colours, fonts and corners on top of its theme.
+ * The style panel (P1-08): a website's colours, fonts and corners on top of its theme, and
+ * its header, footer and buttons (P2-08).
  */
 return [
     'title' => 'Customize style',
@@ -18,6 +19,11 @@ return [
         'accent' => 'accent colour',
         'font_pair' => 'fonts',
         'radius' => 'corners',
+        'header' => 'header layout',
+        'sticky_header' => 'sticky header',
+        'sticky_header_label' => 'Keep the header at the top while visitors scroll',
+        'footer' => 'footer',
+        'buttons' => 'button style',
     ],
 
     'palettes' => [
@@ -58,6 +64,36 @@ return [
         'round' => 'Round',
     ],
 
+    'chrome' => [
+        'title' => 'Header and footer',
+        'intro' => 'How the top and the bottom of your website are arranged. The theme keeps its own look.',
+    ],
+
+    'header' => [
+        'title' => 'Header',
+        'start' => 'Name and menu',
+        'centered' => 'Centred',
+        'minimal' => 'Menu button only',
+        'sticky_hint' => 'Visitors can reach the menu from anywhere on the page.',
+    ],
+
+    'footer' => [
+        'title' => 'Footer',
+        'simple' => 'Simple',
+        'simple_hint' => 'Your social links and the copyright line.',
+        'columns' => 'Columns',
+        'columns_hint' => 'Your name, quick links, contact details and social links.',
+    ],
+
+    'buttons' => [
+        'title' => 'Buttons',
+        'intro' => 'The look of the buttons on your website. Solid and outline buttons use the corners above.',
+        'solid' => 'Solid',
+        'outline' => 'Outline',
+        'pill' => 'Pill',
+        'sample' => 'Button',
+    ],
+
     'preview' => [
         'title' => 'Preview',
         'intro' => 'Shows your choices before you save them. Visitors do not see this.',
@@ -67,7 +103,7 @@ return [
 
     'save' => 'Save style',
     'reset' => 'Reset to theme defaults',
-    'reset_hint' => 'Clears your colours, fonts and corners for this theme only.',
+    'reset_hint' => 'Clears your colours, fonts, corners, header, footer and buttons for this theme only.',
 
     'status' => [
         'saved' => 'Your style is saved.',

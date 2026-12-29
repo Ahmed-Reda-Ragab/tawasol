@@ -35,3 +35,8 @@
 html {
     scroll-behavior: smooth;
 }
+
+/* Its header does not stick unless the owner asks (P2-08); then anchors clear its 5.25rem. */
+body[data-header-sticky='on'] {
+    --site-anchor-offset: 5.5rem;
+}

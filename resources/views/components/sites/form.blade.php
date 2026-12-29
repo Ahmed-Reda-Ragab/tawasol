@@ -54,7 +54,7 @@
     $styles = [
         'label' => 'text-sm font-medium',
         'field' => 'block w-full rounded-site border border-line bg-page px-4 py-3 text-ink outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15',
-        'button' => 'rounded-site bg-primary px-7 py-3 text-sm font-semibold text-on-primary',
+        'button' => 'site-button rounded-site bg-primary px-7 py-3 text-sm font-semibold text-on-primary',
         'secondary' => 'rounded-site border border-current px-6 py-3 text-sm font-semibold',
         'note' => 'text-sm text-muted',
         'choice' => 'flex cursor-pointer items-center gap-2 rounded-site border border-line bg-page px-3 py-2 text-sm text-ink transition has-checked:border-primary has-checked:ring-2 has-checked:ring-primary/20 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40',

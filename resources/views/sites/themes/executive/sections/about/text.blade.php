@@ -28,7 +28,7 @@
             @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid w-full max-w-2xl gap-3 text-start text-ink sm:grid-cols-2', 'iconClass' => 'mt-0.5 size-5 text-accent'])
 
             @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
-                <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex w-fit items-center rounded-site border border-primary px-8 py-4 text-sm font-semibold text-primary transition hover:bg-primary/5">{{ $content['button_label'] }}</x-sites.link>
+                <x-sites.link :href="$content['button_url']" dir="auto" class="site-button-secondary inline-flex w-fit items-center rounded-site border border-primary px-8 py-4 text-sm font-semibold text-primary transition hover:bg-primary/5">{{ $content['button_label'] }}</x-sites.link>
             @endif
         </div>
     </x-sites.section>

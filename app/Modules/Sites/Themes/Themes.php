@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Themes;
 
 use App\Modules\Sites\DTOs\Theme;
+use App\Modules\Sites\Enums\FooterLayout;
 
 /**
  * The themes a website can use (plan §5.2). Each needs:
@@ -22,6 +23,10 @@ use App\Modules\Sites\DTOs\Theme;
  *   named in lang/{locale}/themes.php under {key}.palettes.{slug};
  * - fontPairs: usually FONT_PAIRS, the pairs every theme offers;
  * - radii: the rem value of sharp, soft and round; its own radius should be one of them.
+ *
+ * And its page chrome (P2-08), which the owner can change too: the header arrangement
+ * (start unless given), whether the header sticks (yes unless given), the footer (simple
+ * unless given) and the button style (solid).
  */
 final class Themes
 {
@@ -113,7 +118,7 @@ final class Themes
                     'primary' => '#1f2937', 'on-primary' => '#ffffff', 'accent' => '#a07a3f',
                     'bg' => '#fafaf9', 'surface' => '#ffffff', 'ink' => '#111827', 'muted' => '#5c6370', 'line' => '#e5e5e3',
                 ],
-            ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.25rem', 'soft' => '0.625rem', 'round' => '1.25rem']),
+            ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.25rem', 'soft' => '0.625rem', 'round' => '1.25rem'], stickyHeader: false),
 
             new Theme('vcard', [
                 'primary' => '#2563eb', 'on-primary' => '#ffffff', 'accent' => '#d96413',
@@ -131,7 +136,7 @@ final class Themes
                     'primary' => '#be123c', 'on-primary' => '#ffffff', 'accent' => '#0e7490',
                     'bg' => '#f7eeee', 'surface' => '#ffffff', 'ink' => '#2a1215', 'muted' => '#69525a', 'line' => '#eedcdf',
                 ],
-            ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.375rem', 'soft' => '0.75rem', 'round' => '1.25rem']),
+            ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.375rem', 'soft' => '0.75rem', 'round' => '1.25rem'], stickyHeader: false),
 
             /*
              * A light page whose signature blocks (hero, stats band, header bar, footer) are drawn
@@ -154,7 +159,7 @@ final class Themes
                     'primary' => '#c2410c', 'on-primary' => '#ffffff', 'accent' => '#d97706',
                     'bg' => '#ffffff', 'surface' => '#f4f4f5', 'ink' => '#18181b', 'muted' => '#52525b', 'line' => '#e4e4e7',
                 ],
-            ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.125rem', 'soft' => '0.5rem', 'round' => '1rem']),
+            ], fontPairs: self::FONT_PAIRS, radii: ['sharp' => '0.125rem', 'soft' => '0.5rem', 'round' => '1rem'], footer: FooterLayout::Columns),
         ];
     }
 }

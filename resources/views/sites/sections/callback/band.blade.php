@@ -18,7 +18,7 @@
             <x-sites.form :schema="$form" :site="$site" :section-id="$sectionId" layout="inline" :styles="[
                 'label' => 'text-sm font-medium text-on-primary',
                 'field' => 'block w-full rounded-site border border-transparent bg-page px-4 py-3 text-ink outline-none transition focus:border-on-primary focus:ring-4 focus:ring-on-primary/25',
-                'button' => 'rounded-site bg-on-primary px-7 py-3 text-sm font-semibold text-primary shadow-sm',
+                'button' => 'site-button-on-primary rounded-site bg-on-primary px-7 py-3 text-sm font-semibold text-primary shadow-sm',
                 'secondary' => 'rounded-site border border-on-primary px-6 py-3 text-sm font-semibold text-on-primary',
                 'note' => 'text-sm text-on-primary',
                 'choice' => 'flex cursor-pointer items-center gap-2 rounded-site border border-on-primary/40 px-3 py-2 text-sm text-on-primary has-checked:border-on-primary has-checked:bg-on-primary/10',

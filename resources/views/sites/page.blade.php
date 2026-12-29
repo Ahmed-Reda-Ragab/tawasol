@@ -6,16 +6,21 @@
     $websiteName (string), $previewBar (array|null, see sites/partials/preview-bar).
 
     A published page (P1-10) also passes $seo (PageSeo: title, meta, canonical, hreflang,
-    JSON-LD; sites/partials/seo) and $languageLinks (the page in its other language,
-    sites/partials/language-switch), and $reportUrl, the "Report this site" form on the app's
+    JSON-LD, icons; sites/partials/seo) and $reportUrl, the "Report this site" form on the app's
     address (sites/partials/report-link, P1-21). Without them, as in the preview, only a title is printed.
+
+    $languageLinks (optional): the page in the website's other languages, as
+    ['locale' => Locale, 'url' => string]; every theme layout puts them in its header (P2-09).
 
     $headerAction (HeaderAction) is the owner's choice for the header's main button (P1-45,
     websites.settings.header_action); contact when not given.
 
     The layout gets $nav, the sections shown in the menu as ['anchor' => …, 'label' => …],
     and $headerButton (HeaderButton|null): the main button, to the chosen section, else the
-    contact section, else none (x-sites.header-button draws it).
+    contact section, else none (x-sites.header-button draws it). It also gets the theme's page
+    chrome (P2-08): $header (HeaderLayout), $stickyHeader (bool) and $footer (FooterLayout), and
+    $languageLinks. The body carries data-header, data-header-sticky and data-buttons, which
+    resources/css/sites/_section.css reads (anchor offsets, button style).
 
     $editorFrame (bool, the editor's embedded draft preview only) marks <html> with
     data-editor-frame, so resources/js/site/preview.js accepts the editor's live preview.
@@ -51,7 +56,7 @@
             <script src="{{ \App\Modules\Sites\Services\Turnstile::SCRIPT }}" async defer></script>
         @endif
     </head>
-    <body class="min-h-screen bg-page font-body text-ink antialiased">
+    <body class="min-h-screen bg-page font-body text-ink antialiased" data-header="{{ $theme->header->value }}" data-header-sticky="{{ $theme->stickyHeader ? 'on' : 'off' }}" data-buttons="{{ $theme->buttons->value }}">
         @if ($previewBar)
             @include('sites.partials.preview-bar', $previewBar)
         @endif
@@ -62,14 +67,14 @@
             'siteName' => $siteName,
             'nav' => $nav,
             'headerButton' => $headerButton,
+            'header' => $theme->header,
+            'stickyHeader' => $theme->stickyHeader,
+            'footer' => $theme->footer,
+            'languageLinks' => $languageLinks ?? [],
         ])
 
         @isset($reportUrl)
             @include('sites.partials.report-link', ['reportUrl' => $reportUrl, 'site' => $site])
         @endisset
-
-        @if (! empty($languageLinks))
-            @include('sites.partials.language-switch', ['languageLinks' => $languageLinks, 'site' => $site])
-        @endif
     </body>
 </html>

@@ -21,7 +21,7 @@
             </div>
 
             @if ($whatsapp !== null)
-                <x-sites.whatsapp-link :href="$whatsapp" :section-id="$sectionId" :site="$site" class="inline-flex shrink-0 items-center gap-3 rounded-site bg-primary px-7 py-3.5 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <x-sites.whatsapp-link :href="$whatsapp" :section-id="$sectionId" :site="$site" class="site-button inline-flex shrink-0 items-center gap-3 rounded-site bg-primary px-7 py-3.5 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <x-sites.whatsapp-icon class="size-5" />
                     <span dir="auto">{{ $label }}</span>
                 </x-sites.whatsapp-link>

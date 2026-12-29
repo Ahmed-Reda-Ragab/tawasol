@@ -37,10 +37,10 @@
         @if ($hasButton || $hasSecondary)
             <div class="mt-3 flex w-full flex-col gap-2">
                 @if ($hasButton)
-                    <a href="#contact" class="w-full rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</a>
+                    <a href="#contact" class="site-button w-full rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</a>
                 @endif
                 @if ($hasSecondary)
-                    <x-sites.link :href="$content['secondary_url']" dir="auto" class="w-full rounded-full border border-line px-6 py-3 text-sm font-bold transition hover:border-primary hover:text-primary">{{ $content['secondary_label'] }}</x-sites.link>
+                    <x-sites.link :href="$content['secondary_url']" dir="auto" class="site-button-secondary w-full rounded-full border border-line px-6 py-3 text-sm font-bold transition hover:border-primary hover:text-primary">{{ $content['secondary_label'] }}</x-sites.link>
                 @endif
             </div>
         @endif
