@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Controllers\Settings\StorageController;
 use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
@@ -88,6 +89,7 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     });
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
+    Route::get('/settings/storage', [StorageController::class, 'show'])->name('settings.storage');
 
     // Asks for the password first, so the two-step actions it posts to are confirmed.
     Route::get('/settings/security', [SecurityController::class, 'edit'])

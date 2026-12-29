@@ -18,6 +18,18 @@ return [
         'change_password' => 'Change password',
     ],
 
+    'storage' => [
+        'title' => 'Storage',
+        'usage' => 'Images and files',
+        'intro' => 'The files you upload count towards your plan\'s storage: your website images and your profile photo.',
+        'used' => ':used MB of :limit MB used',
+        'used_unlimited' => ':used MB used. Your plan has no storage limit.',
+        'percent' => ':percent% used',
+        'warning' => 'Your storage is almost full. Delete images you no longer use, or upgrade your plan.',
+        'full' => 'Your storage is full, so new uploads are refused. Delete images you no longer use, or upgrade your plan.',
+        'counted' => 'Only the files you upload count. The smaller copies Tawasol makes for your website are not counted.',
+    ],
+
     'security' => [
         'title' => 'Security',
         'two_factor' => 'Two-step verification',
