@@ -23,6 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  *   (websites.preview) in an iframe on the same origin.
  * - Permissions-Policy: no camera, microphone, location, payment or similar feature.
  * - Strict-Transport-Security, on HTTPS requests only.
+ * - No X-Powered-By header with PHP's version (set expose_php = Off in php.ini as well).
  * - The dashboard's Content-Security-Policy: scripts, styles and fonts from the app itself
  *   or ASSET_URL. Alpine's standard build evaluates its expressions with new Function(), so
  *   scripts need 'unsafe-eval'; there is no inline script, so no 'unsafe-inline' for them.
@@ -39,6 +40,9 @@ final class SecurityHeaders
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
+
+        header_remove('X-Powered-By');
+        $response->headers->remove('X-Powered-By');
 
         $this->setMissing($response, 'X-Content-Type-Options', 'nosniff');
         $this->setMissing($response, 'Referrer-Policy', 'strict-origin-when-cross-origin');

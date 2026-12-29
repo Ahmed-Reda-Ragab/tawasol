@@ -59,10 +59,10 @@ class AppServiceProvider extends ServiceProvider
         // Public pages (routes/web.php): a generous ceiling per IP, so one machine cannot hammer them (P4-13).
         RateLimiter::for('public-pages', static fn (Request $request): Limit => Limit::perMinute(max(1, (int) config('security.rate_limits.public_pages')))->by((string) $request->ip()));
 
-        // One password policy for registration, reset and change (auth.password_hint says the same),
-        // and in production no password known from a data breach (security.passwords).
+        // One password policy for registration, reset and change (auth.password_hint says the same):
+        // 8 to 128 characters, and in production none known from a data breach (security.passwords).
         Password::defaults(static function (): Password {
-            $rule = Password::min(8)->max(255);
+            $rule = Password::min(8)->max(128);
 
             return config('security.passwords.uncompromised') === true ? $rule->uncompromised() : $rule;
         });

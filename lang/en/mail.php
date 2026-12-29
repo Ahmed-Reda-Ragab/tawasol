@@ -27,4 +27,30 @@ return [
         'ignore' => 'If you did not create an account, ignore this email.',
     ],
 
+    'security' => [
+        'if_you' => 'If you made this change, there is nothing else to do.',
+        'if_not' => 'If you did not, reset your password now and turn on two-step verification in your account settings.',
+        'action' => 'Reset my password',
+        'password_changed' => [
+            'subject' => 'Your password was changed',
+            'intro' => 'The password of your Tawasol account was just changed.',
+        ],
+        'password_reset' => [
+            'subject' => 'Your password was reset',
+            'intro' => 'The password of your Tawasol account was just reset with a link sent to this address.',
+        ],
+        'email_changed' => [
+            'subject' => 'Your sign-in email was changed',
+            'intro' => 'Your Tawasol account now signs in with :email instead of this address.',
+        ],
+        'two_factor_enabled' => [
+            'subject' => 'Two-step verification is on',
+            'intro' => 'Two-step verification was just turned on for your Tawasol account.',
+        ],
+        'two_factor_disabled' => [
+            'subject' => 'Two-step verification is off',
+            'intro' => 'Two-step verification was just turned off for your Tawasol account.',
+        ],
+    ],
+
 ];
