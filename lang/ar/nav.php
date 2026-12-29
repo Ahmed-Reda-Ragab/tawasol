@@ -19,6 +19,8 @@ return [
         'overview' => 'نظرة عامة',
         'users' => 'المستخدمون',
         'workspaces' => 'مساحات العمل',
+        'websites' => 'المواقع',
+        'abuse_reports' => 'البلاغات',
         'back_to_dashboard' => 'العودة للوحة التحكم',
     ],
 

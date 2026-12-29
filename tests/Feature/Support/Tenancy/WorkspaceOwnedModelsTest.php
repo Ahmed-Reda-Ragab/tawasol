@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Analytics\Models\ProductEvent;
 use App\Modules\Workspace\Models\WorkspaceMember;
 use App\Support\Tenancy\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Model;
@@ -15,12 +16,14 @@ use Tests\Fixtures\Tenancy\UnscopedNote;
  */
 
 /**
- * Models that hold workspace_id but are read before any workspace is current.
+ * Models that hold workspace_id but are read before any workspace is current, or
+ * across workspaces by platform code.
  *
  * @var array<class-string<Model>, string>
  */
 const UNSCOPED_ON_PURPOSE = [
     WorkspaceMember::class => 'Memberships decide which workspace a user may enter (SetCurrentWorkspace).',
+    ProductEvent::class => 'Platform analytics (P1-19): written for any workspace, or none, and only ever read by staff across workspaces.',
 ];
 
 /**

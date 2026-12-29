@@ -13,4 +13,20 @@ enum NotificationEvent: string
 {
     /** A clean lead from any website form (Crm\Events\LeadCreated). */
     case LeadCreated = 'lead.created';
+
+    /**
+     * Its name on the notification settings page.
+     */
+    public function label(): string
+    {
+        return __('notifications.events.'.$this->value);
+    }
+
+    /**
+     * When it happens, in one line.
+     */
+    public function hint(): string
+    {
+        return __('notifications.event_hints.'.$this->value);
+    }
 }

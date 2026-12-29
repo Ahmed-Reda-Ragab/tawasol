@@ -81,6 +81,7 @@
                     @include('partials.flash')
                     @unless ($isAdmin)
                         @include('partials.app.verify-banner')
+                        @include('partials.app.suspension-banner')
                     @endunless
 
                     @if (filled($title) || (isset($actions) && $actions->isNotEmpty()))

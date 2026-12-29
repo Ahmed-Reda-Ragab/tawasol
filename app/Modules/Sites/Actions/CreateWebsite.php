@@ -7,6 +7,7 @@ namespace App\Modules\Sites\Actions;
 use App\Enums\Locale;
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Sites\DTOs\Preset;
+use App\Modules\Sites\Events\WebsiteCreated;
 use App\Modules\Sites\Exceptions\WebsiteLimitReached;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
@@ -23,7 +24,7 @@ use Illuminate\Support\Str;
  * sections, each in the layout and with the settings the preset gives it, starting with
  * its demo copy in every website language, and SEO settings generated from the profile
  * (P1-24). The copy is cleaned like an editor save (SectionForm), so shared values match
- * across languages and repeater items get their ids.
+ * across languages and repeater items get their ids. WebsiteCreated follows the commit.
  */
 final class CreateWebsite
 {
@@ -88,6 +89,8 @@ final class CreateWebsite
                 $section->page_id = $home->id;
                 $section->save();
             }
+
+            WebsiteCreated::dispatch($website->id, $website->workspace_id, $preset->key, $preset->template, $website->locales);
 
             return $website;
         });

@@ -126,4 +126,9 @@ return [
         'theme_applied' => 'Your website now uses the “:theme” theme.',
         'header_action_saved' => 'The header button is saved. Publish your website to show it to visitors.',
     ],
+
+    'suspended_banner' => [
+        'message' => 'Tawasol has suspended your website “:name”. Visitors see an “unavailable” page, and it cannot be published until the suspension is lifted. Contact Tawasol support to restore it.',
+        'action' => 'View website',
+    ],
 ];
