@@ -209,6 +209,7 @@ return [
         'message' => 'message',
         'locale' => 'language',
         'timezone' => 'timezone',
+        'invite_code' => 'invite code',
     ],
 
 ];

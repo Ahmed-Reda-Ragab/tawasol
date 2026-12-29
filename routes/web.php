@@ -20,8 +20,14 @@ use App\Modules\Notifications\Http\Controllers\TelegramConnectionController;
 use App\Modules\Notifications\Http\Controllers\TelegramTestMessageController;
 use App\Modules\Platform\Http\Controllers\AbuseReportController;
 use App\Modules\Platform\Http\Controllers\Admin\AbuseReportController as AdminAbuseReportController;
+use App\Modules\Platform\Http\Controllers\Admin\BetaInviteController as AdminBetaInviteController;
+use App\Modules\Platform\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
+use App\Modules\Platform\Http\Controllers\Admin\WaitlistController as AdminWaitlistController;
+use App\Modules\Platform\Http\Controllers\Admin\WaitlistInvitationController as AdminWaitlistInvitationController;
 use App\Modules\Platform\Http\Controllers\Admin\WebsiteController as AdminWebsiteController;
 use App\Modules\Platform\Http\Controllers\Admin\WebsiteSuspensionController as AdminWebsiteSuspensionController;
+use App\Modules\Platform\Http\Controllers\FeedbackController;
+use App\Modules\Platform\Http\Controllers\WaitlistController;
 use App\Modules\Profile\Http\Controllers\CertificationController;
 use App\Modules\Profile\Http\Controllers\EducationController;
 use App\Modules\Profile\Http\Controllers\ExperienceController;
@@ -57,6 +63,13 @@ Route::get('/ui-kit', UiKitController::class)->name('ui-kit');
 // Platform module: "Report this site", linked from every public website's footer (P1-21). Open to anyone, rate limited.
 Route::get('/report/{site}', [AbuseReportController::class, 'create'])->where('site', '[a-z0-9-]{3,40}')->name('abuse-reports.create');
 Route::post('/report/{site}', [AbuseReportController::class, 'store'])->where('site', '[a-z0-9-]{3,40}')->middleware('throttle:abuse-reports')->name('abuse-reports.store');
+
+// Platform module: the private beta's waitlist (P2-16). In waitlist mode the sign-up page posts
+// here instead of creating an account, then shows the thank-you page; in other modes both are a 404.
+Route::middleware('guest')->group(function (): void {
+    Route::post('/waitlist', [WaitlistController::class, 'store'])->middleware('throttle:waitlist')->name('waitlist.store');
+    Route::get('/waitlist', [WaitlistController::class, 'show'])->name('waitlist.show');
+});
 
 /*
  * Owner dashboard: signed in and inside their workspace (SetCurrentWorkspace).
@@ -130,6 +143,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
         Route::post('/websites/{website}/undo', [SectionUndoController::class, 'store'])->name('websites.undo.store');
     });
 
+    // Platform module: the feedback button of every dashboard page (P2-16), rate limited per user.
+    Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('throttle:feedback')->name('feedback.store');
+
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
     Route::get('/settings/storage', [StorageController::class, 'show'])->name('settings.storage');
 
@@ -169,4 +185,10 @@ Route::middleware(['auth', 'admin', 'password.confirm'])->prefix('admin')->name(
     Route::delete('/websites/{website}/suspension', [AdminWebsiteSuspensionController::class, 'destroy'])->whereUlid('website')->name('websites.suspension.destroy');
     Route::get('/abuse-reports', [AdminAbuseReportController::class, 'index'])->name('abuse-reports.index');
     Route::patch('/abuse-reports/{abuseReport}', [AdminAbuseReportController::class, 'update'])->name('abuse-reports.update');
+
+    // Platform module: the private beta (P2-16): invite codes, the waitlist and its approvals, and owners' feedback.
+    Route::resource('invites', AdminBetaInviteController::class)->except('show');
+    Route::get('/waitlist', [AdminWaitlistController::class, 'index'])->name('waitlist.index');
+    Route::post('/waitlist/{waitlistEntry}/invitation', [AdminWaitlistInvitationController::class, 'store'])->whereUlid('waitlistEntry')->name('waitlist.invitation.store');
+    Route::get('/feedback', [AdminFeedbackController::class, 'index'])->name('feedback.index');
 });
