@@ -28,6 +28,13 @@ CREATE TABLE "admin_audit_logs" ("id" integer primary key autoincrement not null
 CREATE TABLE "abuse_reports" ("id" varchar not null, "website_id" varchar, "website_slug" varchar not null, "reason" varchar not null, "details" text, "reporter_email" varchar, "ip_hash" varchar, "status" varchar not null default 'open', "reviewed_by" integer, "reviewed_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("website_id") references "websites"("id") on delete set null, foreign key("reviewed_by") references "users"("id") on delete set null, primary key ("id"));
 CREATE TABLE "notification_connection_tokens" ("id" varchar not null, "workspace_id" varchar not null, "user_id" integer not null, "token_hash" varchar not null, "expires_at" datetime not null, "consumed_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("user_id") references "users"("id") on delete cascade, primary key ("id"));
 CREATE TABLE "contact_intent_events" ("id" varchar not null, "workspace_id" varchar not null, "website_id" varchar, "section_id" varchar, "kind" varchar not null, "locale" varchar not null, "ip_hash" varchar, "created_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete set null, primary key ("id"));
+CREATE TABLE "experiences" ("id" varchar not null, "workspace_id" varchar not null, "role" text not null, "organization" text, "location" text, "description" text, "start_year" integer not null, "start_month" integer not null, "end_year" integer, "end_month" integer, "is_current" tinyint(1) not null default '0', "sort_order" integer not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "education" ("id" varchar not null, "workspace_id" varchar not null, "degree" text not null, "institution" text, "field" text, "description" text, "start_year" integer, "end_year" integer, "sort_order" integer not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "skills" ("id" varchar not null, "workspace_id" varchar not null, "name" text not null, "level" integer, "group" text, "sort_order" integer not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "projects" ("id" varchar not null, "workspace_id" varchar not null, "title" text not null, "summary" text, "role" text, "link" varchar, "year" integer, "sort_order" integer not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "certifications" ("id" varchar not null, "workspace_id" varchar not null, "name" text not null, "issuer" text, "issued_year" integer, "issued_month" integer, "expiry_year" integer, "expiry_month" integer, "credential_url" varchar, "sort_order" integer not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "section_revisions" ("id" varchar not null, "workspace_id" varchar not null, "website_id" varchar not null, "page_id" varchar not null, "section_id" varchar not null, "change" varchar not null, "state" text, "page_order" text, "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete cascade, foreign key("page_id") references "website_pages"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "onboarding_progress" ("id" varchar not null, "workspace_id" varchar not null, "step" varchar not null, "choices" text, "website_id" varchar, "skipped_at" datetime, "completed_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete set null, primary key ("id"));
 CREATE INDEX "sessions_user_id_index" on "sessions" ("user_id");
 CREATE INDEX "sessions_last_activity_index" on "sessions" ("last_activity");
 CREATE INDEX "cache_expiration_index" on "cache" ("expiration");
@@ -63,6 +70,13 @@ CREATE INDEX "websites_status_created_at_index" on "websites" ("status", "create
 CREATE INDEX "notification_channels_type_address_hash_index" on "notification_channels" ("type", "address_hash");
 CREATE UNIQUE INDEX "notification_connection_tokens_token_hash_unique" on "notification_connection_tokens" ("token_hash");
 CREATE INDEX "contact_intent_events_workspace_id_kind_created_at_index" on "contact_intent_events" ("workspace_id", "kind", "created_at");
+CREATE INDEX "experiences_workspace_id_sort_order_index" on "experiences" ("workspace_id", "sort_order");
+CREATE INDEX "education_workspace_id_sort_order_index" on "education" ("workspace_id", "sort_order");
+CREATE INDEX "skills_workspace_id_sort_order_index" on "skills" ("workspace_id", "sort_order");
+CREATE INDEX "projects_workspace_id_sort_order_index" on "projects" ("workspace_id", "sort_order");
+CREATE INDEX "certifications_workspace_id_sort_order_index" on "certifications" ("workspace_id", "sort_order");
+CREATE INDEX "section_revisions_website_id_id_index" on "section_revisions" ("website_id", "id");
+CREATE UNIQUE INDEX "onboarding_progress_workspace_id_unique" on "onboarding_progress" ("workspace_id");
 insert into "migrations" ("id", "migration", "batch") values (1, '0001_01_01_000000_create_users_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (2, '0001_01_01_000001_create_cache_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (3, '0001_01_01_000002_create_jobs_table', 1);
@@ -95,3 +109,10 @@ insert into "migrations" ("id", "migration", "batch") values (29, '2026_12_28_20
 insert into "migrations" ("id", "migration", "batch") values (30, '2026_12_28_204258_add_provider_message_id_to_notification_deliveries_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (31, '2026_12_28_204259_create_notification_connection_tokens_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (32, '2026_12_28_204801_create_contact_intent_events_table', 1);
+insert into "migrations" ("id", "migration", "batch") values (33, '2026_12_29_075110_create_experiences_table', 1);
+insert into "migrations" ("id", "migration", "batch") values (34, '2026_12_29_075116_create_education_table', 1);
+insert into "migrations" ("id", "migration", "batch") values (35, '2026_12_29_075122_create_skills_table', 1);
+insert into "migrations" ("id", "migration", "batch") values (36, '2026_12_29_075128_create_projects_table', 1);
+insert into "migrations" ("id", "migration", "batch") values (37, '2026_12_29_075132_create_certifications_table', 1);
+insert into "migrations" ("id", "migration", "batch") values (38, '2026_12_29_080239_create_section_revisions_table', 1);
+insert into "migrations" ("id", "migration", "batch") values (39, '2026_12_29_101517_create_onboarding_progress_table', 1);

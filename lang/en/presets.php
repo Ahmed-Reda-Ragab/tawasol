@@ -153,7 +153,7 @@ return [
                 'title' => 'How I can help',
                 'intro' => 'Focused services for businesses and individuals who want clear decisions and measurable results.',
             ],
-            'features' => [
+            'process' => [
                 'title' => 'How we work together',
                 'intro' => 'A simple process, from the first conversation to the results.',
                 'items' => [

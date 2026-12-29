@@ -34,25 +34,25 @@ final class Presets
             new Preset(self::FREELANCER, 'minimal', ['hero', 'about', 'services', 'contact', 'social']),
 
             /*
-             * Advisers and coaches (P2-11). The features cards tell how the work goes, step by
-             * step, until a process section exists; the consultation request joins the menu.
+             * Advisers and coaches (P2-11). The process section tells how the work goes, step
+             * by step; the consultation request joins the menu.
              */
             new Preset(
                 self::CONSULTANT,
                 'minimal',
-                ['hero', 'about', 'services', 'features', 'testimonials', 'faq', 'consultation', 'contact'],
+                ['hero', 'about', 'services', 'process', 'testimonials', 'faq', 'consultation', 'contact'],
                 variants: [
                     'hero' => 'centered',
                     'about' => 'text',
                     'services' => 'cards',
-                    'features' => 'icons',
+                    'process' => 'steps',
                     'testimonials' => 'cards',
                     'faq' => 'accordion',
                     'consultation' => 'card',
                     'contact' => 'split',
                 ],
                 settings: [
-                    'features' => ['tone' => 'alt'],
+                    'process' => ['tone' => 'alt'],
                     'testimonials' => ['tone' => 'alt'],
                     'consultation' => ['in_menu' => true],
                 ],

@@ -246,7 +246,7 @@ it('builds, publishes and shares the website, then hands over to the website pag
         ->and($website->isLive())->toBeTrue()
         ->and($website->name)->toBe('سارة أحمد')
         ->and(PageSection::withoutWorkspaceScope()->where('website_id', $website->id)->orderBy('sort_order')->pluck('type')->all())
-        ->toBe(['hero', 'about', 'services', 'features', 'testimonials', 'faq', 'consultation', 'contact'])
+        ->toBe(['hero', 'about', 'services', 'process', 'testimonials', 'faq', 'consultation', 'contact'])
         ->and(onboardingProgressOf($this->workspace)?->completed_at)->not->toBeNull();
 
     $this->get(route('onboarding.index'))->assertRedirect(route('websites.show', $website));

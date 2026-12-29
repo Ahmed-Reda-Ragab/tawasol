@@ -105,7 +105,7 @@ it('creates each new preset\'s sections in order, with its demo copy in Arabic a
         ->and($contact->contentFor('ar')['title'])->toBe($arabicTitle)
         ->and($contact->contentFor('en')['title'])->toBe($englishTitle);
 })->with([
-    'Consultant' => ['consultant', 'minimal', ['hero', 'about', 'services', 'features', 'testimonials', 'faq', 'consultation', 'contact'], 'تواصل معي', 'Get in touch'],
+    'Consultant' => ['consultant', 'minimal', ['hero', 'about', 'services', 'process', 'testimonials', 'faq', 'consultation', 'contact'], 'تواصل معي', 'Get in touch'],
     'Portfolio' => ['portfolio', 'modern', ['hero', 'portfolio', 'about', 'testimonials', 'contact'], 'هل لديك مشروع؟', 'Have a project in mind?'],
     'CV' => ['cv', 'vcard', ['hero', 'about', 'experience', 'education', 'skills', 'projects', 'certifications', 'contact'], 'تواصل معي', 'Get in touch'],
     'Blank' => ['blank', 'minimal', ['hero', 'contact'], 'تواصل معي', 'Get in touch'],
@@ -118,14 +118,14 @@ it('gives the new presets demo copy of their own in each language', function ():
     $this->post(route('websites.store'), ['name' => 'Advice Co', 'languages' => 'en_ar', 'preset' => 'consultant']);
 
     $sections = app(CurrentWorkspace::class)->runAs($workspace->toContext(), fn () => PageSection::query()->orderBy('sort_order')->get()->keyBy('type'));
-    $process = $sections['features'];
+    $process = $sections['process'];
 
     expect(array_column($process->contentFor('en')['items'], 'title'))->toBe(['A first conversation', 'Analysis', 'A clear plan', 'Follow-up'])
         ->and(array_column($process->contentFor('ar')['items'], 'title'))->toBe(['محادثة تعريفية', 'التحليل', 'خطة واضحة', 'المتابعة'])
         ->and(array_column($process->contentFor('ar')['items'], 'icon'))->toBe(['chat', 'search', 'light-bulb', 'chart'])
         ->and($sections['hero']->contentFor('en')['secondary_url'])->toBe('#consultation')
         ->and($sections['consultation']->settings)->toEqual(['in_menu' => true])
-        ->and($sections['features']->settings)->toEqual(['tone' => 'alt']);
+        ->and($sections['process']->settings)->toEqual(['tone' => 'alt']);
 });
 
 it('shows every preset as a card with its description on the create screen', function (): void {
