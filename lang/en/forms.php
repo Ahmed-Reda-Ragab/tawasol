@@ -24,6 +24,10 @@ return [
         'preferred_contact' => 'How should I contact you?',
         'preferred_day' => 'Preferred day',
         'time_window' => 'Best time to call',
+        'appointment_day' => 'Day of the appointment',
+        'time_preference' => 'Preferred time',
+        'preferred_time' => 'The time you would like',
+        'notes' => 'Notes',
     ],
 
     'options' => [
@@ -43,6 +47,12 @@ return [
             'morning' => 'Morning',
             'afternoon' => 'Afternoon',
             'evening' => 'Evening',
+        ],
+        'time_preference' => [
+            'morning' => 'Morning',
+            'afternoon' => 'Afternoon',
+            'evening' => 'Evening',
+            'specific' => 'A specific time',
         ],
     ],
 
@@ -81,6 +91,7 @@ return [
             'callback' => 'call-back request',
             'service_request' => 'service request',
             'consultation' => 'consultation request',
+            'appointment' => 'appointment request',
         ],
     ],
 
@@ -91,5 +102,8 @@ return [
         'challenge' => 'Please confirm that you are not a robot, then send again.',
         'failed' => 'Your request could not be sent just now. Please try again in a moment.',
         'network' => 'Your request could not be sent. Check your connection and try again.',
+        'appointments_off' => 'Appointment requests are closed on this website for now. Please get in touch another way.',
+        'closed_day' => 'We are closed on :day. Please choose another day.',
+        'phone_invalid' => 'Enter a phone number we can call you on, such as 010 1234 5678.',
     ],
 ];

@@ -21,6 +21,9 @@
     - honeypot: the name of the honeypot input (FormSchema::HONEYPOT_INPUT by default); null prints none.
     - token: the signed form token, posted as form_token. By default a placeholder the public page
       stamps with a fresh token in every response (FormTokens); null on a closed form.
+    - hints: a line of help under an input, by input key (the appointment's open days, the note's hint).
+    - open-days: the ISO weekdays the preferred day may fall on (null: any day). The browser blocks
+      the others with closed-message (resources/js/site/form.js); the endpoint refuses them too.
 
     Posts section_id and locale besides the answers, and the Turnstile widget's answer when Turnstile
     is configured. With JavaScript the form is sent with fetch (resources/js/site/form.js): errors are
@@ -44,6 +47,9 @@
     'action' => null,
     'honeypot' => \App\Modules\Sites\DTOs\Forms\FormSchema::HONEYPOT_INPUT,
     'token' => null,
+    'hints' => [],
+    'openDays' => null,
+    'closedMessage' => null,
 ])
 
 @php
@@ -212,7 +218,7 @@
             @if ($groups === [])
                 <div class="{{ $grid }}">
                     @foreach ($inputs as $field)
-                        <x-sites.form-field :field="$field" :locale="$locale" :form-id="$formId" :value="$valueOf($field)" :error="$messages->first($field->key)" :styles="$styles" :inline="$inline" />
+                        <x-sites.form-field :field="$field" :locale="$locale" :form-id="$formId" :value="$valueOf($field)" :error="$messages->first($field->key)" :styles="$styles" :inline="$inline" :hint="$hints[$field->key] ?? null" :open-days="$field->key === \App\Modules\Sites\DTOs\Forms\VisitorField::PREFERRED_DAY ? $openDays : null" :closed-message="$closedMessage" />
                     @endforeach
                 </div>
             @else
@@ -231,7 +237,7 @@
                         <legend class="mb-4 font-heading text-lg font-semibold" dir="auto">{{ $group['title'] }}</legend>
                         <div class="{{ $grid }}">
                             @foreach ($group['fields'] as $field)
-                                <x-sites.form-field :field="$field" :locale="$locale" :form-id="$formId" :value="$valueOf($field)" :error="$messages->first($field->key)" :styles="$styles" :inline="$inline" />
+                                <x-sites.form-field :field="$field" :locale="$locale" :form-id="$formId" :value="$valueOf($field)" :error="$messages->first($field->key)" :styles="$styles" :inline="$inline" :hint="$hints[$field->key] ?? null" :open-days="$field->key === \App\Modules\Sites\DTOs\Forms\VisitorField::PREFERRED_DAY ? $openDays : null" :closed-message="$closedMessage" />
                             @endforeach
                         </div>
                     </fieldset>

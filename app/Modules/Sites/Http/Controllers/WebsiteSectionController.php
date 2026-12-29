@@ -76,7 +76,7 @@ class WebsiteSectionController extends Controller
             'sections' => $sections,
             'selected' => $selected,
             'selectedType' => $selected instanceof PageSection ? $registry->find($selected->type) : null,
-            'catalog' => $this->catalog($registry),
+            'catalog' => $this->catalog($registry, $website),
             'labels' => $labels,
             'menu' => $menu,
             'languages' => $languages,
@@ -208,16 +208,18 @@ class WebsiteSectionController extends Controller
     }
 
     /**
-     * The types the picker offers, grouped by category in the category enum's order.
+     * The types the picker offers, grouped by category in the category enum's order. Book
+     * Appointment only while the website's appointments are on (P3-16).
      *
      * @return array<string, array{category: SectionCategory, types: list<SectionType>}>
      */
-    private function catalog(SectionRegistry $registry): array
+    private function catalog(SectionRegistry $registry, Website $website): array
     {
         $groups = [];
+        $offered = StoreSectionRequest::offeredTypes($registry, $website);
 
         foreach (SectionCategory::cases() as $category) {
-            $types = array_values(array_filter($registry->all(), static fn (SectionType $type): bool => $type->category() === $category));
+            $types = array_values(array_filter($offered, static fn (SectionType $type): bool => $type->category() === $category));
 
             if ($types !== []) {
                 $groups[$category->value] = ['category' => $category, 'types' => $types];

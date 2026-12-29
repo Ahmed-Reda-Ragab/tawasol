@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Http\Requests;
 
 use App\Modules\Sites\Contracts\SectionType;
+use App\Modules\Sites\DTOs\AppointmentSettings;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Sections\AppointmentSection;
 use App\Modules\Sites\Services\SectionRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -33,7 +35,7 @@ class StoreSectionRequest extends FormRequest
         $registry = app(SectionRegistry::class);
 
         return [
-            'type' => ['required', 'string', Rule::in(array_keys($registry->all()))],
+            'type' => ['required', 'string', Rule::in(array_keys(self::offeredTypes($registry, $this->website())))],
             'variant' => ['required', 'string', Rule::in($this->sectionType()?->variants() ?? [])],
             'after' => ['nullable', 'string', Rule::in($this->filled('after') ? $this->websiteSectionIds() : [])],
         ];
@@ -49,6 +51,19 @@ class StoreSectionRequest extends FormRequest
             'variant' => __('editor.fields.variant'),
             'after' => __('editor.fields.after'),
         ];
+    }
+
+    /**
+     * The section types the website can add: every type, except Book Appointment while its
+     * appointments are off (P3-16).
+     *
+     * @return array<string, SectionType>
+     */
+    public static function offeredTypes(SectionRegistry $registry, Website $website): array
+    {
+        $appointments = AppointmentSettings::fromSettings($website->settings)->enabled;
+
+        return array_filter($registry->all(), static fn (SectionType $type): bool => $appointments || $type->key() !== AppointmentSection::KEY);
     }
 
     /**

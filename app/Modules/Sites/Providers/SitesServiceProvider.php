@@ -15,6 +15,7 @@ use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
 use App\Modules\Sites\Presets\Presets;
 use App\Modules\Sites\Sections\AboutSection;
+use App\Modules\Sites\Sections\AppointmentSection;
 use App\Modules\Sites\Sections\CallbackSection;
 use App\Modules\Sites\Sections\CertificationsSection;
 use App\Modules\Sites\Sections\ConsultationSection;
@@ -92,6 +93,7 @@ class SitesServiceProvider extends ServiceProvider
         CallbackSection::class,
         ServiceRequestSection::class,
         ConsultationSection::class,
+        AppointmentSection::class,
         WhatsappSection::class,
         ExperienceSection::class,
         EducationSection::class,

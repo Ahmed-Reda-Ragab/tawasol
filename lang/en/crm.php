@@ -27,6 +27,7 @@ return [
         'service_request' => 'Service request',
         'consultation' => 'Consultation request',
         'whatsapp' => 'WhatsApp',
+        'appointment' => 'Appointment request',
     ],
 
     'filters' => [

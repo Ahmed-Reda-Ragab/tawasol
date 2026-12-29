@@ -27,6 +27,7 @@ return [
         'service_request' => 'طلب خدمة',
         'consultation' => 'طلب استشارة',
         'whatsapp' => 'واتساب',
+        'appointment' => 'طلب موعد',
     ],
 
     'filters' => [

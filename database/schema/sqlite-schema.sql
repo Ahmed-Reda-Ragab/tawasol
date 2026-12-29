@@ -36,6 +36,7 @@ CREATE TABLE "certifications" ("id" varchar not null, "workspace_id" varchar not
 CREATE TABLE "section_revisions" ("id" varchar not null, "workspace_id" varchar not null, "website_id" varchar not null, "page_id" varchar not null, "section_id" varchar not null, "change" varchar not null, "state" text, "page_order" text, "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete cascade, foreign key("page_id") references "website_pages"("id") on delete cascade, primary key ("id"));
 CREATE TABLE "onboarding_progress" ("id" varchar not null, "workspace_id" varchar not null, "step" varchar not null, "choices" text, "website_id" varchar, "skipped_at" datetime, "completed_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete set null, primary key ("id"));
 CREATE TABLE "locations" ("id" varchar not null, "workspace_id" varchar not null, "name" text not null, "address" text, "map_url" varchar, "phone" varchar, "hours" text, "sort_order" integer not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "appointments" ("id" varchar not null, "workspace_id" varchar not null, "lead_id" varchar not null, "contact_id" varchar not null, "website_id" varchar, "service_id" varchar, "status" varchar not null default 'requested', "preferred_date" date not null, "time_preference" varchar, "preferred_time" varchar, "notes" text, "sensitive" tinyint(1) not null default '0', "locale" varchar, "starts_at" datetime, "duration_minutes" integer, "proposed_at" datetime, "timezone" varchar, "status_changed_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("lead_id") references "leads"("id") on delete cascade, foreign key("contact_id") references "contacts"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete set null, foreign key("service_id") references "services"("id") on delete set null, primary key ("id"));
 CREATE INDEX "sessions_user_id_index" on "sessions" ("user_id");
 CREATE INDEX "sessions_last_activity_index" on "sessions" ("last_activity");
 CREATE INDEX "cache_expiration_index" on "cache" ("expiration");
@@ -79,6 +80,9 @@ CREATE INDEX "certifications_workspace_id_sort_order_index" on "certifications" 
 CREATE INDEX "section_revisions_website_id_id_index" on "section_revisions" ("website_id", "id");
 CREATE UNIQUE INDEX "onboarding_progress_workspace_id_unique" on "onboarding_progress" ("workspace_id");
 CREATE INDEX "locations_workspace_id_sort_order_index" on "locations" ("workspace_id", "sort_order");
+CREATE INDEX "appointments_workspace_id_status_preferred_date_index" on "appointments" ("workspace_id", "status", "preferred_date");
+CREATE INDEX "appointments_workspace_id_starts_at_index" on "appointments" ("workspace_id", "starts_at");
+CREATE UNIQUE INDEX "appointments_lead_id_unique" on "appointments" ("lead_id");
 insert into "migrations" ("id", "migration", "batch") values (1, '0001_01_01_000000_create_users_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (2, '0001_01_01_000001_create_cache_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (3, '0001_01_01_000002_create_jobs_table', 1);
@@ -119,3 +123,4 @@ insert into "migrations" ("id", "migration", "batch") values (37, '2026_12_29_07
 insert into "migrations" ("id", "migration", "batch") values (38, '2026_12_29_080239_create_section_revisions_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (39, '2026_12_29_101517_create_onboarding_progress_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (40, '2026_12_29_123307_create_locations_table', 1);
+insert into "migrations" ("id", "migration", "batch") values (41, '2026_12_29_123309_create_appointments_table', 1);

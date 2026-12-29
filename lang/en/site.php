@@ -28,6 +28,7 @@ return [
         'service_request' => 'Request a service',
         'consultation' => 'Book a consultation',
         'whatsapp' => 'WhatsApp',
+        'book_appointment' => 'Book appointment',
     ],
     'services' => [
         'request' => 'Request this service',
@@ -89,6 +90,7 @@ return [
         'no_pricing' => 'Add services with a price on the Services page to show them here.',
         'no_content' => 'Write your text in the editor to show this section.',
         'no_locations' => 'Add your locations in your Profile, in the language of this page, to show them here.',
+        'appointments_off' => 'Appointments are off for this website, so visitors do not see this section. Turn them on from the website page, then publish.',
     ],
     'gallery' => [
         'open' => 'Open image :position',
@@ -149,6 +151,11 @@ return [
         'hours' => 'Working hours',
         'today' => 'Today',
         'day_range' => ':from – :to',
+    ],
+    'appointment' => [
+        'open_days' => 'We take appointments on :days.',
+        'closed_day' => 'We are closed on this day. Please choose another day.',
+        'separator' => ', ',
     ],
     'new_tab' => '(opens in a new tab)',
     'report' => 'Report this site',

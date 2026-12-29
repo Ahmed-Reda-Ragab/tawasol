@@ -16,6 +16,8 @@ use App\Modules\Sites\Enums\FormOutcomeStatus;
 use App\Modules\Sites\Enums\FormTokenCheck;
 use App\Modules\Sites\Enums\TurnstileVerdict;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Sections\AppointmentSection;
+use App\Modules\Sites\Services\AppointmentRequests;
 use App\Modules\Sites\Services\FormTokens;
 use App\Modules\Sites\Services\SiteSeo;
 use App\Modules\Sites\Services\Turnstile;
@@ -46,6 +48,10 @@ use Throwable;
  * 5. Crm\Contracts\Intake::record stores the submission first, then the contact and lead
  *    (Principle 9). Lead capture is never limited by plan.
  *
+ * An appointment request (P3-16) is refused while the website's appointments are off, and
+ * after the schema's rules AppointmentRequests checks the phone and refuses a day the owner
+ * is closed; the lead then carries what was asked (IntakeAppointment).
+ *
  * The website must be live; the caller has checked it.
  */
 final class ReceiveSiteForm
@@ -61,6 +67,7 @@ final class ReceiveSiteForm
         private readonly CurrentWorkspace $current,
         private readonly WorkspaceResolver $workspaces,
         private readonly SiteSeo $seo,
+        private readonly AppointmentRequests $appointments,
     ) {}
 
     /**
@@ -90,6 +97,12 @@ final class ReceiveSiteForm
             return $this->refused($website, $schema, $locale, $placement['anchor'], [FormSchema::FORM_ERROR => [(string) __('forms.errors.expired')]], $old);
         }
 
+        $isAppointment = $schema->formType === AppointmentSection::KEY;
+
+        if ($isAppointment && ! $this->appointments->accepting($website, $snapshot)) {
+            return $this->refused($website, $schema, $locale, $placement['anchor'], [FormSchema::FORM_ERROR => [(string) __('forms.errors.appointments_off')]], $old);
+        }
+
         $verdict = filled($request->input(FormSchema::HONEYPOT_INPUT)) || $token === FormTokenCheck::TooFast
             ? IntakeSubmission::SPAM
             : IntakeSubmission::CLEAN;
@@ -102,6 +115,12 @@ final class ReceiveSiteForm
                 $errors = $validator->errors()->toArray();
 
                 return $this->refused($website, $schema, $locale, $placement['anchor'], $errors, $old);
+            }
+
+            $problems = $isAppointment ? $this->appointments->problems($website, $validator->validated(), $locale) : [];
+
+            if ($problems !== []) {
+                return $this->refused($website, $schema, $locale, $placement['anchor'], $problems, $old);
             }
 
             $turnstile = $this->turnstile->verify($request->input(Turnstile::RESPONSE_INPUT), $request->ip());
@@ -268,6 +287,7 @@ final class ReceiveSiteForm
             ipHash: IpHash::of($request->ip()),
             userAgent: $request->userAgent(),
             spamVerdict: $verdict,
+            appointment: $schema->formType === AppointmentSection::KEY && $verdict !== IntakeSubmission::SPAM ? $this->appointments->details($website, $values) : null,
         );
     }
 

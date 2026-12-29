@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -41,6 +42,7 @@ use Illuminate\Support\Str;
  * @property-read Contact $contact
  * @property-read FormSubmission|null $submission
  * @property-read Collection<int, CrmActivity> $activities
+ * @property-read Appointment|null $appointment
  */
 #[Fillable(['contact_id', 'website_id', 'origin', 'form_type', 'status', 'service_id', 'submission_id', 'message', 'status_changed_at'])]
 class Lead extends Model
@@ -91,6 +93,16 @@ class Lead extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(CrmActivity::class)->latest('occurred_at')->latest('id');
+    }
+
+    /**
+     * The appointment of a lead from an appointment request (P3-16).
+     *
+     * @return HasOne<Appointment, $this>
+     */
+    public function appointment(): HasOne
+    {
+        return $this->hasOne(Appointment::class);
     }
 
     /**

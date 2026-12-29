@@ -28,6 +28,11 @@ const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_c
  * covers cached pages), or a click on any element with data-request-service="{id}"
  * (listenForServiceRequests), which selects it in the first form that offers it and
  * scrolls there instead of following the link.
+ *
+ * Appointment requests (P3-16): a day input with data-open-days refuses the weekdays the
+ * owner is closed, with its data-closed-message, before the form is sent (the endpoint
+ * refuses them too). An input with data-depends-on shows, and is sent, only while the
+ * named choice has data-depends-value (the specific time after "a specific time").
  */
 export default (config) => ({
     step: 0,
@@ -49,6 +54,56 @@ export default (config) => ({
         if (service) {
             this.selectService(service, false);
         }
+
+        this.watchOpenDays();
+        this.watchDependentInputs();
+    },
+
+    /**
+     * Each day input with data-open-days is invalid on another weekday, read from its value.
+     */
+    watchOpenDays() {
+        this.host.querySelectorAll('input[data-open-days]').forEach((input) => {
+            const open = input.dataset.openDays.split(',').map(Number);
+            const check = () => {
+                const day = input.value ? new Date(`${input.value}T12:00:00`).getDay() || 7 : null;
+                input.setCustomValidity(day !== null && !open.includes(day) ? (input.dataset.closedMessage ?? '') : '');
+            };
+
+            input.addEventListener('input', check);
+            input.addEventListener('change', () => {
+                check();
+                input.reportValidity();
+            });
+            check();
+        });
+    },
+
+    /**
+     * Each box with data-depends-on shows only while its choice has data-depends-value; a
+     * hidden box's inputs are disabled, so they are neither required nor sent.
+     */
+    watchDependentInputs() {
+        this.host.querySelectorAll('[data-depends-on]').forEach((box) => {
+            const form = box.closest('form');
+            const name = box.dataset.dependsOn;
+            const update = () => {
+                const chosen = form?.querySelector(`input[name="${CSS.escape(name)}"]:checked, select[name="${CSS.escape(name)}"]`);
+                const shown = chosen?.value === box.dataset.dependsValue;
+                box.hidden = !shown;
+                box.querySelectorAll('input, select, textarea').forEach((control) => {
+                    control.disabled = !shown;
+                    control.required = shown;
+                });
+            };
+
+            form?.addEventListener('change', (event) => {
+                if (event.target?.name === name) {
+                    update();
+                }
+            });
+            update();
+        });
     },
 
     isStep(index) {
@@ -234,7 +289,12 @@ export default (config) => ({
         form.querySelectorAll('[data-form-error]').forEach((note) => note.remove());
         form.querySelectorAll('[aria-invalid="true"]').forEach((control) => {
             control.removeAttribute('aria-invalid');
-            control.removeAttribute('aria-describedby');
+
+            if (control.dataset.hint) {
+                control.setAttribute('aria-describedby', control.dataset.hint);
+            } else {
+                control.removeAttribute('aria-describedby');
+            }
         });
         form.querySelectorAll('fieldset[data-form-input][aria-describedby]').forEach((group) => group.removeAttribute('aria-describedby'));
     },
@@ -267,7 +327,7 @@ export default (config) => ({
             const controls = [...box.querySelectorAll('input, select, textarea')];
             controls.forEach((control) => {
                 control.setAttribute('aria-invalid', 'true');
-                control.setAttribute('aria-describedby', note.id);
+                control.setAttribute('aria-describedby', [note.id, control.dataset.hint].filter(Boolean).join(' '));
             });
 
             if (box.tagName === 'FIELDSET') {

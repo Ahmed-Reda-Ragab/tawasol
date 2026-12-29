@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Sites\Actions\CreateWebsite;
+use App\Modules\Sites\DTOs\AppointmentSettings;
 use App\Modules\Sites\Enums\HeaderAction;
 use App\Modules\Sites\Enums\SiteLanguages;
 use App\Modules\Sites\Exceptions\WebsiteLimitReached;
@@ -89,8 +90,9 @@ class WebsiteController extends Controller
             'website' => $website,
             'sections' => $home->sections ?? collect(),
             'headerAction' => HeaderAction::fromSettings($website->settings),
-            'headerActions' => collect(HeaderAction::cases())->mapWithKeys(static fn (HeaderAction $choice): array => [
-                $choice->value => in_array($choice->value, $typesOnPage, true)
+            'appointments' => AppointmentSettings::fromSettings($website->settings),
+            'headerActions' => collect(HeaderAction::available($website->settings))->mapWithKeys(static fn (HeaderAction $choice): array => [
+                $choice->value => in_array($choice->sectionType(), $typesOnPage, true)
                     ? $choice->label()
                     : __('websites.header_action.missing', ['choice' => $choice->label()]),
             ])->all(),

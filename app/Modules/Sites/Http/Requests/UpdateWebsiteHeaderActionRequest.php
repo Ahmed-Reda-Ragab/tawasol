@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Http\Requests;
 
 use App\Modules\Sites\Enums\HeaderAction;
+use App\Modules\Sites\Models\Website;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * The header's main button (P1-45): header_action, one of HeaderAction.
+ * The header's main button (P1-45): header_action, one of the choices the website offers
+ * (HeaderAction::available: "Book appointment" only while its appointments are on).
  */
 class UpdateWebsiteHeaderActionRequest extends FormRequest
 {
@@ -26,8 +28,13 @@ class UpdateWebsiteHeaderActionRequest extends FormRequest
      */
     public function rules(): array
     {
+        $website = $this->route('website');
+
         return [
-            HeaderAction::SETTING => ['required', 'string', Rule::enum(HeaderAction::class)],
+            HeaderAction::SETTING => ['required', 'string', Rule::in(array_map(
+                static fn (HeaderAction $choice): string => $choice->value,
+                HeaderAction::available($website instanceof Website ? $website->settings : null),
+            ))],
         ];
     }
 

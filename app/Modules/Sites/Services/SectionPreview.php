@@ -6,6 +6,7 @@ namespace App\Modules\Sites\Services;
 
 use App\Enums\Locale;
 use App\Modules\Profile\Contracts\ProfileReader;
+use App\Modules\Sites\DTOs\AppointmentSettings;
 use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Models\PageSection;
@@ -49,7 +50,7 @@ final class SectionPreview
             ->all();
 
         $theme = $this->themes->for($website);
-        $site = new SiteContext($locale, $this->profiles->current($locale), preview: true);
+        $site = new SiteContext($locale, $this->profiles->current($locale), preview: true, appointments: AppointmentSettings::fromSettings($website->settings)->enabled);
 
         foreach ($this->renderer->renderSections($theme->key, $sections, $site) as $rendered) {
             if ($rendered->sectionId === $section->id) {

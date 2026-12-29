@@ -36,6 +36,7 @@ use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
 use App\Modules\Sites\Http\Controllers\SectionPreviewController;
 use App\Modules\Sites\Http\Controllers\SectionUndoController;
+use App\Modules\Sites\Http\Controllers\WebsiteAppointmentsController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
 use App\Modules\Sites\Http\Controllers\WebsiteHeaderActionController;
 use App\Modules\Sites\Http\Controllers\WebsiteLanguageController;
@@ -112,6 +113,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     // The header's main button (P1-45): the contact, service request or consultation form, or WhatsApp.
     Route::put('/websites/{website}/header-action', [WebsiteHeaderActionController::class, 'update'])->name('websites.header-action.update');
+
+    // Appointment requests (P3-16): on or off per website, and whether it handles health information.
+    Route::put('/websites/{website}/appointments', [WebsiteAppointmentsController::class, 'update'])->name('websites.appointments.update');
 
     // The website's languages (P2-09): Arabic only, English only, or both with a default; nothing is deleted.
     Route::put('/websites/{website}/languages', [WebsiteLanguageController::class, 'update'])->name('websites.languages.update');
