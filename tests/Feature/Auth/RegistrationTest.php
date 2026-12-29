@@ -7,6 +7,7 @@ use App\Modules\Workspace\Contracts\ProvisionsWorkspaces;
 use App\Modules\Workspace\Enums\WorkspaceRole;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\WorkspaceContext;
+use Illuminate\Support\Facades\Http;
 
 /**
  * @return array{name: string, email: string, password: string, password_confirmation: string}
@@ -104,6 +105,36 @@ it('requires a password of at least 8 characters, typed twice', function (array 
     'too short' => [['password' => 'short', 'password_confirmation' => 'short']],
     'not confirmed' => [['password' => 'secret-password', 'password_confirmation' => 'other-password']],
 ]);
+
+it('refuses a password known from a data breach when the check is on', function (): void {
+    config(['security.passwords.uncompromised' => true]);
+    $hash = strtoupper(sha1('secret-password'));
+    Http::fake(['api.pwnedpasswords.com/range/'.substr($hash, 0, 5) => Http::response(substr($hash, 5).":42\r\n")]);
+
+    $this->withHeader('Accept-Language', 'en')
+        ->post(route('register.store'), registration())
+        ->assertSessionHasErrors(['password' => __('validation.password.uncompromised', ['attribute' => 'password'], 'en')]);
+
+    $this->assertGuest();
+});
+
+it('accepts the password when the breach check cannot answer', function (): void {
+    config(['security.passwords.uncompromised' => true]);
+    Http::fake(['api.pwnedpasswords.com/*' => Http::response('', 503)]);
+
+    $this->post(route('register.store'), registration())->assertSessionHasNoErrors();
+
+    $this->assertAuthenticated();
+});
+
+it('sends no password data anywhere while the breach check is off', function (): void {
+    config(['security.passwords.uncompromised' => false]);
+    Http::fake();
+
+    $this->post(route('register.store'), registration())->assertSessionHasNoErrors();
+
+    Http::assertNothingSent();
+});
 
 it('asks the new user to agree to the terms and the privacy policy, linking both', function (): void {
     $this->withHeader('Accept-Language', 'en')

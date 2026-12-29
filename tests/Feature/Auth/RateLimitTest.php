@@ -55,3 +55,49 @@ it('limits reset emails from one IP so inboxes cannot be flooded', function (): 
 
     $this->post(route('password.email'), ['email' => 'person6@example.com'])->assertTooManyRequests();
 });
+
+it('limits guesses of the current password when changing it, per account', function (): void {
+    config(['security.rate_limits.account_security' => 3]);
+    $user = User::factory()->create();
+    $guess = ['current_password' => 'wrong-password', 'password' => 'brand-new-secret', 'password_confirmation' => 'brand-new-secret'];
+
+    foreach (range(1, 3) as $attempt) {
+        $this->actingAs($user)->put(route('user-password.update'), $guess)->assertSessionHasErrors('current_password');
+    }
+
+    $this->actingAs($user)->put(route('user-password.update'), $guess)->assertTooManyRequests();
+    $this->actingAs(User::factory()->create())->put(route('user-password.update'), $guess)->assertSessionHasErrors('current_password');
+});
+
+it('limits email changes per account, so verification emails cannot be flooded', function (): void {
+    config(['security.rate_limits.account_security' => 2]);
+    $user = User::factory()->create(['email' => 'mona@example.com']);
+
+    foreach (['mona.one@example.com', 'mona.two@example.com'] as $email) {
+        $this->actingAs($user)->put(route('user-profile-information.update'), ['name' => 'Mona', 'email' => $email, 'locale' => 'en']);
+    }
+
+    $this->actingAs($user)
+        ->put(route('user-profile-information.update'), ['name' => 'Mona', 'email' => 'mona.three@example.com', 'locale' => 'en'])
+        ->assertTooManyRequests();
+});
+
+it('puts a per-IP ceiling on the public pages and the language switch', function (string $method, string $path): void {
+    config(['security.rate_limits.public_pages' => 2]);
+
+    foreach (range(1, 2) as $attempt) {
+        expect($this->call($method, $path)->getStatusCode())->not->toBe(429);
+    }
+
+    $this->withHeader('Accept-Language', 'en')
+        ->call($method, $path)
+        ->assertTooManyRequests();
+})->with([
+    'home' => ['GET', '/'],
+    'pricing' => ['GET', '/pricing'],
+    'help' => ['GET', '/help?q=website'],
+    'help article' => ['GET', '/help/getting-started'],
+    'legal page' => ['GET', '/legal/terms'],
+    'abuse report form' => ['GET', '/report/some-site'],
+    'language switch' => ['POST', '/locale'],
+]);

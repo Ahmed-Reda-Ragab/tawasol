@@ -82,12 +82,13 @@ use App\Modules\Workspace\Http\Controllers\WorkspaceExportController;
 use Illuminate\Support\Facades\Route;
 
 /*
- * Public pages. ?lang= picks their language (UseLanguageFromQuery). The home page sends
- * signed-in users on to their dashboard, and counts visits from the "Made with Tawasol" badge.
+ * Public pages, rate limited per IP (throttle:public-pages). ?lang= picks their language
+ * (UseLanguageFromQuery). The home page sends signed-in users on to their dashboard, and
+ * counts visits from the "Made with Tawasol" badge.
  */
-Route::get('/', HomeController::class)->middleware(['guest', UseLanguageFromQuery::class])->name('home');
+Route::get('/', HomeController::class)->middleware(['guest', 'throttle:public-pages', UseLanguageFromQuery::class])->name('home');
 
-Route::middleware(UseLanguageFromQuery::class)->group(function (): void {
+Route::middleware(['throttle:public-pages', UseLanguageFromQuery::class])->group(function (): void {
     // Billing module: the public pricing page (P4-12), from the plans tables.
     Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
 
@@ -97,19 +98,19 @@ Route::middleware(UseLanguageFromQuery::class)->group(function (): void {
     Route::get('/legal/{document}', [LegalPageController::class, 'show'])->whereIn('document', ['terms', 'privacy', 'acceptable-use', 'data-processing'])->name('legal.show');
 });
 
-Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+Route::post('/locale', [LocaleController::class, 'update'])->middleware('throttle:public-pages')->name('locale.update');
 
 Route::get('/ui-kit', UiKitController::class)->name('ui-kit');
 
 // Platform module: "Report this site", linked from every public website's footer (P1-21). Open to anyone, rate limited.
-Route::get('/report/{site}', [AbuseReportController::class, 'create'])->where('site', '[a-z0-9-]{3,40}')->name('abuse-reports.create');
+Route::get('/report/{site}', [AbuseReportController::class, 'create'])->where('site', '[a-z0-9-]{3,40}')->middleware('throttle:public-pages')->name('abuse-reports.create');
 Route::post('/report/{site}', [AbuseReportController::class, 'store'])->where('site', '[a-z0-9-]{3,40}')->middleware('throttle:abuse-reports')->name('abuse-reports.store');
 
 // Platform module: the private beta's waitlist (P2-16). In waitlist mode the sign-up page posts
 // here instead of creating an account, then shows the thank-you page; in other modes both are a 404.
 Route::middleware('guest')->group(function (): void {
     Route::post('/waitlist', [WaitlistController::class, 'store'])->middleware('throttle:waitlist')->name('waitlist.store');
-    Route::get('/waitlist', [WaitlistController::class, 'show'])->name('waitlist.show');
+    Route::get('/waitlist', [WaitlistController::class, 'show'])->middleware('throttle:public-pages')->name('waitlist.show');
 });
 
 /*

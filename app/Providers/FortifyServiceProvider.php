@@ -34,7 +34,8 @@ use Laravel\Fortify\Fortify;
 class FortifyServiceProvider extends ServiceProvider
 {
     /**
-     * Fortify routes and the per-IP limiter each one gets (configureRateLimiting).
+     * Fortify routes and the limiter each one gets (configureRateLimiting): per IP for the
+     * signed-out forms, per user for the account security changes.
      *
      * @var array<string, string>
      */
@@ -43,6 +44,12 @@ class FortifyServiceProvider extends ServiceProvider
         'register.store' => 'register',
         'password.email' => 'password-reset',
         'password.update' => 'password-reset',
+        'user-password.update' => 'account-security',
+        'user-profile-information.update' => 'account-security',
+        'two-factor.enable' => 'account-security',
+        'two-factor.confirm' => 'account-security',
+        'two-factor.disable' => 'account-security',
+        'two-factor.regenerate-recovery-codes' => 'account-security',
     ];
 
     public function register(): void
@@ -116,6 +123,10 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login-ip', static fn (Request $request): Limit => Limit::perMinute(20)->by((string) $request->ip()));
         RateLimiter::for('register', static fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->ip()));
         RateLimiter::for('password-reset', static fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->ip()));
+
+        // Changing the password (which checks the current one), the email or two-step verification.
+        RateLimiter::for('account-security', static fn (Request $request): Limit => Limit::perMinute(max(1, (int) config('security.rate_limits.account_security')))
+            ->by('user:'.(string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
         // Fortify registers its routes while booting; with cached routes they already carry these.
         $this->app->booted(static function (Application $app): void {

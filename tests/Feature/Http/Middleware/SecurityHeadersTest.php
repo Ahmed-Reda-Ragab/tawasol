@@ -155,3 +155,13 @@ it('keeps a public website\'s stricter headers and adds the rest', function (): 
         ->and($response->headers->get('Strict-Transport-Security'))->toBe('max-age=31536000')
         ->and($response->headers->getCookies())->toBeEmpty();
 });
+
+it('sees HTTPS behind a trusted proxy only', function (): void {
+    $forwarded = ['X-Forwarded-Proto' => 'https', 'X-Forwarded-Port' => '443'];
+
+    expect($this->withHeaders($forwarded)->get('/login')->headers->has('Strict-Transport-Security'))->toBeFalse();
+
+    config(['trustedproxy.proxies' => '*']);
+
+    $this->withHeaders($forwarded)->get('/login')->assertHeader('Strict-Transport-Security', 'max-age=31536000');
+});
