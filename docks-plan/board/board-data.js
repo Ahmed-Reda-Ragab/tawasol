@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T15:25:53+02:00",
+  updatedAt: "2026-12-29T15:40:06+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S12",
@@ -368,14 +368,14 @@ window.BOARD = {
       start: "2027-06-28",
       end: "2027-07-11",
       tasks: [
-        {"id":"S15-01","ticket":"P3-11","owner":"dev","size":"M","status":"doing","title":"عدد الزيارات لكل موقع وصفحة من غير cookies، ومن غير الـ bots","note":"فرع s15-insights."},
-        {"id":"S15-02","ticket":"P3-11","owner":"dev","size":"S","status":"doing","title":"«الزيارات والـ leads الأسبوع ده» لكل موقع، ورسم بسيط","note":""},
-        {"id":"S15-03","ticket":"P3-12","owner":"dev","size":"M","status":"doing","title":"الصفحة الرئيسية لصاحب الحساب: الـ leads الجديدة، والزيارات، وقايمة خطوات البداية","note":""},
-        {"id":"S15-04","ticket":"P3-13","owner":"dev","size":"S","status":"doing","title":"تصدير الـ contacts والـ leads لملف CSV بيفتح العربي صح في Excel","note":""},
-        {"id":"S15-05","ticket":"P3-13","owner":"dev","size":"S","status":"doing","title":"تصدير كل بيانات الـ workspace في ملف JSON بيتبعت بلينك مؤقت","note":""},
-        {"id":"S15-06","ticket":"P3-13","owner":"dev","size":"M","status":"doing","title":"حذف الحساب أو الـ workspace بعد مهلة 14 يوم، وتقدر تلغي الحذف في المهلة","note":""},
-        {"id":"S15-07","ticket":"P3-13","owner":"dev","size":"S","status":"doing","title":"مسح بيانات contact معيّن مع الاحتفاظ بالأرقام الإجمالية","note":""},
-        {"id":"S15-08","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة S15، والتستات على MySQL","note":""},
+        {"id":"S15-01","ticket":"P3-11","owner":"dev","size":"M","status":"done","title":"عدد الزيارات لكل موقع وصفحة من غير cookies، ومن غير الـ bots","note":"فرع s15-insights."},
+        {"id":"S15-02","ticket":"P3-11","owner":"dev","size":"S","status":"done","title":"«الزيارات والـ leads الأسبوع ده» لكل موقع، ورسم بسيط","note":""},
+        {"id":"S15-03","ticket":"P3-12","owner":"dev","size":"M","status":"done","title":"الصفحة الرئيسية لصاحب الحساب: الـ leads الجديدة، والزيارات، وقايمة خطوات البداية","note":""},
+        {"id":"S15-04","ticket":"P3-13","owner":"dev","size":"S","status":"done","title":"تصدير الـ contacts والـ leads لملف CSV بيفتح العربي صح في Excel","note":""},
+        {"id":"S15-05","ticket":"P3-13","owner":"dev","size":"S","status":"done","title":"تصدير كل بيانات الـ workspace في ملف JSON بيتبعت بلينك مؤقت","note":""},
+        {"id":"S15-06","ticket":"P3-13","owner":"dev","size":"M","status":"done","title":"حذف الحساب أو الـ workspace بعد مهلة 14 يوم، وتقدر تلغي الحذف في المهلة","note":""},
+        {"id":"S15-07","ticket":"P3-13","owner":"dev","size":"S","status":"done","title":"مسح بيانات contact معيّن مع الاحتفاظ بالأرقام الإجمالية","note":""},
+        {"id":"S15-08","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة S15، والتستات على MySQL","note":""},
         {"id":"S15-F1","ticket":"P4-01","owner":"you","size":"S","status":"todo","title":"تختار بوابة الدفع وبلد الشركة (Q4)","note":"مستني ردك على Q4."},
         {"id":"S15-09","ticket":"P4-02","owner":"dev","size":"L","status":"todo","title":"ربط بوابة الدفع: صفحة الدفع، والـ webhook، وتجربة sandbox","note":"مستني S15-F1."}
       ]
