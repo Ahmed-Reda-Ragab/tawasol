@@ -11,7 +11,7 @@
                     <h2 class="font-heading text-3xl font-bold text-balance sm:text-4xl" dir="auto">{{ $content['title'] }}</h2>
                 @endif
                 @if (filled($content['intro'] ?? null))
-                    <p class="text-lg leading-relaxed whitespace-pre-line text-on-primary/85" dir="auto">{{ $content['intro'] }}</p>
+                    <p class="text-lg leading-relaxed whitespace-pre-line text-on-primary" dir="auto">{{ $content['intro'] }}</p>
                 @endif
             </div>
 
@@ -20,7 +20,7 @@
                 'field' => 'block w-full rounded-site border border-transparent bg-page px-4 py-3 text-ink outline-none transition focus:border-on-primary focus:ring-4 focus:ring-on-primary/25',
                 'button' => 'rounded-site bg-on-primary px-7 py-3 text-sm font-semibold text-primary shadow-sm',
                 'secondary' => 'rounded-site border border-on-primary px-6 py-3 text-sm font-semibold text-on-primary',
-                'note' => 'text-sm text-on-primary/80',
+                'note' => 'text-sm text-on-primary',
                 'choice' => 'flex cursor-pointer items-center gap-2 rounded-site border border-on-primary/40 px-3 py-2 text-sm text-on-primary has-checked:border-on-primary has-checked:bg-on-primary/10',
             ]" />
         </div>
