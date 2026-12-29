@@ -23,7 +23,7 @@ use Tests\Fixtures\Tenancy\UnscopedNote;
  */
 const UNSCOPED_ON_PURPOSE = [
     WorkspaceMember::class => 'Memberships decide which workspace a user may enter (SetCurrentWorkspace).',
-    ProductEvent::class => 'Platform analytics (P1-19): written for any workspace, or none, and only ever read by staff across workspaces.',
+    ProductEvent::class => 'Platform analytics (P1-19): written for any workspace, or none, and read by staff across workspaces; the dashboard checklist only asks whether its own workspace recorded an event (ProductEvents::hasRecorded).',
 ];
 
 /**

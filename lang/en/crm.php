@@ -6,6 +6,7 @@ return [
     'title' => 'Leads',
     'intro' => 'Requests from your websites\' visitors, newest first. Reply quickly, then move each lead along as you work on it.',
     'unnamed' => 'No name',
+    'erased_contact' => 'Erased contact',
     'removed_website' => 'Removed website',
     'yes' => 'Yes',
     'no' => 'No',
@@ -222,6 +223,8 @@ return [
         'lost_reason' => 'Reason: :reason',
         'note_added' => ':actor added a note',
         'note_added_by_former_member' => 'A former member added a note',
+        'contact_erased' => ':actor erased the contact\'s details',
+        'contact_erased_by_system' => 'The contact\'s details were erased',
     ],
 
     'status_updated' => 'Lead status updated.',

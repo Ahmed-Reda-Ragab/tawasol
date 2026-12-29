@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Providers;
 
+use App\Modules\Platform\Contracts\AuditLog;
 use App\Modules\Platform\Contracts\BetaAccess;
 use App\Modules\Platform\Contracts\ModerationQueue;
 use App\Modules\Platform\Services\BetaGate;
+use App\Modules\Platform\Services\DatabaseAuditLog;
 use App\Modules\Platform\Services\EloquentModerationQueue;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View;
@@ -26,6 +28,7 @@ class PlatformServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ModerationQueue::class, EloquentModerationQueue::class);
         $this->app->singleton(BetaAccess::class, BetaGate::class);
+        $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
     }
 
     /**

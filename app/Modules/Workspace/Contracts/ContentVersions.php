@@ -13,7 +13,8 @@ interface ContentVersions
 {
     /**
      * The workspace's current content version, or null when the workspace does not
-     * exist or was deleted.
+     * exist, was deleted, or its owner asked to delete it (P3-13): public websites
+     * treat null as "this workspace is gone" and go offline.
      */
     public function of(string $workspaceId): ?int;
 }

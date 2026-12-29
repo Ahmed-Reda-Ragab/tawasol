@@ -200,6 +200,8 @@
                     @endforeach
                 </dl>
             </x-ui.card>
+
+            @include('leads.partials.erase-contact')
         </div>
 
         <x-ui.card :title="__('crm.show.activity')" class="lg:col-span-2">

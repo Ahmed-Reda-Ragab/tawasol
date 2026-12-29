@@ -77,6 +77,12 @@ class CrmActivity extends Model
                 : __('crm.activity.status_changed_by_system', $replace);
         }
 
+        if ($this->type === ActivityType::ContactErased) {
+            return $this->actor !== null
+                ? __('crm.activity.contact_erased', ['actor' => $this->actor->name])
+                : __('crm.activity.contact_erased_by_system');
+        }
+
         $formType ??= FormType::tryFrom((string) ($payload['form_type'] ?? ''));
 
         return $formType !== null

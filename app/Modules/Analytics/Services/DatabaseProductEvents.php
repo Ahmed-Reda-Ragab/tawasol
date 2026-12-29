@@ -70,6 +70,17 @@ final class DatabaseProductEvents implements ProductEvents
         }
     }
 
+    public function hasRecorded(array $names): bool
+    {
+        $workspace = $this->current->get();
+
+        if ($workspace === null || $names === []) {
+            return false;
+        }
+
+        return ProductEvent::query()->where('workspace_id', $workspace->id)->whereIn('name', $names)->exists();
+    }
+
     /**
      * Keeps flat, snake_case keys with scalar values, and drops anything that may be
      * personal data: keys such as email or name, emails, phone numbers and long text.
