@@ -30,6 +30,24 @@
                 </ol>
             </x-ui.card>
 
+            <x-ui.card :title="__('websites.header_action.title')" :description="__('websites.header_action.description')">
+                <form method="POST" action="{{ route('websites.header-action.update', $website) }}" class="flex flex-col gap-4">
+                    @csrf
+                    @method('PUT')
+                    <x-ui.select
+                        name="header_action"
+                        :label="__('websites.header_action.field')"
+                        :options="$headerActions"
+                        :value="$headerAction"
+                        :hint="__('websites.header_action.hint')"
+                        required
+                    />
+                    <div>
+                        <x-ui.button type="submit" variant="secondary">{{ __('websites.header_action.save') }}</x-ui.button>
+                    </div>
+                </form>
+            </x-ui.card>
+
             <x-ui.card :title="__('publishing.address.title')">
                 <form method="POST" action="{{ route('websites.update', $website) }}" class="flex flex-col gap-4">
                     @csrf

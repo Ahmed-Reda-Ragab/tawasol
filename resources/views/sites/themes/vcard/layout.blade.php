@@ -5,6 +5,7 @@
     Tabs are keyed by the section anchors (unique on the page) and labelled with their menu
     labels. Any link to a tab's anchor (the hero's button to #contact, a menu link) opens that tab.
     A floating section (the WhatsApp button) is no tab: it is drawn after the card, on every tab.
+    The header's main button ($headerButton, P1-45) ends the row of tabs.
 --}}
 @php
     $hero = collect($sections)->firstWhere('type', 'hero');
@@ -26,10 +27,10 @@
             }
         },
         follow(event) {
-            const link = event.target.closest('a');
+            const href = event.target.closest('a')?.getAttribute('href') ?? '';
 
-            if (link) {
-                this.open(link.getAttribute('href') ?? '');
+            if (href.startsWith('#') || href.startsWith('?')) {
+                this.open(href.includes('#') ? href.slice(href.indexOf('#')) : '');
             }
         },
     }"
@@ -46,19 +47,29 @@
         @endif
 
         <main id="top" class="overflow-hidden rounded-site bg-surface shadow-xl shadow-ink/10 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            @if ($panels->count() > 1)
-                <nav role="tablist" class="flex gap-1 overflow-x-auto border-b border-line px-4 pt-4 sm:px-8">
-                    @foreach ($panels as $panel)
-                        <button
-                            type="button"
-                            role="tab"
-                            x-on:click="tab = @js($panel->anchor)"
-                            x-bind:aria-selected="tab === @js($panel->anchor)"
-                            x-bind:class="{ 'border-primary text-primary': tab === @js($panel->anchor), 'border-transparent text-muted hover:text-ink': tab !== @js($panel->anchor) }"
-                            @class(['-mb-px shrink-0 border-b-2 px-4 pb-3 text-sm font-bold transition', 'border-primary text-primary' => $loop->first, 'border-transparent text-muted' => ! $loop->first])
-                        >{{ $panel->menuLabel }}</button>
-                    @endforeach
-                </nav>
+            @if ($panels->count() > 1 || $headerButton)
+                <div class="flex items-end gap-3 border-b border-line px-4 pt-4 sm:px-8">
+                    @if ($panels->count() > 1)
+                        <nav role="tablist" class="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+                            @foreach ($panels as $panel)
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    x-on:click="tab = @js($panel->anchor)"
+                                    x-bind:aria-selected="tab === @js($panel->anchor)"
+                                    x-bind:class="{ 'border-primary text-primary': tab === @js($panel->anchor), 'border-transparent text-muted hover:text-ink': tab !== @js($panel->anchor) }"
+                                    @class(['-mb-px shrink-0 border-b-2 px-4 pb-3 text-sm font-bold transition', 'border-primary text-primary' => $loop->first, 'border-transparent text-muted' => ! $loop->first])
+                                >{{ $panel->menuLabel }}</button>
+                            @endforeach
+                        </nav>
+                    @else
+                        <span class="flex-1"></span>
+                    @endif
+
+                    @if ($headerButton)
+                        <x-sites.header-button :button="$headerButton" :site="$site" class="mb-3 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-on-primary shadow-sm shadow-primary/30 transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
+                    @endif
+                </div>
             @endif
 
             @foreach ($panels as $panel)

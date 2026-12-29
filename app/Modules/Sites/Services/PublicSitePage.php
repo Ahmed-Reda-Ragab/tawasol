@@ -7,6 +7,7 @@ namespace App\Modules\Sites\Services;
 use App\Enums\Locale;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Sites\DTOs\SiteContext;
+use App\Modules\Sites\Enums\HeaderAction;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Support\Tenancy\CurrentWorkspace;
@@ -147,6 +148,7 @@ final class PublicSitePage
                 'websiteName' => is_string($snapshot['name'] ?? null) ? $snapshot['name'] : $website->name,
                 'sections' => $this->renderer->renderSections($theme->key, $this->sections($website, $snapshot), $site),
                 'previewBar' => null,
+                'headerAction' => HeaderAction::fromSettings($snapshot['settings'] ?? null),
                 'seo' => $seo,
                 'languageLinks' => array_values(array_map(
                     static fn (Locale $language): array => [

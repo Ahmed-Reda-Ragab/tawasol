@@ -71,6 +71,10 @@ final class SectionRenderer
     {
         $sections = is_array($sections) ? $sections : iterator_to_array($sections, false);
         $this->preloadImages($sections, $site);
+        $site = $site->onPage(array_values(array_map(
+            static fn (PageSection $section): string => $section->type,
+            array_filter($sections, static fn (PageSection $section): bool => (bool) $section->is_visible),
+        )));
 
         $rendered = [];
         $countByType = [];

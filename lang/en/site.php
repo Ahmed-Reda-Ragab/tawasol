@@ -23,6 +23,15 @@ return [
         'footer_contact' => 'Contact',
         'footer_follow' => 'Follow',
     ],
+    'header_action' => [
+        'contact' => 'Contact',
+        'service_request' => 'Request a service',
+        'consultation' => 'Book a consultation',
+        'whatsapp' => 'WhatsApp',
+    ],
+    'services' => [
+        'request' => 'Request this service',
+    ],
     'contact' => [
         'name' => 'Name',
         'email' => 'Email',

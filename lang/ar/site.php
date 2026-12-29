@@ -23,6 +23,15 @@ return [
         'footer_contact' => 'التواصل',
         'footer_follow' => 'تابعني',
     ],
+    'header_action' => [
+        'contact' => 'تواصل',
+        'service_request' => 'اطلب خدمة',
+        'consultation' => 'احجز استشارة',
+        'whatsapp' => 'واتساب',
+    ],
+    'services' => [
+        'request' => 'اطلب هذه الخدمة',
+    ],
     'contact' => [
         'name' => 'الاسم',
         'email' => 'البريد الإلكتروني',

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Sites\Actions\CreateWebsite;
+use App\Modules\Sites\Enums\HeaderAction;
 use App\Modules\Sites\Enums\SiteLanguages;
 use App\Modules\Sites\Exceptions\WebsiteLimitReached;
 use App\Modules\Sites\Http\Requests\StoreWebsiteRequest;
@@ -78,6 +79,7 @@ class WebsiteController extends Controller
         Gate::authorize('view', $website);
 
         $home = $website->pages()->with('sections')->first();
+        $typesOnPage = ($home->sections ?? collect())->where('is_visible', true)->pluck('type')->all();
 
         /** @var User $user */
         $user = $request->user();
@@ -85,6 +87,12 @@ class WebsiteController extends Controller
         return view('websites.show', [
             'website' => $website,
             'sections' => $home->sections ?? collect(),
+            'headerAction' => HeaderAction::fromSettings($website->settings),
+            'headerActions' => collect(HeaderAction::cases())->mapWithKeys(static fn (HeaderAction $choice): array => [
+                $choice->value => in_array($choice->value, $typesOnPage, true)
+                    ? $choice->label()
+                    : __('websites.header_action.missing', ['choice' => $choice->label()]),
+            ])->all(),
             'sectionTypes' => $sections,
             'preset' => $presets->find($website->preset_key),
             'theme' => $themes->findOrDefault($website->template_key),

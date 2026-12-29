@@ -139,6 +139,11 @@ export default (config) => ({
 
     onRequestService(event) {
         const detail = event.detail ?? {};
+        const section = this.host.closest('section[id]');
+
+        if (detail.target && section && section.id !== detail.target) {
+            return;
+        }
 
         if (!detail.handled && this.selectService(detail.id)) {
             detail.handled = true;
@@ -290,8 +295,9 @@ export default (config) => ({
 
 /**
  * Turns every element with data-request-service="{id}" into a shortcut to the service
- * request form: the first form on the page that offers that service selects it, and the
- * click does not follow the element's link. With no such form, the link works as usual.
+ * request form: the first form on the page that offers that service selects it (only the
+ * form in the section the link points at, when its href ends in #anchor), and the click
+ * does not follow the element's link. With no such form, the link works as usual.
  */
 export function listenForServiceRequests() {
     document.addEventListener('click', (event) => {
@@ -301,7 +307,9 @@ export function listenForServiceRequests() {
             return;
         }
 
-        const detail = { id: trigger.dataset.requestService, handled: false };
+        const href = trigger.getAttribute('href') ?? '';
+        const target = href.includes('#') ? href.slice(href.indexOf('#') + 1) : '';
+        const detail = { id: trigger.dataset.requestService, target, handled: false };
         window.dispatchEvent(new CustomEvent('site-request-service', { detail }));
 
         if (detail.handled) {

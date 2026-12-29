@@ -13,8 +13,8 @@
                 @endforeach
             </nav>
 
-            @if ($hasContact)
-                <a href="#contact" class="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-page transition hover:opacity-90">{{ __('site.nav.contact', [], $site->locale->value) }}</a>
+            @if ($headerButton)
+                <x-sites.header-button :button="$headerButton" :site="$site" class="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-5 py-2 text-sm font-semibold text-page transition hover:opacity-90" />
             @else
                 <span></span>
             @endif
