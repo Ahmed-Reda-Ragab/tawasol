@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Locale;
 use App\Modules\Catalog\Contracts\ServiceCatalog;
+use App\Modules\Catalog\DTOs\ServiceCard;
 use App\Modules\Catalog\Enums\PriceType;
 use App\Modules\Catalog\Models\Service;
 
@@ -42,3 +43,19 @@ it('narrows to chosen services and a limit, keeping the owner\'s order', functio
     expect(catalogNames(Locale::English, ids: [$c->id, $a->id]))->toBe(['A', 'C'])
         ->and(catalogNames(Locale::English, limit: 2))->toBe(['A', 'B']);
 });
+
+it('gives each service its amount alone and how to read it, for a pricing card', function (PriceType $type, string $priceType, ?string $amount): void {
+    enterWorkspace();
+    Service::factory()->priced($type, 150000)->create(['name' => ['en' => 'Plan']]);
+
+    $card = app(ServiceCatalog::class)->active(Locale::English)[0];
+
+    expect($card->priceType)->toBe($priceType)
+        ->and($card->amount)->toBe($amount);
+})->with([
+    'fixed' => [PriceType::Fixed, ServiceCard::FIXED, "EGP\u{00A0}1,500.00"],
+    'starting at' => [PriceType::StartingAt, ServiceCard::STARTING_AT, "EGP\u{00A0}1,500.00"],
+    'hourly' => [PriceType::Hourly, ServiceCard::HOURLY, "EGP\u{00A0}1,500.00"],
+    'on request' => [PriceType::OnRequest, ServiceCard::ON_REQUEST, null],
+    'hidden' => [PriceType::Hidden, ServiceCard::HIDDEN, null],
+]);

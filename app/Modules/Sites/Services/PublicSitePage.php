@@ -157,7 +157,7 @@ final class PublicSitePage
                 is_array($snapshot['style'] ?? null) ? $snapshot['style'] : [],
             );
             $site = new SiteContext($locale, $this->profiles->current($locale));
-            $seo = $this->seo->for($website->slug, $snapshot, $locale, $site->profile);
+            $seo = $this->seo->for($website->slug, $snapshot, $locale, $site->profile, $website->preset_key);
             $locales = $this->seo->locales($snapshot);
 
             return $this->views->make('sites.page', [

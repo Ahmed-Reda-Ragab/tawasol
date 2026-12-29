@@ -21,7 +21,7 @@
             <x-sites.form :schema="$form" :site="$site" :section-id="$sectionId" :styles="[
                 'label' => 'text-sm font-medium',
                 'field' => 'block w-full rounded-site border border-line bg-page px-4 py-3 text-ink outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15',
-                'button' => 'rounded-site bg-primary px-7 py-3 text-sm font-semibold text-on-primary',
+                'button' => 'site-button rounded-site bg-primary px-7 py-3 text-sm font-semibold text-on-primary',
                 'note' => 'text-sm text-muted',
             ]" />
         </div>

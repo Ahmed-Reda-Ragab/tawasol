@@ -18,7 +18,7 @@ final class SiteThemeResolver
     /**
      * The parts of a style that are applied, or skipped, together.
      */
-    private const array PARTS = [['palette'], ['colors'], ['font_pair'], ['radius']];
+    private const array PARTS = [['palette'], ['colors'], ['font_pair'], ['radius'], ['header'], ['sticky_header'], ['footer'], ['buttons']];
 
     public function __construct(private readonly ThemeRegistry $themes) {}
 

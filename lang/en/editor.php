@@ -31,6 +31,7 @@ return [
         'duplicate' => 'Duplicate :section',
         'delete' => 'Delete :section',
         'add' => 'Add section',
+        'incomplete' => 'Missing text in :language',
     ],
 
     'delete' => [
@@ -301,6 +302,11 @@ return [
         'skills' => 'Your skills from your profile, as chips or as bars that show each level.',
         'projects' => 'Your projects from your profile with their images, as a grid or a list.',
         'certifications' => 'Your certifications from your profile, with links to check them.',
+        'pricing' => 'Your services and their prices as cards or a table, always in step with your services list. One can stand out as the most popular.',
+        'custom_content' => 'Your own text with headings, lists and links, and an optional image.',
+        'process' => 'The steps of working with you, from the first message to delivery.',
+        'team' => 'The people you work with, with their photos, roles and links.',
+        'hero_slider' => 'An opening section of two to five slides, each with an image, a title and a button.',
     ],
 
     'variants' => [
@@ -328,11 +334,26 @@ return [
         'timeline' => 'Timeline',
         'chips' => 'Chips',
         'bars' => 'Bars with levels',
+        'table' => 'Table',
+        'prose' => 'Text column',
+        'two_columns' => 'Two columns',
+        'fade' => 'Fade',
+        'slide' => 'Slide',
+    ],
+
+    'services_picker' => [
+        'none' => 'None',
+        'empty' => 'You have no active services yet.',
+        'empty_priced' => 'You have no active services with a price yet.',
+        'manage' => 'Manage your services',
     ],
 
     'type_variants' => [
         'contact' => [
             'split' => 'Form beside your details',
+        ],
+        'process' => [
+            'steps' => 'Numbered steps',
         ],
     ],
 

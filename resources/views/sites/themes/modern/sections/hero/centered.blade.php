@@ -44,7 +44,7 @@
                         </a>
                     @endif
                     @if ($hasSecondary)
-                        <x-sites.link :href="$content['secondary_url']" dir="auto" class="inline-flex items-center rounded-full border border-line bg-surface/60 px-7 py-3.5 font-semibold text-ink backdrop-blur transition hover:border-primary/60">{{ $content['secondary_label'] }}</x-sites.link>
+                        <x-sites.link :href="$content['secondary_url']" dir="auto" class="site-button-secondary inline-flex items-center rounded-full border border-line bg-surface/60 px-7 py-3.5 font-semibold text-ink backdrop-blur transition hover:border-primary/60">{{ $content['secondary_label'] }}</x-sites.link>
                     @endif
                 </div>
             @endif

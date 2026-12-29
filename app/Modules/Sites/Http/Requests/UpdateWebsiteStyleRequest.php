@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Http\Requests;
 
 use App\Modules\Sites\DTOs\Theme;
+use App\Modules\Sites\Enums\ButtonStyle;
+use App\Modules\Sites\Enums\FooterLayout;
+use App\Modules\Sites\Enums\HeaderLayout;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\SiteThemeResolver;
 use App\Support\Color\Contrast;
@@ -19,7 +22,10 @@ use Illuminate\Validation\Validator;
  * - palette: "default" (the theme's colours), one of the theme's palettes, or "custom" with
  *   colors.primary and colors.accent as #rrggbb;
  * - font_pair: "default" (the theme's fonts) or one of the theme's font pairs;
- * - radius: sharp, soft or round.
+ * - radius: sharp, soft or round;
+ * - header (start, centered or minimal), sticky_header (a boolean), footer (simple or columns)
+ *   and buttons (solid, outline or pill), the page chrome of P2-08. The panel always sends
+ *   them; a request without one keeps the theme's default for it.
  *
  * Custom colours must stay readable: text on the primary at least 4.5:1 (with on-primary
  * white or near-black, whichever is better) and the accent at least 3:1 on the page background.
@@ -50,6 +56,10 @@ class UpdateWebsiteStyleRequest extends FormRequest
             'colors.accent' => ['exclude_unless:palette,custom', 'required', 'string', 'regex:'.self::HEX],
             'font_pair' => ['required', 'string', Rule::in(['default', ...array_keys($theme->fontPairs)])],
             'radius' => ['required', 'string', Rule::in(Theme::RADII)],
+            'header' => ['sometimes', 'required', 'string', Rule::enum(HeaderLayout::class)],
+            'sticky_header' => ['sometimes', 'required', 'boolean'],
+            'footer' => ['sometimes', 'required', 'string', Rule::enum(FooterLayout::class)],
+            'buttons' => ['sometimes', 'required', 'string', Rule::enum(ButtonStyle::class)],
         ];
     }
 
@@ -107,6 +117,10 @@ class UpdateWebsiteStyleRequest extends FormRequest
             'colors.accent' => __('style.fields.accent'),
             'font_pair' => __('style.fields.font_pair'),
             'radius' => __('style.fields.radius'),
+            'header' => __('style.fields.header'),
+            'sticky_header' => __('style.fields.sticky_header'),
+            'footer' => __('style.fields.footer'),
+            'buttons' => __('style.fields.buttons'),
         ];
     }
 
@@ -114,7 +128,7 @@ class UpdateWebsiteStyleRequest extends FormRequest
      * The validated choices as the overrides to store: only what differs from the theme's
      * defaults, so choosing every default leaves nothing.
      *
-     * @return array{palette?: string, colors?: array{primary: string, accent: string}, font_pair?: string, radius?: string}
+     * @return array{palette?: string, colors?: array{primary: string, accent: string}, font_pair?: string, radius?: string, header?: string, sticky_header?: bool, footer?: string, buttons?: string}
      */
     public function overrides(): array
     {
@@ -139,6 +153,18 @@ class UpdateWebsiteStyleRequest extends FormRequest
 
         if ($radius !== $theme->radiusName()) {
             $overrides['radius'] = $radius;
+        }
+
+        $chrome = $theme->chrome();
+
+        foreach (['header', 'footer', 'buttons'] as $part) {
+            if ($this->has($part) && $this->string($part)->toString() !== $chrome[$part]) {
+                $overrides[$part] = $this->string($part)->toString();
+            }
+        }
+
+        if ($this->has('sticky_header') && $this->boolean('sticky_header') !== $chrome['sticky_header']) {
+            $overrides['sticky_header'] = $this->boolean('sticky_header');
         }
 
         return $overrides;

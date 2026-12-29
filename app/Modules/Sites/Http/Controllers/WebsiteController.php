@@ -97,6 +97,8 @@ class WebsiteController extends Controller
             'preset' => $presets->find($website->preset_key),
             'theme' => $themes->findOrDefault($website->template_key),
             'publication' => $publication->state($website, $user),
+            'languageChoices' => collect(SiteLanguages::cases())->mapWithKeys(static fn (SiteLanguages $choice): array => [$choice->value => $choice->label()])->all(),
+            'languageChoice' => SiteLanguages::of($website->languages()),
         ]);
     }
 

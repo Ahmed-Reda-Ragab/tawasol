@@ -58,7 +58,7 @@ return [
         'no_sections' => 'Show at least one section on your page.',
         'no_heading' => 'Add a title: show the hero section, or give a section a title.',
         'incomplete_section' => '“:section”: fill in “:field” in :language.',
-        'missing_translation' => '“:section”: “:field” is missing in :language.',
+        'missing_translation' => '“:section”: “:field” is not written in :language yet. Write it, or turn that language off for the website.',
         'unknown_section' => '“:section” cannot be shown on the website. Delete it or change its layout.',
         'broken_link' => 'A link in “:section” goes to :link, which is not on your page.',
         'no_contact' => 'Visitors have no way to reach you: add a contact section, or a public email or phone to your profile.',

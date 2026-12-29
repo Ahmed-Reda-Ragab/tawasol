@@ -25,7 +25,7 @@
 
         @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
             <div>
-                <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</x-sites.link>
+                <x-sites.link :href="$content['button_url']" dir="auto" class="site-button inline-flex rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</x-sites.link>
             </div>
         @endif
     </x-sites.section>

@@ -22,6 +22,8 @@ final class SectionChanges
 
     /**
      * Content is cleaned per website language and takes the type's current schema version.
+     * The stored content of a language the website no longer uses is kept (P2-09), upgraded to
+     * the same schema version, so switching that language on again brings it back.
      * The menu choice and the tone are merged into the stored settings, so other settings stay.
      * A binding (the items a ChoosesItems section shows) replaces the stored one.
      *
@@ -32,7 +34,14 @@ final class SectionChanges
         $type = $this->sections->find($section->type);
 
         if ($type !== null && array_key_exists('content', $changes)) {
-            $section->content = $this->form->sanitize($type, $changes['content'], $website->languages());
+            $clean = $this->form->sanitize($type, $changes['content'], $website->languages());
+            $dormant = array_diff_key($section->content, $clean);
+
+            if ($section->schema_version < $type->schemaVersion()) {
+                $dormant = array_map(fn (array $values): array => $type->upgrade($values, $section->schema_version), $dormant);
+            }
+
+            $section->content = [...$dormant, ...$clean];
             $section->schema_version = $type->schemaVersion();
         }
 

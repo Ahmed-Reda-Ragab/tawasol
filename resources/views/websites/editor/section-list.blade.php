@@ -5,10 +5,14 @@
 
     Each button is its own small form, so it works without JavaScript; move and
     show/hide are sent by fetch (data-list-action), the others submit normally.
+
+    $incomplete (section id => list<Locale>): the languages each section misses required
+    text in, shown as amber badges; publishing is blocked until they are written (P2-09).
 --}}
 @php
     $iconButton = 'inline-flex size-8 items-center justify-center rounded-md text-stone-600 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:pointer-events-none disabled:opacity-35';
     $total = $sections->count();
+    $incomplete ??= [];
 @endphp
 
 <div id="editor-section-list" class="flex flex-col gap-3">
@@ -54,9 +58,19 @@
                                 <span class="sr-only">({{ __('editor.list.selected') }})</span>
                             @endif
                         </span>
-                        @unless ($section->is_visible)
-                            <x-ui.badge>{{ __('editor.list.hidden') }}</x-ui.badge>
-                        @endunless
+                        @if (! $section->is_visible || ! empty($incomplete[$section->id]))
+                            <span class="flex shrink-0 flex-col items-end gap-1">
+                                @unless ($section->is_visible)
+                                    <x-ui.badge>{{ __('editor.list.hidden') }}</x-ui.badge>
+                                @endunless
+                                @foreach ($incomplete[$section->id] ?? [] as $locale)
+                                    <x-ui.badge color="amber" data-incomplete="{{ $locale->value }}">
+                                        <x-ui.icon name="warning" class="size-3" />
+                                        {{ __('editor.list.incomplete', ['language' => $locale->nativeName()]) }}
+                                    </x-ui.badge>
+                                @endforeach
+                            </span>
+                        @endif
                     </a>
 
                     <div role="group" aria-label="{{ __('editor.list.actions', ['section' => $name]) }}" class="flex items-center gap-0.5 border-t border-stone-100 px-2 py-1">
