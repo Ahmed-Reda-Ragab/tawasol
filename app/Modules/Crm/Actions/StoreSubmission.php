@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Crm\Actions;
 
 use App\Modules\Crm\DTOs\IntakeSubmission;
+use App\Modules\Crm\Enums\SpamReason;
 use App\Modules\Crm\Enums\SpamVerdict;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Services\TextInput;
@@ -12,8 +13,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Stores what a visitor sent, in a transaction of its own, before anything else
- * runs (plan §6.2, Principle 9). Spam is complete once stored; any other
- * submission waits, unprocessed, for its contact and lead.
+ * runs (plan §6.2, Principle 9). Spam is complete once stored, with the reason it
+ * was held (P3-08); any other submission waits, unprocessed, for its contact and lead.
  *
  * Only what the CRM may keep is stored: whitelisted UTM parameters, the referrer
  * without its query string, a hash of the IP and a shortened user agent.
@@ -22,10 +23,11 @@ final class StoreSubmission
 {
     private const int MAX_ANSWER_LENGTH = 10000;
 
-    public function handle(IntakeSubmission $input): FormSubmission
+    /**
+     * @param  string|null  $ipHash  already normalized (SubmissionIpHash)
+     */
+    public function handle(IntakeSubmission $input, SpamVerdict $verdict, ?SpamReason $reason, ?string $ipHash): FormSubmission
     {
-        $verdict = SpamVerdict::from($input->spamVerdict);
-
         return DB::transaction(fn (): FormSubmission => FormSubmission::query()->create([
             'website_id' => $input->websiteId,
             'page_id' => $input->pageId,
@@ -36,9 +38,10 @@ final class StoreSubmission
             'service_id' => $input->serviceId,
             ...$this->utm($input->utm),
             'referrer' => $this->referrer($input->referrer),
-            'ip_hash' => $this->ipHash($input->ipHash),
+            'ip_hash' => $ipHash,
             'user_agent' => TextInput::clip($input->userAgent, 255),
             'spam_verdict' => $verdict,
+            'spam_reason' => $verdict === SpamVerdict::Spam ? $reason : null,
             'processed_at' => $verdict === SpamVerdict::Spam ? now() : null,
         ]));
     }
@@ -118,22 +121,5 @@ final class StoreSubmission
         $origin = strtolower($parts['scheme'].'://'.$parts['host']).(isset($parts['port']) ? ':'.$parts['port'] : '');
 
         return TextInput::clip($origin.($parts['path'] ?? ''), 1000);
-    }
-
-    /**
-     * The visitor's IP hash. A value that is not a SHA-256 hex digest may be a raw
-     * IP passed by mistake, so it is hashed with the app key before it is stored.
-     */
-    private function ipHash(?string $ipHash): ?string
-    {
-        $ipHash = TextInput::clip($ipHash, 2048);
-
-        if ($ipHash === null) {
-            return null;
-        }
-
-        return preg_match('/\A[0-9a-f]{64}\z/i', $ipHash) === 1
-            ? strtolower($ipHash)
-            : hash_hmac('sha256', $ipHash, (string) config('app.key'));
     }
 }

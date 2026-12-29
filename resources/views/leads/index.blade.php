@@ -21,6 +21,8 @@
         <x-ui.button :href="route('tags.index')" variant="secondary" icon="tag">{{ __('crm.tags.manage') }}</x-ui.button>
     </x-slot:actions>
 
+    @include('leads.partials.crm-nav')
+
     <p class="max-w-2xl text-sm text-stone-600">{{ __('crm.intro') }}</p>
 
     @if (! $hasLeads)

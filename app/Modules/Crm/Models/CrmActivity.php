@@ -7,6 +7,7 @@ namespace App\Modules\Crm\Models;
 use App\Models\User;
 use App\Modules\Crm\Enums\ActivityType;
 use App\Modules\Crm\Enums\FormType;
+use App\Modules\Crm\Enums\LeadOrigin;
 use App\Modules\Crm\Enums\LeadStatus;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\BelongsToWorkspace;
@@ -70,6 +71,12 @@ class CrmActivity extends Model
                 : __('crm.activity.status_changed_by_system', $replace);
         }
 
+        if (($payload['origin'] ?? null) === LeadOrigin::Manual->value) {
+            return $this->actor !== null
+                ? __('crm.activity.created_manually', ['actor' => $this->actor->name])
+                : __('crm.activity.created_manually_by_former_member');
+        }
+
         $formType ??= FormType::tryFrom((string) ($payload['form_type'] ?? ''));
 
         return $formType !== null
@@ -78,12 +85,18 @@ class CrmActivity extends Model
     }
 
     /**
-     * The second line of a status change that closed the lead: the value it was
-     * won for, or the reason it was lost. Null for anything else.
+     * The second line of an entry: who moved a lead out of spam, the value a lead
+     * was won for, or the reason it was lost. Null for anything else.
      */
     public function detail(?LocalizedFormatter $format = null): ?string
     {
         $payload = $this->payload ?? [];
+
+        if ($this->type === ActivityType::Created && ($payload['released'] ?? false) === true) {
+            return $this->actor !== null
+                ? __('crm.activity.released', ['actor' => $this->actor->name])
+                : __('crm.activity.released_by_former_member');
+        }
 
         if ($this->type !== ActivityType::StatusChanged) {
             return null;

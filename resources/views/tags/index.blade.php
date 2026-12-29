@@ -12,6 +12,8 @@
     :title="__('crm.tags.title')"
     :breadcrumbs="[['label' => __('crm.title'), 'url' => route('leads.index')], ['label' => __('crm.tags.title')]]"
 >
+    @include('leads.partials.crm-nav')
+
     <p class="max-w-2xl text-sm text-stone-600">{{ __('crm.tags.intro') }}</p>
 
     <x-ui.card :title="__('crm.tags.add_title')">

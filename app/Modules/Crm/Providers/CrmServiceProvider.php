@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Providers;
 
+use App\Modules\Crm\Console\PurgeSpamCommand;
 use App\Modules\Crm\Contracts\ContactIntents;
 use App\Modules\Crm\Contracts\Intake;
 use App\Modules\Crm\Contracts\LeadReader;
@@ -13,7 +14,9 @@ use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Services\ContactIntentLog;
 use App\Modules\Crm\Services\EloquentLeadReader;
 use App\Modules\Crm\Services\FormIntake;
+use App\Modules\Crm\Services\SpamFolder;
 use App\Support\Tenancy\CurrentWorkspace;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\View as ViewFactory;
@@ -36,8 +39,9 @@ class CrmServiceProvider extends ServiceProvider
     }
 
     /**
-     * The dashboard navigation shows how many leads are still new. Tags name
-     * the records they sit on by these aliases (P3-07).
+     * The dashboard navigation shows how many leads are still new, and the CRM's own
+     * tabs how many submissions wait in the spam folder. Tags name the records they sit
+     * on by these aliases (P3-07). Held spam is purged every day (P3-08).
      */
     public function boot(): void
     {
@@ -50,6 +54,18 @@ class CrmServiceProvider extends ServiceProvider
             $view->with('newLeadsCount', app(CurrentWorkspace::class)->has()
                 ? Lead::query()->where('status', LeadStatus::New)->count()
                 : 0);
+        });
+
+        ViewFactory::composer('leads.partials.crm-nav', static function (View $view): void {
+            $view->with('spamCount', app(CurrentWorkspace::class)->has() ? app(SpamFolder::class)->count() : 0);
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([PurgeSpamCommand::class]);
+        }
+
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command(PurgeSpamCommand::class)->dailyAt('03:15')->withoutOverlapping();
         });
     }
 }

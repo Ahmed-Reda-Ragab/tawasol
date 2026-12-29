@@ -21,6 +21,8 @@ use App\Modules\Crm\Http\Controllers\LeadController;
 use App\Modules\Crm\Http\Controllers\LeadNoteController;
 use App\Modules\Crm\Http\Controllers\LeadTagController;
 use App\Modules\Crm\Http\Controllers\NoteController;
+use App\Modules\Crm\Http\Controllers\SpamBlockController;
+use App\Modules\Crm\Http\Controllers\SpamController;
 use App\Modules\Crm\Http\Controllers\TagController;
 use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
 use App\Modules\Notifications\Http\Controllers\TelegramChannelController;
@@ -111,6 +113,13 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::post('/leads/{lead}/notes', [LeadNoteController::class, 'store'])->name('leads.notes.store');
     Route::post('/contacts/{contact}/notes', [ContactNoteController::class, 'store'])->name('contacts.notes.store');
     Route::resource('notes', NoteController::class)->only(['update', 'destroy']);
+
+    // The spam folder (P3-08): held submissions; update is "Not spam" (the lead is made and
+    // announced), destroy deletes one. The block list of emails and IP hashes sits beside it.
+    Route::get('/spam', [SpamController::class, 'index'])->name('spam.index');
+    Route::patch('/spam/{submission}', [SpamController::class, 'update'])->name('spam.update');
+    Route::delete('/spam/{submission}', [SpamController::class, 'destroy'])->name('spam.destroy');
+    Route::resource('spam-blocks', SpamBlockController::class)->only(['store', 'destroy']);
 
     // Sites module: the onboarding wizard (P2-12), one step at a time; {step} is an OnboardingStep.
     // index resumes on the right step, destroy skips the wizard for the dashboard.
