@@ -85,6 +85,10 @@
             />
             @break
 
+        @case('phone')
+            <x-ui.input type="tel" :name="$name" :label="$label" :value="$value" :hint="$hint" :required="$field->required" maxlength="30" inputmode="tel" autocomplete="tel" dir="ltr" :class="$invalidClasses.' max-w-72'" />
+            @break
+
         @case('url')
             <x-sections.url-input :name="$name" :label="$label" :value="$value" :hint="$hint" :required="$field->required" :class="$invalidClasses" />
             @break

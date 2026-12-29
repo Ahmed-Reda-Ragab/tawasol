@@ -7,12 +7,14 @@ namespace App\Modules\Sites\Services;
 use App\Enums\Locale;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Sites\DTOs\SiteContext;
+use App\Modules\Sites\Enums\HeaderAction;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Support\Tenancy\CurrentWorkspace;
 use App\Support\Tenancy\WorkspaceResolver;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Foundation\Vite;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use RuntimeException;
@@ -29,7 +31,14 @@ use RuntimeException;
  * so publishing (a new number) or a profile or catalog change (a new content_version,
  * Workspace\Listeners\BumpContentVersion) is seen on the next request, with no purge.
  * {origin} is a short hash of the request's scheme and host and the asset build, so a
- * new address or a deploy never serves HTML with stale links or stylesheets.
+ * new address or a deploy never serves HTML with stale links or stylesheets. A page opened
+ * with ?service={id} for a service its forms offer (a "Request this service" link, P1-45)
+ * is drawn with that service chosen, so its key ends in :s{id}; any other query string
+ * draws the plain page.
+ *
+ * The forms are drawn from the snapshot's form_schemas (FormSchemas::usePublished), the
+ * schemas the intake endpoint validates against. Their tokens are left as placeholders
+ * here and stamped per response (FormTokens::stamp), so a cached page never shares them.
  */
 final class PublicSitePage
 {
@@ -43,17 +52,20 @@ final class PublicSitePage
         private readonly SiteSeo $seo,
         private readonly ViewFactory $views,
         private readonly Vite $vite,
+        private readonly FormSchemas $forms,
+        private readonly FormResults $results,
     ) {}
 
     public function cacheKey(Website $website, int $number, Locale $locale, int $contentVersion, Request $request): string
     {
         $origin = hash('xxh32', $request->getSchemeAndHttpHost().'|'.($this->vite->manifestHash() ?? 'hot'));
+        $service = $this->chosenService($website, $number, $request);
 
-        return "site:{$website->id}:v{$number}:{$locale->value}:{$contentVersion}:{$origin}";
+        return "site:{$website->id}:v{$number}:{$locale->value}:{$contentVersion}:{$origin}".($service !== null ? ":s{$service}" : '');
     }
 
     /**
-     * The page's HTML, from the cache when it is there.
+     * The page's HTML, from the cache when it is there, with token placeholders.
      */
     public function html(Website $website, int $number, Locale $locale, int $contentVersion, Request $request): string
     {
@@ -66,6 +78,37 @@ final class PublicSitePage
 
         /** @var string */
         return $this->sites->store()->remember($this->cacheKey($website, $number, $locale, $contentVersion, $request), $ttl, $render);
+    }
+
+    /**
+     * The page drawn once, never cached, with the outcome of a form sent without JavaScript
+     * (FormResults): the thank-you message, or the errors and the visitor's answers.
+     *
+     * @param  array{section: string, errors: array<string, list<string>>, old: array<string, mixed>, sent: bool, whatsapp: string|null}  $result
+     */
+    public function htmlWithResult(Website $website, Locale $locale, array $result, Request $request): string
+    {
+        $request->setLaravelSession($this->results->session($result));
+
+        return $this->render($website, $locale);
+    }
+
+    /**
+     * A refusal on a public website: {ok: false, message} for a script, else the localized
+     * status page. $state is a key of site.status (not_found, form_unavailable, too_many…).
+     *
+     * @param  array<string, string>  $headers
+     */
+    public function refuse(Request $request, string $state, int $code, array $headers = [], ?Locale $locale = null): Response|JsonResponse
+    {
+        $input = $request->input('locale');
+        $locale = (is_string($input) ? Locale::tryFrom($input) : null) ?? $locale ?? Locale::default();
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => false, 'message' => __('site.status.'.$state.'.message', [], $locale->value)], $code, $headers);
+        }
+
+        return $this->status($state, $code, $locale)->withHeaders($headers);
     }
 
     /**
@@ -87,6 +130,7 @@ final class PublicSitePage
         $workspace = $this->workspaces->find($website->workspace_id)
             ?? throw new RuntimeException('The workspace of a published website is gone.');
         $snapshot = $this->sites->snapshot($website);
+        $this->forms->usePublished(is_array($snapshot['form_schemas'] ?? null) ? $snapshot['form_schemas'] : []);
 
         return $this->current->runAs($workspace, function () use ($website, $snapshot, $locale): string {
             $theme = $this->themes->for(
@@ -104,6 +148,7 @@ final class PublicSitePage
                 'websiteName' => is_string($snapshot['name'] ?? null) ? $snapshot['name'] : $website->name,
                 'sections' => $this->renderer->renderSections($theme->key, $this->sections($website, $snapshot), $site),
                 'previewBar' => null,
+                'headerAction' => HeaderAction::fromSettings($snapshot['settings'] ?? null),
                 'seo' => $seo,
                 'languageLinks' => array_values(array_map(
                     static fn (Locale $language): array => [
@@ -114,6 +159,20 @@ final class PublicSitePage
                 )),
             ])->render();
         });
+    }
+
+    /**
+     * The ?service= of the request when the published forms offer that service, else null.
+     */
+    private function chosenService(Website $website, int $number, Request $request): ?string
+    {
+        $service = $request->query('service');
+
+        if (! is_string($service) || $service === '') {
+            return null;
+        }
+
+        return in_array($service, $this->sites->versionFacts($website, $number)['services'], true) ? $service : null;
     }
 
     /**

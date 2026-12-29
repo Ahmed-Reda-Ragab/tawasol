@@ -16,15 +16,20 @@
     - styles: classes for label, field, button, note, choice (a radio or the consent box) and secondary (Back).
     - steps: list of ['title' => …, 'fields' => [keys]]. Custom questions get a step of their own and the
       consent box ends the last step. With fewer than two steps the form is drawn in one piece.
-    - action: where it posts. By default route('site.forms.store') once that route exists (P1-11); until
-      then, and in the draft preview, the button is disabled.
-    - honeypot: the name of a honeypot input for the endpoint to check (P1-11); null prints none.
-    - token: a signed form token, posted as form_token (P1-11); null prints none.
+    - action: where it posts. By default route('sites.forms.store') on a public website (P1-11); in the
+      draft preview there is none, so the button is disabled.
+    - honeypot: the name of the honeypot input (FormSchema::HONEYPOT_INPUT by default); null prints none.
+    - token: the signed form token, posted as form_token. By default a placeholder the public page
+      stamps with a fresh token in every response (FormTokens); null on a closed form.
 
-    Posts section_id and locale besides the answers. After a submit without JavaScript the endpoint
-    redirects back with the errors and old input (old('section_id') names this section, so another
-    form on the page keeps its own state), or with session('site_form') = ['section' => id,
-    'whatsapp' => url|null], which shows the thank-you message (and the WhatsApp button) instead of the form.
+    Posts section_id and locale besides the answers, and the Turnstile widget's answer when Turnstile
+    is configured. With JavaScript the form is sent with fetch (resources/js/site/form.js): errors are
+    shown under the inputs and the thank-you message replaces the form, without leaving the page.
+    Without it, the endpoint sends the visitor back to the page with the outcome in the request's
+    session (FormResults): the errors and old input (old('section_id') names this section, so another
+    form on the page keeps its own state), or session('site_form') = ['section' => id, 'whatsapp' =>
+    url|null], which shows the thank-you message (and the WhatsApp button) instead of the form. A
+    message about the whole form (an expired page, a failed challenge) is the error FormSchema::FORM_ERROR.
 
     A service is chosen in advance by ?service={id} on the page, or by a click on any element with
     data-request-service="{id}" (resources/js/site/form.js).
@@ -37,7 +42,7 @@
     'layout' => 'stacked',
     'steps' => [],
     'action' => null,
-    'honeypot' => null,
+    'honeypot' => \App\Modules\Sites\DTOs\Forms\FormSchema::HONEYPOT_INPUT,
     'token' => null,
 ])
 
@@ -53,22 +58,28 @@
         'secondary' => 'rounded-site border border-current px-6 py-3 text-sm font-semibold',
         'note' => 'text-sm text-muted',
         'choice' => 'flex cursor-pointer items-center gap-2 rounded-site border border-line bg-page px-3 py-2 text-sm text-ink transition has-checked:border-primary has-checked:ring-2 has-checked:ring-primary/20 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40',
+        'error' => 'flex items-start gap-1.5 text-sm font-medium text-[color-mix(in_oklab,#dc2626_70%,currentColor)]',
+        'alert' => 'rounded-site border border-[color-mix(in_oklab,#dc2626_45%,transparent)] bg-[color-mix(in_oklab,#dc2626_8%,transparent)] px-4 py-3 text-sm font-medium text-[color-mix(in_oklab,#dc2626_70%,currentColor)]',
         ...$styles,
     ];
 
-    if ($action === null && \Illuminate\Support\Facades\Route::has('site.forms.store')) {
+    if ($action === null && ! $site->preview && \Illuminate\Support\Facades\Route::has('sites.forms.store')) {
         try {
-            $action = route('site.forms.store');
+            $action = route('sites.forms.store', [], false);
         } catch (\Illuminate\Routing\Exceptions\UrlGenerationException) {
             $action = null;
         }
     }
 
     $closed = $site->preview || $action === null;
+    $token ??= $closed || blank($sectionId) ? null : \App\Modules\Sites\Services\FormTokens::placeholder((string) $sectionId);
+    $turnstileKey = $closed ? null : app(\App\Modules\Sites\Services\Turnstile::class)->siteKey();
+    $session = request()->hasSession() ? request()->session() : null;
     $ownSubmit = filled($sectionId) && old(\App\Modules\Sites\DTOs\Forms\FormSchema::SECTION_INPUT) === $sectionId;
-    $errorBag = session('errors');
+    $errorBag = $session?->get('errors');
     $messages = $ownSubmit && $errorBag instanceof \Illuminate\Support\ViewErrorBag ? $errorBag->getBag('default') : new \Illuminate\Support\MessageBag;
-    $sent = session(\App\Modules\Sites\DTOs\Forms\FormSchema::FLASH);
+    $formError = $messages->first(\App\Modules\Sites\DTOs\Forms\FormSchema::FORM_ERROR);
+    $sent = $session?->get(\App\Modules\Sites\DTOs\Forms\FormSchema::FLASH);
     $sent = filled($sectionId) && is_array($sent) && ($sent['section'] ?? null) === $sectionId ? $sent : null;
     $whatsApp = is_string($sent['whatsapp'] ?? null) && str_starts_with($sent['whatsapp'], 'https://wa.me/') ? $sent['whatsapp'] : null;
 
@@ -134,11 +145,21 @@
         'steps' => count($groups),
         'titles' => array_column($groups, 'title'),
         'progress' => __('forms.steps.progress', [], $language),
+        'open' => ! $closed,
+        'alert' => (string) $formError,
+        'success' => $closed ? '' : $schema->successMessage($locale),
+        'messages' => [
+            'network' => __('forms.errors.network', [], $language),
+        ],
     ];
     $grid = $inline ? 'flex flex-wrap items-start gap-4' : 'grid gap-5 sm:grid-cols-2';
 @endphp
 
-<div {{ $attributes->class('flex flex-col gap-5') }} data-site-form="{{ $schema->formType }}">
+<div
+    {{ $attributes->class('flex flex-col gap-5') }}
+    data-site-form="{{ $schema->formType }}"
+    @if ($sent === null) x-data="siteForm(@js($config))" x-on:site-request-service.window="onRequestService($event)" @endif
+>
     @if ($sent !== null)
         <div role="status" class="flex flex-col items-start gap-4 rounded-site border border-line bg-surface p-6 text-ink">
             <p class="text-lg font-semibold" dir="auto">{{ $schema->successMessage($locale) }}</p>
@@ -147,15 +168,21 @@
             @endif
         </div>
     @else
+        @unless ($closed)
+            <div role="status" x-cloak x-show="sent" class="flex flex-col items-start gap-4 rounded-site border border-line bg-surface p-6 text-ink" tabindex="-1" x-ref="thanks">
+                <p class="text-lg font-semibold" dir="auto" x-text="thanks"></p>
+                <a x-show="whatsapp" x-bind:href="whatsapp" target="_blank" rel="noopener noreferrer" class="{{ $styles['button'] }}">{{ __('forms.whatsapp.continue', [], $language) }}</a>
+            </div>
+        @endunless
         <form
             id="{{ $formId }}"
             method="POST"
             action="{{ $action ?? '#' }}"
             class="relative flex flex-col gap-5"
-            x-data="siteForm(@js($config))"
-            x-on:site-request-service.window="onRequestService($event)"
-            @if ($closed) x-on:submit.prevent @endif
+            x-show="! sent"
+            @if ($closed) x-on:submit.prevent @else x-on:submit="submit($event)" @endif
             data-form-type="{{ $schema->formType }}"
+            data-error-class="{{ $styles['error'] }}"
             @if ($groups !== []) data-form-steps="{{ count($groups) }}" @endif
         >
             <input type="hidden" name="{{ \App\Modules\Sites\DTOs\Forms\FormSchema::SECTION_INPUT }}" value="{{ $sectionId }}">
@@ -168,6 +195,15 @@
                     <input type="text" name="{{ $honeypot }}" tabindex="-1" autocomplete="off">
                 </div>
             @endif
+
+            <p
+                role="alert"
+                data-form-alert
+                class="{{ $styles['alert'] }}"
+                x-show="alert !== ''"
+                x-text="alert"
+                @if (blank($formError)) style="display: none" @endif
+            >{{ $formError }}</p>
 
             @if ($hasRequired && ! $inline)
                 <p class="{{ $styles['note'] }}">{{ __('forms.required_note', [], $language) }}</p>
@@ -202,12 +238,16 @@
                 @endforeach
             @endif
 
+            @if ($turnstileKey !== null)
+                <div class="cf-turnstile" data-sitekey="{{ $turnstileKey }}" data-language="{{ $language }}" data-response-field-name="{{ \App\Modules\Sites\Services\Turnstile::RESPONSE_INPUT }}"></div>
+            @endif
+
             <div @class(['flex flex-wrap items-center gap-4', 'w-full' => ! $inline])>
                 @if ($groups !== [])
                     <button type="button" x-cloak x-show="enhanced && step > 0" x-on:click="back()" class="{{ $styles['secondary'] }}">{{ __('forms.steps.back', [], $language) }}</button>
                     <button type="button" x-cloak x-show="enhanced && ! isLast()" x-on:click="next()" class="{{ $styles['button'] }}">{{ __('forms.steps.next', [], $language) }}</button>
                 @endif
-                <button type="submit" @disabled($closed) @if ($groups !== []) x-show="isLast()" @endif class="{{ $styles['button'] }} disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" @disabled($closed) @if ($groups !== []) x-show="isLast()" @endif @unless ($closed) x-bind:disabled="sending" x-bind:aria-busy="sending.toString()" @endunless class="{{ $styles['button'] }} disabled:cursor-not-allowed disabled:opacity-60">
                     <span dir="auto">{{ $schema->submitLabel($locale) }}</span>
                 </button>
                 @if ($site->preview)

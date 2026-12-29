@@ -20,11 +20,13 @@
         'masonry', 'carousel', 'row' => $variant,
         'card' => 'form-card',
         'steps' => 'form-steps',
+        'floating' => 'floating',
         default => 'generic',
     };
     $shape = [
         'contact.split' => 'form-split',
         'callback.band' => 'form-band',
+        'whatsapp.band' => 'chat-band',
     ][($typeKey ?? '').'.'.$variant] ?? $shape;
 @endphp
 
@@ -180,6 +182,23 @@
             <rect x="63" y="25" width="44" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
             <rect x="63" y="36" width="44" height="12" rx="2" class="fill-stone-100 stroke-stone-300" />
             <rect x="63" y="52" width="20" height="7" rx="2" class="fill-brand-400" />
+            @break
+
+        @case('chat-band')
+            <rect x="8" y="18" width="104" height="36" rx="4" class="fill-white stroke-stone-300" />
+            <rect x="16" y="27" width="40" height="6" rx="2" class="fill-stone-400" />
+            <rect x="16" y="38" width="52" height="3" rx="1.5" class="fill-stone-300" />
+            <rect x="78" y="30" width="26" height="12" rx="3" class="fill-brand-400" />
+            <circle cx="84" cy="36" r="2.5" class="fill-white" />
+            @break
+
+        @case('floating')
+            <rect x="10" y="10" width="64" height="6" rx="2" class="fill-stone-300" />
+            <rect x="10" y="21" width="80" height="4" rx="2" class="fill-stone-200" />
+            <rect x="10" y="29" width="72" height="4" rx="2" class="fill-stone-200" />
+            <rect x="10" y="37" width="60" height="4" rx="2" class="fill-stone-200" />
+            <circle cx="102" cy="56" r="9" class="fill-brand-400" />
+            <circle cx="102" cy="56" r="3.5" class="fill-white" />
             @break
 
         @case('form-band')

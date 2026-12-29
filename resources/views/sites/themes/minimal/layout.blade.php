@@ -9,8 +9,8 @@
             @endforeach
         </nav>
 
-        @if ($hasContact)
-            <a href="#contact" class="rounded-full border border-line px-4 py-1.5 text-sm font-medium transition hover:border-ink sm:hidden">{{ __('site.nav.contact', [], $site->locale->value) }}</a>
+        @if ($headerButton)
+            <x-sites.header-button :button="$headerButton" :site="$site" @class(['inline-flex shrink-0 items-center gap-2 rounded-full border border-line px-4 py-1.5 text-sm font-medium transition hover:border-ink', 'sm:hidden' => $headerButton->inMenu]) />
         @endif
     </div>
 </header>

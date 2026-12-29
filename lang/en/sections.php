@@ -20,6 +20,7 @@ return [
         'callback' => 'Call-back request',
         'service_request' => 'Service or quote request',
         'consultation' => 'Consultation request',
+        'whatsapp' => 'Chat on WhatsApp',
     ],
 
     'fields' => [
@@ -79,6 +80,8 @@ return [
         'question_options' => 'options',
         'question_required' => 'required',
         'after_submit' => 'after sending',
+        'whatsapp_phone' => 'WhatsApp number',
+        'whatsapp_message' => 'message ready to send',
     ],
 
     'hints' => [
@@ -99,6 +102,12 @@ return [
         'custom_questions' => 'Up to 5 questions of your own, asked after the standard fields.',
         'question_options' => 'For a choice only: one option per line, 2 to 10. Write them in the same order in every language.',
         'after_submit' => 'With WhatsApp, visitors also get a button that opens a chat with you, their request already written.',
+        'whatsapp_phone' => 'The number visitors chat with, the same in every language. Leave it empty to use the phone in your profile.',
+        'whatsapp_message' => 'Written in the chat for visitors, who can change it before sending.',
+    ],
+
+    'errors' => [
+        'phone' => 'Enter a valid phone number, such as 01012345678 or +971501234567.',
     ],
 
     'options' => [
@@ -206,6 +215,12 @@ return [
             'intro' => 'Choose a topic and a time that suits you, and I will contact you to confirm the consultation.',
             'button_label' => 'Request a consultation',
             'success_message' => 'Thank you. I will contact you soon to confirm the consultation.',
+        ],
+        'whatsapp' => [
+            'title' => 'Prefer to chat?',
+            'text' => 'Send me a message on WhatsApp and I will reply as soon as I can.',
+            'button_label' => 'Chat on WhatsApp',
+            'message' => 'Hello, I found your website and would like to ask about your services.',
         ],
     ],
 

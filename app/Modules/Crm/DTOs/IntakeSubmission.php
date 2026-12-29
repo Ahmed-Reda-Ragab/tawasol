@@ -23,6 +23,13 @@ use InvalidArgumentException;
  */
 final readonly class IntakeSubmission
 {
+    /** The spam verdicts, for callers outside the CRM (SpamVerdict is private to it). */
+    public const string CLEAN = 'clean';
+
+    public const string SPAM = 'spam';
+
+    public const string SUSPECT = 'suspect';
+
     /**
      * @param  list<array{key: string, label: string, value: string|int|float|bool|list<string>|null, type: string}>  $answers
      * @param  array<string, string|null>  $utm

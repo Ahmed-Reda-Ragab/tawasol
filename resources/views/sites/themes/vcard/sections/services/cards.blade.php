@@ -27,6 +27,7 @@
                         @if (($content['show_prices'] ?? false) && filled($service->price))
                             <p class="mt-auto text-sm font-bold text-primary">{{ $service->price }}</p>
                         @endif
+                        <x-sites.request-service :service-id="$service->id" :site="$site" @class(['mt-auto' => ! (($content['show_prices'] ?? false) && filled($service->price)), 'inline-flex w-fit items-center gap-1.5 text-sm font-bold text-primary transition hover:gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none']) />
                     </li>
                 @endforeach
             </ul>

@@ -249,6 +249,7 @@ return [
         'callback' => 'A quick form for visitors who would like you to call them back.',
         'service_request' => 'A quote request: the service, the details, a budget and a timeline. It can ask in steps.',
         'consultation' => 'A consultation request with the topic, how and when to talk, and a short description.',
+        'whatsapp' => 'A button that opens a WhatsApp chat with you, a message already written. Each click is counted.',
     ],
 
     'variants' => [
@@ -272,6 +273,7 @@ return [
         'row' => 'Row',
         'card' => 'Compact card',
         'steps' => 'Steps',
+        'floating' => 'Floating button',
     ],
 
     'type_variants' => [

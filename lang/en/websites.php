@@ -104,10 +104,26 @@ return [
         'language' => 'Preview language',
     ],
 
+    'header_action' => [
+        'title' => 'Header button',
+        'description' => 'The main button at the top of your website: where should it take visitors first?',
+        'field' => 'The button leads to',
+        'choices' => [
+            'contact' => 'The contact form',
+            'service_request' => 'The service request form',
+            'consultation' => 'The consultation form',
+            'whatsapp' => 'A WhatsApp chat',
+        ],
+        'missing' => ':choice (not on your page yet)',
+        'hint' => 'Without that section on your page, the button leads to the contact form; without a contact form, there is no button.',
+        'save' => 'Save the button',
+    ],
+
     'status_messages' => [
         'created' => 'Your website is ready. This is its preview, built from your profile and services.',
         'renamed' => 'The new name is saved.',
         'deleted' => '“:name” is deleted.',
         'theme_applied' => 'Your website now uses the “:theme” theme.',
+        'header_action_saved' => 'The header button is saved. Publish your website to show it to visitors.',
     ],
 ];

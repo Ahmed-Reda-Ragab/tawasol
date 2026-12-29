@@ -4,9 +4,9 @@
     - A skip link to the content.
     - A top bar with the public phone and email from the profile, its location and social links;
       only when there is a phone or an email, and only from tablet width up.
-    - A sticky header: the photo or initial and the name, the menu ($nav), a call-to-action to
-      #contact when the page has a contact section ($hasContact), and a menu button on small
-      screens (Alpine; Escape closes it and returns focus to the button).
+    - A sticky header: the photo or initial and the name, the menu ($nav), the main button
+      ($headerButton, "Get a quote" when it leads to the contact form), and a menu button on
+      small screens (Alpine; Escape closes it and returns focus to the button).
     - A footer in columns: the name with a line from the profile, quick links, contact details.
       The first social section closes the footer (its links, note and copyright); without one,
       the footer lists the social links and prints the copyright itself.
@@ -27,6 +27,7 @@
     $content = collect($sections)->reject(fn ($section): bool => $section === $social)->values();
     $menuLabel = __('site.layout.menu', [], $language);
     $rights = explode(':year', __('site.footer.rights', ['name' => $siteName], $language), 2);
+    $ctaLabel = $headerButton?->action->value === 'contact' ? __('site.layout.cta', [], $language) : $headerButton?->label;
 @endphp
 
 <a href="#top" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-site focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-primary">{{ __('site.layout.skip', [], $language) }}</a>
@@ -104,14 +105,14 @@
         @endif
 
         <div class="flex shrink-0 items-center gap-2">
-            @if ($hasContact)
-                <a href="#contact" data-tech-cta class="hidden items-center gap-2 rounded-site bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:inline-flex">
-                    {{ __('site.layout.cta', [], $language) }}
+            @if ($headerButton)
+                <x-sites.header-button :button="$headerButton" :site="$site" data-tech-cta class="hidden items-center gap-2 rounded-site bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:inline-flex">
+                    <span dir="auto">{{ $ctaLabel }}</span>
                     <x-ui.icon name="arrow-end" class="size-4" />
-                </a>
+                </x-sites.header-button>
             @endif
 
-            @if ($nav !== [] || $hasContact)
+            @if ($nav !== [] || $headerButton)
                 <button
                     type="button"
                     x-ref="toggle"
@@ -129,18 +130,18 @@
         </div>
     </div>
 
-    @if ($nav !== [] || $hasContact)
+    @if ($nav !== [] || $headerButton)
         <div id="site-menu" x-show="open" x-cloak x-transition.opacity class="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-page lg:hidden">
             <nav aria-label="{{ $menuLabel }}" class="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-4">
                 @foreach ($nav as $item)
                     <a href="#{{ $item['anchor'] }}" x-on:click="open = false" dir="auto" class="rounded-site px-3 py-3 font-medium transition hover:bg-surface hover:text-primary">{{ $item['label'] }}</a>
                 @endforeach
 
-                @if ($hasContact)
-                    <a href="#contact" x-on:click="open = false" class="mt-2 inline-flex items-center justify-center gap-2 rounded-site bg-primary px-5 py-3 text-sm font-semibold text-on-primary">
-                        {{ __('site.layout.cta', [], $language) }}
+                @if ($headerButton)
+                    <x-sites.header-button :button="$headerButton" :site="$site" x-on:click="open = false" class="mt-2 inline-flex items-center justify-center gap-2 rounded-site bg-primary px-5 py-3 text-sm font-semibold text-on-primary">
+                        <span dir="auto">{{ $ctaLabel }}</span>
                         <x-ui.icon name="arrow-end" class="size-4" />
-                    </a>
+                    </x-sites.header-button>
                 @endif
 
                 @if ($phone !== null || $email !== null)
@@ -231,6 +232,7 @@
 
 <a
     href="#top"
+    data-back-to-top
     x-data="{ shown: false }"
     x-init="shown = window.scrollY > 640"
     x-on:scroll.window.passive="shown = window.scrollY > 640"

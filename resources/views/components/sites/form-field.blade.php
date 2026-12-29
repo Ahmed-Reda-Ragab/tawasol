@@ -48,7 +48,7 @@
         \App\Modules\Sites\Enums\FormFieldType::Date => 'date',
         default => 'text',
     };
-    $errorText = 'flex items-start gap-1.5 text-sm font-medium text-[color-mix(in_oklab,#dc2626_70%,currentColor)]';
+    $errorText = $styles['error'] ?? 'flex items-start gap-1.5 text-sm font-medium text-[color-mix(in_oklab,#dc2626_70%,currentColor)]';
     $fieldClass = $styles['field'].' aria-invalid:border-[color-mix(in_oklab,#dc2626_70%,currentColor)]'.($leftToRight ? ' rtl:text-end' : '');
 @endphp
 
@@ -68,7 +68,7 @@
             <span dir="auto">{{ $label }}@if ($required)<span aria-hidden="true"> *</span>@endif</span>
         </label>
         @if ($invalid)
-            <p id="{{ $errorId }}" class="{{ $errorText }}">{{ $error }}</p>
+            <p id="{{ $errorId }}" data-form-error class="{{ $errorText }}">{{ $error }}</p>
         @endif
     </div>
 @elseif ($radios)
@@ -93,7 +93,7 @@
             @endforeach
         </div>
         @if ($invalid)
-            <p id="{{ $errorId }}" class="{{ $errorText }}">{{ $error }}</p>
+            <p id="{{ $errorId }}" data-form-error class="{{ $errorText }}">{{ $error }}</p>
         @endif
     </fieldset>
 @else
@@ -144,7 +144,7 @@
         @endif
 
         @if ($invalid)
-            <p id="{{ $errorId }}" class="{{ $errorText }}">{{ $error }}</p>
+            <p id="{{ $errorId }}" data-form-error class="{{ $errorText }}">{{ $error }}</p>
         @endif
     </div>
 @endif

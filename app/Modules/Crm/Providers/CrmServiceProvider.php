@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Providers;
 
+use App\Modules\Crm\Contracts\ContactIntents;
 use App\Modules\Crm\Contracts\Intake;
+use App\Modules\Crm\Services\ContactIntentLog;
 use App\Modules\Crm\Services\FormIntake;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,5 +22,6 @@ class CrmServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(Intake::class, FormIntake::class);
+        $this->app->scoped(ContactIntents::class, ContactIntentLog::class);
     }
 }

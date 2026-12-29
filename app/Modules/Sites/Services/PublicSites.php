@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Services;
 
 use App\Enums\Locale;
+use App\Modules\Sites\DTOs\Forms\VisitorField;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsiteVersion;
 use App\Modules\Workspace\Contracts\ContentVersions;
@@ -59,14 +60,14 @@ final class PublicSites
     }
 
     /**
-     * The published version's languages (its default first) and whether it may be indexed,
-     * without loading its snapshot on every request.
+     * The published version's languages (its default first), whether it may be indexed, and
+     * the services its forms offer (for ?service=), without loading its snapshot on every request.
      *
-     * @return array{locales: list<Locale>, index: bool}
+     * @return array{locales: list<Locale>, index: bool, services: list<string>}
      */
     public function versionFacts(Website $website, int $number): array
     {
-        /** @var array{locales: list<string>, index: bool} $facts */
+        /** @var array{locales: list<string>, index: bool, services?: list<string>} $facts */
         $facts = $this->store()->remember(
             "site:{$website->id}:v{$number}:facts",
             self::VERSION_FACTS_TTL,
@@ -76,6 +77,7 @@ final class PublicSites
                 return [
                     'locales' => array_map(static fn (Locale $locale): string => $locale->value, $this->seo->locales($snapshot)),
                     'index' => $this->seo->indexable($snapshot),
+                    'services' => $this->formServices($snapshot),
                 ];
             },
         );
@@ -83,7 +85,35 @@ final class PublicSites
         return [
             'locales' => array_values(array_filter(array_map(Locale::tryFrom(...), $facts['locales']))),
             'index' => $facts['index'],
+            'services' => array_values(array_filter($facts['services'] ?? [], is_string(...))),
         ];
+    }
+
+    /**
+     * The values of every service choice in the snapshot's forms.
+     *
+     * @param  array<string, mixed>  $snapshot
+     * @return list<string>
+     */
+    private function formServices(array $snapshot): array
+    {
+        $services = [];
+
+        foreach (is_array($snapshot['form_schemas'] ?? null) ? $snapshot['form_schemas'] : [] as $schema) {
+            foreach (is_array($schema['fields'] ?? null) ? $schema['fields'] : [] as $field) {
+                if (($field['key'] ?? null) !== VisitorField::SERVICE || ! is_array($field['options'] ?? null)) {
+                    continue;
+                }
+
+                foreach ($field['options'] as $option) {
+                    if (is_string($option['value'] ?? null)) {
+                        $services[$option['value']] = true;
+                    }
+                }
+            }
+        }
+
+        return array_map(strval(...), array_keys($services));
     }
 
     /**

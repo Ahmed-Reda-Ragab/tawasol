@@ -30,24 +30,30 @@ use Illuminate\Support\Str;
  *                       schema_version, content (per locale), binding, settings, sort_order
  *     images            every library image uuid the snapshot mentions, so none of them
  *                       can be deleted while the version is online
- *     form_schemas      form definitions by section id, read by the public intake endpoint;
- *                       empty until the S8 form framework fills it
+ *     form_schemas      the form sections' schemas by section id (FormSchemas::forPublishing,
+ *                       FormSchema::toArray): the published page draws its forms from them
+ *                       and the public intake endpoint validates against them (P1-11)
  */
 final class SnapshotBuilder
 {
     public const int VERSION = 1;
+
+    public function __construct(private readonly FormSchemas $forms) {}
 
     /**
      * @return array{snapshot_version: int, name: string, template_key: string, style: array<string, mixed>, default_locale: string, locales: list<string>, seo: array<string, mixed>, settings: array<string, mixed>, pages: list<array<string, mixed>>, images: list<string>, form_schemas: array<string, mixed>}
      */
     public function build(Website $website): array
     {
-        $locales = array_map(static fn (Locale $locale): string => $locale->value, $website->languages());
+        $languages = $website->languages();
+        $locales = array_map(static fn (Locale $locale): string => $locale->value, $languages);
 
-        $pages = $website->pages()
+        $visiblePages = $website->pages()
             ->with('sections')
             ->where('is_visible', true)
-            ->get()
+            ->get();
+
+        $pages = $visiblePages
             ->map(fn (WebsitePage $page): array => $this->page($page, $locales))
             ->values()
             ->all();
@@ -65,7 +71,7 @@ final class SnapshotBuilder
             'settings' => $website->settings ?? [],
             'pages' => $pages,
             'images' => $this->imagesIn([$pages, $seo]),
-            'form_schemas' => [],
+            'form_schemas' => $this->forms->forPublishing($visiblePages->flatMap(static fn (WebsitePage $page): iterable => $page->sections), $languages),
         ];
     }
 

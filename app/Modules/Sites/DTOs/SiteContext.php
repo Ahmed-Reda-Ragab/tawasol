@@ -9,13 +9,37 @@ use App\Modules\Profile\DTOs\ProfileCard;
 
 /**
  * What every section of a rendered page shares: the language shown, the owner's
- * live profile, and whether this is the owner's draft preview.
+ * live profile, whether this is the owner's draft preview, and the types of the page's
+ * visible sections, so one section can lead to another (the services cards' "Request this
+ * service" button to the service request form). SectionRenderer::renderSections fills them.
  */
 final readonly class SiteContext
 {
+    /**
+     * @param  list<string>  $sectionTypes
+     */
     public function __construct(
         public Locale $locale,
         public ?ProfileCard $profile,
         public bool $preview = false,
+        public array $sectionTypes = [],
     ) {}
+
+    /**
+     * The same context on a page with sections of these types.
+     *
+     * @param  list<string>  $types
+     */
+    public function onPage(array $types): self
+    {
+        return new self($this->locale, $this->profile, $this->preview, array_values(array_unique($types)));
+    }
+
+    /**
+     * Whether the page has a visible section of the type.
+     */
+    public function hasSection(string $type): bool
+    {
+        return in_array($type, $this->sectionTypes, true);
+    }
 }
