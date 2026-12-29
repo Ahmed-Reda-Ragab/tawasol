@@ -35,8 +35,9 @@ jobs:
       - name: Larastan
         run: composer analyse
 
-  # The browser suite (tests/Browser) runs here too: the plugin serves the app inside the
-  # Pest process, so its pages use this job's MySQL database like every other test.
+  # The browser suite (tests/Browser) runs here too, in its own step after the parallel run:
+  # the plugin serves the app inside the Pest process, so its pages use this job's MySQL
+  # database like every other test.
   tests:
     name: Tests on MySQL 8
     runs-on: ubuntu-latest
@@ -97,4 +98,7 @@ jobs:
           php artisan key:generate
 
       - name: Pest
-        run: php artisan test --compact
+        run: vendor/bin/pest --compact --parallel --testsuite=Unit,Feature,Arch
+
+      - name: Pest browser tests
+        run: vendor/bin/pest --compact --testsuite=Browser
