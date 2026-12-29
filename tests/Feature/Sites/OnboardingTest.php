@@ -111,6 +111,7 @@ it('takes a new owner from sign-up into the wizard', function (): void {
         'email' => 'sara@example.com',
         'password' => 'secret-password',
         'password_confirmation' => 'secret-password',
+        'terms' => '1',
     ])->assertRedirect('/onboarding');
 
     $this->get('/onboarding')->assertRedirect(route('onboarding.show', 'language'));

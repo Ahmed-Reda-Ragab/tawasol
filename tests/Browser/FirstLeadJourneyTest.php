@@ -104,6 +104,7 @@ it('takes a new owner from sign-up to a published website, and a visitor\'s requ
         ->fill('email', 'sara@example.com')
         ->fill('password', 'journey-password-2026')
         ->fill('password_confirmation', 'journey-password-2026')
+        ->check('terms')
         ->press($copy('auth.register.submit'))
         ->assertPathIs('/dashboard')
         ->assertSee($copy('dashboard.greeting', ['name' => 'Sara Ahmed']))

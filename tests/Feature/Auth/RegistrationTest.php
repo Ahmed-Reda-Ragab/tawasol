@@ -18,6 +18,7 @@ function registration(): array
         'email' => 'mona@example.com',
         'password' => 'secret-password',
         'password_confirmation' => 'secret-password',
+        'terms' => '1',
     ];
 }
 
@@ -35,6 +36,7 @@ it('creates the account, signs the user in and keeps the sign-up language', func
             'email' => 'Mona@Example.com',
             'password' => 'secret-password',
             'password_confirmation' => 'secret-password',
+            'terms' => '1',
         ])
         ->assertRedirect('/onboarding');
 
@@ -84,6 +86,7 @@ it('rejects an email that is already registered, whatever its case', function ()
         'email' => 'MONA@example.com',
         'password' => 'secret-password',
         'password_confirmation' => 'secret-password',
+        'terms' => '1',
     ])->assertSessionHasErrors('email');
 
     expect(User::query()->count())->toBe(1);
@@ -101,3 +104,31 @@ it('requires a password of at least 8 characters, typed twice', function (array 
     'too short' => [['password' => 'short', 'password_confirmation' => 'short']],
     'not confirmed' => [['password' => 'secret-password', 'password_confirmation' => 'other-password']],
 ]);
+
+it('asks the new user to agree to the terms and the privacy policy, linking both', function (): void {
+    $this->withHeader('Accept-Language', 'en')
+        ->get(route('register'))
+        ->assertOk()
+        ->assertSee('name="terms"', false)
+        ->assertSee('href="'.route('legal.show', 'terms').'"', false)
+        ->assertSee('href="'.route('legal.show', 'privacy').'"', false);
+
+    $this->withHeader('Accept-Language', 'en')
+        ->post(route('register.store'), [...registration(), 'terms' => null])
+        ->assertSessionHasErrors(['terms' => __('legal.signup.required', [], 'en')]);
+
+    $this->assertGuest();
+    expect(User::query()->count())->toBe(0);
+});
+
+it('keeps when the user agreed to the terms, and which version', function (): void {
+    config(['legal.version' => '2027-02']);
+    $this->freezeSecond();
+
+    $this->post(route('register.store'), registration())->assertRedirect();
+
+    $user = User::query()->sole();
+
+    expect($user->terms_version)->toBe('2027-02')
+        ->and($user->terms_accepted_at?->equalTo(now()))->toBeTrue();
+});
