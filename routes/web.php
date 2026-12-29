@@ -8,11 +8,13 @@ use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Settings\AccountController;
+use App\Http\Controllers\Settings\DataController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\StorageController;
 use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
+use App\Modules\Crm\Http\Controllers\CrmExportController;
 use App\Modules\Crm\Http\Controllers\LeadController;
 use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
 use App\Modules\Notifications\Http\Controllers\TelegramChannelController;
@@ -90,6 +92,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // Crm module: the leads inbox and a lead's status change. Spam makes no lead, so it never shows here.
     Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
 
+    // Crm module: the CSV exports of contacts and leads (P3-13), behind the crm.export plan feature.
+    Route::get('/exports/{dataset}', [CrmExportController::class, 'show'])->whereIn('dataset', ['contacts', 'leads'])->name('exports.show');
+
     // Sites module: the onboarding wizard (P2-12), one step at a time; {step} is an OnboardingStep.
     // index resumes on the right step, destroy skips the wizard for the dashboard.
     Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding.index');
@@ -148,6 +153,7 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
     Route::get('/settings/storage', [StorageController::class, 'show'])->name('settings.storage');
+    Route::get('/settings/data', [DataController::class, 'show'])->name('settings.data');
 
     // Notifications module (P1-16 – P1-18): which alerts go to which channel, and the Telegram
     // connection. "store" makes a one-time t.me link; "show" answers the page's status polling.
