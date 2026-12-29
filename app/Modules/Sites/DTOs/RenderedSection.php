@@ -12,6 +12,8 @@ use Illuminate\Support\HtmlString;
  *
  * The anchor is unique on the page (gallery, gallery-2…), so menus and tabs link
  * to it, never to the type. The site menu lists the sections with inMenu, under menuLabel.
+ * sectionId is the stored section's id (null for a section that was never stored), so the
+ * editor's live preview can pick one section out of a rendered page.
  */
 final readonly class RenderedSection
 {
@@ -21,5 +23,6 @@ final readonly class RenderedSection
         public HtmlString $html,
         public bool $inMenu = false,
         public string $menuLabel = '',
+        public ?string $sectionId = null,
     ) {}
 }

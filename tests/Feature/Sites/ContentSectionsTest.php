@@ -195,8 +195,8 @@ describe('services', function (): void {
 });
 
 describe('images', function (): void {
-    it('asks for an image in the preview and prints none on a public page', function (string $type, string $variant): void {
-        $placeholder = __('media.placeholder', [], 'en');
+    it('asks for an image in the preview, in the website language, and prints none on a public page', function (string $type, string $variant): void {
+        $placeholder = __('media.placeholder', [], 'ar');
 
         expect(contentSectionHtml('without-views', $type, $variant, Locale::Arabic, preview: true))->toContain($placeholder)
             ->and(contentSectionHtml('without-views', $type, $variant, Locale::Arabic))->not->toContain($placeholder, '<img', 'srcset');
@@ -207,9 +207,9 @@ describe('images', function (): void {
         'cta boxed' => ['cta', 'boxed'],
     ]);
 
-    it('asks for the about image in the preview and prints none on a public page', function (): void {
+    it('asks for the about image in the preview, in the website language, and prints none on a public page', function (): void {
         ProfessionalProfile::factory()->create();
-        $placeholder = __('media.placeholder', [], 'en');
+        $placeholder = __('media.placeholder', [], 'ar');
 
         expect(contentSectionHtml('without-views', 'about', 'image', Locale::Arabic, preview: true))->toContain($placeholder)
             ->and(contentSectionHtml('without-views', 'about', 'image', Locale::Arabic))->not->toContain($placeholder, '<img', 'srcset')

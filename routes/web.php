@@ -71,8 +71,10 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::put('/websites/{website}/seo', [WebsiteSeoController::class, 'update'])->name('websites.seo.update');
 
     // The website's image library, as JSON for the editor; {media} is an image uuid.
+    // show gives the owner an image whose conversions are still queued (P2-03).
     Route::get('/websites/{website}/media', [WebsiteMediaController::class, 'index'])->name('websites.media.index');
     Route::post('/websites/{website}/media', [WebsiteMediaController::class, 'store'])->middleware('throttle:website-media')->name('websites.media.store');
+    Route::get('/websites/{website}/media/{media}', [WebsiteMediaController::class, 'show'])->whereUuid('media')->name('websites.media.show');
     Route::delete('/websites/{website}/media/{media}', [WebsiteMediaController::class, 'destroy'])->whereUuid('media')->name('websites.media.destroy');
 
     // The section editor (P1-07). Scoped bindings: a section of another website is a 404.

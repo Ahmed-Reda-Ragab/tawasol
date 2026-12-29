@@ -82,9 +82,10 @@ return [
 
     /*
      * This queue will be used to generate derived and responsive images.
-     * Leave empty to use the default queue.
+     * Tawasol runs conversions on their own "media" queue (P2-03), so a burst of
+     * uploads never holds up mail or notifications: php artisan queue:work --queue=media,default
      */
-    'queue_name' => env('MEDIA_QUEUE', ''),
+    'queue_name' => env('MEDIA_QUEUE', 'media'),
 
     /*
      * By default all conversions will be performed on a queue.

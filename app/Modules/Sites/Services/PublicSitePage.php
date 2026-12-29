@@ -30,6 +30,9 @@ use RuntimeException;
  * Workspace\Listeners\BumpContentVersion) is seen on the next request, with no purge.
  * {origin} is a short hash of the request's scheme and host and the asset build, so a
  * new address or a deploy never serves HTML with stale links or stylesheets.
+ *
+ * A page that shows an image whose conversions are still queued (P2-03) leaves the image
+ * out and is not cached, so the image appears as soon as its conversions are made.
  */
 final class PublicSitePage
 {
@@ -43,6 +46,7 @@ final class PublicSitePage
         private readonly SiteSeo $seo,
         private readonly ViewFactory $views,
         private readonly Vite $vite,
+        private readonly ImageSet $images,
     ) {}
 
     public function cacheKey(Website $website, int $number, Locale $locale, int $contentVersion, Request $request): string
@@ -58,14 +62,26 @@ final class PublicSitePage
     public function html(Website $website, int $number, Locale $locale, int $contentVersion, Request $request): string
     {
         $ttl = (int) config('sites.cache.ttl', 600);
-        $render = fn (): string => $this->render($website, $locale);
 
         if ($ttl <= 0) {
-            return $render();
+            return $this->render($website, $locale);
         }
 
-        /** @var string */
-        return $this->sites->store()->remember($this->cacheKey($website, $number, $locale, $contentVersion, $request), $ttl, $render);
+        $store = $this->sites->store();
+        $key = $this->cacheKey($website, $number, $locale, $contentVersion, $request);
+        $cached = $store->get($key);
+
+        if (is_string($cached)) {
+            return $cached;
+        }
+
+        $html = $this->render($website, $locale);
+
+        if (! $this->images->hasPending()) {
+            $store->put($key, $html, $ttl);
+        }
+
+        return $html;
     }
 
     /**

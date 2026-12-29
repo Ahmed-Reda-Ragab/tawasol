@@ -14,6 +14,7 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Traits\Localizable;
 
 /**
  * Renders stored sections with trusted Blade views (plan §5.6, §5.7). For (template, type, variant)
@@ -28,9 +29,14 @@ use Illuminate\Support\HtmlString;
  * Every view receives $content, $settings, $site, $anchor (unique on the page),
  * $tone (a SectionTone value), $sectionId, and the type's own view data. A form section's
  * view also receives $form, its FormSchema (FormSchemas::forPage), for <x-sites.form>.
+ *
+ * Views are rendered in the page language, as a public page is, so a word that is not
+ * content (the preview's upload placeholder) follows the page and not the dashboard.
  */
 final class SectionRenderer
 {
+    use Localizable;
+
     /**
      * The section types in the site menu when a section has no in_menu setting.
      */
@@ -69,6 +75,7 @@ final class SectionRenderer
     public function renderSections(string $template, iterable $sections, SiteContext $site): array
     {
         $sections = is_array($sections) ? $sections : iterator_to_array($sections, false);
+        $this->images->previewing($site->preview);
         $this->preloadImages($sections, $site);
 
         $rendered = [];
@@ -94,6 +101,7 @@ final class SectionRenderer
                 $html,
                 $this->inMenu($section),
                 $this->menuLabel($section, $site),
+                $section->id,
             );
         }
 
@@ -145,8 +153,9 @@ final class SectionRenderer
         }
 
         $content = $this->contentFor($type, $section, $site);
+        $this->images->previewing($site->preview);
 
-        return new HtmlString($this->views->make($view, [
+        return $this->withLocale($site->locale->value, fn (): HtmlString => new HtmlString($this->views->make($view, [
             ...$type->viewData($content, $section->binding, $site),
             ...($type instanceof FormSectionType ? ['form' => $this->forms->forPage($section, $site)] : []),
             'content' => $content,
@@ -155,7 +164,7 @@ final class SectionRenderer
             'tone' => SectionTone::fromSetting($section->settings['tone'] ?? null)->value,
             'sectionId' => $section->id,
             'site' => $site,
-        ])->render());
+        ])->render()));
     }
 
     /**
