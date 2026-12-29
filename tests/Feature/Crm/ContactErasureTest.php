@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use App\Modules\Crm\Enums\ActivityType;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Contact;
 use App\Modules\Crm\Models\CrmActivity;
+use App\Modules\Crm\Models\CrmNote;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Models\Lead;
+use App\Modules\Crm\Models\Tag;
 use App\Modules\Platform\Models\AdminAuditLog;
 
 beforeEach(function (): void {
@@ -76,7 +79,27 @@ it('erases the contact from all their leads and answers, keeps the leads for the
         ->and($audit->actor_id)->toBe($this->workspace->owner_id)
         ->and($audit->subject_type)->toBe('contact')
         ->and($audit->subject_id)->toBe($contact->id)
-        ->and($audit->meta)->toEqual(['leads' => 2, 'submissions' => 2]);
+        ->and($audit->meta)->toEqual(['leads' => 2, 'submissions' => 2, 'notes' => 0, 'appointments' => 0]);
+});
+
+it('erases the notes about the contact and the notes of their appointment requests, and keeps the appointments and tags', function (): void {
+    [$contact, $first] = contactErasureContact();
+    CrmNote::factory()->create(['contact_id' => $contact->id, 'lead_id' => $first->id, 'author_id' => $this->workspace->owner_id, 'body' => 'Lives near Nasr City']);
+    CrmNote::factory()->create(['contact_id' => $contact->id, 'author_id' => $this->workspace->owner_id, 'body' => 'Prefers WhatsApp after 6 pm']);
+    $appointment = Appointment::factory()->create(['lead_id' => $first->id, 'notes' => 'My number is 0100 123 4567']);
+    $tag = Tag::factory()->create(['name' => 'VIP']);
+    $contact->tags()->attach($tag->id, ['workspace_id' => $this->workspace->id]);
+    $otherNote = CrmNote::factory()->create(['body' => 'About someone else']);
+
+    $this->post(route('leads.contact-erasure.store', $first), ['password' => 'password'])->assertRedirect(route('leads.show', $first));
+
+    expect(CrmNote::query()->where('contact_id', $contact->id)->exists())->toBeFalse()
+        ->and($otherNote->fresh())->not->toBeNull()
+        ->and($appointment->fresh())->not->toBeNull()
+        ->and($appointment->fresh()->notes)->toBeNull()
+        ->and($appointment->fresh()->preferred_date->toDateString())->toBe($appointment->preferred_date->toDateString())
+        ->and($contact->fresh()->tags->pluck('name')->all())->toBe(['VIP'])
+        ->and(AdminAuditLog::query()->sole()->meta)->toEqual(['leads' => 2, 'submissions' => 2, 'notes' => 2, 'appointments' => 1]);
 });
 
 it('shows the erased contact on the lead page and in the inbox, without the erase form', function (): void {

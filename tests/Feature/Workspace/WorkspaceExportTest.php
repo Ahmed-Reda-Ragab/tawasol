@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Modules\Catalog\Models\Service;
+use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Contact;
 use App\Modules\Crm\Models\CrmActivity;
+use App\Modules\Crm\Models\CrmNote;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Models\Lead;
+use App\Modules\Crm\Models\Tag;
 use App\Modules\Platform\Models\AdminAuditLog;
 use App\Modules\Profile\Models\ProfessionalProfile;
 use App\Modules\Profile\Models\Skill;
@@ -103,18 +106,23 @@ it('builds a zip with the whole workspace, the form answers decrypted and nothin
         ]);
         $lead = Lead::factory()->for($contact)->create(['website_id' => $website->id, 'submission_id' => $submission->id, 'message' => 'أريد موعدًا يوم الأحد']);
         CrmActivity::factory()->create(['lead_id' => $lead->id, 'contact_id' => $contact->id]);
+        CrmNote::factory()->create(['contact_id' => $contact->id, 'lead_id' => $lead->id, 'author_id' => $this->workspace->owner_id, 'body' => 'تتصل بعد الخامسة']);
+        Appointment::factory()->create(['lead_id' => $lead->id, 'notes' => 'أفضّل الصباح']);
+        $tag = Tag::factory()->create(['name' => 'VIP']);
+        $lead->tags()->attach($tag->id, ['workspace_id' => $this->workspace->id]);
     });
     $other = Workspace::factory()->create();
     inWorkspaceExportWorkspace(function (): void {
         Service::factory()->create(['name' => ['en' => 'Other Service']]);
         Contact::factory()->create(['name' => 'Other Visitor']);
+        Tag::factory()->create(['name' => 'Other Tag']);
     }, $other);
 
     requestWorkspaceExport();
 
     $files = workspaceExportFiles($this->workspace);
 
-    expect(array_keys($files))->toEqualCanonicalizing(['workspace', 'profile', 'services', 'websites', 'contacts', 'leads', 'activities', 'submissions'])
+    expect(array_keys($files))->toEqualCanonicalizing(['workspace', 'profile', 'services', 'websites', 'contacts', 'leads', 'activities', 'submissions', 'notes', 'tags', 'taggings', 'appointments'])
         ->and($files['workspace'])->toMatchArray(['format' => 'tawasol.workspace-export', 'version' => 1])
         ->and($files['workspace']['workspace'])->toMatchArray(['id' => $this->workspace->id, 'name' => 'Studio Sara'])
         ->and($files['profile']['profile']['name'])->toEqual(['ar' => 'سارة منصور', 'en' => 'Sara Mansour'])
@@ -129,7 +137,15 @@ it('builds a zip with the whole workspace, the form answers decrypted and nothin
         ->and($files['activities'])->toHaveCount(1)
         ->and($files['submissions'][0]['answers'])->toEqual([['key' => 'message', 'label' => 'رسالتك', 'value' => 'أريد موعدًا يوم الأحد', 'type' => 'textarea']])
         ->and($files['submissions'][0])->not->toHaveKey('ip_hash')
-        ->and($files['contacts'][0])->not->toHaveKey('workspace_id');
+        ->and($files['contacts'][0])->not->toHaveKey('workspace_id')
+        ->and($files['notes'])->toHaveCount(1)
+        ->and($files['notes'][0]['body'])->toBe('تتصل بعد الخامسة')
+        ->and(array_column($files['tags'], 'name'))->toBe(['VIP'])
+        ->and($files['taggings'])->toHaveCount(1)
+        ->and($files['taggings'][0])->toMatchArray(['tag_id' => $files['tags'][0]['id'], 'taggable_type' => 'lead'])
+        ->and($files['taggings'][0])->not->toHaveKey('workspace_id')
+        ->and($files['appointments'])->toHaveCount(1)
+        ->and($files['appointments'][0]['notes'])->toBe('أفضّل الصباح');
 });
 
 it('emails the owner a signed link that downloads the zip, and audits the request, the build and the download', function (): void {
@@ -144,7 +160,7 @@ it('emails the owner a signed link that downloads the zip, and audits the reques
     expect($audits->pluck('action')->all())->toBe(['workspace.export_requested', 'workspace.exported', 'workspace.export_downloaded'])
         ->and($audits->pluck('actor_id')->unique()->all())->toBe([$this->workspace->owner_id])
         ->and($audits->pluck('subject_id')->unique()->all())->toBe([$this->workspace->id])
-        ->and($audits[1]->meta)->toEqual(['files' => 8]);
+        ->and($audits[1]->meta)->toEqual(['files' => 12]);
 });
 
 it('writes the email in the owner language with the link and until when it works', function (): void {
