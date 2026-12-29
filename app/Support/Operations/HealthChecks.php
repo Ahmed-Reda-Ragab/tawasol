@@ -96,7 +96,7 @@ final class HealthChecks
                 $pending += $connection->pendingSize($name);
                 $createdAt = $connection->creationTimeOfOldestPendingJob($name);
 
-                if (is_int($createdAt) || is_numeric($createdAt)) {
+                if ($createdAt !== null) {
                     $oldest = max($oldest, $now - (int) $createdAt);
                 }
             }
