@@ -138,12 +138,16 @@ class UpdateSectionRequest extends FormRequest
     }
 
     /**
-     * Rules for the items a ChoosesItems section shows; any other type takes no binding.
+     * Rules for the items a ChoosesItems section shows, when they are sent; any other type takes no binding.
      *
      * @return array<string, list<mixed>>
      */
     private function bindingRules(?SectionType $type): array
     {
+        if (! $this->has('binding')) {
+            return [];
+        }
+
         if (! $type instanceof ChoosesItems) {
             return ['binding' => ['prohibited']];
         }
@@ -153,14 +157,12 @@ class UpdateSectionRequest extends FormRequest
             $type->itemChoices($this->website()->default_locale),
         );
 
-        $sent = Rule::requiredIf(fn (): bool => $this->has('binding'));
-
         return [
-            'binding' => ['sometimes', 'array'],
-            'binding.mode' => [$sent, 'string', Rule::in([ChoosesItems::ALL, ChoosesItems::CHOSEN])],
+            'binding' => ['array'],
+            'binding.mode' => ['required', 'string', Rule::in([ChoosesItems::ALL, ChoosesItems::CHOSEN])],
             'binding.ids' => ['nullable', 'array', 'required_if:binding.mode,'.ChoosesItems::CHOSEN],
             'binding.ids.*' => ['string', 'distinct', Rule::in($offered)],
-            'binding.limit' => [$sent, 'integer', 'min:1', 'max:'.$type->maxLimit()],
+            'binding.limit' => ['required', 'integer', 'min:1', 'max:'.$type->maxLimit()],
         ];
     }
 
