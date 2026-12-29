@@ -1,4 +1,5 @@
 <x-layouts::app
+    help="themes-style"
     :title="__('websites.themes_page.title')"
     :breadcrumbs="[['label' => __('websites.title'), 'url' => route('websites.index')], ['label' => $website->name, 'url' => route('websites.show', $website)], ['label' => __('websites.themes_page.title')]]"
 >

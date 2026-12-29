@@ -2,7 +2,7 @@
     The leads inbox (P1-13): status chips with counts, a website filter, then one
     card per lead on phones and a table from md up. Visitor text gets dir="auto".
 --}}
-<x-layouts::app :title="__('crm.title')" :breadcrumbs="[['label' => __('crm.title')]]">
+<x-layouts::app help="forms-leads" :title="__('crm.title')" :breadcrumbs="[['label' => __('crm.title')]]">
     <p class="max-w-2xl text-sm text-stone-600">{{ __('crm.intro') }}</p>
 
     @if ($totalCount === 0 && ! $isFiltered)

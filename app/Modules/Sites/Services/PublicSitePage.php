@@ -172,7 +172,7 @@ final class PublicSitePage
                 'headerAction' => HeaderAction::fromSettings($snapshot['settings'] ?? null),
                 'seo' => $seo,
                 'reportUrl' => $this->reportUrl($website, $locale),
-                'madeWithUrl' => $this->entitlements->for($workspace)->allows('branding.remove') ? null : $this->madeWithUrl($locale),
+                'madeWithUrl' => $this->entitlements->for($workspace)->allows('branding.remove') ? null : $this->madeWithUrl($website, $locale),
                 'languageLinks' => array_values(array_map(
                     static fn (Locale $language): array => [
                         'locale' => $language,
@@ -208,12 +208,13 @@ final class PublicSitePage
     }
 
     /**
-     * Where the "Made with Tawasol" badge leads (P4-04): Tawasol's own home page, in the
-     * page's language. Plans with branding.remove show no badge.
+     * Where the "Made with Tawasol" badge leads (P4-04, P4-09): Tawasol's own home page, in the
+     * page's language, with ref=badge and the website's address (nothing about the visitor), so
+     * the home page counts the referral (HomeController). Plans with branding.remove show no badge.
      */
-    private function madeWithUrl(Locale $locale): string
+    private function madeWithUrl(Website $website, Locale $locale): string
     {
-        return rtrim((string) config('app.url'), '/').'/?'.http_build_query(['lang' => $locale->value, 'ref' => 'badge']);
+        return rtrim((string) config('app.url'), '/').'/?'.http_build_query(['lang' => $locale->value, 'ref' => 'badge', 'site' => $website->slug]);
     }
 
     /**

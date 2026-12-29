@@ -7,12 +7,14 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\DataController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\StorageController;
 use App\Http\Controllers\UiKitController;
+use App\Http\Middleware\UseLanguageFromQuery;
 use App\Modules\Billing\Http\Controllers\Admin\BillingController as AdminBillingController;
 use App\Modules\Billing\Http\Controllers\Admin\PaymentConfirmationController as AdminPaymentConfirmationController;
 use App\Modules\Billing\Http\Controllers\Admin\PlanGrantController as AdminPlanGrantController;
@@ -24,11 +26,14 @@ use App\Modules\Billing\Http\Controllers\FakeCheckoutController;
 use App\Modules\Billing\Http\Controllers\PaymentController;
 use App\Modules\Billing\Http\Controllers\PaymentReceiptController;
 use App\Modules\Billing\Http\Controllers\PlanController;
+use App\Modules\Billing\Http\Controllers\PricingController;
 use App\Modules\Billing\Http\Controllers\PublishedWebsitesController;
 use App\Modules\Billing\Http\Controllers\SubscriptionController;
 use App\Modules\Billing\Http\Controllers\TrialController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
+use App\Modules\Content\Http\Controllers\HelpArticleController;
+use App\Modules\Content\Http\Controllers\LegalPageController;
 use App\Modules\Crm\Http\Controllers\ContactErasureController;
 use App\Modules\Crm\Http\Controllers\CrmExportController;
 use App\Modules\Crm\Http\Controllers\LeadController;
@@ -77,9 +82,20 @@ use App\Modules\Workspace\Http\Controllers\WorkspaceExportController;
 use Illuminate\Support\Facades\Route;
 
 /*
- * Public pages. Signed-in users are sent on to their dashboard.
+ * Public pages. ?lang= picks their language (UseLanguageFromQuery). The home page sends
+ * signed-in users on to their dashboard, and counts visits from the "Made with Tawasol" badge.
  */
-Route::view('/', 'welcome')->middleware('guest')->name('home');
+Route::get('/', HomeController::class)->middleware(['guest', UseLanguageFromQuery::class])->name('home');
+
+Route::middleware(UseLanguageFromQuery::class)->group(function (): void {
+    // Billing module: the public pricing page (P4-12), from the plans tables.
+    Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
+
+    // Content module: the help center (P4-12) and the legal pages (P4-11), drafts until reviewed.
+    Route::get('/help', [HelpArticleController::class, 'index'])->name('help.index');
+    Route::get('/help/{article}', [HelpArticleController::class, 'show'])->where('article', '[a-z0-9-]{1,60}')->name('help.show');
+    Route::get('/legal/{document}', [LegalPageController::class, 'show'])->whereIn('document', ['terms', 'privacy', 'acceptable-use', 'data-processing'])->name('legal.show');
+});
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 

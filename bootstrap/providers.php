@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Analytics\Providers\AnalyticsServiceProvider;
 use App\Modules\Billing\Providers\BillingServiceProvider;
 use App\Modules\Catalog\Providers\CatalogServiceProvider;
+use App\Modules\Content\Providers\ContentServiceProvider;
 use App\Modules\Crm\Providers\CrmServiceProvider;
 use App\Modules\Media\Providers\MediaServiceProvider;
 use App\Modules\Notifications\Providers\NotificationsServiceProvider;
@@ -19,6 +20,7 @@ return [
     AnalyticsServiceProvider::class,
     BillingServiceProvider::class,
     CatalogServiceProvider::class,
+    ContentServiceProvider::class,
     CrmServiceProvider::class,
     MediaServiceProvider::class,
     NotificationsServiceProvider::class,

@@ -4,7 +4,7 @@
     trial while the workspace may start it, and what each plan includes, translated.
     Billing\Http\Controllers\PlanController.
 --}}
-<x-layouts::app :title="__('billing.plans_page.title')" :breadcrumbs="[['label' => __('billing.title'), 'url' => route('billing.index')], ['label' => __('billing.plans_page.title')]]">
+<x-layouts::app help="plans-billing" :title="__('billing.plans_page.title')" :breadcrumbs="[['label' => __('billing.title'), 'url' => route('billing.index')], ['label' => __('billing.plans_page.title')]]">
     <p class="max-w-3xl text-sm text-stone-600">{{ __('billing.plans_page.intro') }}</p>
 
     @if ($trialPlan)

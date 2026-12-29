@@ -1,4 +1,4 @@
-<x-layouts::app :title="__('websites.title')" :breadcrumbs="[['label' => __('websites.title')]]">
+<x-layouts::app help="create-website" :title="__('websites.title')" :breadcrumbs="[['label' => __('websites.title')]]">
     @if ($remaining !== 0)
         <x-slot:actions>
             <x-ui.button :href="route('websites.create')" icon="plus">{{ __('websites.new') }}</x-ui.button>

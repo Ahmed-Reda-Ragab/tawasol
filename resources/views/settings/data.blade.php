@@ -2,7 +2,7 @@
     "Your data" (P3-13): the CSV exports of contacts and leads (the crm.export plan feature)
     and the export of the whole workspace, sent by email. Settings\DataController.
 --}}
-<x-layouts::app :title="__('data.title')" :breadcrumbs="[['label' => __('nav.settings')], ['label' => __('data.title')]]">
+<x-layouts::app help="export-deletion" :title="__('data.title')" :breadcrumbs="[['label' => __('nav.settings')], ['label' => __('data.title')]]">
     @include('partials.settings-nav')
 
     <x-ui.card :title="__('data.exports.title')" :description="__('data.exports.description')">

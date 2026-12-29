@@ -3,7 +3,7 @@
     waiting for the money, the websites to choose before a downgrade, the payment history with
     receipts, and cancelling in a confirm dialog. Billing\Http\Controllers\BillingController.
 --}}
-<x-layouts::app :title="__('billing.title')" :breadcrumbs="[['label' => __('billing.title')]]">
+<x-layouts::app help="plans-billing" :title="__('billing.title')" :breadcrumbs="[['label' => __('billing.title')]]">
     <x-slot:actions>
         <x-ui.button :href="route('billing.plans.index')" :variant="$summary->hasSubscription() ? 'secondary' : 'primary'">
             {{ $summary->hasSubscription() ? __('billing.index.change_plan') : __('billing.index.see_plans') }}

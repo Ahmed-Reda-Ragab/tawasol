@@ -6,10 +6,10 @@ namespace App\Modules\Billing\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Contracts\Entitlements;
-use App\Modules\Billing\Models\Plan;
 use App\Modules\Billing\Models\Subscription;
 use App\Modules\Billing\Services\EffectivePlans;
 use App\Modules\Billing\Services\PlanCatalog;
+use App\Modules\Billing\Services\PlanComparison;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Contracts\View\View;
@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
  */
 class PlanController extends Controller
 {
-    public function index(Request $request, CurrentWorkspace $current, PlanCatalog $catalog, EffectivePlans $plans, Entitlements $entitlements): View
+    public function index(Request $request, CurrentWorkspace $current, PlanCatalog $catalog, PlanComparison $comparison, EffectivePlans $plans, Entitlements $entitlements): View
     {
         $workspace = $current->require();
         $currencies = array_values(array_map(strval(...), (array) config('billing.currencies', [])));
@@ -44,7 +44,7 @@ class PlanController extends Controller
 
         return view('billing.plans', [
             'plans' => $public,
-            'rows' => $this->comparison($public, $catalog),
+            'rows' => $comparison->rows($public),
             'currencies' => $currencies,
             'periods' => $periods,
             'currency' => $currency,
@@ -57,59 +57,5 @@ class PlanController extends Controller
             'manual' => config('billing.gateway', 'manual') === 'manual',
             'format' => LocalizedFormatter::current(),
         ]);
-    }
-
-    /**
-     * The comparison table: one row per limit, then per feature, with each plan's value as text.
-     *
-     * @param  iterable<Plan>  $plans
-     * @return list<array{key: string, kind: string, label: string, values: array<string, array{text: string, included: bool}>}>
-     */
-    private function comparison(iterable $plans, PlanCatalog $catalog): array
-    {
-        $format = LocalizedFormatter::current();
-        $definitions = [];
-
-        foreach ($plans as $plan) {
-            $definitions[$plan->key] = $catalog->definition($plan->key);
-        }
-
-        $first = reset($definitions);
-
-        if ($first === false) {
-            return [];
-        }
-
-        $rows = [];
-
-        foreach (array_keys($first['limits']) as $key) {
-            $name = str_replace('.', '_', $key);
-            $values = [];
-
-            foreach ($definitions as $planKey => $definition) {
-                $limit = array_key_exists($key, $definition['limits']) ? $definition['limits'][$key] : 0;
-                $values[$planKey] = [
-                    'text' => $limit === null
-                        ? __('billing.feature_values.unlimited')
-                        : __(trans()->has('billing.feature_values.'.$name) ? 'billing.feature_values.'.$name : 'billing.feature_values.default', ['value' => $format->number($limit)]),
-                    'included' => $limit === null || $limit > 0,
-                ];
-            }
-
-            $rows[] = ['key' => $key, 'kind' => 'limit', 'label' => __('billing.features.'.$name), 'values' => $values];
-        }
-
-        foreach (array_keys($first['features']) as $key) {
-            $values = [];
-
-            foreach ($definitions as $planKey => $definition) {
-                $included = ($definition['features'][$key] ?? false) === true;
-                $values[$planKey] = ['text' => __($included ? 'billing.feature_values.included' : 'billing.feature_values.not_included'), 'included' => $included];
-            }
-
-            $rows[] = ['key' => $key, 'kind' => 'feature', 'label' => __('billing.features.'.str_replace('.', '_', $key)), 'values' => $values];
-        }
-
-        return $rows;
     }
 }
