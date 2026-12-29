@@ -42,6 +42,7 @@ final class EloquentLeadReader implements LeadReader
             websiteId: $lead->website_id,
             createdAt: CarbonImmutable::instance($lead->created_at ?? now()),
             locale: ($submission !== null && $submission->locale !== '' ? $submission->locale : null) ?? $contact->locale,
+            nextFollowUpAt: $lead->next_follow_up_at !== null ? CarbonImmutable::instance($lead->next_follow_up_at) : null,
         );
     }
 }

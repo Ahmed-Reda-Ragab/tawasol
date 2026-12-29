@@ -19,7 +19,9 @@ use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Models\Tag;
 use App\Modules\Crm\Services\AnswerText;
 use App\Modules\Crm\Services\ContactLinks;
+use App\Modules\Crm\Services\EloquentFollowUps;
 use App\Modules\Crm\Services\LeadFilterChoices;
+use App\Modules\Crm\Services\OwnerTimezone;
 use App\Modules\Sites\Contracts\WebsiteDirectory;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\CurrentWorkspace;
@@ -41,7 +43,7 @@ class LeadController extends Controller
 {
     private const int PER_PAGE = 20;
 
-    public function index(Request $request, LeadFilterChoices $choices): View
+    public function index(Request $request, LeadFilterChoices $choices, EloquentFollowUps $followUps): View
     {
         Gate::authorize('viewAny', Lead::class);
 
@@ -57,13 +59,14 @@ class LeadController extends Controller
             ->map(static fn (mixed $count): int => (int) $count)
             ->all();
 
-        $leads = $filters->applyStatus(clone $filtered)
+        $listed = $filters->applyStatus(clone $filtered)
             ->with([
                 'contact' => static fn (BelongsTo $contact): BelongsTo => $contact->withTrashed(),
                 'contact.tags',
                 'tags',
-            ])
-            ->orderByDesc('created_at')
+            ]);
+
+        $leads = ($filters->due !== null ? $listed->orderBy('next_follow_up_at') : $listed->orderByDesc('created_at'))
             ->orderByDesc('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString();
@@ -84,6 +87,7 @@ class LeadController extends Controller
             'websiteNames' => $websiteNames,
             'serviceNames' => $serviceNames,
             'tags' => $tags,
+            'followUpCounts' => $followUps->counts(),
             'format' => LocalizedFormatter::current(),
         ]);
     }
@@ -123,7 +127,7 @@ class LeadController extends Controller
         return to_route('leads.show', $lead)->with('status', __('crm.manual.created'));
     }
 
-    public function show(Lead $lead, WebsiteDirectory $websites, ServiceCatalog $services, CurrentWorkspace $workspace): View
+    public function show(Lead $lead, WebsiteDirectory $websites, ServiceCatalog $services, CurrentWorkspace $workspace, OwnerTimezone $timezone): View
     {
         Gate::authorize('view', $lead);
 
@@ -153,6 +157,7 @@ class LeadController extends Controller
             'statuses' => LeadStatus::cases(),
             'tags' => Tag::query()->orderBy('name')->get(),
             'currency' => $workspace->require()->currency,
+            'timezone' => $timezone->current(),
             'format' => $format,
         ]);
     }

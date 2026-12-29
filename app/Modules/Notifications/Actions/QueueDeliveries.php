@@ -33,9 +33,10 @@ final class QueueDeliveries
     ) {}
 
     /**
+     * @param  string|null  $occurrence  which time of an event that can happen again, e.g. a follow-up's time
      * @return list<NotificationDelivery> the deliveries created now
      */
-    public function handle(NotificationEvent $event, string $subjectId): array
+    public function handle(NotificationEvent $event, string $subjectId, ?string $occurrence = null): array
     {
         $this->ownerMailChannel->handle();
         $telegramAllowed = $this->telegram->isAllowedIn($this->current->require());
@@ -52,7 +53,7 @@ final class QueueDeliveries
 
         foreach ($channels as $channel) {
             $delivery = NotificationDelivery::query()->firstOrCreate(
-                ['idempotency_key' => NotificationDelivery::idempotencyKey($event, $subjectId, $channel->id)],
+                ['idempotency_key' => NotificationDelivery::idempotencyKey($event, $subjectId, $channel->id, $occurrence)],
                 ['channel_id' => $channel->id, 'event' => $event, 'subject_id' => $subjectId, 'status' => DeliveryStatus::Pending],
             );
 

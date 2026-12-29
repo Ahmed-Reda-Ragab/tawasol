@@ -16,6 +16,7 @@ use Carbon\CarbonImmutable;
  *   (phone as typed; phoneE164 when it could be read).
  * - answers: every field the visitor saw, with its label as it was at submit time.
  * - locale: the language the visitor wrote in, when known.
+ * - nextFollowUpAt: when the owner plans to follow the lead up (P3-05), if they do.
  */
 final readonly class LeadSummary
 {
@@ -35,5 +36,6 @@ final readonly class LeadSummary
         public ?string $websiteId,
         public CarbonImmutable $createdAt,
         public ?string $locale,
+        public ?CarbonImmutable $nextFollowUpAt = null,
     ) {}
 }

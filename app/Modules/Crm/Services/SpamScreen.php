@@ -55,7 +55,7 @@ final class SpamScreen
         $texts = [(string) $input->message];
 
         foreach ($input->answers as $answer) {
-            if (is_array($answer) && is_string($answer['value'] ?? null) && ($answer['key'] ?? null) !== 'message') {
+            if (is_string($answer['value']) && $answer['key'] !== 'message') {
                 $texts[] = $answer['value'];
             }
         }

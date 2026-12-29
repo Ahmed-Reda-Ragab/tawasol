@@ -26,6 +26,9 @@
     @if ($keepStatus && $statusValue !== \App\Modules\Crm\Services\LeadFilters::OPEN)
         <input type="hidden" name="status" value="{{ $statusValue }}">
     @endif
+    @if ($filters->due !== null)
+        <input type="hidden" name="due" value="{{ $filters->due }}">
+    @endif
 
     <div class="flex items-end gap-2">
         <div class="min-w-0 flex-1">

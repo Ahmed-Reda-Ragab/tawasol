@@ -25,15 +25,30 @@ return [
         'reason' => 'You receive this email because new-lead alerts are on for your account.',
     ],
 
+    'follow_up_due' => [
+        'subject' => 'Follow up with :name',
+        'heading' => 'Time to follow up',
+        'intro' => 'You planned to follow up with this lead now.',
+        'due' => 'Follow-up',
+        'status' => 'Status',
+        'reason' => 'You receive this email because follow-up reminders are on for your account.',
+    ],
+
     'events' => [
         'lead' => [
             'created' => 'New lead',
+        ],
+        'followup' => [
+            'due' => 'Follow-up reminder',
         ],
     ],
 
     'event_hints' => [
         'lead' => [
             'created' => 'A visitor sends a form on one of your websites.',
+        ],
+        'followup' => [
+            'due' => 'The follow-up time you set for a lead comes.',
         ],
     ],
 
@@ -55,6 +70,7 @@ return [
             'save' => 'Save alerts',
             'saved' => 'Your alert settings are saved.',
             'read_only' => 'Only the workspace owner can change these settings.',
+            'not_available' => ':event cannot be sent by :channel.',
         ],
 
         'telegram' => [
@@ -103,6 +119,9 @@ return [
     ],
 
     'telegram' => [
+        'follow_up_due' => [
+            'title' => 'Time to follow up',
+        ],
         'new_lead' => [
             'title' => 'New lead: :type',
             'contact_hidden' => 'Contact details are hidden in Telegram. Open the lead to see them.',

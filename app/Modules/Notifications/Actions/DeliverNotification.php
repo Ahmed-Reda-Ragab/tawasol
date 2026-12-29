@@ -12,10 +12,12 @@ use App\Modules\Notifications\Enums\DisabledReason;
 use App\Modules\Notifications\Enums\NotificationEvent;
 use App\Modules\Notifications\Exceptions\TelegramChatUnavailable;
 use App\Modules\Notifications\Exceptions\TelegramRateLimited;
+use App\Modules\Notifications\Mail\FollowUpDueMail;
 use App\Modules\Notifications\Mail\NewLeadMail;
 use App\Modules\Notifications\Models\NotificationChannel;
 use App\Modules\Notifications\Models\NotificationDelivery;
 use App\Modules\Notifications\Services\DeliveryError;
+use App\Modules\Notifications\Telegram\FollowUpDueMessage;
 use App\Modules\Notifications\Telegram\NewLeadMessage;
 use App\Modules\Notifications\Telegram\TelegramAvailability;
 use App\Modules\Notifications\Telegram\TelegramBot;
@@ -78,8 +80,8 @@ final class DeliverNotification
 
         try {
             $providerMessageId = match ($channel->type) {
-                ChannelType::Mail => $this->sendMail($channel, $lead),
-                ChannelType::Telegram => $this->sendTelegram($channel, $lead),
+                ChannelType::Mail => $this->sendMail($channel, $delivery->event, $lead),
+                ChannelType::Telegram => $this->sendTelegram($channel, $delivery->event, $lead),
             };
         } catch (TelegramChatUnavailable $exception) {
             $this->disableTelegram->handle((string) $channel->address, DisabledReason::Blocked);
@@ -101,34 +103,60 @@ final class DeliverNotification
     }
 
     /**
-     * What the delivery's event is about, or why there is nothing to send.
+     * What the delivery's event is about, or why there is nothing to send. A follow-up
+     * reminder is not sent once the follow-up was cleared, the lead closed, or the
+     * follow-up moved to a later time (that time is reminded of when it comes).
      */
     private function subject(NotificationDelivery $delivery): LeadSummary|string
     {
+        $lead = $this->leads->summary($delivery->subject_id);
+
+        if ($lead === null) {
+            return 'The lead no longer exists.';
+        }
+
         return match ($delivery->event) {
-            NotificationEvent::LeadCreated => $this->leads->summary($delivery->subject_id) ?? 'The lead no longer exists.',
+            NotificationEvent::LeadCreated => $lead,
+            NotificationEvent::FollowUpDue => match (true) {
+                $lead->nextFollowUpAt === null => 'The follow-up was cleared.',
+                $lead->nextFollowUpAt->isFuture() => 'The follow-up was moved.',
+                default => $lead,
+            },
         };
     }
 
-    private function sendMail(NotificationChannel $channel, LeadSummary $lead): ?string
+    private function sendMail(NotificationChannel $channel, NotificationEvent $event, LeadSummary $lead): ?string
     {
         $workspace = $this->current->require();
-        $mail = (new NewLeadMail($lead, $this->websiteName($lead), $channel->recipientTimezone($workspace)))
-            ->locale($channel->recipientLocale($workspace)->value);
+        $timezone = $channel->recipientTimezone($workspace);
 
-        return Mail::to($channel->address ?? $channel->user)->send($mail)?->getMessageId();
+        $mail = match ($event) {
+            NotificationEvent::LeadCreated => new NewLeadMail($lead, $this->websiteName($lead), $timezone),
+            NotificationEvent::FollowUpDue => new FollowUpDueMail($lead, $this->websiteName($lead), $timezone),
+        };
+
+        return Mail::to($channel->address ?? $channel->user)->send($mail->locale($channel->recipientLocale($workspace)->value))?->getMessageId();
     }
 
-    private function sendTelegram(NotificationChannel $channel, LeadSummary $lead): string
+    private function sendTelegram(NotificationChannel $channel, NotificationEvent $event, LeadSummary $lead): string
     {
         $workspace = $this->current->require();
-        $message = new NewLeadMessage(
-            lead: $lead,
-            websiteName: $this->websiteName($lead),
-            locale: $channel->recipientLocale($workspace),
-            timezone: $channel->recipientTimezone($workspace),
-            hideContactDetails: $channel->hidesContactDetails(),
-        );
+
+        $message = match ($event) {
+            NotificationEvent::LeadCreated => new NewLeadMessage(
+                lead: $lead,
+                websiteName: $this->websiteName($lead),
+                locale: $channel->recipientLocale($workspace),
+                timezone: $channel->recipientTimezone($workspace),
+                hideContactDetails: $channel->hidesContactDetails(),
+            ),
+            NotificationEvent::FollowUpDue => new FollowUpDueMessage(
+                lead: $lead,
+                locale: $channel->recipientLocale($workspace),
+                timezone: $channel->recipientTimezone($workspace),
+                hideContactDetails: $channel->hidesContactDetails(),
+            ),
+        };
 
         return $this->telegram->sendMessage((string) $channel->address, $message->html());
     }

@@ -6,6 +6,7 @@ namespace App\Modules\Crm\Services;
 
 use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Models\Lead;
+use App\Support\Localization\LocalizedFormatter;
 use App\Support\Phone\PhoneNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,7 +19,9 @@ use Illuminate\Http\Request;
  *
  * A value that is not one of the choices offered (a website without leads,
  * another workspace's tag, a malformed date) is ignored, never an error.
- * Without a status the list shows the open leads, newest first.
+ * Without a status the list shows the open leads, newest first. The follow-up
+ * filter (due: today or overdue, P3-05) keeps open leads whose follow-up is due
+ * later today in the owner's time zone, or has passed.
  *
  * Contacts are stored in plain text (only form answers and notes are
  * encrypted), so the search matches them in the database: the name and the
@@ -33,6 +36,12 @@ final readonly class LeadFilters
 
     /** The status filter's value for every status. */
     public const string ALL = 'all';
+
+    /** The follow-up filter (P3-05): due later today, in the owner's time zone. */
+    public const string DUE_TODAY = 'today';
+
+    /** The follow-up filter (P3-05): the follow-up time has passed. */
+    public const string DUE_OVERDUE = 'overdue';
 
     public const int SEARCH_MAX_LENGTH = 100;
 
@@ -50,6 +59,8 @@ final readonly class LeadFilters
      * @param  LeadStatus|string  $status  a status, OPEN or ALL
      * @param  CarbonImmutable|null  $from  the first day, in the owner's time zone
      * @param  CarbonImmutable|null  $to  the last day, in the owner's time zone
+     * @param  string|null  $due  DUE_TODAY, DUE_OVERDUE or null
+     * @param  string  $timezone  the owner's, for "today"
      */
     public function __construct(
         public LeadStatus|string $status = self::OPEN,
@@ -59,6 +70,8 @@ final readonly class LeadFilters
         public ?CarbonImmutable $from = null,
         public ?CarbonImmutable $to = null,
         public ?string $search = null,
+        public ?string $due = null,
+        public string $timezone = LocalizedFormatter::DEFAULT_TIMEZONE,
     ) {}
 
     /**
@@ -77,6 +90,9 @@ final readonly class LeadFilters
         $status = $request->query('status');
         $status = is_string($status) ? (LeadStatus::tryFrom($status) ?? ($status === self::ALL ? self::ALL : self::OPEN)) : self::OPEN;
 
+        $due = $request->query('due');
+        $due = is_string($due) && in_array($due, [self::DUE_TODAY, self::DUE_OVERDUE], true) ? $due : null;
+
         $search = $request->query('q');
         $search = is_string($search) ? mb_substr(trim($search), 0, self::SEARCH_MAX_LENGTH) : '';
 
@@ -88,6 +104,8 @@ final readonly class LeadFilters
             from: self::day($request->query('from'), $timezone),
             to: self::day($request->query('to'), $timezone),
             search: $search !== '' ? $search : null,
+            due: $due,
+            timezone: $timezone,
         );
     }
 
@@ -109,7 +127,8 @@ final readonly class LeadFilters
                     ->whereHas('tags', fn (Builder $tag): Builder => $tag->whereKey($this->tagId)))))
             ->when($this->from !== null, fn (Builder $query): Builder => $query->where('created_at', '>=', $this->from?->startOfDay()->utc()))
             ->when($this->to !== null, fn (Builder $query): Builder => $query->where('created_at', '<', $this->to?->addDay()->startOfDay()->utc()))
-            ->when($this->search !== null, fn (Builder $query): Builder => $this->applySearch($query, (string) $this->search));
+            ->when($this->search !== null, fn (Builder $query): Builder => $this->applySearch($query, (string) $this->search))
+            ->when($this->due !== null, fn (Builder $query): Builder => $this->applyDue($query));
     }
 
     /**
@@ -145,7 +164,8 @@ final readonly class LeadFilters
             || $this->tagId !== null
             || $this->from !== null
             || $this->to !== null
-            || $this->search !== null;
+            || $this->search !== null
+            || $this->due !== null;
     }
 
     /**
@@ -179,6 +199,7 @@ final readonly class LeadFilters
             'tag' => $this->tagId,
             'from' => $this->from?->toDateString(),
             'to' => $this->to?->toDateString(),
+            'due' => $this->due,
         ];
 
         foreach ($changes as $key => $value) {
@@ -186,6 +207,23 @@ final readonly class LeadFilters
         }
 
         return array_filter($query, static fn (?string $value): bool => $value !== null && $value !== '');
+    }
+
+    /**
+     * Open leads whose follow-up is due later today, or has passed.
+     *
+     * @param  Builder<Lead>  $query
+     * @return Builder<Lead>
+     */
+    private function applyDue(Builder $query): Builder
+    {
+        $now = CarbonImmutable::now();
+
+        $query->whereNotIn('status', [LeadStatus::Won, LeadStatus::Lost]);
+
+        return $this->due === self::DUE_OVERDUE
+            ? $query->where('next_follow_up_at', '<', $now)
+            : $query->where('next_follow_up_at', '>=', $now)->where('next_follow_up_at', '<=', CarbonImmutable::now($this->timezone)->endOfDay()->utc());
     }
 
     /**

@@ -6,13 +6,24 @@ namespace App\Modules\Notifications\Enums;
 
 /**
  * The event catalog (plan §8.2): what an owner can be told about. Every event
- * is on for every channel until the owner turns it off. Follow-ups, appointments
- * and billing join with their phases.
+ * is on for every channel until the owner turns it off. Appointments and billing
+ * join with their phases: a new case shows on the settings page by itself.
  */
 enum NotificationEvent: string
 {
     /** A clean lead from any website form (Crm\Events\LeadCreated). */
     case LeadCreated = 'lead.created';
+
+    /** A lead's follow-up time has come (Crm\Events\LeadFollowUpDue, P3-05). */
+    case FollowUpDue = 'followup.due';
+
+    /**
+     * Whether the event can be sent through this kind of channel.
+     */
+    public function allowsChannel(ChannelType $type): bool
+    {
+        return true;
+    }
 
     /**
      * Its name on the notification settings page.

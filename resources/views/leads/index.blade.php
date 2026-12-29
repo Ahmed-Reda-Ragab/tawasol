@@ -34,6 +34,33 @@
         <div class="flex flex-col gap-4">
             @include('leads.partials.filters', ['action' => route('leads.index'), 'keepStatus' => true])
 
+            <nav aria-label="{{ __('crm.follow_up.lists') }}" class="flex flex-wrap items-center gap-2 text-sm" data-leads="follow-ups">
+                <span class="font-medium text-stone-600">{{ __('crm.follow_up.lists') }}</span>
+                @foreach ([\App\Modules\Crm\Services\LeadFilters::DUE_TODAY => 'today', \App\Modules\Crm\Services\LeadFilters::DUE_OVERDUE => 'overdue'] as $dueValue => $dueKey)
+                    @php
+                        $isDue = $filters->due === $dueValue;
+                    @endphp
+                    <a
+                        href="{{ route('leads.index', $filters->query(['due' => $isDue ? null : $dueValue])) }}"
+                        @if ($isDue) aria-current="page" @endif
+                        @class([
+                            'inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+                            'border-brand-600 bg-brand-600 text-white' => $isDue,
+                            'border-stone-200 bg-white text-stone-700 hover:bg-stone-50' => ! $isDue,
+                        ])
+                    >
+                        <x-ui.icon :name="$dueKey === 'overdue' ? 'warning' : 'clock'" class="size-4" />
+                        {{ __('crm.follow_up.'.$dueKey) }}
+                        <span @class([
+                            'rounded-full px-1.5 text-xs',
+                            'bg-white/20 text-white' => $isDue,
+                            'bg-red-100 text-red-800' => ! $isDue && $dueKey === 'overdue' && $followUpCounts[$dueKey] > 0,
+                            'bg-stone-100 text-stone-600' => ! $isDue && ! ($dueKey === 'overdue' && $followUpCounts[$dueKey] > 0),
+                        ])>{{ $format->number($followUpCounts[$dueKey]) }}</span>
+                    </a>
+                @endforeach
+            </nav>
+
             <nav aria-label="{{ __('crm.filters.statuses') }}" class="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
                 <ul class="flex gap-2 whitespace-nowrap">
                     @foreach ($chips as $chipValue => $chip)
@@ -92,6 +119,7 @@
                             @endif
 
                             @include('leads.partials.tag-badges', ['tags' => $lead->tagsWithContact()])
+                            @include('leads.partials.follow-up-badge', ['lead' => $lead, 'format' => $format])
 
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
                                 @if ($lead->form_type !== null)
@@ -130,6 +158,7 @@
                                 <div class="flex flex-col gap-1">
                                     <a href="{{ route('leads.show', $lead) }}" class="block truncate font-medium text-stone-900 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600" dir="auto">{{ $lead->contact->displayName() }}</a>
                                     @include('leads.partials.tag-badges', ['tags' => $lead->tagsWithContact()])
+                                    @include('leads.partials.follow-up-badge', ['lead' => $lead, 'format' => $format])
                                 </div>
                             </x-ui.table.td>
                             <x-ui.table.td class="whitespace-nowrap">

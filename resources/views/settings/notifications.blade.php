@@ -153,6 +153,9 @@
         @foreach ($channels as $channel)
             <input type="hidden" name="channels[]" value="{{ $channel->id }}">
         @endforeach
+        @foreach ($events as $event)
+            <input type="hidden" name="events_shown[]" value="{{ $event->value }}">
+        @endforeach
 
         <x-ui.card :title="__('notifications.settings.alerts.title')" :description="__('notifications.settings.alerts.intro')">
             <div class="overflow-x-auto">
@@ -189,6 +192,10 @@
                                 </th>
                                 @foreach ($channels as $channel)
                                     <td class="px-4 py-3 text-center">
+                                        @if (! $event->allowsChannel($channel->type))
+                                            <span class="text-stone-400" aria-hidden="true">—</span>
+                                            <span class="sr-only">{{ __('notifications.settings.alerts.not_available', ['event' => $event->label(), 'channel' => $channel->type->label()]) }}</span>
+                                        @else
                                         <input
                                             type="checkbox"
                                             name="events[{{ $channel->id }}][]"
@@ -198,6 +205,7 @@
                                             @disabled(! $canManage)
                                             class="size-4 rounded border-stone-300 text-brand-600 accent-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                                         >
+                                        @endif
                                     </td>
                                 @endforeach
                                 @if (! $hasTelegramColumn && $telegramAvailable)

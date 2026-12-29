@@ -18,6 +18,7 @@ use App\Modules\Crm\Http\Controllers\ContactNoteController;
 use App\Modules\Crm\Http\Controllers\ContactTagController;
 use App\Modules\Crm\Http\Controllers\LeadBoardController;
 use App\Modules\Crm\Http\Controllers\LeadController;
+use App\Modules\Crm\Http\Controllers\LeadFollowUpController;
 use App\Modules\Crm\Http\Controllers\LeadNoteController;
 use App\Modules\Crm\Http\Controllers\LeadTagController;
 use App\Modules\Crm\Http\Controllers\NoteController;
@@ -113,6 +114,10 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::post('/leads/{lead}/notes', [LeadNoteController::class, 'store'])->name('leads.notes.store');
     Route::post('/contacts/{contact}/notes', [ContactNoteController::class, 'store'])->name('contacts.notes.store');
     Route::resource('notes', NoteController::class)->only(['update', 'destroy']);
+
+    // A lead's follow-up (P3-05): set from a quick pick or a custom time, or cleared.
+    Route::put('/leads/{lead}/follow-up', [LeadFollowUpController::class, 'update'])->name('leads.follow-up.update');
+    Route::delete('/leads/{lead}/follow-up', [LeadFollowUpController::class, 'destroy'])->name('leads.follow-up.destroy');
 
     // The spam folder (P3-08): held submissions; update is "Not spam" (the lead is made and
     // announced), destroy deletes one. The block list of emails and IP hashes sits beside it.
