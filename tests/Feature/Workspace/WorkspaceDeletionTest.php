@@ -117,6 +117,21 @@ it('lets only the owner delete the workspace or keep it', function (): void {
     expect($this->workspace->fresh()->isPendingDeletion())->toBeFalse();
 });
 
+it('only ever deletes or keeps the workspace the owner is signed in to', function (): void {
+    $other = Workspace::factory()->create();
+
+    $this->actingAs($other->owner)->post(route('settings.workspace.deletion.store'), ['password' => 'password'])->assertRedirect(route('settings.account'));
+
+    expect($other->fresh()->isPendingDeletion())->toBeTrue()
+        ->and($this->workspace->fresh()->isPendingDeletion())->toBeFalse();
+
+    $this->workspace->forceFill(['deletion_requested_at' => now(), 'purge_after' => now()->addDays(14)])->save();
+    $this->actingAs($other->owner)->delete(route('settings.workspace.deletion.destroy'))->assertRedirect(route('settings.account'));
+
+    expect($other->fresh()->isPendingDeletion())->toBeFalse()
+        ->and($this->workspace->fresh()->isPendingDeletion())->toBeTrue();
+});
+
 it('takes the public websites offline at once and back online when the owner keeps the workspace', function (): void {
     workspaceDeletionWebsite();
     $account = route('settings.account');
