@@ -129,4 +129,166 @@ return [
             ],
         ],
     ],
+    'consultant' => [
+        'name' => 'Consultant website',
+        'description' => 'For advisers and coaches: your expertise, how you work, what clients say and a consultation request.',
+        'sections' => [
+            'hero' => [
+                'eyebrow' => 'Independent consultant',
+                'button_label' => 'Get in touch',
+                'secondary_label' => 'Request a consultation',
+                'secondary_url' => '#consultation',
+            ],
+            'about' => [
+                'title' => 'About me',
+                'checklist' => [
+                    ['text' => 'Practical advice built on years of hands-on work'],
+                    ['text' => 'Clear recommendations you can act on straight away'],
+                    ['text' => 'Independent, confidential and on your side'],
+                ],
+                'button_label' => 'Request a consultation',
+                'button_url' => '#consultation',
+            ],
+            'services' => [
+                'title' => 'How I can help',
+                'intro' => 'Focused services for businesses and individuals who want clear decisions and measurable results.',
+            ],
+            'features' => [
+                'title' => 'How we work together',
+                'intro' => 'A simple process, from the first conversation to the results.',
+                'items' => [
+                    ['icon' => 'chat', 'title' => 'A first conversation', 'text' => 'We talk through your situation and your goals in a short call, free of charge.'],
+                    ['icon' => 'search', 'title' => 'Analysis', 'text' => 'I study the facts and the figures, and identify what matters most.'],
+                    ['icon' => 'light-bulb', 'title' => 'A clear plan', 'text' => 'You receive practical recommendations, with priorities and a timeline.'],
+                    ['icon' => 'chart', 'title' => 'Follow-up', 'text' => 'We review the progress together and adjust the plan when needed.'],
+                ],
+            ],
+            'testimonials' => [
+                'title' => 'What clients say',
+                'items' => [
+                    ['quote' => 'The advice was clear and practical. Within three months our costs were down and the team knew its priorities.', 'name' => 'Ahmed Samir', 'role' => 'Managing director'],
+                    ['quote' => 'Every session ended with concrete next steps. For the first time I had a plan I could actually follow.', 'name' => 'Rania Fouad', 'role' => 'Business owner'],
+                    ['quote' => 'Honest, well prepared and easy to work with. I recommend these consultations without hesitation.', 'name' => 'Youssef Nabil', 'role' => 'Operations manager'],
+                ],
+            ],
+            'faq' => [
+                'title' => 'Frequently asked questions',
+                'intro' => 'What clients usually ask before they book a consultation.',
+                'items' => [
+                    ['question' => 'How does a consultation work?', 'answer' => 'We meet online or in person for about an hour. You explain your situation, and you leave with clear recommendations and next steps.'],
+                    ['question' => 'Is what I share kept confidential?', 'answer' => 'Yes. Everything you share stays between us and is used only to advise you.'],
+                    ['question' => 'Can we work together over a longer period?', 'answer' => 'Yes. After the first consultation I can propose a monthly plan with regular sessions and follow-up.'],
+                ],
+            ],
+            'consultation' => [
+                'title' => 'Request a consultation',
+                'intro' => 'Choose a topic and a time that suits you, and I will contact you to confirm the appointment.',
+                'button_label' => 'Request a consultation',
+                'success_message' => 'Thank you. I will contact you soon to confirm your consultation.',
+            ],
+            'contact' => [
+                'title' => 'Get in touch',
+                'intro' => 'A question before you book? Write to me and I will reply within one working day.',
+                'button_label' => 'Send message',
+                'show_phone' => true,
+            ],
+        ],
+    ],
+    'portfolio' => [
+        'name' => 'Portfolio website',
+        'description' => 'For designers, photographers and creators: your best work first, then who you are and how to reach you.',
+        'sections' => [
+            'hero' => [
+                'eyebrow' => 'Design and creative work',
+                'button_label' => 'Start a project',
+                'secondary_label' => 'See my work',
+                'secondary_url' => '#portfolio',
+            ],
+            'portfolio' => [
+                'title' => 'Selected work',
+                'intro' => 'A few recent projects. Each one started with a clear brief and ended with a happy client.',
+                'items' => [
+                    ['title' => 'Brand identity for a family bakery', 'category' => 'Branding', 'text' => 'Logo, colours and packaging, from the first sketch to the sign above the shop.'],
+                    ['title' => 'Website for an architecture studio', 'category' => 'Web design', 'text' => 'A calm, image-led website that brought the studio its first enquiries from abroad.'],
+                    ['title' => 'Product photos for an online store', 'category' => 'Photography', 'text' => 'Sixty products photographed in one week, in one consistent style across the catalogue.'],
+                ],
+            ],
+            'about' => [
+                'title' => 'About me',
+                'checklist' => [
+                    ['text' => 'A clear brief and an agreed timeline before we start'],
+                    ['text' => 'Two rounds of revisions included'],
+                    ['text' => 'Final files ready for print and screen'],
+                ],
+                'button_label' => 'Work with me',
+            ],
+            'testimonials' => [
+                'title' => 'Kind words from clients',
+                'items' => [
+                    ['quote' => 'The new identity captured exactly who we are. Customers started mentioning it in the first week.', 'name' => 'Salma Hany', 'role' => 'Bakery owner'],
+                    ['quote' => 'Thoughtful, fast and a pleasure to work with. Every detail of the website was considered.', 'name' => 'Tarek Mansour', 'role' => 'Architect'],
+                    ['quote' => 'The photos made our products look their best, and our online sales show it.', 'name' => 'Dina Ashraf', 'role' => 'Store manager'],
+                ],
+            ],
+            'contact' => [
+                'title' => 'Have a project in mind?',
+                'intro' => 'Tell me about your project, your timing and your budget, and I will reply within one working day.',
+                'button_label' => 'Send your request',
+            ],
+        ],
+    ],
+    'cv' => [
+        'name' => 'CV / Resume',
+        'description' => 'Your experience, education, skills, projects and certifications, read live from your profile.',
+        'sections' => [
+            'hero' => [
+                'eyebrow' => 'Open to new opportunities',
+                'button_label' => 'Contact me',
+                'secondary_label' => '',
+                'secondary_url' => '',
+            ],
+            'about' => [
+                'title' => 'About me',
+                'checklist' => [],
+                'button_label' => '',
+            ],
+            'experience' => [
+                'title' => 'Experience',
+                'intro' => 'The roles I have held and what I achieved in each of them.',
+            ],
+            'education' => [
+                'title' => 'Education',
+            ],
+            'skills' => [
+                'title' => 'Skills',
+            ],
+            'projects' => [
+                'title' => 'Projects',
+                'intro' => 'A selection of work I am proud of.',
+            ],
+            'certifications' => [
+                'title' => 'Certifications',
+            ],
+            'contact' => [
+                'title' => 'Get in touch',
+                'intro' => 'For job opportunities or collaborations, send me a message and I will reply soon.',
+                'button_label' => 'Send message',
+            ],
+        ],
+    ],
+    'blank' => [
+        'name' => 'Blank website',
+        'description' => 'Only an opening section and a contact form. You add the other sections yourself.',
+        'sections' => [
+            'hero' => [
+                'eyebrow' => '',
+                'secondary_label' => '',
+                'secondary_url' => '',
+            ],
+            'contact' => [
+                'title' => 'Get in touch',
+                'intro' => 'Write to me and I will reply as soon as I can.',
+            ],
+        ],
+    ],
 ];
