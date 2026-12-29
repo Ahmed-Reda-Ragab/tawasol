@@ -30,6 +30,7 @@ use App\Modules\Profile\Http\Controllers\ProfileItemPositionController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Profile\Http\Controllers\ProjectController;
 use App\Modules\Profile\Http\Controllers\SkillController;
+use App\Modules\Sites\Http\Controllers\OnboardingController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
 use App\Modules\Sites\Http\Controllers\SectionPreviewController;
@@ -87,6 +88,13 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     // Crm module: the leads inbox and a lead's status change. Spam makes no lead, so it never shows here.
     Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
+
+    // Sites module: the onboarding wizard (P2-12), one step at a time; {step} is an OnboardingStep.
+    // index resumes on the right step, destroy skips the wizard for the dashboard.
+    Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding.index');
+    Route::delete('/onboarding', [OnboardingController::class, 'destroy'])->name('onboarding.destroy');
+    Route::get('/onboarding/{step}', [OnboardingController::class, 'show'])->name('onboarding.show');
+    Route::put('/onboarding/{step}', [OnboardingController::class, 'update'])->name('onboarding.update');
 
     // Sites module: websites built from presets; the draft preview is for the owner only.
     Route::resource('websites', WebsiteController::class)->except('edit');

@@ -78,6 +78,13 @@ return [
     'home' => '/dashboard',
 
     /*
+     * A new account goes straight to the onboarding wizard (P2-12), which builds its first website.
+     */
+    'redirects' => [
+        'register' => '/onboarding',
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain
     |--------------------------------------------------------------------------

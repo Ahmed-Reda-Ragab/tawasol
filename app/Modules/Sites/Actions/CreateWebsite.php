@@ -23,8 +23,9 @@ use Illuminate\Support\Str;
  * Creates a draft website from a preset (P1-06), on the preset's theme or the one the
  * onboarding wizard chose (P2-12): a home page with the preset's sections, each in the
  * layout and with the settings the preset gives it, starting with its demo copy in every
- * website language, and SEO settings generated from the profile (P1-24). The copy is cleaned like an editor save (SectionForm), so shared values match
- * across languages and repeater items get their ids. WebsiteCreated follows the commit.
+ * website language, and SEO settings generated from the profile (P1-24). The copy is
+ * cleaned like an editor save (SectionForm), so shared values match across languages and
+ * repeater items get their ids. WebsiteCreated follows the commit.
  */
 final class CreateWebsite
 {
