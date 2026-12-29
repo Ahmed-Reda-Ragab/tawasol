@@ -14,7 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 /*
- * The profile's lists (P2-02): experience, education, skills, projects and certifications.
+ * The profile's lists (P2-02): experience, education, skills, projects, certifications and
+ * locations (P3-15).
  * Every list works the same way, so the shared behaviour runs once per list; each list's
  * own rules follow.
  */
@@ -87,6 +88,17 @@ function profileListForm(ProfileCollection $collection, array $overrides = []): 
             'expiry_month' => '',
             'expiry_year' => '',
             'credential_url' => 'https://example.com/credential/123',
+        ],
+        ProfileCollection::Locations => [
+            'name' => ['ar' => 'عيادة المعادي', 'en' => 'Maadi clinic'],
+            'address' => ['ar' => '١٢ شارع ٩، المعادي', 'en' => ''],
+            'map_url' => 'https://maps.google.com/?q=Maadi',
+            'phone' => '01012345678',
+            'has_hours' => '1',
+            'hours' => [
+                'sat' => ['open' => '1', 'opens' => '10:00', 'closes' => '14:00', 'opens_2' => '17:00', 'closes_2' => '21:00'],
+                'fri' => ['open' => '0', 'opens' => '', 'closes' => ''],
+            ],
         ],
     };
 
@@ -169,6 +181,7 @@ describe('every list', function (): void {
             ProfileCollection::Skills => 'group',
             ProfileCollection::Projects => 'summary',
             ProfileCollection::Certifications => 'issuer',
+            ProfileCollection::Locations => 'address',
         };
         expect(array_keys($item?->getTranslations($partial) ?? []))->toBe(['ar']);
     })->with('profile lists');

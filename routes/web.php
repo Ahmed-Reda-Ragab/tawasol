@@ -25,6 +25,7 @@ use App\Modules\Platform\Http\Controllers\Admin\WebsiteSuspensionController as A
 use App\Modules\Profile\Http\Controllers\CertificationController;
 use App\Modules\Profile\Http\Controllers\EducationController;
 use App\Modules\Profile\Http\Controllers\ExperienceController;
+use App\Modules\Profile\Http\Controllers\LocationController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfileItemPositionController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
@@ -73,13 +74,14 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/photo', [ProfilePhotoController::class, 'destroy'])->name('profile.photo.destroy');
 
-    // The profile's lists (P2-02), in the order websites show them; {collection} is a ProfileCollection.
+    // The profile's lists (P2-02) and locations with their working hours (P3-15), in the order websites show them; {collection} is a ProfileCollection.
     Route::prefix('profile')->name('profile.')->group(function (): void {
         Route::resource('experience', ExperienceController::class)->except('show');
         Route::resource('education', EducationController::class)->except('show');
         Route::resource('skills', SkillController::class)->except('show');
         Route::resource('projects', ProjectController::class)->except('show');
         Route::resource('certifications', CertificationController::class)->except('show');
+        Route::resource('locations', LocationController::class)->except('show');
         Route::patch('/{collection}/{item}/position', [ProfileItemPositionController::class, 'update'])->name('items.position');
     });
 

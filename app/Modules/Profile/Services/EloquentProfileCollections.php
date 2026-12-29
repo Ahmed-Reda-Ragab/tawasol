@@ -9,6 +9,8 @@ use App\Modules\Profile\Contracts\ProfileCollections;
 use App\Modules\Profile\DTOs\CertificationCard;
 use App\Modules\Profile\DTOs\EducationCard;
 use App\Modules\Profile\DTOs\ExperienceCard;
+use App\Modules\Profile\DTOs\LocationCard;
+use App\Modules\Profile\DTOs\OpeningDay;
 use App\Modules\Profile\DTOs\ProfileImage;
 use App\Modules\Profile\DTOs\ProfileItemChoice;
 use App\Modules\Profile\DTOs\ProjectCard;
@@ -17,10 +19,12 @@ use App\Modules\Profile\Enums\ProfileCollection;
 use App\Modules\Profile\Models\Certification;
 use App\Modules\Profile\Models\Education;
 use App\Modules\Profile\Models\Experience;
+use App\Modules\Profile\Models\Location;
 use App\Modules\Profile\Models\ProfileItem;
 use App\Modules\Profile\Models\Project;
 use App\Modules\Profile\Models\Skill;
 use App\Support\Localization\LocalizedFormatter;
+use App\Support\Phone\PhoneNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -135,6 +139,45 @@ final class EloquentProfileCollections implements ProfileCollections
         ), $items);
     }
 
+    public function locations(Locale $locale, ?array $ids = null, ?int $limit = null): array
+    {
+        $format = new LocalizedFormatter($locale);
+        $language = $locale->value;
+        $region = (string) config('crm.phone_region', 'EG');
+
+        /** @var list<Location> $items */
+        $items = $this->read(Location::query(), 'name', $language, $ids, $limit);
+
+        return array_map(fn (Location $item): LocationCard => new LocationCard(
+            id: $item->id,
+            name: (string) $item->textIn('name', $language),
+            address: $item->textIn('address', $language),
+            mapUrl: $item->map_url,
+            phone: $item->phone,
+            phoneDisplay: $item->phone !== null ? (PhoneNumber::forDisplay($item->phone, $region) ?? $item->phone) : null,
+            hours: $this->openingDays($item->weekHours(), $format),
+        ), $items);
+    }
+
+    public function openWeekdays(): ?array
+    {
+        $open = null;
+
+        foreach (Location::query()->whereNotNull('hours')->get() as $location) {
+            $days = $location->openWeekdays();
+
+            if ($days !== null) {
+                $open = array_values(array_unique([...($open ?? []), ...$days]));
+            }
+        }
+
+        if ($open !== null) {
+            sort($open);
+        }
+
+        return $open;
+    }
+
     public function choices(string $collection, Locale $locale): array
     {
         $list = ProfileCollection::tryFrom($collection);
@@ -159,7 +202,7 @@ final class EloquentProfileCollections implements ProfileCollections
     /**
      * The list's items named in the language, in the owner's order, picked and limited.
      *
-     * @template TModel of Experience|Education|Skill|Project|Certification
+     * @template TModel of Experience|Education|Skill|Project|Certification|Location
      *
      * @param  Builder<TModel>  $query
      * @param  list<string>|null  $ids
@@ -172,10 +215,40 @@ final class EloquentProfileCollections implements ProfileCollections
             ->orderBy('sort_order')
             ->orderBy('created_at')
             ->get()
-            ->filter(static fn (Experience|Education|Skill|Project|Certification $item): bool => $item->textIn($titleAttribute, $language) !== null)
+            ->filter(static fn (Experience|Education|Skill|Project|Certification|Location $item): bool => $item->textIn($titleAttribute, $language) !== null)
             ->values();
 
         return array_values(($limit !== null ? $items->take(max($limit, 0)) : $items)->all());
+    }
+
+    /**
+     * Every weekday with its periods written out in the formatter's language; none without hours.
+     *
+     * @param  array<string, list<array{0: string, 1: string}>>|null  $week
+     * @return list<OpeningDay>
+     */
+    private function openingDays(?array $week, LocalizedFormatter $format): array
+    {
+        if ($week === null) {
+            return [];
+        }
+
+        $language = $format->locale()->value;
+        $days = [];
+
+        foreach (Location::DAYS as $day => $isoDay) {
+            $periods = $week[$day] ?? [];
+            $text = $periods === []
+                ? (string) __('profile.locations.closed', [], $language)
+                : implode(' · ', array_map(
+                    static fn (array $period): string => $format->timeOfDay($period[0]).' – '.$format->timeOfDay($period[1]),
+                    $periods,
+                ));
+
+            $days[] = new OpeningDay($day, $isoDay, (string) __("profile.locations.days.{$day}", [], $language), $periods, $text);
+        }
+
+        return $days;
     }
 
     /**

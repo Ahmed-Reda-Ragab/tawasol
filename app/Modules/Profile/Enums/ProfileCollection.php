@@ -7,13 +7,14 @@ namespace App\Modules\Profile\Enums;
 use App\Modules\Profile\Models\Certification;
 use App\Modules\Profile\Models\Education;
 use App\Modules\Profile\Models\Experience;
+use App\Modules\Profile\Models\Location;
 use App\Modules\Profile\Models\ProfileItem;
 use App\Modules\Profile\Models\Project;
 use App\Modules\Profile\Models\Skill;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The lists of the professional profile (plan §4.3, P2-02). Each has its own pages
+ * The lists of the professional profile (plan §4.3, P2-02, P3-15). Each has its own pages
  * under /profile/{value} (route names profile.{value}.*), kept in the owner's order.
  */
 enum ProfileCollection: string
@@ -23,6 +24,7 @@ enum ProfileCollection: string
     case Skills = 'skills';
     case Projects = 'projects';
     case Certifications = 'certifications';
+    case Locations = 'locations';
 
     /** How many items one list holds, so a list stays readable and a workspace cannot flood it. */
     public const int MAX_ITEMS = 50;
@@ -38,6 +40,7 @@ enum ProfileCollection: string
             self::Skills => Skill::class,
             self::Projects => Project::class,
             self::Certifications => Certification::class,
+            self::Locations => Location::class,
         };
     }
 
@@ -49,7 +52,7 @@ enum ProfileCollection: string
         return match ($this) {
             self::Experience => 'role',
             self::Education => 'degree',
-            self::Skills, self::Certifications => 'name',
+            self::Skills, self::Certifications, self::Locations => 'name',
             self::Projects => 'title',
         };
     }
