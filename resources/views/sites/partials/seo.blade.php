@@ -1,6 +1,6 @@
 {{--
-    The head of a published page (P1-10, plan §5.10): $seo is a PageSeo. Every value is
-    escaped here; the JSON-LD is printed raw because PageSeo encoded it with every
+    The head of a published page (P1-10, plan §5.10, P2-10): $seo is a PageSeo. Every value
+    is escaped here; the JSON-LD is printed raw because PageSeo encoded it with every
     HTML-special character escaped (JSON_HEX_TAG…), so it cannot close the script tag.
 --}}
 <title>{{ $seo->title }}</title>
@@ -33,5 +33,11 @@
 @endif
 @if (filled($seo->image))
     <meta name="twitter:image" content="{{ $seo->image }}">
+@endif
+@foreach ($seo->icons as $icon)
+    <link rel="{{ $icon['rel'] }}" type="image/png" sizes="{{ $icon['sizes'] }}" href="{{ $icon['url'] }}">
+@endforeach
+@if (filled($seo->verification))
+    <meta name="google-site-verification" content="{{ $seo->verification }}">
 @endif
 <script type="application/ld+json">{!! $seo->jsonLd !!}</script>
