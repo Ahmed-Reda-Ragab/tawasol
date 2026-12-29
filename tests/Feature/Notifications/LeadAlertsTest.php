@@ -79,7 +79,7 @@ it('gives the owner a mail channel on the first alert and queues one delivery fo
 it('retries a delivery four times, 1, 5 and 15 minutes apart', function (): void {
     $job = new SendDelivery('01J00000000000000000000000');
 
-    expect($job->tries)->toBe(4)
+    expect($job->maxExceptions)->toBe(4)
         ->and($job->backoff())->toBe([60, 300, 900]);
 });
 
@@ -205,7 +205,7 @@ it('skips a delivery whose lead or channel went away before it was sent', functi
 })->with([
     'lead deleted' => ['lead deleted', 'The lead no longer exists.'],
     'channel turned off' => ['channel turned off', 'The channel was turned off.'],
-    'no driver yet' => ['telegram', 'No driver for telegram channels yet.'],
+    'telegram without a configured bot' => ['telegram', 'Telegram is not available.'],
 ]);
 
 it('records a failure after the last retry, logs it for staff and never touches the lead', function (): void {

@@ -13,6 +13,14 @@ use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
 use App\Modules\Crm\Http\Controllers\LeadController;
+use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
+use App\Modules\Notifications\Http\Controllers\TelegramChannelController;
+use App\Modules\Notifications\Http\Controllers\TelegramConnectionController;
+use App\Modules\Notifications\Http\Controllers\TelegramTestMessageController;
+use App\Modules\Platform\Http\Controllers\AbuseReportController;
+use App\Modules\Platform\Http\Controllers\Admin\AbuseReportController as AdminAbuseReportController;
+use App\Modules\Platform\Http\Controllers\Admin\WebsiteController as AdminWebsiteController;
+use App\Modules\Platform\Http\Controllers\Admin\WebsiteSuspensionController as AdminWebsiteSuspensionController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
@@ -36,6 +44,10 @@ Route::view('/', 'welcome')->middleware('guest')->name('home');
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::get('/ui-kit', UiKitController::class)->name('ui-kit');
+
+// Platform module: "Report this site", linked from every public website's footer (P1-21). Open to anyone, rate limited.
+Route::get('/report/{site}', [AbuseReportController::class, 'create'])->where('site', '[a-z0-9-]{3,40}')->name('abuse-reports.create');
+Route::post('/report/{site}', [AbuseReportController::class, 'store'])->where('site', '[a-z0-9-]{3,40}')->middleware('throttle:abuse-reports')->name('abuse-reports.store');
 
 /*
  * Owner dashboard: signed in and inside their workspace (SetCurrentWorkspace).
@@ -95,6 +107,20 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
 
+    // Notifications module (P1-16 – P1-18): which alerts go to which channel, and the Telegram
+    // connection. "store" makes a one-time t.me link; "show" answers the page's status polling.
+    Route::get('/settings/notifications', [NotificationSettingsController::class, 'edit'])->name('settings.notifications');
+    Route::put('/settings/notifications', [NotificationSettingsController::class, 'update'])->name('settings.notifications.update');
+    Route::get('/settings/notifications/telegram', [TelegramConnectionController::class, 'show'])->name('settings.notifications.telegram.show');
+    Route::post('/settings/notifications/telegram', [TelegramConnectionController::class, 'store'])
+        ->middleware('throttle:telegram-link')
+        ->name('settings.notifications.telegram.store');
+    Route::patch('/settings/notifications/telegram/{channel}', [TelegramChannelController::class, 'update'])->name('settings.notifications.telegram.update');
+    Route::delete('/settings/notifications/telegram/{channel}', [TelegramChannelController::class, 'destroy'])->name('settings.notifications.telegram.destroy');
+    Route::post('/settings/notifications/telegram/{channel}/test', [TelegramTestMessageController::class, 'store'])
+        ->middleware('throttle:telegram-test')
+        ->name('settings.notifications.telegram.test');
+
     // Asks for the password first, so the two-step actions it posts to are confirmed.
     Route::get('/settings/security', [SecurityController::class, 'edit'])
         ->middleware('password.confirm')
@@ -109,4 +135,12 @@ Route::middleware(['auth', 'admin', 'password.confirm'])->prefix('admin')->name(
     Route::get('/', AdminDashboardController::class)->name('dashboard');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::get('/workspaces', [AdminWorkspaceController::class, 'index'])->name('workspaces.index');
+
+    // Platform module: websites across workspaces, their suspension (P1-20) and the abuse report queue (P1-21).
+    Route::get('/websites', [AdminWebsiteController::class, 'index'])->name('websites.index');
+    Route::get('/websites/{website}', [AdminWebsiteController::class, 'show'])->whereUlid('website')->name('websites.show');
+    Route::post('/websites/{website}/suspension', [AdminWebsiteSuspensionController::class, 'store'])->whereUlid('website')->name('websites.suspension.store');
+    Route::delete('/websites/{website}/suspension', [AdminWebsiteSuspensionController::class, 'destroy'])->whereUlid('website')->name('websites.suspension.destroy');
+    Route::get('/abuse-reports', [AdminAbuseReportController::class, 'index'])->name('abuse-reports.index');
+    Route::patch('/abuse-reports/{abuseReport}', [AdminAbuseReportController::class, 'update'])->name('abuse-reports.update');
 });

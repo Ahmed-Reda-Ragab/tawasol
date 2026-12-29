@@ -24,7 +24,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, intl
+          extensions: mbstring, intl, sockets
           coverage: none
 
       - uses: ramsey/composer-install@v3
@@ -35,10 +35,13 @@ jobs:
       - name: Larastan
         run: composer analyse
 
+  # The browser suite (tests/Browser) runs here too, in its own step after the parallel run:
+  # the plugin serves the app inside the Pest process, so its pages use this job's MySQL
+  # database like every other test.
   tests:
     name: Tests on MySQL 8
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     services:
       mysql:
@@ -70,7 +73,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, intl, pdo_mysql
+          extensions: mbstring, intl, pdo_mysql, sockets
           coverage: none
 
       - uses: ramsey/composer-install@v3
@@ -83,6 +86,9 @@ jobs:
       - name: Install front-end dependencies
         run: npm ci
 
+      - name: Install Playwright's Chromium for the browser tests
+        run: npx playwright install --with-deps chromium
+
       - name: Build assets
         run: npm run build
 
@@ -92,4 +98,7 @@ jobs:
           php artisan key:generate
 
       - name: Pest
-        run: php artisan test --compact
+        run: vendor/bin/pest --compact --parallel --testsuite=Unit,Feature,Arch
+
+      - name: Pest browser tests
+        run: vendor/bin/pest --compact --testsuite=Browser

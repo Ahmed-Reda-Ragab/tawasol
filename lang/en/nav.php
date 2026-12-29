@@ -19,6 +19,8 @@ return [
         'overview' => 'Overview',
         'users' => 'Users',
         'workspaces' => 'Workspaces',
+        'websites' => 'Websites',
+        'abuse_reports' => 'Abuse reports',
         'back_to_dashboard' => 'Back to dashboard',
     ],
 

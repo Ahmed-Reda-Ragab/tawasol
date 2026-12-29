@@ -39,6 +39,8 @@ use RuntimeException;
  * The forms are drawn from the snapshot's form_schemas (FormSchemas::usePublished), the
  * schemas the intake endpoint validates against. Their tokens are left as placeholders
  * here and stamped per response (FormTokens::stamp), so a cached page never shares them.
+ *
+ * Every page ends with a "Report this site" link (P1-21).
  */
 final class PublicSitePage
 {
@@ -150,6 +152,7 @@ final class PublicSitePage
                 'previewBar' => null,
                 'headerAction' => HeaderAction::fromSettings($snapshot['settings'] ?? null),
                 'seo' => $seo,
+                'reportUrl' => $this->reportUrl($website, $locale),
                 'languageLinks' => array_values(array_map(
                     static fn (Locale $language): array => [
                         'locale' => $language,
@@ -173,6 +176,15 @@ final class PublicSitePage
         }
 
         return in_array($service, $this->sites->versionFacts($website, $number)['services'], true) ? $service : null;
+    }
+
+    /**
+     * The "Report this site" form (P1-21) on the app's own address, never the website's
+     * host, in the page's language.
+     */
+    private function reportUrl(Website $website, Locale $locale): string
+    {
+        return rtrim((string) config('app.url'), '/').route('abuse-reports.create', ['site' => $website->slug, 'lang' => $locale->value], false);
     }
 
     /**

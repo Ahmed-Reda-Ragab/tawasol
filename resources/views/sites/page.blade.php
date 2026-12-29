@@ -7,7 +7,8 @@
 
     A published page (P1-10) also passes $seo (PageSeo: title, meta, canonical, hreflang,
     JSON-LD; sites/partials/seo) and $languageLinks (the page in its other language,
-    sites/partials/language-switch). Without them, as in the preview, only a title is printed.
+    sites/partials/language-switch), and $reportUrl, the "Report this site" form on the app's
+    address (sites/partials/report-link, P1-21). Without them, as in the preview, only a title is printed.
 
     $headerAction (HeaderAction) is the owner's choice for the header's main button (P1-45,
     websites.settings.header_action); contact when not given.
@@ -59,6 +60,10 @@
             'nav' => $nav,
             'headerButton' => $headerButton,
         ])
+
+        @isset($reportUrl)
+            @include('sites.partials.report-link', ['reportUrl' => $reportUrl, 'site' => $site])
+        @endisset
 
         @if (! empty($languageLinks))
             @include('sites.partials.language-switch', ['languageLinks' => $languageLinks, 'site' => $site])

@@ -24,4 +24,96 @@ return [
         'separator' => ', ',
         'reason' => 'You receive this email because new-lead alerts are on for your account.',
     ],
+
+    'events' => [
+        'lead' => [
+            'created' => 'New lead',
+        ],
+    ],
+
+    'event_hints' => [
+        'lead' => [
+            'created' => 'A visitor sends a form on one of your websites.',
+        ],
+    ],
+
+    'channels' => [
+        'mail' => 'Email',
+        'telegram' => 'Telegram',
+    ],
+
+    'settings' => [
+        'title' => 'Notifications',
+        'owner_only' => 'Only the workspace owner can change the notification settings.',
+
+        'alerts' => [
+            'title' => 'Alerts',
+            'intro' => 'Choose which events reach you on each channel. Leads are always saved in your inbox, whatever you choose here.',
+            'event' => 'Event',
+            'turned_on' => ':event by :channel',
+            'stopped' => 'Stopped',
+            'save' => 'Save alerts',
+            'saved' => 'Your alert settings are saved.',
+            'read_only' => 'Only the workspace owner can change these settings.',
+        ],
+
+        'telegram' => [
+            'title' => 'Telegram',
+            'intro' => 'An instant message in Telegram for every new lead, alongside your email.',
+            'status' => [
+                'connected' => 'Connected',
+                'stopped' => 'Stopped',
+                'not_connected' => 'Not connected',
+            ],
+            'unavailable' => 'Telegram alerts are not available yet.',
+            'not_connected' => 'Connect your Telegram account to get an instant message for every new lead. You can disconnect at any time.',
+            'connect' => 'Connect Telegram',
+            'reconnect' => 'Connect again',
+            'link_title' => 'Open Telegram and press Start',
+            'link_intro' => 'Open the link on the device where you use Telegram, then press “Start” in the chat with the bot. This page updates by itself once the chat is connected.',
+            'link_expiry' => 'The link works once and expires in :minutes minutes.',
+            'open' => 'Open Telegram',
+            'copy' => 'Copy link',
+            'copied' => 'Copied',
+            'waiting' => 'Waiting for you to press Start…',
+            'chat' => 'Chat',
+            'since' => 'Connected since',
+            'stopped_since' => 'Stopped since :date.',
+            'disabled' => [
+                'stopped' => 'You sent /stop to the bot, so alerts are stopped.',
+                'blocked' => 'The bot was blocked or the chat was deleted, so Telegram refused the alerts.',
+                'disconnected' => 'Telegram was disconnected.',
+            ],
+            'reconnect_hint' => 'Connect again to receive alerts in Telegram.',
+            'hide_contact_details' => 'Hide contact details',
+            'hide_contact_details_hint' => 'Leave the phone number and email out of Telegram messages. Open the lead in Tawasol to see them.',
+            'save_options' => 'Save',
+            'options_saved' => 'Your Telegram options are saved.',
+            'send_test' => 'Send test message',
+            'test_sent' => 'The test message was sent. Check Telegram.',
+            'test_blocked' => 'Telegram refused the message, so alerts are stopped. Unblock the bot, then connect again.',
+            'test_failed' => 'Telegram did not answer. Try again in a few minutes.',
+            'test_not_connected' => 'Connect Telegram first.',
+            'disconnect' => 'Disconnect',
+            'disconnect_title' => 'Disconnect Telegram?',
+            'disconnect_body' => 'Alerts stop going to this chat. You can connect again at any time.',
+            'cancel' => 'Cancel',
+            'disconnected' => 'Telegram is disconnected.',
+        ],
+    ],
+
+    'telegram' => [
+        'new_lead' => [
+            'title' => 'New lead: :type',
+            'contact_hidden' => 'Contact details are hidden in Telegram. Open the lead to see them.',
+        ],
+        'test_message' => 'Test message from Tawasol. New-lead alerts for “:workspace” will arrive in this chat.',
+        'bot' => [
+            'connected' => 'Connected. New-lead alerts for “:workspace” will arrive in this chat. To stop them, send /stop, or disconnect Telegram in Tawasol under Settings → Notifications.',
+            'invalid_link' => 'This link has expired or was already used. In Tawasol, open Settings → Notifications and press “Connect Telegram” to get a new link.',
+            'welcome' => 'Welcome to Tawasol alerts. To get new-lead alerts here, open Settings → Notifications in your Tawasol dashboard and press “Connect Telegram”.',
+            'help' => 'This bot only sends Tawasol alerts and does not read replies. Manage your alerts in Tawasol under Settings → Notifications.',
+            'stopped' => 'Alerts are stopped for this chat. To get them again, connect Telegram from Settings → Notifications in Tawasol.',
+        ],
+    ],
 ];
