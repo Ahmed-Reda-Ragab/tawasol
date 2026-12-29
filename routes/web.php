@@ -48,6 +48,7 @@ use App\Modules\Sites\Http\Controllers\WebsiteSectionController;
 use App\Modules\Sites\Http\Controllers\WebsiteSeoController;
 use App\Modules\Sites\Http\Controllers\WebsiteStyleController;
 use App\Modules\Sites\Http\Controllers\WebsiteThemeController;
+use App\Modules\Workspace\Http\Controllers\WorkspaceExportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -154,6 +155,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
     Route::get('/settings/storage', [StorageController::class, 'show'])->name('settings.storage');
     Route::get('/settings/data', [DataController::class, 'show'])->name('settings.data');
+    // Workspace module: the export of the whole workspace (P3-13), built in the queue; the emailed link is signed and expires.
+    Route::post('/settings/data/export', [WorkspaceExportController::class, 'store'])->middleware('throttle:workspace-exports')->name('settings.data.export.store');
+    Route::get('/settings/data/export/{export}', [WorkspaceExportController::class, 'show'])->whereUlid('export')->middleware('signed')->name('settings.data.export.show');
 
     // Notifications module (P1-16 – P1-18): which alerts go to which channel, and the Telegram
     // connection. "store" makes a one-time t.me link; "show" answers the page's status polling.

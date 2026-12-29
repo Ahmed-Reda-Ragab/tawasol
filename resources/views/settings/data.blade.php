@@ -19,4 +19,14 @@
             </div>
         @endif
     </x-ui.card>
+
+    @if ($isOwner)
+        <x-ui.card class="mt-6" :title="__('data.workspace_export.title')" :description="__('data.workspace_export.description')">
+            <form method="POST" action="{{ route('settings.data.export.store') }}">
+                @csrf
+                <x-ui.button type="submit" variant="secondary" icon="arrow-down-tray">{{ __('data.workspace_export.action') }}</x-ui.button>
+            </form>
+            <p class="mt-3 text-xs text-stone-500">{{ __('data.workspace_export.note', ['hours' => \App\Modules\Workspace\Services\WorkspaceExports::LINK_HOURS]) }}</p>
+        </x-ui.card>
+    @endif
 </x-layouts::app>

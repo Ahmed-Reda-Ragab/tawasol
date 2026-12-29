@@ -51,8 +51,10 @@ use App\Modules\Sites\Services\ImageSet;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\PublicSitePage;
 use App\Modules\Sites\Services\SectionRegistry;
+use App\Modules\Sites\Services\SitesWorkspaceExport;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Modules\Sites\Themes\Themes;
+use App\Modules\Workspace\Contracts\WorkspaceExportSection;
 use App\Support\Privacy\IpHash;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -144,6 +146,7 @@ class SitesServiceProvider extends ServiceProvider
         $this->app->singleton(WebsiteList::class, EloquentWebsiteList::class);
         $this->app->singleton(WebsiteModeration::class, EloquentWebsiteModeration::class);
         $this->app->bind(OnboardingStatus::class, EloquentOnboardingStatus::class);
+        $this->app->tag([SitesWorkspaceExport::class], WorkspaceExportSection::TAG);
     }
 
     /**

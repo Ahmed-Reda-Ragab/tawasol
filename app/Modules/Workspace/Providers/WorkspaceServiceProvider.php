@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Workspace\Providers;
 
 use App\Modules\Workspace\Actions\ProvisionWorkspace;
+use App\Modules\Workspace\Console\PruneWorkspaceExportsCommand;
 use App\Modules\Workspace\Contracts\ContentVersions;
 use App\Modules\Workspace\Contracts\ProvisionsWorkspaces;
 use App\Modules\Workspace\Contracts\WorkspaceDirectory;
@@ -13,7 +14,12 @@ use App\Modules\Workspace\Services\EloquentContentVersions;
 use App\Modules\Workspace\Services\EloquentWorkspaceDirectory;
 use App\Modules\Workspace\Services\EloquentWorkspaceOwners;
 use App\Modules\Workspace\Services\EloquentWorkspaceResolver;
+use App\Support\Tenancy\CurrentWorkspace;
 use App\Support\Tenancy\WorkspaceResolver;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -33,5 +39,23 @@ class WorkspaceServiceProvider extends ServiceProvider
         $this->app->singleton(WorkspaceDirectory::class, EloquentWorkspaceDirectory::class);
         $this->app->singleton(ContentVersions::class, EloquentContentVersions::class);
         $this->app->singleton(WorkspaceOwners::class, EloquentWorkspaceOwners::class);
+    }
+
+    /**
+     * A workspace export reads every row of the workspace, so a workspace may ask
+     * for a few an hour; expired export zips are deleted every day.
+     */
+    public function boot(): void
+    {
+        RateLimiter::for('workspace-exports', static fn (Request $request): Limit => Limit::perHour(3)
+            ->by(app(CurrentWorkspace::class)->get()->id ?? (string) $request->user()?->getAuthIdentifier()));
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([PruneWorkspaceExportsCommand::class]);
+        }
+
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command(PruneWorkspaceExportsCommand::class)->daily()->withoutOverlapping();
+        });
     }
 }

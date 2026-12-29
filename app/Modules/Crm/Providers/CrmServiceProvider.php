@@ -12,10 +12,12 @@ use App\Modules\Crm\Contracts\LeadReader;
 use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Services\ContactIntentLog;
+use App\Modules\Crm\Services\CrmWorkspaceExport;
 use App\Modules\Crm\Services\EloquentLeadInsights;
 use App\Modules\Crm\Services\EloquentLeadReader;
 use App\Modules\Crm\Services\FormIntake;
 use App\Modules\Crm\Services\NoFollowUps;
+use App\Modules\Workspace\Contracts\WorkspaceExportSection;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\View as ViewFactory;
@@ -37,6 +39,7 @@ class CrmServiceProvider extends ServiceProvider
         $this->app->singleton(LeadReader::class, EloquentLeadReader::class);
         $this->app->singleton(LeadInsights::class, EloquentLeadInsights::class);
         $this->app->singleton(FollowUps::class, NoFollowUps::class);
+        $this->app->tag([CrmWorkspaceExport::class], WorkspaceExportSection::TAG);
     }
 
     /**
