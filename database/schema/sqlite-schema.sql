@@ -35,6 +35,7 @@ CREATE TABLE "projects" ("id" varchar not null, "workspace_id" varchar not null,
 CREATE TABLE "certifications" ("id" varchar not null, "workspace_id" varchar not null, "name" text not null, "issuer" text, "issued_year" integer, "issued_month" integer, "expiry_year" integer, "expiry_month" integer, "credential_url" varchar, "sort_order" integer not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, primary key ("id"));
 CREATE TABLE "section_revisions" ("id" varchar not null, "workspace_id" varchar not null, "website_id" varchar not null, "page_id" varchar not null, "section_id" varchar not null, "change" varchar not null, "state" text, "page_order" text, "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete cascade, foreign key("page_id") references "website_pages"("id") on delete cascade, primary key ("id"));
 CREATE TABLE "onboarding_progress" ("id" varchar not null, "workspace_id" varchar not null, "step" varchar not null, "choices" text, "website_id" varchar, "skipped_at" datetime, "completed_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete set null, primary key ("id"));
+CREATE TABLE "site_daily_stats" ("id" integer primary key autoincrement not null, "workspace_id" varchar not null, "website_id" varchar not null, "date" date not null, "page_key" varchar not null, "locale" varchar not null, "visits" integer not null default '0', "unique_visitors" integer not null default '0', foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete cascade);
 CREATE INDEX "sessions_user_id_index" on "sessions" ("user_id");
 CREATE INDEX "sessions_last_activity_index" on "sessions" ("last_activity");
 CREATE INDEX "cache_expiration_index" on "cache" ("expiration");
@@ -77,6 +78,8 @@ CREATE INDEX "projects_workspace_id_sort_order_index" on "projects" ("workspace_
 CREATE INDEX "certifications_workspace_id_sort_order_index" on "certifications" ("workspace_id", "sort_order");
 CREATE INDEX "section_revisions_website_id_id_index" on "section_revisions" ("website_id", "id");
 CREATE UNIQUE INDEX "onboarding_progress_workspace_id_unique" on "onboarding_progress" ("workspace_id");
+CREATE UNIQUE INDEX "site_daily_stats_website_id_date_page_key_locale_unique" on "site_daily_stats" ("website_id", "date", "page_key", "locale");
+CREATE INDEX "site_daily_stats_workspace_id_date_index" on "site_daily_stats" ("workspace_id", "date");
 insert into "migrations" ("id", "migration", "batch") values (1, '0001_01_01_000000_create_users_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (2, '0001_01_01_000001_create_cache_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (3, '0001_01_01_000002_create_jobs_table', 1);
@@ -116,3 +119,4 @@ insert into "migrations" ("id", "migration", "batch") values (36, '2026_12_29_07
 insert into "migrations" ("id", "migration", "batch") values (37, '2026_12_29_075132_create_certifications_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (38, '2026_12_29_080239_create_section_revisions_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (39, '2026_12_29_101517_create_onboarding_progress_table', 1);
+insert into "migrations" ("id", "migration", "batch") values (40, '2026_12_29_123549_create_site_daily_stats_table', 1);
