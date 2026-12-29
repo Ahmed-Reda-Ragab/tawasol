@@ -229,8 +229,12 @@ it('stops telling the owner once the suspension is lifted', function (): void {
     signInAsStaff();
     moderationSuspend($website);
     $this->delete(route('admin.websites.suspension.destroy', $website->id), ['reason' => 'A mistake, sorry.']);
+    $this->workspace->owner->forceFill(['locale' => 'en'])->save();
 
-    $this->actingAs($this->workspace->owner)->get(route('dashboard'))->assertOk()->assertDontSee(route('websites.show', $website), false);
+    $this->actingAs($this->workspace->owner)->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSeeText(__('websites.suspended_banner.message', ['name' => 'Studio Sara'], 'en'))
+        ->assertDontSee('href="'.route('websites.show', $website).'" class="font-medium underline', false);
 });
 
 it('counts the website\'s open reports as actioned when it is suspended', function (): void {

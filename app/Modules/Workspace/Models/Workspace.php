@@ -32,6 +32,9 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $settings
  * @property int $content_version
  * @property Carbon|null $beta_joined_at
+ * @property Carbon|null $deletion_requested_at when the owner asked to delete it (P3-13)
+ * @property int|null $deletion_requested_by
+ * @property Carbon|null $purge_after when the grace period ends and the purge may delete it
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -69,6 +72,15 @@ class Workspace extends Model
     }
 
     /**
+     * Whether the owner asked to delete it and the grace period is running: its
+     * websites are offline and the scheduled purge deletes it after purge_after.
+     */
+    public function isPendingDeletion(): bool
+    {
+        return $this->deletion_requested_at !== null;
+    }
+
+    /**
      * The view of this workspace the rest of the app works with (CurrentWorkspace).
      */
     public function toContext(): WorkspaceContext
@@ -93,6 +105,9 @@ class Workspace extends Model
             'settings' => 'array',
             'content_version' => 'integer',
             'beta_joined_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
+            'deletion_requested_by' => 'integer',
+            'purge_after' => 'datetime',
         ];
     }
 }

@@ -35,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $source_website_id the website they first wrote through
  * @property Carbon $first_seen_at
  * @property Carbon|null $last_activity_at
+ * @property Carbon|null $erased_at when their details were erased at their request (P3-13)
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -55,10 +56,15 @@ class Contact extends Model
     ];
 
     /**
-     * How the inbox names the contact: their name, else how to reach them.
+     * How the inbox names the contact: their name, else how to reach them; an
+     * erased contact is named as such.
      */
     public function displayName(): string
     {
+        if ($this->isErased()) {
+            return __('crm.erased_contact');
+        }
+
         foreach ([$this->name, $this->email, $this->phone] as $candidate) {
             if ($candidate !== null && trim($candidate) !== '') {
                 return trim($candidate);
@@ -66,6 +72,14 @@ class Contact extends Model
         }
 
         return __('crm.unnamed');
+    }
+
+    /**
+     * Whether their name, email, phone and answers were erased (EraseContact).
+     */
+    public function isErased(): bool
+    {
+        return $this->erased_at !== null;
     }
 
     /**
@@ -86,6 +100,7 @@ class Contact extends Model
             'source_origin' => LeadOrigin::class,
             'first_seen_at' => 'datetime',
             'last_activity_at' => 'datetime',
+            'erased_at' => 'datetime',
         ];
     }
 }

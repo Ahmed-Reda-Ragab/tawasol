@@ -5,6 +5,7 @@
         ['route' => 'settings.security', 'label' => __('settings.security.title')],
         ['route' => 'settings.notifications', 'label' => __('notifications.settings.title')],
         ['route' => 'settings.storage', 'label' => __('settings.storage.title')],
+        ['route' => 'settings.data', 'label' => __('data.title')],
     ];
 @endphp
 

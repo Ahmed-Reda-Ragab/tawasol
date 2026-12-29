@@ -19,6 +19,7 @@
                 <x-ui.table.th>{{ __('websites.list.website') }}</x-ui.table.th>
                 <x-ui.table.th>{{ __('websites.list.languages') }}</x-ui.table.th>
                 <x-ui.table.th>{{ __('websites.list.status') }}</x-ui.table.th>
+                <x-ui.table.th>{{ __('insights.week.title') }}</x-ui.table.th>
                 <x-ui.table.th>{{ __('websites.list.created') }}</x-ui.table.th>
                 <x-ui.table.th><span class="sr-only">{{ __('websites.list.open') }}</span></x-ui.table.th>
             </x-slot:head>
@@ -36,6 +37,9 @@
                     </x-ui.table.td>
                     <x-ui.table.td>
                         <x-ui.badge :color="$website->status->color()">{{ $website->status->label() }}</x-ui.badge>
+                    </x-ui.table.td>
+                    <x-ui.table.td class="whitespace-nowrap tabular-nums">
+                        {{ __('insights.week.summary', ['visits' => $format->number($week[$website->id]['visits'] ?? 0), 'leads' => $format->number($week[$website->id]['leads'] ?? 0)]) }}
                     </x-ui.table.td>
                     <x-ui.table.td class="whitespace-nowrap">{{ $format->date($website->created_at ?? now()) }}</x-ui.table.td>
                     <x-ui.table.td class="text-end">

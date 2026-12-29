@@ -8,6 +8,7 @@ use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Sites\Contracts\OnboardingStatus;
 use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\Contracts\WebsiteDirectory;
+use App\Modules\Sites\Contracts\WebsiteList;
 use App\Modules\Sites\Contracts\WebsiteModeration;
 use App\Modules\Sites\Enums\WebsiteStatus;
 use App\Modules\Sites\Models\PageSection;
@@ -43,14 +44,17 @@ use App\Modules\Sites\Sections\TestimonialsSection;
 use App\Modules\Sites\Sections\WhatsappSection;
 use App\Modules\Sites\Services\EloquentOnboardingStatus;
 use App\Modules\Sites\Services\EloquentWebsiteDirectory;
+use App\Modules\Sites\Services\EloquentWebsiteList;
 use App\Modules\Sites\Services\EloquentWebsiteModeration;
 use App\Modules\Sites\Services\FormSchemas;
 use App\Modules\Sites\Services\ImageSet;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\PublicSitePage;
 use App\Modules\Sites\Services\SectionRegistry;
+use App\Modules\Sites\Services\SitesWorkspaceExport;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Modules\Sites\Themes\Themes;
+use App\Modules\Workspace\Contracts\WorkspaceExportSection;
 use App\Support\Privacy\IpHash;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -139,8 +143,10 @@ class SitesServiceProvider extends ServiceProvider
         $this->app->scoped(ImageSet::class);
         $this->app->scoped(FormSchemas::class);
         $this->app->singleton(WebsiteDirectory::class, EloquentWebsiteDirectory::class);
+        $this->app->singleton(WebsiteList::class, EloquentWebsiteList::class);
         $this->app->singleton(WebsiteModeration::class, EloquentWebsiteModeration::class);
         $this->app->bind(OnboardingStatus::class, EloquentOnboardingStatus::class);
+        $this->app->tag([SitesWorkspaceExport::class], WorkspaceExportSection::TAG);
     }
 
     /**

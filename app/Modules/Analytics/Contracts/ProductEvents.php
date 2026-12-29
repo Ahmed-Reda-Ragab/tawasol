@@ -72,4 +72,13 @@ interface ProductEvents
      * @param  int|null  $userId  null for the signed-in user, if there is one
      */
     public function record(string $name, array $properties = [], ?string $workspaceId = null, ?int $userId = null): void;
+
+    /**
+     * Whether the current workspace ever recorded one of these events; false without a
+     * current workspace. The dashboard's checklist asks it whether the owner shared their
+     * website (SHARE_KIT_USED, ONBOARDING_COMPLETED).
+     *
+     * @param  list<string>  $names  constants above
+     */
+    public function hasRecorded(array $names): bool;
 }
