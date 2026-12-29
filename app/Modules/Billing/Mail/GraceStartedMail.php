@@ -8,6 +8,7 @@ use App\Enums\Locale;
 use App\Modules\Billing\Services\PlanCatalog;
 use App\Support\Localization\LocalizedFormatter;
 use Carbon\CarbonImmutable;
+use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -20,6 +21,8 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 final class GraceStartedMail extends Mailable
 {
+    use Queueable;
+
     public function __construct(
         public readonly string $plan,
         public readonly string $fallbackPlan,

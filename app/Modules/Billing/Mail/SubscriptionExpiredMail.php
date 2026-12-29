@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Billing\Mail;
 
 use App\Modules\Billing\Services\PlanCatalog;
+use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -15,6 +16,8 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 final class SubscriptionExpiredMail extends Mailable
 {
+    use Queueable;
+
     public function __construct(
         public readonly string $plan,
         public readonly string $fallbackPlan,

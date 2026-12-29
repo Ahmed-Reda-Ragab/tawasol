@@ -180,7 +180,8 @@ final class Downgrades
 
     /**
      * Unpublishes the websites over the plan the workspace is on now (which may be higher
-     * again), keeping the owner's choice first, then the most recently published.
+     * again), keeping the owner's choice first, then the most recently published. Audited
+     * when it unpublished something.
      */
     public function enforce(PlanDowngrade $downgrade, WorkspaceContext $workspace): int
     {
@@ -204,6 +205,10 @@ final class Downgrades
             $count = $this->websites->unpublish($offline);
 
             $locked->forceFill(['enforced_at' => now(), 'unpublished_count' => $count])->save();
+
+            if ($count === 0) {
+                return 0;
+            }
 
             $this->audit->record(null, 'downgrade.enforced', AuditLog::WORKSPACE, $locked->workspace_id, [
                 'downgrade_id' => $locked->id,
