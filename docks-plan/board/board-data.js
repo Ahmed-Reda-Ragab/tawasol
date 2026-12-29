@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T09:24:18+02:00",
+  updatedAt: "2026-12-29T10:33:39+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S7",
@@ -206,9 +206,9 @@ window.BOARD = {
         {"id":"S7-08","ticket":"P1-10","owner":"dev","size":"M","status":"done","title":"عرض النسخة المنشورة مع بيانات البروفايل والخدمات الحالية، وصفحات: مش منشور، وموقوف، ومش موجود","note":"بيعرض النسخة المنشورة بس، والبروفايل والخدمات بتيجي حية. موقع مش منشور: 404 بشكل تواصل. موقوف: 410. مش موجود: 404. والصفحات دي كلها noindex.","commit":"8378e45"},
         {"id":"S7-09","ticket":"P1-10","owner":"dev","size":"S","status":"done","title":"cache للصفحة بيتمسح مع كل نشر، وheaders الأمان، وrobots.txt وsitemap.xml لكل موقع","note":"cache لمدة 10 دقايق بيتجدد مع كل نشر أو تعديل في البروفايل والخدمات. وheaders أمان وCSP. وrobots.txt وsitemap.xml لكل موقع.","commit":"8378e45"},
         {"id":"S7-10","ticket":"P1-24","owner":"dev","size":"S","status":"done","title":"SEO: قيم افتراضية من البروفايل، وصفحة تعديل العنوان والوصف وصورة المشاركة لكل لغة، وتشغيل/إيقاف الأرشفة","note":"العنوان والوصف بيتعملوا من البروفايل وقت إنشاء الموقع. وصفحة SEO فيها لكل لغة عنوان (60 حرف) ووصف (160) وصورة مشاركة، وتشغيل/إيقاف الأرشفة، ومعاينة شكل جوجل. وفيه JSON-LD لـ WebSite وPerson، وكله متأمّن ضد الـ HTML.","commit":"4ba76c4"},
-        {"id":"S7-11","ticket":"P1-11","owner":"dev","size":"M","status":"doing","title":"استقبال الفورم على الموقع العام: الحقول بتتاخد من النسخة المنشورة، وhoneypot، وtoken بوقت أدنى، وTurnstile، وحدود للطلبات","note":""},
-        {"id":"S7-12","ticket":"P1-11","owner":"dev","size":"S","status":"doing","title":"الفورم بيبعت للـ Intake، ورسالة شكر بلغة الموقع، والطلب بيتحفظ حتى لو حاجة بعده وقعت","note":""},
-        {"id":"S7-13","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة: انشر موقع وافتحه على {slug}.localhost بالعربي والإنجليزي، وابعت فورم، وتشغيل التستات على MySQL","note":""},
+        {"id":"S7-11","ticket":"P1-11","owner":"dev","size":"M","status":"done","title":"استقبال الفورم على الموقع العام: الحقول بتتاخد من النسخة المنشورة، وhoneypot، وtoken بوقت أدنى، وTurnstile، وحدود للطلبات","note":"خلص (فرع s7-intake). الفورم بيتشيّك بالـ schema اللي في النسخة المنشورة، مش من الطلب. فيه honeypot، وtoken موقّع بوقت أدنى 3 ثواني، وTurnstile لما المفاتيح تتحط، وحدود للطلبات لكل زائر ولكل موقع، وحد 32KB للطلب. الموقع العام فاضل من غير session ولا cookies.","commit":"be69183"},
+        {"id":"S7-12","ticket":"P1-11","owner":"dev","size":"S","status":"done","title":"الفورم بيبعت للـ Intake، ورسالة شكر بلغة الموقع، والطلب بيتحفظ حتى لو حاجة بعده وقعت","note":"خلص. الطلب بيتحفظ الأول وبعدين بيروح للـ Intake، ولو حاجة بعده وقعت الطلب بيفضل محفوظ. رسالة الشكر بلغة الموقع، وبيشتغل بـ JavaScript ومن غيره.","commit":"be69183"},
+        {"id":"S7-13","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة: انشر موقع وافتحه على {slug}.localhost بالعربي والإنجليزي، وابعت فورم، وتشغيل التستات على MySQL","note":"خلص. 3 مواقع اتنشرت محليًا (minimal وtech وvcard)، واتبعت كل نوع فورم بسؤال خاص بالعربي والإنجليزي: 9 leads بنوع الفورم الصح والإجابات بأسماء الأسئلة. 44 فحص في المتصفح عدّوا من غير أخطاء.","commit":"be69183"},
         {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
         {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
         {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
@@ -239,8 +239,8 @@ window.BOARD = {
         {"id":"S8-07","ticket":"P1-41","owner":"dev","size":"M","status":"done","title":"«اطلب خدمة / عرض سعر»: الخدمة والميزانية والمدة، وشكل خطوات بيشتغل من غير JavaScript كمان","note":""},
         {"id":"S8-08","ticket":"P1-42","owner":"dev","size":"S","status":"done","title":"«اطلب استشارة»: طريقة التواصل واليوم والفترة","note":""},
         {"id":"S8-09","ticket":"P1-43","owner":"dev","size":"M","status":"done","title":"أسئلة خاصة: لحد 5 أسئلة لكل فورم بأنواعها، بالعربي والإنجليزي، والإجابة بتتحفظ باسم السؤال وقت الإرسال","note":"الاسم لازم يفضل ظاهر وإجباري، والتليفون أو الإيميل لازم واحد فيهم يفضل ظاهر وإجباري، والسيرفر بيرفض غير كده."},
-        {"id":"S8-10","ticket":"P1-44","owner":"dev","size":"S","status":"doing","title":"قسم واتساب: شريط وزرار عائم، ورسالة جاهزة لكل لغة، وتسجيل الضغطات","note":""},
-        {"id":"S8-11","ticket":"P1-45","owner":"dev","size":"S","status":"doing","title":"زرار «اطلب الخدمة دي» على كروت الخدمات، واختيار زرار الـ header الرئيسي","note":""},
+        {"id":"S8-10","ticket":"P1-44","owner":"dev","size":"S","status":"done","title":"قسم واتساب: شريط وزرار عائم، ورسالة جاهزة لكل لغة، وتسجيل الضغطات","note":"خلص (اتدمج مع S7). قسم واتساب بشكلين: شريط وزرار عائم في آخر السطر (بيتقلب في العربي). الرقم بيتظبط E.164 وقت الحفظ، وكل ضغطة بتتسجل في contact_intent_events من غير بيانات شخصية.","commit":"be69183"},
+        {"id":"S8-11","ticket":"P1-45","owner":"dev","size":"S","status":"done","title":"زرار «اطلب الخدمة دي» على كروت الخدمات، واختيار زرار الـ header الرئيسي","note":"خلص (اتدمج مع S7). زرار «اطلب الخدمة دي» على كروت الخدمات في كل الثيمات لما يكون فيه قسم «اطلب خدمة». وصاحب الموقع يختار زرار الـ header الرئيسي من صفحة الموقع: تواصل، أو اطلب خدمة، أو استشارة، أو واتساب.","commit":"be69183"},
         {"id":"S8-12","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة: ابعت كل نوع فورم بالعربي والإنجليزي، والـ lead يظهر في الصندوق والإيميل يوصل، والتستات على MySQL","note":""}
       ]
     },
