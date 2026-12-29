@@ -39,6 +39,11 @@ interface ProductEvents
     public const string SHARE_KIT_USED = 'share_kit_used';
 
     /**
+     * Recorded by the website page when an owner switches a website's languages (P2-09).
+     */
+    public const string WEBSITE_LANGUAGES_CHANGED = 'website_languages_changed';
+
+    /**
      * Records that something happened now.
      *
      * @param  string  $name  one of the constants above (snake_case, at most 60 characters)

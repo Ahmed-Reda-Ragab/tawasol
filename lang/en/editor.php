@@ -31,6 +31,7 @@ return [
         'duplicate' => 'Duplicate :section',
         'delete' => 'Delete :section',
         'add' => 'Add section',
+        'incomplete' => 'Missing text in :language',
     ],
 
     'delete' => [

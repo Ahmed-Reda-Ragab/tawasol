@@ -24,7 +24,7 @@
                         <p class="max-w-2xl text-lg leading-relaxed whitespace-pre-line text-on-primary" dir="auto">{{ $content['text'] }}</p>
                     @endif
                     @if ($hasButton)
-                        <x-sites.link :href="$content['button_url']" class="mt-2 inline-flex items-center gap-2 rounded-site bg-on-primary px-7 py-3 text-sm font-semibold text-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary">
+                        <x-sites.link :href="$content['button_url']" class="site-button-on-primary mt-2 inline-flex items-center gap-2 rounded-site bg-on-primary px-7 py-3 text-sm font-semibold text-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary">
                             <span dir="auto">{{ $content['button_label'] }}</span>
                             <svg class="size-4 rtl:-scale-x-100" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
                         </x-sites.link>

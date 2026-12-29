@@ -61,22 +61,59 @@
 }
 
 /*
- * Buttons fixed in the bottom inline-end corner (P1-44): the language switch stays in the
- * corner, the floating WhatsApp button sits above it, and a back-to-top button above both.
- * Outside the layers, so these win over the buttons' own bottom utilities.
+ * Buttons fixed in the bottom inline-end corner (P1-44): the floating WhatsApp button sits in
+ * the corner and a back-to-top button above it. Outside the layers, so this wins over the
+ * buttons' own bottom utilities.
  */
-body:has([data-language-switch]) [data-whatsapp-float] {
-    bottom: 4.5rem;
-}
-
-body:has([data-language-switch]) [data-back-to-top] {
-    bottom: 4.5rem;
-}
-
 body:has([data-whatsapp-float]) [data-back-to-top] {
     bottom: 5.5rem;
 }
 
-body:has([data-language-switch]):has([data-whatsapp-float]) [data-back-to-top] {
-    bottom: 9.5rem;
+/*
+ * Page chrome (P2-08), from the data attributes sites/page.blade.php prints on the body out of
+ * the theme's validated choices. Outside the layers, so they win over the theme's utilities.
+ *
+ * A header that does not stick leaves nothing for anchors to clear; a centred one is two rows.
+ */
+body[data-header-sticky='off'] {
+    --site-anchor-offset: 0px;
+}
+
+body[data-header='centered']:not([data-header-sticky='off']) {
+    --site-anchor-offset: 8rem;
+}
+
+/*
+ * Button style: .site-button marks the main (filled) buttons of the views and layouts,
+ * .site-button-on-primary the filled ones on a block of the main colour (a CTA band), and
+ * .site-button-secondary the bordered ones. Solid keeps them as the theme draws them, with the
+ * theme's corners (--site-radius). Pill rounds their ends. Outline empties the filled ones: the
+ * text colour of where they sit (readable in every tone and dark block) inside a border of the
+ * main colour, filled on hover and focus.
+ */
+body[data-buttons='pill'] :is(.site-button, .site-button-on-primary, .site-button-secondary) {
+    border-radius: 9999px;
+}
+
+body[data-buttons='outline'] .site-button {
+    background-color: transparent;
+    background-image: none;
+    color: var(--site-ink);
+    box-shadow: inset 0 0 0 2px var(--site-primary);
+}
+
+body[data-buttons='outline'] .site-button:is(:hover, :focus-visible) {
+    background-color: var(--site-primary);
+    color: var(--site-on-primary);
+}
+
+body[data-buttons='outline'] .site-button-on-primary {
+    background-color: transparent;
+    color: var(--site-on-primary);
+    box-shadow: inset 0 0 0 2px var(--site-on-primary);
+}
+
+body[data-buttons='outline'] .site-button-on-primary:is(:hover, :focus-visible) {
+    background-color: var(--site-on-primary);
+    color: var(--site-primary);
 }

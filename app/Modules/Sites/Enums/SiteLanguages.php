@@ -7,7 +7,8 @@ namespace App\Modules\Sites\Enums;
 use App\Enums\Locale;
 
 /**
- * The language choice when creating a website: one language, or both with one first.
+ * The language choice when creating a website, and on its page later (P2-09): one
+ * language, or both with one first, the default.
  */
 enum SiteLanguages: string
 {
@@ -19,6 +20,22 @@ enum SiteLanguages: string
     public static function startingWith(Locale $locale): self
     {
         return $locale === Locale::English ? self::English : self::Arabic;
+    }
+
+    /**
+     * The choice that gives these languages, the default first.
+     *
+     * @param  list<Locale>  $locales
+     */
+    public static function of(array $locales): self
+    {
+        $default = $locales[0] ?? Locale::default();
+
+        if (count($locales) < 2) {
+            return $default === Locale::English ? self::English : self::Arabic;
+        }
+
+        return $default === Locale::English ? self::EnglishAndArabic : self::ArabicAndEnglish;
     }
 
     /**

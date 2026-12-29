@@ -31,6 +31,7 @@ return [
         'duplicate' => 'تكرار :section',
         'delete' => 'حذف :section',
         'add' => 'إضافة قسم',
+        'incomplete' => 'نصوص ناقصة بـ:language',
     ],
 
     'delete' => [

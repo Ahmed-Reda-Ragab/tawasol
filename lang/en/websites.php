@@ -119,12 +119,21 @@ return [
         'save' => 'Save the button',
     ],
 
+    'languages_settings' => [
+        'title' => 'Website languages',
+        'description' => 'Choose which languages visitors can read your website in, and the one it opens in.',
+        'field' => 'Languages',
+        'hint' => 'Turning a language off hides it from visitors but keeps its text. Turning a language on starts its missing text from the section defaults; translate it before you publish.',
+        'save' => 'Save the languages',
+    ],
+
     'status_messages' => [
         'created' => 'Your website is ready. This is its preview, built from your profile and services.',
         'renamed' => 'The new name is saved.',
         'deleted' => '“:name” is deleted.',
         'theme_applied' => 'Your website now uses the “:theme” theme.',
         'header_action_saved' => 'The header button is saved. Publish your website to show it to visitors.',
+        'languages_saved' => 'The website languages are saved. Publish your website to show the change to visitors.',
     ],
 
     'suspended_banner' => [

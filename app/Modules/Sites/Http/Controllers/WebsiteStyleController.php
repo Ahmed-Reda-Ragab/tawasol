@@ -7,6 +7,9 @@ namespace App\Modules\Sites\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Sites\Actions\UpdateWebsiteStyle;
 use App\Modules\Sites\DTOs\Theme;
+use App\Modules\Sites\Enums\ButtonStyle;
+use App\Modules\Sites\Enums\FooterLayout;
+use App\Modules\Sites\Enums\HeaderLayout;
 use App\Modules\Sites\Http\Requests\UpdateWebsiteStyleRequest;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\SiteThemeResolver;
@@ -19,6 +22,9 @@ use Illuminate\View\View;
  * The style panel (P1-08): the owner's palette or custom colours, font pair and corner
  * style for the website's current theme, with a live preview. Saved per theme, so
  * switching themes and back keeps it; resetting clears it for the current theme only.
+ *
+ * Theme v1 (P2-08) adds the page chrome: the header arrangement, a sticky header, the
+ * footer and the button style. $chrome holds the saved choices, $chromeDefaults the theme's.
  */
 class WebsiteStyleController extends Controller
 {
@@ -39,6 +45,11 @@ class WebsiteStyleController extends Controller
             'fontPairs' => $fontPairs,
             'fontAliases' => array_values(array_unique(array_merge(...array_map(array_values(...), array_values($fontPairs))))),
             'fontNames' => Themes::FONTS,
+            'chrome' => $styled->chrome(),
+            'chromeDefaults' => $theme->chrome(),
+            'headers' => HeaderLayout::cases(),
+            'footers' => FooterLayout::cases(),
+            'buttonStyles' => ButtonStyle::cases(),
         ]);
     }
 
