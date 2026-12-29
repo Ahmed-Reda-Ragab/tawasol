@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T14:13:46+02:00",
+  updatedAt: "2026-12-29T14:29:59+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S10",
+  currentSprint: "S11",
 
   sprints: [
     {
@@ -266,21 +266,7 @@ window.BOARD = {
         {"id":"S10-06","ticket":"P2-02","owner":"dev","size":"M","status":"done","title":"البروفايل: المهارات والمشاريع (بصور) والشهادات","note":""},
         {"id":"S10-07","ticket":"P2-04","owner":"dev","size":"L","status":"done","title":"أقسام من البروفايل: الخبرات والتعليم والمهارات والمشاريع والشهادات، وصاحب الموقع يختار يعرض أنهي عناصر وكام عنصر","note":""},
         {"id":"S10-08","ticket":"P2-06","owner":"dev","size":"S","status":"done","title":"أشكال إضافية: المشاريع شبكة وقائمة","note":""},
-        {"id":"S10-09","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"دمج الـ editor والبروفايل، والتستات على SQLite وMySQL","note":""},
-        {"id":"S9-01","ticket":"P1-15","owner":"you","size":"S","status":"todo","title":"Dogfood: تنشر موقعك على staging ويوصلك lead حقيقي على الإيميل","note":"مستنية الـ staging (S2-21). (اتنقلت من S9)"},
-        {"id":"S9-11","ticket":"P1-23","owner":"you","size":"M","status":"todo","title":"Production: السيرفر، والمفاتيح الحقيقية، والـ backups، و3–5 مستخدمين alpha","note":"مستنية قرار الاستضافة (سؤال 1 في open-questions.md). (اتنقلت من S9)"},
-        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"},
-        {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9)"}
+        {"id":"S10-09","ticket":"QA","owner":"dev","size":"S","status":"done","title":"دمج الـ editor والبروفايل، والتستات على SQLite وMySQL","note":"SQLite 2691/2691، والمتصفح 2/2، وMySQL 2691/2691، وPHPStan صفر أخطاء. اتدمج في master."}
       ]
     },
     {
@@ -300,7 +286,21 @@ window.BOARD = {
         {"id":"S11-08","ticket":"P2-09","owner":"dev","size":"S","status":"done","title":"الـ editor يوضّح الترجمات الناقصة، والنشر يتمنع لو فيه نص إجباري ناقص في لغة شغالة","note":""},
         {"id":"S11-09","ticket":"P2-10","owner":"dev","size":"M","status":"done","title":"SEO: عنوان ووصف وصورة مشاركة لكل لغة، ومعاينة نتيجة جوجل والمشاركة، وعدّاد الحروف، والـ favicon، وتأكيد Search Console","note":""},
         {"id":"S11-10","ticket":"P2-10","owner":"dev","size":"M","status":"done","title":"SEO على الموقع العام: JSON-LD حسب المهنة، وsitemap بكل اللغات، وrobots، وOpen Graph","note":""},
-        {"id":"S11-11","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة الأقسام الجديدة في كل الثيمات بالعربي والإنجليزي، والتستات على MySQL","note":""}
+        {"id":"S11-11","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة الأقسام الجديدة في كل الثيمات بالعربي والإنجليزي، والتستات على MySQL","note":""},
+        {"id":"S9-01","ticket":"P1-15","owner":"you","size":"S","status":"todo","title":"Dogfood: تنشر موقعك على staging ويوصلك lead حقيقي على الإيميل","note":"مستنية الـ staging (S2-21). (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S9-11","ticket":"P1-23","owner":"you","size":"M","status":"todo","title":"Production: السيرفر، والمفاتيح الحقيقية، والـ backups، و3–5 مستخدمين alpha","note":"مستنية قرار الاستضافة (سؤال 1 في open-questions.md). (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"},
+        {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10)"}
       ]
     },
     {
