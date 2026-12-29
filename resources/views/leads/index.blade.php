@@ -15,7 +15,7 @@
     }
 @endphp
 
-<x-layouts::app :title="__('crm.title')" :breadcrumbs="[['label' => __('crm.title')]]">
+<x-layouts::app help="forms-leads" :title="__('crm.title')" :breadcrumbs="[['label' => __('crm.title')]]">
     <x-slot:actions>
         @include('leads.partials.view-switch', ['current' => 'list'])
         <x-ui.button :href="route('leads.create')" icon="plus" data-lead="add">{{ __('crm.manual.add') }}</x-ui.button>

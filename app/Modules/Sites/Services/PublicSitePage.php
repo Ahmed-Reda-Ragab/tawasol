@@ -68,6 +68,7 @@ final class PublicSitePage
         private readonly FormResults $results,
         private readonly ImageSet $images,
         private readonly Entitlements $entitlements,
+        private readonly Turnstile $turnstile,
     ) {}
 
     public function cacheKey(Website $website, int $number, Locale $locale, int $contentVersion, Request $request): string
@@ -151,6 +152,37 @@ final class PublicSitePage
             ->header('Cache-Control', 'no-store');
     }
 
+    /**
+     * A page of the website that is not its sections, drawn in its theme with the website's
+     * name on top (sites/partials/plain-page): "privacy", the privacy notice its forms link to
+     * (P4-11), or "missing", the website's own "page not found" (P4-13). Inside the website's
+     * workspace, with the live profile, from the published snapshot.
+     */
+    public function plain(Website $website, Locale $locale, string $page): string
+    {
+        $workspace = $this->workspaces->find($website->workspace_id)
+            ?? throw new RuntimeException('The workspace of a published website is gone.');
+        $snapshot = $this->sites->snapshot($website);
+
+        return $this->current->runAs($workspace, function () use ($website, $snapshot, $locale, $page): string {
+            $locales = $this->seo->locales($snapshot);
+
+            return $this->views->make('sites.partials.plain-page', [
+                'page' => $page,
+                'theme' => $this->themes->for(
+                    $website,
+                    is_string($snapshot['template_key'] ?? null) ? $snapshot['template_key'] : null,
+                    is_array($snapshot['style'] ?? null) ? $snapshot['style'] : [],
+                ),
+                'site' => new SiteContext($locale, $this->profiles->current($locale)),
+                'websiteName' => is_string($snapshot['name'] ?? null) ? $snapshot['name'] : $website->name,
+                'homeUrl' => SiteAddress::url($website->slug, $locale, $locales[0] ?? null),
+                'reportUrl' => $this->reportUrl($website, $locale),
+                'turnstile' => $this->turnstile->enabled(),
+            ])->render();
+        });
+    }
+
     private function render(Website $website, Locale $locale): string
     {
         $workspace = $this->workspaces->find($website->workspace_id)
@@ -182,7 +214,7 @@ final class PublicSitePage
                 'headerAction' => HeaderAction::fromSettings($snapshot['settings'] ?? null),
                 'seo' => $seo,
                 'reportUrl' => $this->reportUrl($website, $locale),
-                'madeWithUrl' => $this->entitlements->for($workspace)->allows('branding.remove') ? null : $this->madeWithUrl($locale),
+                'madeWithUrl' => $this->entitlements->for($workspace)->allows('branding.remove') ? null : $this->madeWithUrl($website, $locale),
                 'languageLinks' => array_values(array_map(
                     static fn (Locale $language): array => [
                         'locale' => $language,
@@ -218,12 +250,13 @@ final class PublicSitePage
     }
 
     /**
-     * Where the "Made with Tawasol" badge leads (P4-04): Tawasol's own home page, in the
-     * page's language. Plans with branding.remove show no badge.
+     * Where the "Made with Tawasol" badge leads (P4-04, P4-09): Tawasol's own home page, in the
+     * page's language, with ref=badge and the website's address (nothing about the visitor), so
+     * the home page counts the referral (HomeController). Plans with branding.remove show no badge.
      */
-    private function madeWithUrl(Locale $locale): string
+    private function madeWithUrl(Website $website, Locale $locale): string
     {
-        return rtrim((string) config('app.url'), '/').'/?'.http_build_query(['lang' => $locale->value, 'ref' => 'badge']);
+        return rtrim((string) config('app.url'), '/').'/?'.http_build_query(['lang' => $locale->value, 'ref' => 'badge', 'site' => $website->slug]);
     }
 
     /**

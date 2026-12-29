@@ -319,7 +319,7 @@ Total to paid launch: **≈168 dev-days ≈ 34 weeks (17 sprints)**, so plan for
 
 ## 11. Sprint plan (two-week sprints)
 
-Seventeen sprints to the paid launch, about 10 dev-days each (≈168 dev-days, 34 weeks). Sprint N covers weeks 2N−1 and 2N. The task-level breakdown and live status are on the local board: [board/index.html](board/index.html) (data in `board/board-data.js`, same plan under `sprintPlan`). Only the current sprint is broken into tasks; later sprints are re-cut at each sprint start and at every gate (§12).
+**Status 2026-12-29:** S1–S17 are built and merged into `master`; what remains is founder setup and decisions (see [README.md](README.md) §4). Seventeen sprints to the paid launch, about 10 dev-days each (≈168 dev-days, 34 weeks). Sprint N covers weeks 2N−1 and 2N. The task-level breakdown and live status are on the local board: [board/index.html](board/index.html) (data in `board/board-data.js`, same plan under `sprintPlan`). Only the current sprint is broken into tasks; later sprints are re-cut at each sprint start and at every gate (§12).
 
 | Sprint | Weeks | Phase | Focus | Tickets | Dev-days | Ends with |
 |---|---|---|---|---|---|---|
@@ -327,19 +327,19 @@ Seventeen sprints to the paid launch, about 10 dev-days each (≈168 dev-days, 3
 | S2 | 3–4 | P0 | Auth, workspace tenancy, entitlements, admin, staging | P0-09 … P0-14 | 10 | **Gate A** · 🟡 staging (P0-13) open |
 | S3 | 5–6 | P1 | Profile, services, section framework, website + freelancer preset | P1-01, P1-02, P1-03, P1-04, P1-06 | 9.5 | ✅ Done |
 | S4 | 7–8 | P1 | **Re-cut (founder request):** theme engine, four themes, theme gallery, landing page | P1-05, P2-07, P4-10, new vCard theme, P2-17, P4-12 (home page only) | ≈10 | ✅ Done |
-| S5 | 9–10 | P1 | **Builder core:** editor v0, media library, image and gallery fields, shared section views | P1-07, P1-25 … P1-30 | 10.25 | Owners edit their content |
-| S6 | 11–12 | P1 | **Look and sections:** tones, variants, style panel, 8 new sections, Tech theme and preset | P1-08, P1-31 … P1-38 | 11.75 | Tech theme |
-| S7 | 13–14 | P1 | **Publishing:** versions, public delivery, SEO v0, intake endpoint, CRM core | P1-09, P1-10, P1-24, P1-11, P1-12 | 8.75 | Site online |
-| S8 | 15–16 | P1 | **Leads and interactive forms:** inbox, email alerts, form framework, contact, call-back, service request, consultation, custom questions, WhatsApp | P1-13, P1-14, P1-39 … P1-45 | 10.5 | **First real lead** |
-| S9 | 17–18 | P1 | Dogfood, Telegram, events, admin v0, abuse, E2E, production | P1-15 … P1-23 | 11.75 | **Alpha** (3–5 users) |
-| S10 | 19–20 | P2 | Editor v1, profile expansion, media (queues, S3), profile-bound sections, variants | P2-01, P2-02, P2-03, P2-04, P2-06 | 10 | |
-| S11 | 21–22 | P2 | Pricing and custom content, theme v1, bilingual public sites, SEO pack, more sections | P2-05, P2-08, P2-09, P2-10, P2-19 | 10.75 | |
-| S12 | 23–24 | P2 | Presets, onboarding, share kit, theme QA, beta ops, CV download | P2-11, P2-12, P2-13, P2-15, P2-16, P2-18 | 8.75 | **Beta wave 1** |
-| S13 | 25–26 | P3 | Professional pack (locations, hours, "Book appointment"), leads list, pipeline | P3-15, P3-16, P3-17, P3-01, P3-02 | 9.5 | **Beta wave 2** |
-| S14 | 27–28 | P3 | Contact page, notes, follow-ups, tags, spam, auto-reply, delivery log | P3-03 … P3-10 | 10.25 | |
-| S15 | 29–30 | P3→P4 | Site analytics, owner home, data export & deletion; gateway decision and integration | P3-11 … P3-14, P4-01, P4-02 | 9.5 | **Gate B** |
-| S16 | 31–32 | P4 | Subscriptions, enforced limits, downgrade, billing UI, admin billing | P4-03 … P4-08 | 9.5 | |
-| S17 | 33–34 | P4 | Badge, legal, pricing page and help, hardening, launch | P4-09, P4-11 … P4-14 | 7.25 | **Paid launch** (≈ week 35) |
+| S5 | 9–10 | P1 | **Builder core:** editor v0, media library, image and gallery fields, shared section views | P1-07, P1-25 … P1-30 | 10.25 | Owners edit their content · ✅ Built |
+| S6 | 11–12 | P1 | **Look and sections:** tones, variants, style panel, 8 new sections, Tech theme and preset | P1-08, P1-31 … P1-38 | 11.75 | Tech theme · ✅ Built |
+| S7 | 13–14 | P1 | **Publishing:** versions, public delivery, SEO v0, intake endpoint, CRM core | P1-09, P1-10, P1-24, P1-11, P1-12 | 8.75 | Site online · ✅ Built |
+| S8 | 15–16 | P1 | **Leads and interactive forms:** inbox, email alerts, form framework, contact, call-back, service request, consultation, custom questions, WhatsApp | P1-13, P1-14, P1-39 … P1-45 | 10.5 | **First real lead** · ✅ Built |
+| S9 | 17–18 | P1 | Dogfood, Telegram, events, admin v0, abuse, E2E, production | P1-15 … P1-23 | 11.75 | **Alpha** (3–5 users) · ✅ Built (dogfood and production wait on hosting, Q1) |
+| S10 | 19–20 | P2 | Editor v1, profile expansion, media (queues, S3), profile-bound sections, variants | P2-01, P2-02, P2-03, P2-04, P2-06 | 10 | ✅ Built |
+| S11 | 21–22 | P2 | Pricing and custom content, theme v1, bilingual public sites, SEO pack, more sections | P2-05, P2-08, P2-09, P2-10, P2-19 | 10.75 | ✅ Built |
+| S12 | 23–24 | P2 | Presets, onboarding, share kit, theme QA, beta ops, CV download | P2-11, P2-12, P2-13, P2-15, P2-16, P2-18 | 8.75 | **Beta wave 1** · ✅ Built |
+| S13 | 25–26 | P3 | Professional pack (locations, hours, "Book appointment"), leads list, pipeline | P3-15, P3-16, P3-17, P3-01, P3-02 | 9.5 | **Beta wave 2** · ✅ Built |
+| S14 | 27–28 | P3 | Contact page, notes, follow-ups, tags, spam, auto-reply, delivery log | P3-03 … P3-10 | 10.25 | ✅ Built |
+| S15 | 29–30 | P3→P4 | Site analytics, owner home, data export & deletion; gateway decision and integration | P3-11 … P3-14, P4-01, P4-02 | 9.5 | **Gate B** · ✅ Built (payment gateway waits on Q4) |
+| S16 | 31–32 | P4 | Subscriptions, enforced limits, downgrade, billing UI, admin billing | P4-03 … P4-08 | 9.5 | ✅ Built |
+| S17 | 33–34 | P4 | Badge, legal, pricing page and help, hardening, launch | P4-09, P4-11 … P4-14 | 7.25 | **Paid launch** (≈ week 35) · ✅ Built |
 
 **S4 re-cut (2026-12, founder request).** The founder judged the Minimal-only look too weak to show anyone and asked for several themes plus Tawasol's own landing page. S4 therefore built the theme engine (§5.6), Minimal, Modern, Executive and a new vCard theme, the theme gallery (P2-17) and the home page from P4-12. Editor v0, theme v0 and publishing (P1-07 … P1-09) move to S5, and S5's intake and CRM work (P1-24, P1-11 … P1-14) moves to S6, so **the first real lead slips one sprint**. Later sprints lose P2-07, P2-17, P4-10 and part of P4-12, which pays most of it back; the only net addition is the vCard theme. Rows S6 … S15 are re-cut at Gate A.
 

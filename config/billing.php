@@ -25,6 +25,9 @@ declare(strict_types=1);
  *   by staff) until the founder picks a gateway (open question Q4); "fake" is for local work
  *   and tests and refuses to run in production.
  * - receipt_prefix: receipts are numbered {prefix}-{year}-{000123}, in sequence per year.
+ * - founder_discount: what `php artisan billing:migrate-beta` gives the beta workspaces when
+ *   the beta ends (P4-14): the plan, free for first_period_days, then percent off every
+ *   payment ordered in the next months. PLACEHOLDERS until the founder decides (Q11).
  */
 
 return [
@@ -94,6 +97,14 @@ return [
     ],
 
     'receipt_prefix' => 'TW',
+
+    // PLACEHOLDER founder offer (Q11): the founder decides the real one before migrating the beta.
+    'founder_discount' => [
+        'plan' => env('BILLING_FOUNDER_PLAN', 'pro'),
+        'percent' => (int) env('BILLING_FOUNDER_DISCOUNT_PERCENT', 30),
+        'months' => (int) env('BILLING_FOUNDER_DISCOUNT_MONTHS', 12),
+        'first_period_days' => (int) env('BILLING_FOUNDER_FIRST_PERIOD_DAYS', 30),
+    ],
 
     'webhooks_per_minute' => (int) env('BILLING_WEBHOOKS_PER_MINUTE', 120),
 

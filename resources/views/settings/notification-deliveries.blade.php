@@ -15,7 +15,7 @@
     $hasFilters = array_filter($filters) !== [];
 @endphp
 
-<x-layouts::app
+<x-layouts::app help="alerts"
     :title="__('notifications.deliveries.title')"
     :breadcrumbs="[['label' => __('nav.settings')], ['label' => __('notifications.settings.title'), 'url' => route('settings.notifications')], ['label' => __('notifications.deliveries.title')]]"
 >

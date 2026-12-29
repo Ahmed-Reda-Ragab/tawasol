@@ -6,6 +6,8 @@ namespace App\Actions\Fortify;
 
 use App\Enums\Locale;
 use App\Models\User;
+use App\Notifications\AccountSecurityNotice;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -14,7 +16,7 @@ use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 
 /**
  * Saves the account settings form: name, email, dashboard language and timezone.
- * A new email address must be verified again.
+ * A new email address must be verified again, and the old one is told of the change.
  */
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 {
@@ -36,7 +38,8 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'timezone' => ['required', 'timezone:all'],
         ])->validate();
 
-        $emailChanged = $validated['email'] !== $user->email;
+        $previousEmail = $user->email;
+        $emailChanged = $validated['email'] !== $previousEmail;
 
         $user->forceFill([
             'name' => $validated['name'],
@@ -48,6 +51,10 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 
         if ($emailChanged) {
             $user->sendEmailVerificationNotification();
+
+            Notification::route('mail', $previousEmail)->notify(
+                (new AccountSecurityNotice(AccountSecurityNotice::EMAIL_CHANGED, ['email' => $validated['email']]))->locale($user->preferredLocale()),
+            );
         }
     }
 }

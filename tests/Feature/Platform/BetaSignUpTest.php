@@ -34,6 +34,7 @@ function betaSignUpInput(array $overrides = []): array
         'email' => 'mona@example.com',
         'password' => 'secret-password',
         'password_confirmation' => 'secret-password',
+        'terms' => '1',
         ...$overrides,
     ];
 }

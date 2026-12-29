@@ -64,6 +64,12 @@ interface ProductEvents
     public const string WEBSITE_LANGUAGES_CHANGED = 'website_languages_changed';
 
     /**
+     * Recorded by the home page when a visitor arrives from a link Tawasol placed, such as the
+     * "Made with Tawasol" badge (P4-09): the source, the referring website's address, the language.
+     */
+    public const string REFERRAL_VISIT = 'referral_visit';
+
+    /**
      * Records that something happened now.
      *
      * @param  string  $name  one of the constants above (snake_case, at most 60 characters)

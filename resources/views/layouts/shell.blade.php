@@ -4,6 +4,7 @@
     then breadcrumbs, flash messages, the page heading with optional actions, and the page.
     The dashboard's top bar has the feedback button; its dialog is printed after the page (P2-16).
     wide drops the usual content width limit, for pages laid out in panels.
+    help: the help article of the page, for the dashboard's Help link; the dashboard ends with the legal links (P4-11).
     Pages use <x-layouts::app> or <x-layouts::admin>, not this component directly.
 --}}
 @props([
@@ -12,6 +13,7 @@
     'sidebar',
     'variant' => 'app',
     'wide' => false,
+    'help' => null,
 ])
 
 @php
@@ -75,7 +77,7 @@
             </aside>
 
             <div class="flex min-h-full flex-col lg:ps-64">
-                @include('partials.topbar', ['feedback' => ! $isAdmin])
+                @include('partials.topbar', ['feedback' => ! $isAdmin, 'help' => $isAdmin ? false : $help])
 
                 <main id="main" @class(['mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8', 'max-w-6xl' => ! $wide, 'max-w-[120rem]' => $wide])>
                     @include('partials.breadcrumbs', ['items' => $breadcrumbs])
@@ -101,6 +103,12 @@
 
                     {{ $slot }}
                 </main>
+
+                @unless ($isAdmin)
+                    <footer class="border-t border-stone-200 px-4 py-4 text-xs text-stone-500 sm:px-6 lg:px-8">
+                        @include('partials.legal-links', ['class' => 'flex flex-wrap gap-x-4 gap-y-1'])
+                    </footer>
+                @endunless
             </div>
         </div>
 

@@ -25,7 +25,9 @@ use Illuminate\Support\Carbon;
  * @property string $workspace_id
  * @property string|null $subscription_id
  * @property int $plan_id
- * @property int $amount minor units
+ * @property int $amount minor units, what is paid
+ * @property int|null $list_amount minor units, the plan's price before the founder discount
+ * @property int|null $discount_percent the founder discount taken off the list price
  * @property string $currency
  * @property int $period_months
  * @property BillingMode $billing_mode
@@ -43,7 +45,7 @@ use Illuminate\Support\Carbon;
  * @property-read Subscription|null $subscription
  * @property-read User|null $confirmer
  */
-#[Fillable(['plan_id', 'amount', 'currency', 'period_months', 'billing_mode', 'status', 'gateway', 'gateway_ref', 'reference'])]
+#[Fillable(['plan_id', 'amount', 'list_amount', 'discount_percent', 'currency', 'period_months', 'billing_mode', 'status', 'gateway', 'gateway_ref', 'reference'])]
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */
@@ -92,6 +94,8 @@ class Payment extends Model
     {
         return [
             'amount' => 'integer',
+            'list_amount' => 'integer',
+            'discount_percent' => 'integer',
             'period_months' => 'integer',
             'billing_mode' => BillingMode::class,
             'status' => PaymentStatus::class,

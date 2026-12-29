@@ -5,7 +5,7 @@
     block list follows, with an email to block by hand. Visitor text gets dir="auto";
     emails and phone numbers are isolated left to right.
 --}}
-<x-layouts::app
+<x-layouts::app help="spam"
     :title="__('crm.spam.title')"
     :breadcrumbs="[['label' => __('crm.title'), 'url' => route('leads.index')], ['label' => __('crm.spam.title')]]"
 >

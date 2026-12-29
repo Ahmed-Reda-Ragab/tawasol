@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T18:16:45+02:00",
+  updatedAt: "2026-12-29T20:31:44+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S17",
@@ -388,15 +388,15 @@ window.BOARD = {
       start: "2027-07-26",
       end: "2027-08-08",
       tasks: [
-        {"id":"S17-01","ticket":"P4-09","owner":"dev","size":"S","status":"doing","title":"علامة «صُمِّم بواسطة تواصل» على مواقع الباقة المجانية بلينك فيه ref، وبتختفي مع branding.remove","note":"فرع s17-launch."},
-        {"id":"S17-02","ticket":"P4-11","owner":"dev","size":"M","status":"doing","title":"صفحات قانونية (الشروط، والخصوصية، والاستخدام المقبول، ومعالجة البيانات) بالعربي والإنجليزي، كمسودات لمراجعة المحامي","note":"النص النهائي محتاج مراجعة قانونية (S17-F1)."},
-        {"id":"S17-03","ticket":"P4-11","owner":"dev","size":"S","status":"doing","title":"سطر الموافقة في فورمات المواقع، والموافقة على الشروط وقت التسجيل، ومراجعة هل محتاجين تنبيه cookies","note":""},
-        {"id":"S17-04","ticket":"P4-12","owner":"dev","size":"S","status":"doing","title":"صفحة الأسعار العامة من جدول الباقات، بالجنيه والدولار، وشهري وسنوي","note":""},
-        {"id":"S17-05","ticket":"P4-12","owner":"dev","size":"M","status":"doing","title":"مركز المساعدة: 12–15 مقالة بالعربي والإنجليزي، وبحث، ولينكات من جوه التطبيق","note":""},
-        {"id":"S17-06","ticket":"P4-13","owner":"dev","size":"M","status":"doing","title":"تأمين: security headers، ومراجعة حدود الطلبات، وقائمة OWASP ASVS L1، وصفحات الأخطاء بالعربي والإنجليزي","note":""},
-        {"id":"S17-07","ticket":"P4-13","owner":"dev","size":"M","status":"doing","title":"تشغيل: health check للمراقبة، وسكريبت backup واسترجاع مع تجربة استرجاع، وقرار Redis/Horizon، واختبار ضغط على الصفحات العامة والفورم","note":""},
-        {"id":"S17-08","ticket":"P4-14","owner":"dev","size":"S","status":"doing","title":"نقل مستخدمي الـ beta لباقات بخصم المؤسسين، وقائمة الإطلاق، وخطة أسبوع الإطلاق","note":""},
-        {"id":"S17-09","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة S17، وتستات العزل، والتستات على MySQL","note":""},
+        {"id":"S17-01","ticket":"P4-09","owner":"dev","size":"S","status":"done","title":"علامة «صُنع بواسطة تواصل» على مواقع الباقة المجانية بلينك فيه ref، وبتختفي مع branding.remove","note":"بيسجّل الزيارة اللي جاية من العلامة كـ referral من غير cookies."},
+        {"id":"S17-02","ticket":"P4-11","owner":"dev","size":"M","status":"done","title":"صفحات قانونية (الشروط، والخصوصية، والاستخدام المقبول، ومعالجة البيانات) بالعربي والإنجليزي، كمسودات لمراجعة المحامي","note":"مسودات لحد ما المحامي يراجعها (S17-F1). وكل صفحة عليها «مسودة» لحد ما تحط LEGAL_REVIEWED=true."},
+        {"id":"S17-03","ticket":"P4-11","owner":"dev","size":"S","status":"done","title":"سطر الموافقة في فورمات المواقع، والموافقة على الشروط وقت التسجيل، ومراجعة هل محتاجين تنبيه cookies","note":"مفيش cookie banner: الكوكيز اللي عندنا ضرورية بس (الـ session، وCSRF، وتذكّرني)، والمواقع العامة مفيهاش أي cookies. المحامي يأكد ده."},
+        {"id":"S17-04","ticket":"P4-12","owner":"dev","size":"S","status":"done","title":"صفحة الأسعار العامة من جدول الباقات، بالجنيه والدولار، وشهري وسنوي","note":""},
+        {"id":"S17-05","ticket":"P4-12","owner":"dev","size":"M","status":"done","title":"مركز المساعدة: 12–15 مقالة بالعربي والإنجليزي، وبحث، ولينكات من جوه التطبيق","note":"15 مقالة، ولينك «مساعدة» في الصفحات."},
+        {"id":"S17-06","ticket":"P4-13","owner":"dev","size":"M","status":"done","title":"تأمين: security headers، ومراجعة حدود الطلبات، وقائمة OWASP ASVS L1، وصفحات الأخطاء بالعربي والإنجليزي","note":"تفاصيل ASVS وحدود الطلبات في docks-plan/ops. والحد الأدنى للباسورد 8 حروف، ومعاه تشييك على الباسوردات اللي اتسرّبت."},
+        {"id":"S17-07","ticket":"P4-13","owner":"dev","size":"M","status":"done","title":"تشغيل: health check للمراقبة، وسكريبت backup واسترجاع مع تجربة استرجاع، وقرار Redis/Horizon، واختبار ضغط على الصفحات العامة والفورم","note":"هنبدأ بـ database queue من غير Redis. الـ runbook فيه إمتى نحتاج Redis. وتجربة الاسترجاع اتعملت على SQLite، وعلى MySQL لسه هتتعمل على السيرفر."},
+        {"id":"S17-08","ticket":"P4-14","owner":"dev","size":"S","status":"done","title":"نقل مستخدمي الـ beta لباقات بخصم المؤسسين، وقائمة الإطلاق، وخطة أسبوع الإطلاق","note":"php artisan billing:migrate-beta (بيعرض اللي هيحصل الأول، وبيتنفّذ بـ --force). وقايمة الإطلاق في docks-plan/ops/launch-checklist.md."},
+        {"id":"S17-09","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة S17، وتستات العزل، والتستات على MySQL","note":"كل التستات عدّت: 4159 على SQLite وعلى MySQL، و7 تستات متصفح، وPHPStan من غير أخطاء."},
         {"id":"S17-F1","ticket":"P4-11","owner":"you","size":"M","status":"todo","title":"مراجعة المحامي للصفحات القانونية","note":"المسودات جاهزة في S17-02."},
         {"id":"S17-F2","ticket":"P4-14","owner":"you","size":"S","status":"todo","title":"الإعلان عن الإطلاق، ومين متاح في أسبوع الإطلاق","note":""},
         {"id":"S16-F1","ticket":"P4","owner":"you","size":"S","status":"todo","title":"تحدد الأسعار النهائية ومدة التجربة (Q11)","note":"الأسعار الحالية مؤقتة. (اتنقلت من S16)"},
@@ -418,6 +418,26 @@ window.BOARD = {
         {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
         {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
         {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"}
+      ]
+    },
+    {
+      id: "S17",
+      name: "Sprint 17",
+      goal: "الإطلاق المدفوع: علامة تواصل، والصفحات القانونية، وصفحة الأسعار والمساعدة، والتأمين والتشغيل، وقائمة الإطلاق.",
+      start: "2027-07-26",
+      end: "2027-08-08",
+      tasks: [
+        {"id":"S17-01","ticket":"P4-09","owner":"dev","size":"S","status":"doing","title":"علامة «صُنع بواسطة تواصل» على مواقع الباقة المجانية بلينك فيه ref، وبتختفي مع branding.remove","note":"فرع s17-launch."},
+        {"id":"S17-02","ticket":"P4-11","owner":"dev","size":"M","status":"doing","title":"صفحات قانونية (الشروط، والخصوصية، والاستخدام المقبول، ومعالجة البيانات) بالعربي والإنجليزي، كمسودات لمراجعة المحامي","note":"النص النهائي محتاج مراجعة قانونية (S17-F1)."},
+        {"id":"S17-03","ticket":"P4-11","owner":"dev","size":"S","status":"doing","title":"سطر الموافقة في فورمات المواقع، والموافقة على الشروط وقت التسجيل، ومراجعة هل محتاجين تنبيه cookies","note":""},
+        {"id":"S17-04","ticket":"P4-12","owner":"dev","size":"S","status":"doing","title":"صفحة الأسعار العامة من جدول الباقات، بالجنيه والدولار، وشهري وسنوي","note":""},
+        {"id":"S17-05","ticket":"P4-12","owner":"dev","size":"M","status":"doing","title":"مركز المساعدة: 12–15 مقالة بالعربي والإنجليزي، وبحث، ولينكات من جوه التطبيق","note":""},
+        {"id":"S17-06","ticket":"P4-13","owner":"dev","size":"M","status":"doing","title":"تأمين: security headers، ومراجعة حدود الطلبات، وقائمة OWASP ASVS L1، وصفحات الأخطاء بالعربي والإنجليزي","note":""},
+        {"id":"S17-07","ticket":"P4-13","owner":"dev","size":"M","status":"doing","title":"تشغيل: health check للمراقبة، وسكريبت backup واسترجاع مع تجربة استرجاع، وقرار Redis/Horizon، واختبار ضغط على الصفحات العامة والفورم","note":""},
+        {"id":"S17-08","ticket":"P4-14","owner":"dev","size":"S","status":"doing","title":"نقل مستخدمي الـ beta لباقات بخصم المؤسسين، وقائمة الإطلاق، وخطة أسبوع الإطلاق","note":""},
+        {"id":"S17-09","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة S17، وتستات العزل، والتستات على MySQL","note":""},
+        {"id":"S17-F1","ticket":"P4-11","owner":"you","size":"M","status":"todo","title":"مراجعة المحامي للصفحات القانونية","note":"المسودات جاهزة في S17-02."},
+        {"id":"S17-F2","ticket":"P4-14","owner":"you","size":"S","status":"todo","title":"الإعلان عن الإطلاق، ومين متاح في أسبوع الإطلاق","note":""}
       ]
     }
   ],

@@ -8,7 +8,7 @@
     $colorOptions = collect($colors)->mapWithKeys(static fn (string $color): array => [$color => __('crm.tags.colors.'.$color)])->all();
 @endphp
 
-<x-layouts::app
+<x-layouts::app help="crm"
     :title="__('crm.tags.title')"
     :breadcrumbs="[['label' => __('crm.title'), 'url' => route('leads.index')], ['label' => __('crm.tags.title')]]"
 >

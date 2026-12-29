@@ -31,6 +31,7 @@ it('sends the confirmation email in the sign-up language when an account is crea
         'email' => 'mona@example.com',
         'password' => 'secret-password',
         'password_confirmation' => 'secret-password',
+        'terms' => '1',
     ]);
 
     Notification::assertSentTo(

@@ -18,6 +18,7 @@ use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
+    $this->freezeSecond();
     $this->workspace = enterWorkspace();
     $this->workspace->owner->forceFill(['name' => 'Sara Owner'])->save();
     $this->actingAs($this->workspace->owner);

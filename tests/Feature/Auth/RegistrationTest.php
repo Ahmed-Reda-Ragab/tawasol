@@ -7,6 +7,7 @@ use App\Modules\Workspace\Contracts\ProvisionsWorkspaces;
 use App\Modules\Workspace\Enums\WorkspaceRole;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\WorkspaceContext;
+use Illuminate\Support\Facades\Http;
 
 /**
  * @return array{name: string, email: string, password: string, password_confirmation: string}
@@ -18,6 +19,7 @@ function registration(): array
         'email' => 'mona@example.com',
         'password' => 'secret-password',
         'password_confirmation' => 'secret-password',
+        'terms' => '1',
     ];
 }
 
@@ -35,6 +37,7 @@ it('creates the account, signs the user in and keeps the sign-up language', func
             'email' => 'Mona@Example.com',
             'password' => 'secret-password',
             'password_confirmation' => 'secret-password',
+            'terms' => '1',
         ])
         ->assertRedirect('/onboarding');
 
@@ -84,6 +87,7 @@ it('rejects an email that is already registered, whatever its case', function ()
         'email' => 'MONA@example.com',
         'password' => 'secret-password',
         'password_confirmation' => 'secret-password',
+        'terms' => '1',
     ])->assertSessionHasErrors('email');
 
     expect(User::query()->count())->toBe(1);
@@ -101,3 +105,61 @@ it('requires a password of at least 8 characters, typed twice', function (array 
     'too short' => [['password' => 'short', 'password_confirmation' => 'short']],
     'not confirmed' => [['password' => 'secret-password', 'password_confirmation' => 'other-password']],
 ]);
+
+it('refuses a password known from a data breach when the check is on', function (): void {
+    config(['security.passwords.uncompromised' => true]);
+    $hash = strtoupper(sha1('secret-password'));
+    Http::fake(['api.pwnedpasswords.com/range/'.substr($hash, 0, 5) => Http::response(substr($hash, 5).":42\r\n")]);
+
+    $this->withHeader('Accept-Language', 'en')
+        ->post(route('register.store'), registration())
+        ->assertSessionHasErrors(['password' => __('validation.password.uncompromised', ['attribute' => 'password'], 'en')]);
+
+    $this->assertGuest();
+});
+
+it('accepts the password when the breach check cannot answer', function (): void {
+    config(['security.passwords.uncompromised' => true]);
+    Http::fake(['api.pwnedpasswords.com/*' => Http::response('', 503)]);
+
+    $this->post(route('register.store'), registration())->assertSessionHasNoErrors();
+
+    $this->assertAuthenticated();
+});
+
+it('sends no password data anywhere while the breach check is off', function (): void {
+    config(['security.passwords.uncompromised' => false]);
+    Http::fake();
+
+    $this->post(route('register.store'), registration())->assertSessionHasNoErrors();
+
+    Http::assertNothingSent();
+});
+
+it('asks the new user to agree to the terms and the privacy policy, linking both', function (): void {
+    $this->withHeader('Accept-Language', 'en')
+        ->get(route('register'))
+        ->assertOk()
+        ->assertSee('name="terms"', false)
+        ->assertSee('href="'.route('legal.show', 'terms').'"', false)
+        ->assertSee('href="'.route('legal.show', 'privacy').'"', false);
+
+    $this->withHeader('Accept-Language', 'en')
+        ->post(route('register.store'), [...registration(), 'terms' => null])
+        ->assertSessionHasErrors(['terms' => __('legal.signup.required', [], 'en')]);
+
+    $this->assertGuest();
+    expect(User::query()->count())->toBe(0);
+});
+
+it('keeps when the user agreed to the terms, and which version', function (): void {
+    config(['legal.version' => '2027-02']);
+    $this->freezeSecond();
+
+    $this->post(route('register.store'), registration())->assertRedirect();
+
+    $user = User::query()->sole();
+
+    expect($user->terms_version)->toBe('2027-02')
+        ->and($user->terms_accepted_at?->equalTo(now()))->toBeTrue();
+});

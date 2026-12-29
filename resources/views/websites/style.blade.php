@@ -46,6 +46,7 @@
 @endphp
 
 <x-layouts::app
+    help="themes-style"
     :title="__('style.title')"
     :breadcrumbs="[['label' => __('websites.title'), 'url' => route('websites.index')], ['label' => $website->name, 'url' => route('websites.show', $website)], ['label' => __('style.title')]]"
 >

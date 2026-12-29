@@ -48,6 +48,7 @@
 @endphp
 
 <x-layouts::app
+    help="editor-sections"
     wide
     :title="$website->name"
     :breadcrumbs="[['label' => __('websites.title'), 'url' => route('websites.index')], ['label' => $website->name, 'url' => route('websites.show', $website)], ['label' => __('editor.title')]]"

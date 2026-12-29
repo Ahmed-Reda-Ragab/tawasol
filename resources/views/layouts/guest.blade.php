@@ -1,4 +1,4 @@
-{{-- Layout for signed-out pages (register, login, password reset): one centred card. --}}
+{{-- Layout for signed-out pages (register, login, password reset): one centred card, and the help and legal links below it. --}}
 @props([
     'title' => null,
 ])
@@ -29,5 +29,10 @@
                 </div>
             </div>
         </main>
+
+        <footer class="flex flex-col items-center gap-2 px-6 pb-8 text-xs text-stone-500">
+            @include('partials.legal-links', ['class' => 'flex flex-wrap justify-center gap-x-4 gap-y-1'])
+            <a href="{{ route('help.index') }}" class="hover:text-stone-900 hover:underline">{{ __('help.title') }}</a>
+        </footer>
     </body>
 </html>

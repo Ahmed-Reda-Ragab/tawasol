@@ -15,7 +15,7 @@
     ];
 @endphp
 
-<x-layouts::app
+<x-layouts::app help="crm"
     :title="__('crm.merge.title')"
     :breadcrumbs="[['label' => __('crm.contacts.title'), 'url' => route('contacts.index')], ['label' => $name, 'url' => route('contacts.show', $contact)], ['label' => __('crm.merge.title')]]"
 >

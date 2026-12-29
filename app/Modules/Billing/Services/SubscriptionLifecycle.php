@@ -172,6 +172,53 @@ final class SubscriptionLifecycle
     }
 
     /**
+     * Gives the current workspace, a beta workspace, its founder offer (billing:migrate-beta,
+     * P4-14). When a subscription gives it a plan, the discount is added to that one; else a
+     * prepaid subscription on $plan starts, free until $periodEndsAt (then the usual reminders,
+     * grace and expiry). Either way StartCheckout takes $percent off every payment ordered
+     * until $discountEndsAt.
+     *
+     * @return array{subscription: Subscription, started: bool}
+     */
+    public function grantFounderDiscount(Plan $plan, int $percent, CarbonImmutable $discountEndsAt, CarbonImmutable $periodEndsAt, ?string $reason = null): array
+    {
+        $workspace = $this->current->require();
+
+        return DB::transaction(fn (): array => $this->watchingPlan($workspace, null, function () use ($plan, $percent, $discountEndsAt, $periodEndsAt, $reason): array {
+            $current = Subscription::query()->current()->lockForUpdate()->first();
+            $discount = ['discount_percent' => $percent, 'discount_ends_at' => $discountEndsAt];
+            $meta = ['percent' => $percent, 'discount_ends_at' => $discountEndsAt->toIso8601ZuluString()];
+
+            if ($current !== null && $current->givesPlan()) {
+                $current->forceFill($discount)->save();
+                $this->record(null, 'subscription.founder_discount', $current, $meta, $reason);
+
+                return ['subscription' => $current, 'started' => false];
+            }
+
+            if ($current !== null) {
+                $this->endWithoutPlan($current, null);
+            }
+
+            $subscription = Subscription::query()->create([
+                'plan_id' => $plan->id,
+                'status' => SubscriptionStatus::Active,
+                'billing_mode' => BillingMode::Prepaid,
+                'current_period_start' => CarbonImmutable::now(),
+                'current_period_end' => $periodEndsAt,
+            ]);
+            $subscription->forceFill($discount)->save();
+
+            $this->record(null, 'subscription.founder_started', $subscription, [...$meta, 'ends_at' => $periodEndsAt->toIso8601ZuluString()], $reason);
+            $this->downgrades->cancelPending();
+
+            SubscriptionStarted::dispatch($subscription->workspace_id, $subscription->id, $plan->key, SubscriptionStatus::Active->value);
+
+            return ['subscription' => $subscription, 'started' => true];
+        }));
+    }
+
+    /**
      * The owner cancels: the subscription stays usable until the end of its period, then
      * expires; a recurring one is canceled at the gateway so it is not charged again.
      *

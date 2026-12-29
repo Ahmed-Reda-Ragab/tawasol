@@ -4,7 +4,7 @@
     service, a first note and the status. A person already among the contacts (same
     email or phone) gets the new lead on their contact. Nobody is alerted.
 --}}
-<x-layouts::app
+<x-layouts::app help="crm"
     :title="__('crm.manual.title')"
     :breadcrumbs="[['label' => __('crm.title'), 'url' => route('leads.index')], ['label' => __('crm.manual.title')]]"
 >

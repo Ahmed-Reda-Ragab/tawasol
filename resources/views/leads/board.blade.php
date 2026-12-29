@@ -6,7 +6,7 @@
     is rolled back if the server refuses it; a live region says what happened.
     The leads list's filters apply, except the status.
 --}}
-<x-layouts::app
+<x-layouts::app help="forms-leads"
     :title="__('crm.board.title')"
     :breadcrumbs="[['label' => __('crm.title'), 'url' => route('leads.index')], ['label' => __('crm.board.title')]]"
     wide
