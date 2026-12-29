@@ -25,9 +25,12 @@
 
                 @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid gap-3 text-lg text-ink sm:grid-cols-2', 'iconClass' => 'mt-1 size-5 text-accent'])
 
-                @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
-                    <div>
-                        <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex items-center rounded-full bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent px-7 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:shadow-primary/40">{{ $content['button_label'] }}</x-sites.link>
+                @if ((filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null)) || ($cv ?? null))
+                    <div class="flex flex-wrap items-center gap-3">
+                        @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
+                            <x-sites.link :href="$content['button_url']" dir="auto" class="inline-flex items-center rounded-full bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent px-7 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:shadow-primary/40">{{ $content['button_label'] }}</x-sites.link>
+                        @endif
+                        <x-sites.cv-button :cv="$cv ?? null" class="site-button-secondary inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-7 py-3.5 font-semibold text-ink backdrop-blur transition hover:border-primary/60" />
                     </div>
                 @endif
             </div>

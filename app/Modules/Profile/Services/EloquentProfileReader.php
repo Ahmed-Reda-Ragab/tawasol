@@ -41,6 +41,7 @@ final class EloquentProfileReader implements ProfileReader
             avatarUrl: $profile->avatarUrl(),
             thumbnailUrl: $profile->avatarUrl('thumb'),
             socialLinks: $links,
+            cvLocales: array_values(array_filter(Locale::cases(), static fn (Locale $language): bool => $profile->cv($language) !== null)),
         );
     }
 }

@@ -8,6 +8,8 @@ use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Billing\DTOs\WorkspacePlan;
 use App\Support\Tenancy\CurrentWorkspace;
 use App\Support\Tenancy\WorkspaceContext;
+use Carbon\CarbonImmutable;
+use Carbon\Exceptions\InvalidFormatException;
 use Closure;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Container\Container;
@@ -15,6 +17,10 @@ use Illuminate\Contracts\Container\Container;
 /**
  * Phase 0 entitlements: plans from config/plans.php, every workspace on the
  * default plan. Subscriptions (P4) will decide the plan per workspace.
+ *
+ * A workspace created through the private beta (WorkspaceContext::$beta, P2-16) is on
+ * config beta.plan (Pro) until the end of the day config beta.pro_until names, in the
+ * app timezone; without a date, until subscriptions replace this class in Phase 4.
  */
 final class ConfigEntitlements implements Entitlements
 {
@@ -28,7 +34,7 @@ final class ConfigEntitlements implements Entitlements
 
     public function for(WorkspaceContext $workspace): WorkspacePlan
     {
-        $plan = (string) $this->config->get('plans.default');
+        $plan = $this->planOf($workspace);
 
         /** @var array{features: array<string, bool>, limits: array<string, int|null>} $definition */
         $definition = $this->config->get("plans.plans.{$plan}");
@@ -39,6 +45,34 @@ final class ConfigEntitlements implements Entitlements
     public function meterUsing(string $limit, Closure $meter): void
     {
         $this->meters[$limit] = $meter;
+    }
+
+    /**
+     * The beta plan for a beta workspace while it lasts, else the default plan. A beta.pro_until
+     * that is not a date ends the beta plan rather than extending it.
+     */
+    private function planOf(WorkspaceContext $workspace): string
+    {
+        $default = (string) $this->config->get('plans.default');
+        $betaPlan = $this->config->get('beta.plan');
+
+        if (! $workspace->beta || ! is_string($betaPlan) || ! is_array($this->config->get("plans.plans.{$betaPlan}"))) {
+            return $default;
+        }
+
+        $until = $this->config->get('beta.pro_until');
+
+        if (! is_string($until) || trim($until) === '') {
+            return $betaPlan;
+        }
+
+        try {
+            $lastDay = CarbonImmutable::parse($until)->endOfDay();
+        } catch (InvalidFormatException) {
+            return $default;
+        }
+
+        return CarbonImmutable::now()->greaterThan($lastDay) ? $default : $betaPlan;
     }
 
     /**

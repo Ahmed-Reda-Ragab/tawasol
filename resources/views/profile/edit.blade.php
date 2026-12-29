@@ -85,6 +85,8 @@
         </x-ui.card>
     </form>
 
+    @include('profile.partials.cv')
+
     <form id="remove-photo-form" method="POST" action="{{ route('profile.photo.destroy') }}" class="hidden">
         @csrf
         @method('DELETE')

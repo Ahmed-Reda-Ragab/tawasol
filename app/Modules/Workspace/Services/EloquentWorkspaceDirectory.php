@@ -41,6 +41,7 @@ final class EloquentWorkspaceDirectory implements WorkspaceDirectory
                 membersCount: (int) $workspace->getAttribute('members_count'),
                 defaultLocale: $workspace->default_locale,
                 createdAt: CarbonImmutable::instance($workspace->created_at ?? now()),
+                beta: $workspace->beta_joined_at !== null,
             ));
     }
 }

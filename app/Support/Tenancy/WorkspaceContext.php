@@ -11,6 +11,9 @@ use App\Enums\Locale;
  *
  * The Workspace module builds it from its model; everything else reads it
  * through CurrentWorkspace and never touches the Workspace model.
+ *
+ * $beta: the workspace was created through the private beta (P2-16). Billing reads it to
+ * choose the plan (Entitlements), so views never check it for features.
  */
 final readonly class WorkspaceContext
 {
@@ -21,5 +24,6 @@ final readonly class WorkspaceContext
         public string $timezone,
         public string $country,
         public string $currency,
+        public bool $beta = false,
     ) {}
 }

@@ -15,7 +15,12 @@
 
             @foreach ($workspaces as $workspace)
                 <tr>
-                    <x-ui.table.td class="font-medium text-stone-900"><bdi>{{ $workspace->name }}</bdi></x-ui.table.td>
+                    <x-ui.table.td class="font-medium text-stone-900">
+                        <bdi>{{ $workspace->name }}</bdi>
+                        @if ($workspace->beta)
+                            <x-ui.badge color="brand" class="ms-1">{{ __('beta.badge') }}</x-ui.badge>
+                        @endif
+                    </x-ui.table.td>
                     <x-ui.table.td>
                         <div class="flex flex-col">
                             <bdi>{{ $workspace->ownerName }}</bdi>
