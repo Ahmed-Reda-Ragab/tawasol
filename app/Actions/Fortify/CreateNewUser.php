@@ -18,7 +18,9 @@ use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 /**
  * Registers a user together with their first workspace, in one transaction.
- * The language of the sign-up page becomes their dashboard language.
+ * The language of the sign-up page becomes their dashboard language. The user must agree to
+ * the Terms of Service and the Privacy Policy (P4-11); the time and the version of the terms
+ * (config legal.version) are kept on the account.
  *
  * During the private beta (P2-16, config beta.mode) the same transaction takes one use of
  * the invite code first, so a code is never counted for an account that was not made, and
@@ -41,23 +43,30 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        /** @var array{name: string, email: string, password: string, invite_code?: string} $validated */
+        /** @var array{name: string, email: string, password: string, terms: string, invite_code?: string} $validated */
         $validated = Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
             'password' => $this->passwordRules(),
+            'terms' => ['accepted'],
             ...$this->beta->rules(),
+        ], [
+            'terms.accepted' => __('legal.signup.required'),
         ])->validate();
 
         return DB::transaction(function () use ($validated): User {
             $joinsBeta = $this->beta->admit($validated['invite_code'] ?? null);
 
-            $user = User::create([
+            $user = new User([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
                 'locale' => Locale::current()->value,
             ]);
+            $user->forceFill([
+                'terms_accepted_at' => now(),
+                'terms_version' => (string) config('legal.version'),
+            ])->save();
 
             $workspace = $this->workspaces->provisionFor($user, $validated['name']);
 

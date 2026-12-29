@@ -12,18 +12,21 @@ use App\Modules\Billing\Gateways\CheckoutSession;
 use App\Modules\Billing\Gateways\Gateways;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Models\Plan;
+use App\Modules\Billing\Services\FounderDiscounts;
 use App\Modules\Billing\Services\PaymentSettlement;
 
 /**
  * The owner checks out a plan for a currency and period (S16-07): a pending payment at the
  * plan's price, taken by the configured gateway (config billing.gateway). Ordering the same
  * thing again while it is still pending reuses that payment, so a manual transfer keeps one
- * reference code.
+ * reference code. A workspace with a founder discount (P4-14) pays the price less its percent;
+ * the payment keeps the list price and the percent.
  */
 final class StartCheckout
 {
     public function __construct(
         private readonly Gateways $gateways,
+        private readonly FounderDiscounts $discounts,
     ) {}
 
     /**
@@ -40,6 +43,8 @@ final class StartCheckout
         }
 
         $gateway = $this->gateways->checkout();
+        $percent = $this->discounts->current()['percent'] ?? null;
+        $amount = $percent === null ? $price->amount : FounderDiscounts::apply($price->amount, $percent);
 
         $payment = Payment::query()
             ->where('status', PaymentStatus::Pending)
@@ -47,13 +52,15 @@ final class StartCheckout
             ->where('plan_id', $plan->id)
             ->where('currency', $currency)
             ->where('period_months', $months)
-            ->where('amount', $price->amount)
+            ->where('amount', $amount)
             ->latest()
             ->first();
 
         $payment ??= Payment::query()->create([
             'plan_id' => $plan->id,
-            'amount' => $price->amount,
+            'amount' => $amount,
+            'list_amount' => $percent === null ? null : $price->amount,
+            'discount_percent' => $percent,
             'currency' => $currency,
             'period_months' => $months,
             'billing_mode' => $gateway->billingMode(),

@@ -72,6 +72,8 @@ return [
     'submit' => 'Send',
     'success' => 'Thank you, your request has arrived. I will reply soon.',
     'consent_default' => 'I agree to be contacted about my request.',
+    'privacy_line' => 'By sending this form, you agree that :owner receives your details.',
+    'privacy_link' => 'Privacy notice',
 
     'steps' => [
         'label' => 'Form steps',

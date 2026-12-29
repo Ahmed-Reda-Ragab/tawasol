@@ -43,6 +43,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // "Remember me" keeps a user signed in for 30 days at most (P4-13, ASVS 3.3.2), in minutes.
+            'remember' => (int) env('AUTH_REMEMBER_MINUTES', 43200),
         ],
     ],
 

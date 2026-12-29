@@ -10,6 +10,7 @@ return [
     'open_menu' => 'Open menu',
     'close_menu' => 'Close menu',
     'switch_language' => 'Change language',
+    'show_password' => 'Show password',
     'breadcrumbs' => 'Breadcrumbs',
     'dismiss' => 'Dismiss',
     'close' => 'Close',

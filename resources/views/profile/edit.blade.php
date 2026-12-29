@@ -1,4 +1,4 @@
-<x-layouts::app :title="__('profile.title')" :breadcrumbs="[['label' => __('profile.title')]]">
+<x-layouts::app help="profile" :title="__('profile.title')" :breadcrumbs="[['label' => __('profile.title')]]">
     @include('partials.profile-nav')
 
     <p class="max-w-2xl text-sm text-stone-600">{{ __('profile.intro') }}</p>

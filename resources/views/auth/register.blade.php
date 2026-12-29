@@ -43,6 +43,29 @@
             <x-ui.input name="password" type="password" :label="__('validation.attributes.password')" :hint="__('auth.password_hint')" required autocomplete="new-password" />
             <x-ui.input name="password_confirmation" type="password" :label="__('validation.attributes.password_confirmation')" required autocomplete="new-password" />
 
+            {{-- P4-11: required; the time and the version of the terms are kept with the account. --}}
+            <div class="flex flex-col gap-1">
+                <div class="flex items-start gap-3">
+                    <input
+                        type="checkbox"
+                        name="terms"
+                        id="terms"
+                        value="1"
+                        required
+                        @checked(old('terms'))
+                        @error('terms') aria-invalid="true" aria-describedby="terms-error" @enderror
+                        class="mt-0.5 size-4 shrink-0 rounded border-stone-300 text-brand-600 accent-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                    >
+                    <label for="terms" class="text-sm text-stone-800">
+                        {!! __('legal.signup.agree', [
+                            'terms' => '<a href="'.e(route('legal.show', 'terms')).'" target="_blank" rel="noopener" class="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800">'.e(__('legal.documents.terms')).'</a>',
+                            'privacy' => '<a href="'.e(route('legal.show', 'privacy')).'" target="_blank" rel="noopener" class="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800">'.e(__('legal.documents.privacy')).'</a>',
+                        ]) !!}
+                    </label>
+                </div>
+                <x-ui.error for="terms" />
+            </div>
+
             <x-ui.button type="submit" class="w-full">{{ __('auth.register.submit') }}</x-ui.button>
         </form>
     @endif

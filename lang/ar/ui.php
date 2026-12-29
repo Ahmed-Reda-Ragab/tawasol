@@ -10,6 +10,7 @@ return [
     'open_menu' => 'فتح القائمة',
     'close_menu' => 'إغلاق القائمة',
     'switch_language' => 'تغيير اللغة',
+    'show_password' => 'إظهار كلمة المرور',
     'breadcrumbs' => 'مسار التنقل',
     'dismiss' => 'إخفاء',
     'close' => 'إغلاق',

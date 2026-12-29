@@ -12,7 +12,7 @@
     $hasTelegramColumn = $channels->contains(static fn ($channel): bool => $channel->type === \App\Modules\Notifications\Enums\ChannelType::Telegram);
 @endphp
 
-<x-layouts::app :title="__('notifications.settings.title')" :breadcrumbs="[['label' => __('nav.settings')], ['label' => __('notifications.settings.title')]]">
+<x-layouts::app help="alerts" :title="__('notifications.settings.title')" :breadcrumbs="[['label' => __('nav.settings')], ['label' => __('notifications.settings.title')]]">
     @include('partials.settings-nav')
 
     <x-ui.card :title="__('notifications.settings.telegram.title')" :description="__('notifications.settings.telegram.intro')" data-telegram="{{ $isConnected ? 'connected' : ($isStopped ? 'stopped' : 'not-connected') }}">

@@ -29,6 +29,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property string|null $locale
  * @property string|null $timezone
+ * @property Carbon|null $terms_accepted_at when they agreed to the terms at sign-up (P4-11)
+ * @property string|null $terms_version the version of the terms they agreed to (config legal.version)
  * @property bool $is_staff
  * @property string|null $current_workspace_id
  * @property Carbon|null $email_verified_at
@@ -72,6 +74,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'is_staff' => 'boolean',
+            'terms_accepted_at' => 'datetime',
         ];
     }
 }

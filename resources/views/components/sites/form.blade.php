@@ -34,6 +34,10 @@
     url|null], which shows the thank-you message (and the WhatsApp button) instead of the form. A
     message about the whole form (an expired page, a failed challenge) is the error FormSchema::FORM_ERROR.
 
+    Under the button, a consent line in the page language names the owner (from the profile) and
+    links to the website's privacy notice, /privacy/{locale} (P4-11); in the draft preview it is
+    printed without the link. It holds nothing per visitor, so cached pages keep it.
+
     A service is chosen in advance by ?service={id} on the page, or by a click on any element with
     data-request-service="{id}" (resources/js/site/form.js).
 --}}
@@ -78,6 +82,16 @@
     }
 
     $closed = $site->preview || $action === null;
+    $privacyOwner = filled($site->profile?->name) ? $site->profile->name : __('site.privacy.owner_fallback', [], $language);
+    $privacyUrl = null;
+
+    if (! $site->preview && \Illuminate\Support\Facades\Route::has('sites.privacy')) {
+        try {
+            $privacyUrl = route('sites.privacy', ['locale' => $language], false);
+        } catch (\Illuminate\Routing\Exceptions\UrlGenerationException) {
+            $privacyUrl = null;
+        }
+    }
     $token ??= $closed || blank($sectionId) ? null : \App\Modules\Sites\Services\FormTokens::placeholder((string) $sectionId);
     $turnstileKey = $closed ? null : app(\App\Modules\Sites\Services\Turnstile::class)->siteKey();
     $session = request()->hasSession() ? request()->session() : null;
@@ -260,6 +274,15 @@
                     <p class="{{ $styles['note'] }}">{{ __('site.contact.preview_note', [], $language) }}</p>
                 @endif
             </div>
+
+            <p class="{{ $styles['note'] }} text-xs" data-form-privacy>
+                <span dir="auto">{{ __('forms.privacy_line', ['owner' => $privacyOwner], $language) }}</span>
+                @if ($privacyUrl !== null)
+                    <a href="{{ $privacyUrl }}" class="underline underline-offset-2 hover:text-ink">{{ __('forms.privacy_link', [], $language) }}</a>
+                @else
+                    <span class="underline underline-offset-2">{{ __('forms.privacy_link', [], $language) }}</span>
+                @endif
+            </p>
         </form>
     @endif
 </div>

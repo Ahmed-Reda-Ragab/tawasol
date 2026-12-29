@@ -52,6 +52,14 @@ class SetLocale
             }
         }
 
+        return self::fromBrowser($request);
+    }
+
+    /**
+     * The browser's preferred language (Accept-Language) among the supported ones, or the default.
+     */
+    public static function fromBrowser(Request $request): Locale
+    {
         return Locale::tryFrom((string) $request->getPreferredLanguage(Locale::codes())) ?? Locale::default();
     }
 }

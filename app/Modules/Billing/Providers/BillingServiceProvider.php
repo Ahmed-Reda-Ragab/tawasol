@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Billing\Providers;
 
 use App\Modules\Billing\Console\AdvanceSubscriptionsCommand;
+use App\Modules\Billing\Console\MigrateBetaCommand;
 use App\Modules\Billing\Console\SyncPlansCommand;
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Billing\Contracts\Subscriptions;
@@ -49,7 +50,7 @@ class BillingServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncPlansCommand::class, AdvanceSubscriptionsCommand::class]);
+            $this->commands([SyncPlansCommand::class, AdvanceSubscriptionsCommand::class, MigrateBetaCommand::class]);
         }
 
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {

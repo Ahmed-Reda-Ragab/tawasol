@@ -20,6 +20,7 @@
 @endphp
 
 <x-layouts::app
+    help="publish-share"
     :title="__('seo.title')"
     :breadcrumbs="[['label' => __('websites.title'), 'url' => route('websites.index')], ['label' => $website->name, 'url' => route('websites.show', $website)], ['label' => __('seo.title')]]"
 >

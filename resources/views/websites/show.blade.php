@@ -1,4 +1,4 @@
-<x-layouts::app :title="$website->name" :breadcrumbs="[['label' => __('websites.title'), 'url' => route('websites.index')], ['label' => $website->name]]">
+<x-layouts::app help="publish-share" :title="$website->name" :breadcrumbs="[['label' => __('websites.title'), 'url' => route('websites.index')], ['label' => $website->name]]">
     <x-slot:actions>
         <x-ui.button variant="secondary" :href="route('websites.themes', $website)">{{ __('websites.show.change_theme') }}</x-ui.button>
         <x-ui.button variant="secondary" :href="route('websites.style.edit', $website)" icon="swatch">{{ __('style.customize') }}</x-ui.button>

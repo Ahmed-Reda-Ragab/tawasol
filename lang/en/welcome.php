@@ -17,6 +17,9 @@ return [
         'faq' => 'FAQ',
         'login' => 'Sign in',
         'start' => 'Start free',
+        'pricing' => 'Pricing',
+        'help' => 'Help',
+        'dashboard' => 'Dashboard',
     ],
 
     'hero' => [
@@ -107,6 +110,7 @@ return [
     ],
 
     'footer' => [
+        'product' => 'Product',
         'tagline' => 'Your professional website and your clients, in one place.',
         'rights' => '© :year Tawasol. All rights reserved.',
     ],

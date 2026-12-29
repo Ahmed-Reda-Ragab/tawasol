@@ -68,6 +68,7 @@ it('records a sign-up with the new user and their workspace, without their name 
         'email' => 'mona@example.com',
         'password' => 'secret-password',
         'password_confirmation' => 'secret-password',
+        'terms' => '1',
     ]);
 
     $user = User::query()->sole();
