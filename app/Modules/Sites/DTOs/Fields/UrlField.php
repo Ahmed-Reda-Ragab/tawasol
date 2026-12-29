@@ -48,7 +48,7 @@ final readonly class UrlField extends Field
     {
         $url = trim($url);
 
-        return preg_match('/^#[A-Za-z0-9-]+$/D', $url) === 1
+        return preg_match('/^#[A-Za-z0-9_-]+$/D', $url) === 1
             || preg_match('/^mailto:[^\s@]+@[^\s@]+$/iD', $url) === 1
             || (preg_match('/^tel:\+?[0-9 ().-]+$/iD', $url) === 1 && preg_match('/[0-9]/', $url) === 1)
             || Str::isUrl($url, ['http', 'https']);

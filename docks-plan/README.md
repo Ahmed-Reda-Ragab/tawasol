@@ -84,6 +84,27 @@ composer dev              # server :8000 + queue worker + Vite
 - **Telegram locally:** `php artisan telegram:poll`.
 - **Main pages:** `/dashboard`, `/websites`, `/websites/{id}/sections` (the editor), `/leads`, `/contacts`, `/appointments`, `/billing`, `/pricing`, `/help`, `/legal/terms`.
 
+### Demo accounts
+
+`php artisan db:seed --class=DemoSeeder` adds eight demo accounts and a staff account, in about two minutes. It only adds, and it runs once: it stops if `admin@tawasol.test` already exists. For a fresh copy, run `php artisan migrate:fresh --seed --seeder=DemoSeeder`; this **erases the whole local database**. It refuses to run in production. Every account has the same password: see `DemoAccounts::PASSWORD` in `database/seeders/Demo/DemoAccounts.php`.
+
+| Account | Who | Plan | Theme | What it shows |
+|---|---|---|---|---|
+| `sara@tawasol.test` | Designer (freelancer) | Free (badge) | Minimal | Portfolio, pricing cards, testimonials carousel, two-step quote form with a custom question, floating WhatsApp, auto-reply |
+| `karim@tawasol.test` | Growth consultant | Pro, 3 months | Modern | Cover hero, logos, numbers, experience, skills, case studies, consultation and call-back forms, boxed CTA |
+| `laila@tawasol.test` | Photographer | Pro trial | Modern | Image slider instead of the hero, masonry and carousel galleries, quote form with a date question, WhatsApp band |
+| `omar@tawasol.test` | Developer CV (English first) | Free | vCard | Every profile list, skill bars, CV download (PDF) |
+| `nextstack@tawasol.test` | Software company | Business, 12 months, USD | Tech | Team, process, pricing table, two-column content; a second English-only site, and a third still in draft |
+| `dr.mona@tawasol.test` | Dermatologist (Arabic only) | Pro, 12 months | Minimal | Appointments in every state, two clinics with opening hours, clinic gallery, health-site privacy |
+| `youssef@tawasol.test` | Lawyer | Pro, 1 month | Executive | Team list, fees page, appointment and remote consultation cards |
+| `nadia@tawasol.test` | Accountant | Free | Executive | Custom brand colours, call-back card, meeting requests |
+| `admin@tawasol.test` | Tawasol staff | — | — | The admin area (`/admin` asks for two-step verification first) |
+
+- **Sites:** `http://sara.localhost:8000`, `karim`, `laila`, `omar`, `nextstack`, `nextstack-academy`, `dr-mona`, `demerdash`, `nadia`.
+- **Together** they use every theme and every section type and variant; `tests/Feature/Database/DemoSeederTest.php` checks that.
+- **Pictures:** drawn locally by `DemoImages`, so no downloads and no third-party photos.
+- **Personas:** each account is one file in `database/seeders/Demo/Personas/`. Edit the file to change an account.
+
 ## 6. How the work is organized
 
 - **Plan documents:**

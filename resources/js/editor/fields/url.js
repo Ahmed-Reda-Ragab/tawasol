@@ -10,7 +10,7 @@ export function isAllowedUrl(value) {
         return true;
     }
 
-    if (/^#[A-Za-z0-9-]+$/.test(url) || /^mailto:[^\s@]+@[^\s@]+$/i.test(url)) {
+    if (/^#[A-Za-z0-9_-]+$/.test(url) || /^mailto:[^\s@]+@[^\s@]+$/i.test(url)) {
         return true;
     }
 
