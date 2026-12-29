@@ -15,4 +15,25 @@ enum DeliveryStatus: string
     case Sent = 'sent';
     case Failed = 'failed';
     case Skipped = 'skipped';
+
+    /**
+     * Its name in the delivery log (P3-10).
+     */
+    public function label(): string
+    {
+        return __('notifications.deliveries.statuses.'.$this->value);
+    }
+
+    /**
+     * Its badge color in the delivery log.
+     */
+    public function color(): string
+    {
+        return match ($this) {
+            self::Pending => 'amber',
+            self::Sent => 'green',
+            self::Failed => 'red',
+            self::Skipped => 'stone',
+        };
+    }
 }

@@ -17,12 +17,15 @@ enum NotificationEvent: string
     /** A lead's follow-up time has come (Crm\Events\LeadFollowUpDue, P3-05). */
     case FollowUpDue = 'followup.due';
 
+    /** A channel failed several alerts in a row (AlertFailingChannel, P3-10); by email only. */
+    case ChannelFailing = 'channel.failing';
+
     /**
      * Whether the event can be sent through this kind of channel.
      */
     public function allowsChannel(ChannelType $type): bool
     {
-        return true;
+        return $this !== self::ChannelFailing || $type === ChannelType::Mail;
     }
 
     /**

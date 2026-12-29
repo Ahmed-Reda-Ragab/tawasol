@@ -16,8 +16,9 @@ use Throwable;
 
 /**
  * Turns an event into deliveries (plan §8.5): one per channel of the current
- * workspace that wants it (enabled, the event on in its preferences, and for
- * Telegram, a bot and a plan that allow it), each with a unique idempotency
+ * workspace that wants it (enabled, the event on in its preferences, a kind of
+ * channel the event can go through, never the failing channel itself for
+ * channel.failing, and for Telegram, a bot and a plan that allow it), each with a unique idempotency
  * key, then one queued SendDelivery job per new delivery. The same event a
  * second time finds its deliveries already there and sends nothing again.
  *
@@ -47,6 +48,8 @@ final class QueueDeliveries
             ->orderBy('id')
             ->get()
             ->filter(static fn (NotificationChannel $channel): bool => $channel->wants($event)
+                && $event->allowsChannel($channel->type)
+                && ! ($event === NotificationEvent::ChannelFailing && $channel->id === $subjectId)
                 && ($channel->type !== ChannelType::Telegram || ($telegramAllowed && $channel->address !== null)));
 
         $created = [];

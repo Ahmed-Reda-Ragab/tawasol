@@ -2,8 +2,9 @@
     Settings → Notifications (P1-16 – P1-18). First the Telegram card: connect with a
     one-time t.me link (the page polls until the chat is connected), the connected chat,
     "hide contact details", the test message and Disconnect, or why alerts stopped.
-    Then the alerts table: one row per event, one switch per channel. Only the owner
-    may change anything ($canManage); other members see the settings read-only.
+    Then the alerts table: one row per event, one switch per channel (a dash where the
+    channel cannot carry the event), with a link to the delivery log (P3-10). Only the
+    owner may change anything ($canManage); other members see the settings read-only.
 --}}
 @php
     $isConnected = $telegram?->isConnectedTelegram() ?? false;
@@ -158,6 +159,10 @@
         @endforeach
 
         <x-ui.card :title="__('notifications.settings.alerts.title')" :description="__('notifications.settings.alerts.intro')">
+            <x-slot:actions>
+                <x-ui.button :href="route('settings.notifications.deliveries')" variant="secondary" size="sm" icon="list-bullet" data-alerts="delivery-log">{{ __('notifications.deliveries.open') }}</x-ui.button>
+            </x-slot:actions>
+
             <div class="overflow-x-auto">
                 <table class="w-full text-sm" data-alerts>
                     <thead>

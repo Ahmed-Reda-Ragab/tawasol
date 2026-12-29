@@ -26,6 +26,8 @@ use App\Modules\Crm\Http\Controllers\NoteController;
 use App\Modules\Crm\Http\Controllers\SpamBlockController;
 use App\Modules\Crm\Http\Controllers\SpamController;
 use App\Modules\Crm\Http\Controllers\TagController;
+use App\Modules\Notifications\Http\Controllers\NotificationDeliveryController;
+use App\Modules\Notifications\Http\Controllers\NotificationDeliveryRetryController;
 use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
 use App\Modules\Notifications\Http\Controllers\TelegramChannelController;
 use App\Modules\Notifications\Http\Controllers\TelegramConnectionController;
@@ -190,10 +192,13 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
     Route::get('/settings/storage', [StorageController::class, 'show'])->name('settings.storage');
 
-    // Notifications module (P1-16 – P1-18): which alerts go to which channel, and the Telegram
-    // connection. "store" makes a one-time t.me link; "show" answers the page's status polling.
+    // Notifications module (P1-16 – P1-18, P3-10): which alerts go to which channel, the delivery
+    // log with "send again", and the Telegram connection. "store" makes a one-time t.me link;
+    // "show" answers the page's status polling.
     Route::get('/settings/notifications', [NotificationSettingsController::class, 'edit'])->name('settings.notifications');
     Route::put('/settings/notifications', [NotificationSettingsController::class, 'update'])->name('settings.notifications.update');
+    Route::get('/settings/notifications/deliveries', [NotificationDeliveryController::class, 'index'])->name('settings.notifications.deliveries');
+    Route::post('/settings/notifications/deliveries/{delivery}/retry', [NotificationDeliveryRetryController::class, 'store'])->name('settings.notifications.deliveries.retry');
     Route::get('/settings/notifications/telegram', [TelegramConnectionController::class, 'show'])->name('settings.notifications.telegram.show');
     Route::post('/settings/notifications/telegram', [TelegramConnectionController::class, 'store'])
         ->middleware('throttle:telegram-link')
