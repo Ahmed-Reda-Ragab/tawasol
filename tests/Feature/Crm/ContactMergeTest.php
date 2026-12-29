@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Crm\Enums\ActivityType;
 use App\Modules\Crm\Enums\ContactLifecycleStage;
 use App\Modules\Crm\Enums\LeadOrigin;
+use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Contact;
 use App\Modules\Crm\Models\CrmActivity;
 use App\Modules\Crm\Models\CrmNote;
@@ -137,13 +138,25 @@ it('moves leads, notes, submissions, tags and activities to the kept contact, th
         ->contact_id->toBe($kept->id)
         ->lead_id->toBeNull()
         ->actor_id->toBe($this->workspace->owner->id)
-        ->and($merged->payload)->toEqual(['name' => 'Sara A.', 'email' => 'sara.work@example.com', 'phone' => '+201012345678', 'leads' => 2, 'notes' => 2]);
+        ->and($merged->payload)->toEqual(['duplicate_id' => $duplicate->id, 'name' => 'Sara A.', 'email' => 'sara.work@example.com', 'phone' => '+201012345678', 'leads' => 2, 'notes' => 2]);
 
     $this->get(route('contacts.show', $kept))
         ->assertOk()
         ->assertSeeText('Sara Owner merged "Sara A." into this contact')
         ->assertSeeText('Leads moved: 2 · Notes moved: 2 · sara.work@example.com · +201012345678');
     $this->get(route('contacts.show', $duplicate))->assertNotFound();
+});
+
+it('moves the duplicate\'s appointment requests to the kept contact', function (): void {
+    ['kept' => $kept, 'duplicate' => $duplicate] = contactMergePair();
+    $appointment = Appointment::factory()->create(['lead_id' => Lead::factory()->for($duplicate)->create()->id]);
+
+    expect($appointment->contact_id)->toBe($duplicate->id);
+
+    $this->post(route('contacts.merge.store', $kept), ['duplicate' => $duplicate->id])->assertRedirect(route('contacts.show', $kept));
+
+    expect($appointment->fresh()->contact_id)->toBe($kept->id)
+        ->and($appointment->fresh()->lead->contact_id)->toBe($kept->id);
 });
 
 it('merges a duplicate only once', function (): void {

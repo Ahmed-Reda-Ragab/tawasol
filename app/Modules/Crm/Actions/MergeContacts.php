@@ -7,6 +7,7 @@ namespace App\Modules\Crm\Actions;
 use App\Models\User;
 use App\Modules\Crm\Enums\ActivityType;
 use App\Modules\Crm\Enums\ContactLifecycleStage;
+use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Contact;
 use App\Modules\Crm\Models\CrmActivity;
 use App\Modules\Crm\Models\CrmNote;
@@ -18,11 +19,13 @@ use InvalidArgumentException;
 
 /**
  * Merges a duplicate contact into the one kept (P3-03): its leads (deleted ones too),
- * notes, form submissions and timeline move to the kept contact, its tags are added
+ * notes, form submissions, appointment requests (P3-16) and timeline move to the kept
+ * contact, its tags are added
  * to the kept contact's, and the kept contact takes the details it lacks (name, email,
  * phone, company, language). The kept contact is a customer if either was, first seen
- * when the earlier was. A ContactMerged activity records what moved; the duplicate is
- * then soft-deleted. All of it in one transaction, with both contacts locked, so two
+ * when the earlier was. A ContactMerged activity records what moved and which contact
+ * was merged, so erasing the kept contact can reach it too; the duplicate is then
+ * soft-deleted. All of it in one transaction, with both contacts locked, so two
  * merges at once cannot move the same records twice.
  */
 final class MergeContacts
@@ -71,6 +74,7 @@ final class MergeContacts
             Lead::withTrashed()->where('contact_id', $duplicate->id)->update(['contact_id' => $kept->id]);
             CrmNote::query()->where('contact_id', $duplicate->id)->update(['contact_id' => $kept->id]);
             FormSubmission::query()->where('contact_id', $duplicate->id)->update(['contact_id' => $kept->id]);
+            Appointment::query()->where('contact_id', $duplicate->id)->update(['contact_id' => $kept->id]);
             CrmActivity::query()->where('contact_id', $duplicate->id)->update(['contact_id' => $kept->id]);
 
             $kept->tags()->syncWithoutDetaching($tagIds);
@@ -83,6 +87,7 @@ final class MergeContacts
                 'contact_id' => $kept->id,
                 'type' => ActivityType::ContactMerged,
                 'payload' => [
+                    'duplicate_id' => $duplicate->id,
                     'name' => $duplicate->displayName(),
                     'email' => $duplicate->email,
                     'phone' => $duplicate->phone ?? $duplicate->phone_e164,
