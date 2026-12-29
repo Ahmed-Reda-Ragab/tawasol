@@ -17,10 +17,11 @@ use Illuminate\View\View;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
- * SEO settings v0 (P1-24, plan §5.10): per language, the title and description search
- * engines show and the image shown when the site is shared, with a search result preview;
- * plus the indexing switch. A website created before P1-24 gets its defaults from the
- * profile the first time this page opens.
+ * SEO settings (P1-24, plan §5.10, P2-09): per language, the title and description search
+ * engines show and the image shown when the site is shared, with a search result preview
+ * and a shared link preview; for the whole site, the icon (favicon), the Search Console
+ * verification token and the indexing switch. A website created before P1-24 gets its
+ * defaults from the profile the first time this page opens.
  */
 class WebsiteSeoController extends Controller
 {
@@ -44,6 +45,8 @@ class WebsiteSeoController extends Controller
             ])->filter(static fn (array $image): bool => $image['url'] !== null)->values()->all(),
             'titleMax' => SeoDefaults::TITLE_MAX,
             'descriptionMax' => SeoDefaults::DESCRIPTION_MAX,
+            'titleLimit' => SeoDefaults::TITLE_LIMIT,
+            'descriptionLimit' => SeoDefaults::DESCRIPTION_LIMIT,
         ]);
     }
 
