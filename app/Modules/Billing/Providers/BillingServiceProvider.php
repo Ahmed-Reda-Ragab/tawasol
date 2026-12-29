@@ -9,10 +9,12 @@ use App\Modules\Billing\Console\SyncPlansCommand;
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Billing\Contracts\Subscriptions;
 use App\Modules\Billing\Services\BillingViews;
+use App\Modules\Billing\Services\BillingWorkspaceExport;
 use App\Modules\Billing\Services\EffectivePlans;
 use App\Modules\Billing\Services\EloquentSubscriptions;
 use App\Modules\Billing\Services\PlanCatalog;
 use App\Modules\Billing\Services\SubscriptionEntitlements;
+use App\Modules\Workspace\Contracts\WorkspaceExportSection;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\View\View;
@@ -37,6 +39,7 @@ class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(PlanCatalog::class);
         $this->app->scoped(EffectivePlans::class);
         $this->app->bind(Subscriptions::class, EloquentSubscriptions::class);
+        $this->app->tag([BillingWorkspaceExport::class], WorkspaceExportSection::TAG);
     }
 
     /**

@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\Billing\Models\Payment;
+use App\Modules\Billing\Models\Subscription;
 use App\Modules\Catalog\Models\Service;
 use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Contact;
@@ -113,6 +115,8 @@ it('builds a zip with the whole workspace, the form answers decrypted and nothin
         $lead->tags()->attach($tag->id, ['workspace_id' => $this->workspace->id]);
         SpamBlock::factory()->create(['value' => 'spammer@example.com']);
         SpamBlock::factory()->ip()->create();
+        $subscription = Subscription::factory()->create();
+        Payment::factory()->paid()->create(['subscription_id' => $subscription->id, 'amount' => 19900]);
     });
     $other = Workspace::factory()->create();
     inWorkspaceExportWorkspace(function (): void {
@@ -125,7 +129,7 @@ it('builds a zip with the whole workspace, the form answers decrypted and nothin
 
     $files = workspaceExportFiles($this->workspace);
 
-    expect(array_keys($files))->toEqualCanonicalizing(['workspace', 'profile', 'services', 'websites', 'contacts', 'leads', 'activities', 'submissions', 'notes', 'tags', 'taggings', 'appointments', 'blocked_emails'])
+    expect(array_keys($files))->toEqualCanonicalizing(['workspace', 'profile', 'services', 'websites', 'contacts', 'leads', 'activities', 'submissions', 'notes', 'tags', 'taggings', 'appointments', 'blocked_emails', 'subscriptions', 'payments'])
         ->and($files['workspace'])->toMatchArray(['format' => 'tawasol.workspace-export', 'version' => 1])
         ->and($files['workspace']['workspace'])->toMatchArray(['id' => $this->workspace->id, 'name' => 'Studio Sara'])
         ->and($files['profile']['profile']['name'])->toEqual(['ar' => 'سارة منصور', 'en' => 'Sara Mansour'])
@@ -149,7 +153,12 @@ it('builds a zip with the whole workspace, the form answers decrypted and nothin
         ->and($files['taggings'][0])->not->toHaveKey('workspace_id')
         ->and($files['appointments'])->toHaveCount(1)
         ->and($files['appointments'][0]['notes'])->toBe('أفضّل الصباح')
-        ->and(array_column($files['blocked_emails'], 'value'))->toBe(['spammer@example.com']);
+        ->and(array_column($files['blocked_emails'], 'value'))->toBe(['spammer@example.com'])
+        ->and($files['subscriptions'])->toHaveCount(1)
+        ->and($files['subscriptions'][0])->toMatchArray(['plan' => 'pro', 'status' => 'active'])
+        ->and($files['payments'])->toHaveCount(1)
+        ->and($files['payments'][0])->toMatchArray(['plan' => 'pro', 'amount' => 19900, 'status' => 'paid'])
+        ->and($files['payments'][0])->not->toHaveKey('workspace_id');
 });
 
 it('emails the owner a signed link that downloads the zip, and audits the request, the build and the download', function (): void {
@@ -164,7 +173,7 @@ it('emails the owner a signed link that downloads the zip, and audits the reques
     expect($audits->pluck('action')->all())->toBe(['workspace.export_requested', 'workspace.exported', 'workspace.export_downloaded'])
         ->and($audits->pluck('actor_id')->unique()->all())->toBe([$this->workspace->owner_id])
         ->and($audits->pluck('subject_id')->unique()->all())->toBe([$this->workspace->id])
-        ->and($audits[1]->meta)->toEqual(['files' => 13]);
+        ->and($audits[1]->meta)->toEqual(['files' => 15]);
 });
 
 it('writes the email in the owner language with the link and until when it works', function (): void {
