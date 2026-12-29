@@ -106,7 +106,7 @@ it('creates each new preset\'s sections in order, with its demo copy in Arabic a
         ->and($contact->contentFor('en')['title'])->toBe($englishTitle);
 })->with([
     'Consultant' => ['consultant', 'minimal', ['hero', 'about', 'services', 'features', 'testimonials', 'faq', 'consultation', 'contact'], 'تواصل معي', 'Get in touch'],
-    'Portfolio' => ['portfolio', 'modern', ['hero', 'portfolio', 'about', 'testimonials', 'contact'], 'عندك مشروع؟', 'Have a project in mind?'],
+    'Portfolio' => ['portfolio', 'modern', ['hero', 'portfolio', 'about', 'testimonials', 'contact'], 'هل لديك مشروع؟', 'Have a project in mind?'],
     'CV' => ['cv', 'vcard', ['hero', 'about', 'experience', 'education', 'skills', 'projects', 'certifications', 'contact'], 'تواصل معي', 'Get in touch'],
     'Blank' => ['blank', 'minimal', ['hero', 'contact'], 'تواصل معي', 'Get in touch'],
 ]);
