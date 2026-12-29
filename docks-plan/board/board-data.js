@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T12:03:43+02:00",
+  updatedAt: "2026-12-29T12:09:03+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S9",
@@ -290,10 +290,10 @@ window.BOARD = {
       start: "2027-05-03",
       end: "2027-05-16",
       tasks: [
-        {"id":"S11-01","ticket":"P2-05","owner":"dev","size":"S","status":"doing","title":"قسم الأسعار: باقات من الخدمات بالسعر ونوعه","note":"فرع s11-sections."},
-        {"id":"S11-02","ticket":"P2-05","owner":"dev","size":"S","status":"doing","title":"قسم محتوى حر: نص منسّق بعد تنضيفه","note":""},
-        {"id":"S11-03","ticket":"P2-19","owner":"dev","size":"S","status":"doing","title":"قسم خطوات العمل وقسم الفريق","note":""},
-        {"id":"S11-04","ticket":"P2-19","owner":"dev","size":"S","status":"doing","title":"Hero بصور متغيّرة (slider) بيشتغل بالكيبورد وبيحترم تقليل الحركة","note":""},
+        {"id":"S11-01","ticket":"P2-05","owner":"dev","size":"S","status":"done","title":"قسم الأسعار: باقات من الخدمات بالسعر ونوعه","note":"فرع s11-sections."},
+        {"id":"S11-02","ticket":"P2-05","owner":"dev","size":"S","status":"done","title":"قسم محتوى حر: نص منسّق بعد تنضيفه","note":""},
+        {"id":"S11-03","ticket":"P2-19","owner":"dev","size":"S","status":"done","title":"قسم خطوات العمل وقسم الفريق","note":""},
+        {"id":"S11-04","ticket":"P2-19","owner":"dev","size":"S","status":"done","title":"Hero بصور متغيّرة (slider) بيشتغل بالكيبورد وبيحترم تقليل الحركة","note":""},
         {"id":"S11-05","ticket":"P2-08","owner":"dev","size":"S","status":"doing","title":"الثيم v1: شكل الـ header والـ footer، والـ header الثابت، وشكل الزراير","note":""},
         {"id":"S11-06","ticket":"P2-09","owner":"dev","size":"M","status":"doing","title":"لغات الموقع: عربي بس، أو إنجليزي بس، أو الاتنين، والتبديل من غير ما المحتوى يضيع","note":""},
         {"id":"S11-07","ticket":"P2-09","owner":"dev","size":"M","status":"doing","title":"الموقع العام بلغتين: مبدّل لغة في كل ثيم، وhreflang، واللغة التانية تحت prefix","note":""},
@@ -315,10 +315,10 @@ window.BOARD = {
         {"id":"S12-03","ticket":"P2-13","owner":"dev","size":"S","status":"doing","title":"المشاركة: نسخ اللينك، وQR code (PNG وSVG)، ونص جاهز لواتساب وTelegram","note":""},
         {"id":"S12-04","ticket":"P2-15","owner":"dev","size":"M","status":"todo","title":"مراجعة الثيمات بالمتصفح: صور بالعربي والإنجليزي على موبايل وديسكتوب، والكيبورد، والتباين","note":""},
         {"id":"S12-05","ticket":"P2-15","owner":"dev","size":"S","status":"todo","title":"الأداء: LCP وCLS لكل ثيم، وإصلاح أي ثيم مش واصل للحد","note":""},
-        {"id":"S12-06","ticket":"P2-16","owner":"dev","size":"S","status":"todo","title":"الـ beta: دعوات بكود أو قائمة انتظار بموافقة الأدمن، وworkspaces الـ beta بتاخد مميزات Pro","note":""},
-        {"id":"S12-07","ticket":"P2-16","owner":"dev","size":"S","status":"todo","title":"زرار ملاحظات في التطبيق، وإيميل ترحيب للـ beta بالعربي والإنجليزي","note":""},
-        {"id":"S12-08","ticket":"P2-18","owner":"dev","size":"S","status":"todo","title":"رفع CV بصيغة PDF لكل لغة في البروفايل، وتحميله من الموقع المنشور بس","note":""},
-        {"id":"S12-09","ticket":"P2-18","owner":"dev","size":"S","status":"todo","title":"زرار «حمّل الـ CV» في الـ Hero والـ About","note":""},
+        {"id":"S12-06","ticket":"P2-16","owner":"dev","size":"S","status":"doing","title":"الـ beta: دعوات بكود أو قائمة انتظار بموافقة الأدمن، وworkspaces الـ beta بتاخد مميزات Pro","note":""},
+        {"id":"S12-07","ticket":"P2-16","owner":"dev","size":"S","status":"doing","title":"زرار ملاحظات في التطبيق، وإيميل ترحيب للـ beta بالعربي والإنجليزي","note":""},
+        {"id":"S12-08","ticket":"P2-18","owner":"dev","size":"S","status":"doing","title":"رفع CV بصيغة PDF لكل لغة في البروفايل، وتحميله من الموقع المنشور بس","note":""},
+        {"id":"S12-09","ticket":"P2-18","owner":"dev","size":"S","status":"doing","title":"زرار «حمّل الـ CV» في الـ Hero والـ About","note":""},
         {"id":"S12-10","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة نهائية للـ beta، والتستات على MySQL","note":""},
         {"id":"S12-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تجيب 10–20 فريلانسر واستشاري للـ beta wave 1 وتبعتلهم الدعوات","note":"بعد ما S12 يخلص."}
       ]
