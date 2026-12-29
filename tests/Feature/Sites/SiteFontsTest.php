@@ -12,9 +12,9 @@ use Illuminate\Foundation\Vite;
 use Illuminate\Support\HtmlString;
 
 /*
- * A website page preloads only the font files of its own script (P2-15): every font ships an
- * Arabic and a Latin file per weight, and a preload downloads a file whether the page draws
- * it or not.
+ * A website page preloads only the font files of the scripts it draws (P2-15): every font ships
+ * an Arabic and a Latin file per weight, and a preload downloads a file whether the page draws
+ * it or not. English pages draw Latin only; Arabic pages draw both.
  */
 
 /**
@@ -83,7 +83,7 @@ function siteFontsRealTags(Theme $theme, Locale $locale): string
     return app(SiteFonts::class)->tags($theme, $locale)->toHtml();
 }
 
-it('preloads only the files of the page language\'s script and keeps every font rule', function (Locale $locale, array $preloaded): void {
+it('preloads only the files of the scripts the page language draws and keeps every font rule', function (Locale $locale, array $preloaded): void {
     $this->mock(Vite::class)->shouldReceive('fonts')->once()->with(['ibm-plex-sans-arabic'])->andReturn(new HtmlString(siteFontsManifestTags()));
 
     $html = app(SiteFonts::class)->tags(app(ThemeRegistry::class)->findOrDefault('minimal'), $locale)->toHtml();
@@ -92,7 +92,10 @@ it('preloads only the files of the page language\'s script and keeps every font 
         ->and(substr_count($html, '@font-face'))->toBe(4)
         ->and($html)->toContain('url("/build/assets/plex-400-latin.woff2")', 'url("/build/assets/plex-600-arabic.woff2")');
 })->with([
-    'Arabic' => [Locale::Arabic, ['https://sara.test/build/assets/plex-400-arabic.woff2', 'https://sara.test/build/assets/plex-600-arabic.woff2']],
+    'Arabic, which shows Latin digits and emails too' => [Locale::Arabic, [
+        'https://sara.test/build/assets/plex-400-latin.woff2', 'https://sara.test/build/assets/plex-400-arabic.woff2',
+        'https://sara.test/build/assets/plex-600-latin.woff2', 'https://sara.test/build/assets/plex-600-arabic.woff2',
+    ]],
     'English' => [Locale::English, ['https://sara.test/build/assets/plex-400-latin.woff2', 'https://sara.test/build/assets/plex-600-latin.woff2']],
 ]);
 
@@ -106,16 +109,16 @@ it('keeps a preload whose file no rule describes, as from the Vite dev server', 
         ->toBe(['http://localhost:5173/@fonts/plex-400.woff2']);
 });
 
-it('splits every theme\'s real font preloads between Arabic and English pages without losing one', function (Theme $theme): void {
+it('keeps every real font preload on Arabic pages and only the Latin half on English pages', function (Theme $theme): void {
     app(Vite::class)->flush();
     $all = siteFontsPreloads(app(Vite::class)->fonts($theme->fontAliases())->toHtml());
     $arabic = siteFontsPreloads(siteFontsRealTags($theme, Locale::Arabic));
     $english = siteFontsPreloads(siteFontsRealTags($theme, Locale::English));
 
-    expect($arabic)->not->toBeEmpty()
+    expect($arabic)->toBe($all)
         ->and($english)->not->toBeEmpty()
-        ->and(array_intersect($arabic, $english))->toBe([])
-        ->and([...$arabic, ...$english])->toEqualCanonicalizing($all);
+        ->and(count($english) * 2)->toBe(count($all))
+        ->and(array_diff($english, $all))->toBe([]);
 })->with(fn (): array => Themes::all());
 
 it('prints the font tags of the page language on a website page', function (): void {
