@@ -7,7 +7,6 @@ namespace App\Modules\Crm\Services;
 use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Models\Lead;
 use App\Support\Localization\LocalizedFormatter;
-use App\Support\Phone\PhoneNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -23,11 +22,8 @@ use Illuminate\Http\Request;
  * filter (due: today or overdue, P3-05) keeps open leads whose follow-up is due
  * later today in the owner's time zone, or has passed.
  *
- * Contacts are stored in plain text (only form answers and notes are
- * encrypted), so the search matches them in the database: the name and the
- * normalized email contain the words, or the phone number contains the
- * digits typed (local or international form) or equals their E.164 form.
- * Every query runs through the workspace scope of Lead and Contact.
+ * The search matches the lead's contact (ContactSearch). Every query runs
+ * through the workspace scope of Lead and Contact.
  */
 final readonly class LeadFilters
 {
@@ -43,17 +39,7 @@ final readonly class LeadFilters
     /** The follow-up filter (P3-05): the follow-up time has passed. */
     public const string DUE_OVERDUE = 'overdue';
 
-    public const int SEARCH_MAX_LENGTH = 100;
-
-    /** Fewer digits than this are not read as a phone number. */
-    private const int PHONE_MIN_DIGITS = 4;
-
-    private const array WESTERN_DIGITS = [
-        '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
-        '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
-        '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
-        '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
-    ];
+    public const int SEARCH_MAX_LENGTH = ContactSearch::MAX_LENGTH;
 
     /**
      * @param  LeadStatus|string  $status  a status, OPEN or ALL
@@ -93,9 +79,6 @@ final readonly class LeadFilters
         $due = $request->query('due');
         $due = is_string($due) && in_array($due, [self::DUE_TODAY, self::DUE_OVERDUE], true) ? $due : null;
 
-        $search = $request->query('q');
-        $search = is_string($search) ? mb_substr(trim($search), 0, self::SEARCH_MAX_LENGTH) : '';
-
         return new self(
             status: $status,
             websiteId: $choice('website', $websiteIds),
@@ -103,7 +86,7 @@ final readonly class LeadFilters
             tagId: $choice('tag', $tagIds),
             from: self::day($request->query('from'), $timezone),
             to: self::day($request->query('to'), $timezone),
-            search: $search !== '' ? $search : null,
+            search: ContactSearch::clean($request->query('q')),
             due: $due,
             timezone: $timezone,
         );
@@ -232,24 +215,7 @@ final readonly class LeadFilters
      */
     private function applySearch(Builder $query, string $search): Builder
     {
-        $contains = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($search)).'%';
-        $digits = (string) preg_replace('/\D/', '', strtr($search, self::WESTERN_DIGITS));
-        $phoneE164 = PhoneNumber::toE164($search, (string) config('crm.phone_region'));
-
-        return $query->whereHas('contact', static fn (Builder $contact): Builder => $contact
-            ->withTrashed()
-            ->where(static function (Builder $match) use ($contains, $digits, $phoneE164): void {
-                $match->whereRaw("lower(name) like ? escape '!'", [$contains])
-                    ->orWhereRaw("email_normalized like ? escape '!'", [$contains]);
-
-                if (strlen($digits) >= self::PHONE_MIN_DIGITS && ltrim($digits, '0') !== '') {
-                    $match->orWhere('phone_e164', 'like', '%'.ltrim($digits, '0').'%');
-                }
-
-                if ($phoneE164 !== null) {
-                    $match->orWhere('phone_e164', $phoneE164);
-                }
-            }));
+        return $query->whereHas('contact', static fn (Builder $contact): Builder => ContactSearch::apply($contact->withTrashed(), $search));
     }
 
     private static function day(mixed $value, string $timezone): ?CarbonImmutable

@@ -14,6 +14,7 @@ use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
 use App\Modules\Crm\Http\Controllers\ContactController;
+use App\Modules\Crm\Http\Controllers\ContactMergeController;
 use App\Modules\Crm\Http\Controllers\ContactNoteController;
 use App\Modules\Crm\Http\Controllers\ContactTagController;
 use App\Modules\Crm\Http\Controllers\LeadBoardController;
@@ -103,7 +104,11 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // The board is registered first, so "board" is never read as a lead id.
     Route::get('/leads/board', [LeadBoardController::class, 'index'])->name('leads.board');
     Route::resource('leads', LeadController::class)->only(['index', 'create', 'store', 'show', 'update']);
-    Route::resource('contacts', ContactController::class)->only(['show']);
+    Route::resource('contacts', ContactController::class)->only(['index', 'show', 'edit', 'update']);
+
+    // Merging a duplicate into a contact (P3-03): pick and preview, then merge.
+    Route::get('/contacts/{contact}/merge', [ContactMergeController::class, 'create'])->name('contacts.merge.create');
+    Route::post('/contacts/{contact}/merge', [ContactMergeController::class, 'store'])->name('contacts.merge.store');
 
     // Tags (P3-07): managed on their own screen, set on a lead or a contact from its page.
     Route::resource('tags', TagController::class)->only(['index', 'store', 'update', 'destroy']);

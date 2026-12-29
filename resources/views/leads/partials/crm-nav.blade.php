@@ -1,5 +1,5 @@
 {{--
-    The CRM's own tabs: leads, the spam folder with how many submissions wait there
+    The CRM's own tabs: leads, contacts (P3-03), the spam folder with how many submissions wait there
     (P3-08), and tags. $spamCount comes from the Crm module's view composer
     (CrmServiceProvider).
 --}}
@@ -7,6 +7,7 @@
     $spam = $spamCount ?? 0;
     $pages = [
         ['route' => 'leads.index', 'active' => ['leads.*'], 'label' => __('crm.nav.leads'), 'badge' => null],
+        ['route' => 'contacts.index', 'active' => ['contacts.*'], 'label' => __('crm.nav.contacts'), 'badge' => null],
         ['route' => 'spam.index', 'active' => ['spam.*'], 'label' => __('crm.nav.spam'), 'badge' => $spam > 0 ? ($spam > 99 ? '99+' : (string) $spam) : null],
         ['route' => 'tags.index', 'active' => ['tags.*'], 'label' => __('crm.nav.tags'), 'badge' => null],
     ];
