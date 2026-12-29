@@ -8,6 +8,7 @@ use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Sites\DTOs\SiteContext;
+use App\Modules\Sites\Enums\HeaderAction;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\SectionRenderer;
 use App\Modules\Sites\Services\SiteThemeResolver;
@@ -54,6 +55,7 @@ class WebsitePreviewController extends Controller
                 'site' => $site,
                 'websiteName' => $website->name,
                 'sections' => $renderer->renderSections($theme->key, $home->sections ?? [], $site),
+                'headerAction' => HeaderAction::fromSettings($website->settings),
                 'previewBar' => $request->boolean('embed') ? null : [
                     'website' => $website,
                     'languages' => $languages,

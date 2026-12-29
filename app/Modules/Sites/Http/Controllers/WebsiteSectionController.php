@@ -19,6 +19,7 @@ use App\Modules\Sites\Http\Requests\UpdateSectionRequest;
 use App\Modules\Sites\Http\Resources\WebsiteImageResource;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Services\Publication;
 use App\Modules\Sites\Services\SectionLabels;
 use App\Modules\Sites\Services\SectionMenu;
 use App\Modules\Sites\Services\SectionRegistry;
@@ -46,7 +47,7 @@ class WebsiteSectionController extends Controller
     /** @var list<string> */
     public const array PANELS = ['sections', 'form', 'preview'];
 
-    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu, ThemeRegistry $themes): View
+    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu, ThemeRegistry $themes, Publication $publication): View
     {
         Gate::authorize('view', $website);
 
@@ -72,6 +73,7 @@ class WebsiteSectionController extends Controller
             'images' => $selected instanceof PageSection ? $this->libraryImages($request, $website, $selected) : [],
             'tone' => SectionTone::fromSetting($selected?->settings['tone'] ?? null),
             'swatches' => $this->toneSwatches($themes->findOrDefault($website->template_key)),
+            'publication' => $publication->state($website, withChecks: false),
         ]);
     }
 

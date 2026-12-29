@@ -67,8 +67,8 @@
                             @foreach ($type->variants() as $variant)
                                 <label class="flex cursor-pointer flex-col gap-2 rounded-lg border border-stone-200 p-2 hover:border-stone-300 has-checked:border-brand-500 has-checked:ring-2 has-checked:ring-brand-500/20 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600">
                                     <input type="radio" name="variant" value="{{ $variant }}" x-model="picker.variant" class="sr-only">
-                                    @include('websites.editor.wireframe', ['variant' => $variant])
-                                    <span class="text-sm font-medium text-stone-800">{{ $labels->variantName($variant) }}</span>
+                                    @include('websites.editor.wireframe', ['variant' => $variant, 'typeKey' => $type->key()])
+                                    <span class="text-sm font-medium text-stone-800">{{ $labels->variantName($variant, $type->key()) }}</span>
                                 </label>
                             @endforeach
                         </div>

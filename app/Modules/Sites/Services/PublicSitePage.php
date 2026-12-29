@@ -1,0 +1,215 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Sites\Services;
+
+use App\Enums\Locale;
+use App\Modules\Profile\Contracts\ProfileReader;
+use App\Modules\Sites\DTOs\SiteContext;
+use App\Modules\Sites\Enums\HeaderAction;
+use App\Modules\Sites\Models\PageSection;
+use App\Modules\Sites\Models\Website;
+use App\Support\Tenancy\CurrentWorkspace;
+use App\Support\Tenancy\WorkspaceResolver;
+use Illuminate\Contracts\View\Factory as ViewFactory;
+use Illuminate\Foundation\Vite;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use RuntimeException;
+
+/**
+ * Renders a published website's page (P1-10): the version's snapshot, never the draft,
+ * through the same sites/page view and SectionRenderer as the preview, with the live
+ * profile and catalog (D10), inside the website's workspace.
+ *
+ * The HTML is kept in the cache store (config sites.cache) under
+ *
+ *     site:{website id}:v{version number}:{locale}:{workspace content_version}:{origin}
+ *
+ * so publishing (a new number) or a profile or catalog change (a new content_version,
+ * Workspace\Listeners\BumpContentVersion) is seen on the next request, with no purge.
+ * {origin} is a short hash of the request's scheme and host and the asset build, so a
+ * new address or a deploy never serves HTML with stale links or stylesheets. A page opened
+ * with ?service={id} for a service its forms offer (a "Request this service" link, P1-45)
+ * is drawn with that service chosen, so its key ends in :s{id}; any other query string
+ * draws the plain page.
+ *
+ * The forms are drawn from the snapshot's form_schemas (FormSchemas::usePublished), the
+ * schemas the intake endpoint validates against. Their tokens are left as placeholders
+ * here and stamped per response (FormTokens::stamp), so a cached page never shares them.
+ */
+final class PublicSitePage
+{
+    public function __construct(
+        private readonly PublicSites $sites,
+        private readonly CurrentWorkspace $current,
+        private readonly WorkspaceResolver $workspaces,
+        private readonly SectionRenderer $renderer,
+        private readonly ProfileReader $profiles,
+        private readonly SiteThemeResolver $themes,
+        private readonly SiteSeo $seo,
+        private readonly ViewFactory $views,
+        private readonly Vite $vite,
+        private readonly FormSchemas $forms,
+        private readonly FormResults $results,
+    ) {}
+
+    public function cacheKey(Website $website, int $number, Locale $locale, int $contentVersion, Request $request): string
+    {
+        $origin = hash('xxh32', $request->getSchemeAndHttpHost().'|'.($this->vite->manifestHash() ?? 'hot'));
+        $service = $this->chosenService($website, $number, $request);
+
+        return "site:{$website->id}:v{$number}:{$locale->value}:{$contentVersion}:{$origin}".($service !== null ? ":s{$service}" : '');
+    }
+
+    /**
+     * The page's HTML, from the cache when it is there, with token placeholders.
+     */
+    public function html(Website $website, int $number, Locale $locale, int $contentVersion, Request $request): string
+    {
+        $ttl = (int) config('sites.cache.ttl', 600);
+        $render = fn (): string => $this->render($website, $locale);
+
+        if ($ttl <= 0) {
+            return $render();
+        }
+
+        /** @var string */
+        return $this->sites->store()->remember($this->cacheKey($website, $number, $locale, $contentVersion, $request), $ttl, $render);
+    }
+
+    /**
+     * The page drawn once, never cached, with the outcome of a form sent without JavaScript
+     * (FormResults): the thank-you message, or the errors and the visitor's answers.
+     *
+     * @param  array{section: string, errors: array<string, list<string>>, old: array<string, mixed>, sent: bool, whatsapp: string|null}  $result
+     */
+    public function htmlWithResult(Website $website, Locale $locale, array $result, Request $request): string
+    {
+        $request->setLaravelSession($this->results->session($result));
+
+        return $this->render($website, $locale);
+    }
+
+    /**
+     * A refusal on a public website: {ok: false, message} for a script, else the localized
+     * status page. $state is a key of site.status (not_found, form_unavailable, too_many…).
+     *
+     * @param  array<string, string>  $headers
+     */
+    public function refuse(Request $request, string $state, int $code, array $headers = [], ?Locale $locale = null): Response|JsonResponse
+    {
+        $input = $request->input('locale');
+        $locale = (is_string($input) ? Locale::tryFrom($input) : null) ?? $locale ?? Locale::default();
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => false, 'message' => __('site.status.'.$state.'.message', [], $locale->value)], $code, $headers);
+        }
+
+        return $this->status($state, $code, $locale)->withHeaders($headers);
+    }
+
+    /**
+     * A page that is not the website: unknown address, not published, or suspended.
+     * Localized, never indexed and never cached.
+     */
+    public function status(string $state, int $code, Locale $locale): Response
+    {
+        app()->setLocale($locale->value);
+
+        return response()
+            ->view('sites.status', ['state' => $state, 'locale' => $locale], $code)
+            ->header('X-Robots-Tag', 'noindex, nofollow')
+            ->header('Cache-Control', 'no-store');
+    }
+
+    private function render(Website $website, Locale $locale): string
+    {
+        $workspace = $this->workspaces->find($website->workspace_id)
+            ?? throw new RuntimeException('The workspace of a published website is gone.');
+        $snapshot = $this->sites->snapshot($website);
+        $this->forms->usePublished(is_array($snapshot['form_schemas'] ?? null) ? $snapshot['form_schemas'] : []);
+
+        return $this->current->runAs($workspace, function () use ($website, $snapshot, $locale): string {
+            $theme = $this->themes->for(
+                $website,
+                is_string($snapshot['template_key'] ?? null) ? $snapshot['template_key'] : null,
+                is_array($snapshot['style'] ?? null) ? $snapshot['style'] : [],
+            );
+            $site = new SiteContext($locale, $this->profiles->current($locale));
+            $seo = $this->seo->for($website->slug, $snapshot, $locale, $site->profile);
+            $locales = $this->seo->locales($snapshot);
+
+            return $this->views->make('sites.page', [
+                'theme' => $theme,
+                'site' => $site,
+                'websiteName' => is_string($snapshot['name'] ?? null) ? $snapshot['name'] : $website->name,
+                'sections' => $this->renderer->renderSections($theme->key, $this->sections($website, $snapshot), $site),
+                'previewBar' => null,
+                'headerAction' => HeaderAction::fromSettings($snapshot['settings'] ?? null),
+                'seo' => $seo,
+                'languageLinks' => array_values(array_map(
+                    static fn (Locale $language): array => [
+                        'locale' => $language,
+                        'url' => SiteAddress::url($website->slug, $language, $locales[0]),
+                    ],
+                    array_filter($locales, static fn (Locale $language): bool => $language !== $locale),
+                )),
+            ])->render();
+        });
+    }
+
+    /**
+     * The ?service= of the request when the published forms offer that service, else null.
+     */
+    private function chosenService(Website $website, int $number, Request $request): ?string
+    {
+        $service = $request->query('service');
+
+        if (! is_string($service) || $service === '') {
+            return null;
+        }
+
+        return in_array($service, $this->sites->versionFacts($website, $number)['services'], true) ? $service : null;
+    }
+
+    /**
+     * The home page's sections from the snapshot, as unsaved models for the renderer.
+     *
+     * @param  array<string, mixed>  $snapshot
+     * @return list<PageSection>
+     */
+    private function sections(Website $website, array $snapshot): array
+    {
+        $page = is_array($snapshot['pages'][0] ?? null) ? $snapshot['pages'][0] : [];
+        $rows = is_array($page['sections'] ?? null) ? $page['sections'] : [];
+        $sections = [];
+
+        foreach ($rows as $row) {
+            if (! is_array($row) || ! is_string($row['type'] ?? null) || ! is_string($row['variant'] ?? null)) {
+                continue;
+            }
+
+            $section = new PageSection;
+            $section->forceFill([
+                'id' => $row['id'] ?? null,
+                'workspace_id' => $website->workspace_id,
+                'website_id' => $website->id,
+                'page_id' => $page['id'] ?? null,
+                'type' => $row['type'],
+                'variant' => $row['variant'],
+                'schema_version' => (int) ($row['schema_version'] ?? 1),
+                'content' => is_array($row['content'] ?? null) ? $row['content'] : [],
+                'binding' => is_array($row['binding'] ?? null) ? $row['binding'] : null,
+                'settings' => is_array($row['settings'] ?? null) ? $row['settings'] : [],
+                'is_visible' => true,
+                'sort_order' => (int) ($row['sort_order'] ?? 0),
+            ]);
+            $sections[] = $section;
+        }
+
+        return $sections;
+    }
+}

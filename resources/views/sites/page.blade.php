@@ -5,8 +5,16 @@
     $theme (Theme), $site (SiteContext), $sections (list<RenderedSection>),
     $websiteName (string), $previewBar (array|null, see sites/partials/preview-bar).
 
+    A published page (P1-10) also passes $seo (PageSeo: title, meta, canonical, hreflang,
+    JSON-LD; sites/partials/seo) and $languageLinks (the page in its other language,
+    sites/partials/language-switch). Without them, as in the preview, only a title is printed.
+
+    $headerAction (HeaderAction) is the owner's choice for the header's main button (P1-45,
+    websites.settings.header_action); contact when not given.
+
     The layout gets $nav, the sections shown in the menu as ['anchor' => …, 'label' => …],
-    and $hasContact, true when a contact section is shown (its first one is anchored at #contact).
+    and $headerButton (HeaderButton|null): the main button, to the chosen section, else the
+    contact section, else none (x-sites.header-button draws it).
 --}}
 @php
     $language = $site->locale->value;
@@ -17,7 +25,7 @@
         ->map(fn ($section): array => ['anchor' => $section->anchor, 'label' => filled($section->menuLabel) ? $section->menuLabel : $section->type])
         ->values()
         ->all();
-    $hasContact = collect($sections)->contains(fn ($section): bool => $section->type === 'contact');
+    $headerButton = \App\Modules\Sites\DTOs\HeaderButton::choose($headerAction ?? \App\Modules\Sites\Enums\HeaderAction::Contact, $sections, $site->locale);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $language }}" dir="{{ $site->locale->direction() }}">
@@ -27,10 +35,17 @@
         @if ($site->preview)
             <meta name="robots" content="noindex, nofollow">
         @endif
-        <title>{{ $pageTitle }}</title>
+        @isset($seo)
+            @include('sites.partials.seo', ['seo' => $seo])
+        @else
+            <title>{{ $pageTitle }}</title>
+        @endisset
         @fonts($theme->fontAliases())
         <style>{!! $theme->cssVariables() !!}</style>
         @vite([$theme->stylesheet(), 'resources/js/site.js'])
+        @if (collect($sections)->contains(fn ($section): bool => str_contains($section->html->toHtml(), 'class="cf-turnstile"')))
+            <script src="{{ \App\Modules\Sites\Services\Turnstile::SCRIPT }}" async defer></script>
+        @endif
     </head>
     <body class="min-h-screen bg-page font-body text-ink antialiased">
         @if ($previewBar)
@@ -42,7 +57,11 @@
             'site' => $site,
             'siteName' => $siteName,
             'nav' => $nav,
-            'hasContact' => $hasContact,
+            'headerButton' => $headerButton,
         ])
+
+        @if (! empty($languageLinks))
+            @include('sites.partials.language-switch', ['languageLinks' => $languageLinks, 'site' => $site])
+        @endif
     </body>
 </html>

@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-28T23:05:36+02:00",
+  updatedAt: "2026-12-29T10:33:39+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S7",
@@ -206,9 +206,9 @@ window.BOARD = {
         {"id":"S7-08","ticket":"P1-10","owner":"dev","size":"M","status":"done","title":"عرض النسخة المنشورة مع بيانات البروفايل والخدمات الحالية، وصفحات: مش منشور، وموقوف، ومش موجود","note":"بيعرض النسخة المنشورة بس، والبروفايل والخدمات بتيجي حية. موقع مش منشور: 404 بشكل تواصل. موقوف: 410. مش موجود: 404. والصفحات دي كلها noindex.","commit":"8378e45"},
         {"id":"S7-09","ticket":"P1-10","owner":"dev","size":"S","status":"done","title":"cache للصفحة بيتمسح مع كل نشر، وheaders الأمان، وrobots.txt وsitemap.xml لكل موقع","note":"cache لمدة 10 دقايق بيتجدد مع كل نشر أو تعديل في البروفايل والخدمات. وheaders أمان وCSP. وrobots.txt وsitemap.xml لكل موقع.","commit":"8378e45"},
         {"id":"S7-10","ticket":"P1-24","owner":"dev","size":"S","status":"done","title":"SEO: قيم افتراضية من البروفايل، وصفحة تعديل العنوان والوصف وصورة المشاركة لكل لغة، وتشغيل/إيقاف الأرشفة","note":"العنوان والوصف بيتعملوا من البروفايل وقت إنشاء الموقع. وصفحة SEO فيها لكل لغة عنوان (60 حرف) ووصف (160) وصورة مشاركة، وتشغيل/إيقاف الأرشفة، ومعاينة شكل جوجل. وفيه JSON-LD لـ WebSite وPerson، وكله متأمّن ضد الـ HTML.","commit":"4ba76c4"},
-        {"id":"S7-11","ticket":"P1-11","owner":"dev","size":"M","status":"todo","title":"استقبال الفورم على الموقع العام: الحقول بتتاخد من النسخة المنشورة، وhoneypot، وtoken بوقت أدنى، وTurnstile، وحدود للطلبات","note":""},
-        {"id":"S7-12","ticket":"P1-11","owner":"dev","size":"S","status":"todo","title":"الفورم بيبعت للـ Intake، ورسالة شكر بلغة الموقع، والطلب بيتحفظ حتى لو حاجة بعده وقعت","note":""},
-        {"id":"S7-13","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة: انشر موقع وافتحه على {slug}.localhost بالعربي والإنجليزي، وابعت فورم، وتشغيل التستات على MySQL","note":""},
+        {"id":"S7-11","ticket":"P1-11","owner":"dev","size":"M","status":"done","title":"استقبال الفورم على الموقع العام: الحقول بتتاخد من النسخة المنشورة، وhoneypot، وtoken بوقت أدنى، وTurnstile، وحدود للطلبات","note":"خلص (فرع s7-intake). الفورم بيتشيّك بالـ schema اللي في النسخة المنشورة، مش من الطلب. فيه honeypot، وtoken موقّع بوقت أدنى 3 ثواني، وTurnstile لما المفاتيح تتحط، وحدود للطلبات لكل زائر ولكل موقع، وحد 32KB للطلب. الموقع العام فاضل من غير session ولا cookies.","commit":"be69183"},
+        {"id":"S7-12","ticket":"P1-11","owner":"dev","size":"S","status":"done","title":"الفورم بيبعت للـ Intake، ورسالة شكر بلغة الموقع، والطلب بيتحفظ حتى لو حاجة بعده وقعت","note":"خلص. الطلب بيتحفظ الأول وبعدين بيروح للـ Intake، ولو حاجة بعده وقعت الطلب بيفضل محفوظ. رسالة الشكر بلغة الموقع، وبيشتغل بـ JavaScript ومن غيره.","commit":"be69183"},
+        {"id":"S7-13","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة: انشر موقع وافتحه على {slug}.localhost بالعربي والإنجليزي، وابعت فورم، وتشغيل التستات على MySQL","note":"خلص. 3 مواقع اتنشرت محليًا (minimal وtech وvcard)، واتبعت كل نوع فورم بسؤال خاص بالعربي والإنجليزي: 9 leads بنوع الفورم الصح والإجابات بأسماء الأسئلة. 44 فحص في المتصفح عدّوا من غير أخطاء.","commit":"be69183"},
         {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
         {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
         {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
@@ -221,6 +221,48 @@ window.BOARD = {
         {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
         {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
         {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."}
+      ]
+    },
+    {
+      id: "S8",
+      name: "Sprint 8",
+      goal: "أول lead حقيقي: صندوق الطلبات والإيميل، والفورمات التفاعلية (تواصل، اطلب مكالمة، اطلب خدمة، اطلب استشارة، واتساب) بأسئلة خاصة.",
+      start: "2027-03-22",
+      end: "2027-04-04",
+      tasks: [
+        {"id":"S8-01","ticket":"P1-13","owner":"dev","size":"M","status":"done","title":"صندوق الطلبات: قائمة الـ leads بفلتر للحالة ونوع الفورم، وعلامة «جديد»","note":"فرع s8-inbox. الصندوق بيقرا الـ leads من خلال contract اسمه LeadReader، فالموديولات فاضلة منفصلة."},
+        {"id":"S8-02","ticket":"P1-13","owner":"dev","size":"S","status":"done","title":"صفحة الـ lead: الإجابات بأسماء الأسئلة بلغة صاحب الموقع، وأزرار اتصال وواتساب، وتغيير الحالة","note":""},
+        {"id":"S8-03","ticket":"P1-14","owner":"dev","size":"M","status":"done","title":"إيميل لكل lead جديد: job بيتعاد لحد 4 مرات، ومن غير ما يتبعت مرتين","note":"كل إرسال ليه مفتاح ثابت lead.created:{lead}:{channel}، فإعادة المحاولة عمرها ما بتبعت الإيميل مرتين."},
+        {"id":"S8-04","ticket":"P1-14","owner":"dev","size":"S","status":"done","title":"سجل الإرسال (notification_deliveries) وقناة ops للأخطاء","note":""},
+        {"id":"S8-05","ticket":"P1-39","owner":"dev","size":"M","status":"done","title":"إطار الفورمات: حقول الزائر، وFormSchema، وكومبوننت واحد للفورم في كل الثيمات","note":"فرع s8-forms. الفورم بيتبني من الـ schema، والسيرفر بيتشيّك بنفس الـ schema."},
+        {"id":"S8-06","ticket":"P1-40","owner":"dev","size":"S","status":"done","title":"قسم «تواصل» بشكلين (فورم، وفورم جنب البيانات) وقسم «اطلب مكالمة» بشكلين","note":""},
+        {"id":"S8-07","ticket":"P1-41","owner":"dev","size":"M","status":"done","title":"«اطلب خدمة / عرض سعر»: الخدمة والميزانية والمدة، وشكل خطوات بيشتغل من غير JavaScript كمان","note":""},
+        {"id":"S8-08","ticket":"P1-42","owner":"dev","size":"S","status":"done","title":"«اطلب استشارة»: طريقة التواصل واليوم والفترة","note":""},
+        {"id":"S8-09","ticket":"P1-43","owner":"dev","size":"M","status":"done","title":"أسئلة خاصة: لحد 5 أسئلة لكل فورم بأنواعها، بالعربي والإنجليزي، والإجابة بتتحفظ باسم السؤال وقت الإرسال","note":"الاسم لازم يفضل ظاهر وإجباري، والتليفون أو الإيميل لازم واحد فيهم يفضل ظاهر وإجباري، والسيرفر بيرفض غير كده."},
+        {"id":"S8-10","ticket":"P1-44","owner":"dev","size":"S","status":"done","title":"قسم واتساب: شريط وزرار عائم، ورسالة جاهزة لكل لغة، وتسجيل الضغطات","note":"خلص (اتدمج مع S7). قسم واتساب بشكلين: شريط وزرار عائم في آخر السطر (بيتقلب في العربي). الرقم بيتظبط E.164 وقت الحفظ، وكل ضغطة بتتسجل في contact_intent_events من غير بيانات شخصية.","commit":"be69183"},
+        {"id":"S8-11","ticket":"P1-45","owner":"dev","size":"S","status":"done","title":"زرار «اطلب الخدمة دي» على كروت الخدمات، واختيار زرار الـ header الرئيسي","note":"خلص (اتدمج مع S7). زرار «اطلب الخدمة دي» على كروت الخدمات في كل الثيمات لما يكون فيه قسم «اطلب خدمة». وصاحب الموقع يختار زرار الـ header الرئيسي من صفحة الموقع: تواصل، أو اطلب خدمة، أو استشارة، أو واتساب.","commit":"be69183"},
+        {"id":"S8-12","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة: ابعت كل نوع فورم بالعربي والإنجليزي، والـ lead يظهر في الصندوق والإيميل يوصل، والتستات على MySQL","note":""}
+      ]
+    },
+    {
+      id: "S9",
+      name: "Sprint 9",
+      goal: "الـ Alpha: تنبيهات Telegram، والأدمن، والحماية من الـ abuse، والتستات الكاملة، والـ production.",
+      start: "2027-04-05",
+      end: "2027-04-18",
+      tasks: [
+        {"id":"S9-01","ticket":"P1-15","owner":"you","size":"S","status":"todo","title":"Dogfood: تنشر موقعك على staging ويوصلك lead حقيقي على الإيميل","note":"مستنية الـ staging (S2-21)."},
+        {"id":"S9-02","ticket":"P1-16","owner":"dev","size":"M","status":"done","title":"ربط Telegram: token لمرة واحدة صالح 15 دقيقة، وdeep link، وwebhook متأمّن بسر","note":"خلص (فرع s9-telegram). لينك الربط token عشوائي، بيتخزّن hash بس، وبيخلص بعد 15 دقيقة، وبيتستخدم مرة واحدة. الـ webhook بيتشيّك على السر بمقارنة آمنة."},
+        {"id":"S9-03","ticket":"P1-16","owner":"dev","size":"M","status":"done","title":"Telegram: ‏/stop والبوت المحظور بيوقفوا القناة، وصفحة الحالة، ورسالة تجربة، وفصل، وأمر telegram:poll","note":"خلص. ‏/stop والبوت المحظور وأي 403 بيوقفوا القناة، وصفحة الإعدادات بتقول السبب. فيه رسالة تجربة وفصل، وأوامر telegram:poll وtelegram:set-webhook."},
+        {"id":"S9-04","ticket":"P1-17","owner":"dev","size":"S","status":"done","title":"رسالة lead جديد على Telegram بلغة صاحب الموقع، مع خيار إخفاء بيانات التواصل","note":"خلص. الرسالة قصيرة بلغة صاحب الموقع، وكل كلام الزائر متأمّن (escaped)، وفيه خيار إخفاء التليفون والإيميل، ولينك للـ lead. الـ 429 بيأجّل الإرسال، ومن غير تكرار."},
+        {"id":"S9-05","ticket":"P1-18","owner":"dev","size":"S","status":"done","title":"إعدادات التنبيهات: تشغيل وإيقاف لكل حدث × قناة","note":"خلص. صفحة الإعدادات ← التنبيهات: مفتاح لكل حدث × قناة (إيميل وTelegram). صاحب الـ workspace بس اللي يقدر يغيّر."},
+        {"id":"S9-06","ticket":"P1-19","owner":"dev","size":"S","status":"done","title":"أحداث المنتج (product_events): التسجيل، وإنشاء موقع، والنشر، والـ lead، وفتح الـ editor","note":"خلص (فرع s9-ops). موديول Analytics جديد: بيتسجّل التسجيل، وإنشاء موقع، والنشر، والـ lead، وتغيير حالته، وأول فتح للـ editor. أي بيانات شخصية بتتشال قبل الحفظ، وأي خطأ ما بيوقفش الطلب."},
+        {"id":"S9-07","ticket":"P1-20","owner":"dev","size":"M","status":"done","title":"أدمن v0: بحث في المستخدمين والـ workspaces والمواقع، وإيقاف موقع بسبب متسجل، وعدد الـ jobs الفاشلة","note":"خلص. الأدمن يقدر يدوّر في المستخدمين والـ workspaces والمواقع، ويوقف موقع أو يرجّعه بسبب بيتسجّل في سجل الأدمن. الموقع الموقوف بيرجّع 410 «الموقع غير متاح» بلغته، وصاحبه بيشوف تنبيه ومش هيقدر ينشر. وصفحة الأدمن الرئيسية بتعرض الـ jobs الفاشلة والتنبيهات اللي ما وصلتش."},
+        {"id":"S9-08","ticket":"P1-21","owner":"dev","size":"S","status":"done","title":"الـ abuse: النشر محتاج إيميل متأكد، ولينك «بلّغ عن الموقع» في كل footer، وقائمة مراجعة للأدمن","note":"خلص. النشر كان محتاج إيميل متأكد من S7، واتضاف التست. لينك «بلّغ عن الموقع» في footer الخمس ثيمات، والفورم على دومين المنصة، وفيه honeypot وحد 5 بلاغات في الساعة. والأدمن عنده قائمة مراجعة."},
+        {"id":"S9-09","ticket":"P1-22","owner":"dev","size":"M","status":"todo","title":"تستات end-to-end بالمتصفح: تسجيل ← إنشاء ← نشر ← فورم ← lead ← Telegram","note":""},
+        {"id":"S9-10","ticket":"P1-22","owner":"dev","size":"S","status":"todo","title":"تستات المرونة: لو Telegram أو الإيميل رجّعوا 500، الطلب يفضل محفوظ والإرسال يتعاد من غير تكرار","note":""},
+        {"id":"S9-11","ticket":"P1-23","owner":"you","size":"M","status":"todo","title":"Production: السيرفر، والمفاتيح الحقيقية، والـ backups، و3–5 مستخدمين alpha","note":"مستنية قرار الاستضافة (سؤال 1 في open-questions.md)."},
+        {"id":"S9-12","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة نهائية للـ alpha، والتستات على MySQL","note":""}
       ]
     }
   ],

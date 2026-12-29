@@ -5,19 +5,23 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Sites\Actions\CreateWebsite;
+use App\Modules\Sites\Enums\HeaderAction;
 use App\Modules\Sites\Enums\SiteLanguages;
 use App\Modules\Sites\Exceptions\WebsiteLimitReached;
 use App\Modules\Sites\Http\Requests\StoreWebsiteRequest;
 use App\Modules\Sites\Http\Requests\UpdateWebsiteRequest;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
+use App\Modules\Sites\Services\Publication;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -70,18 +74,29 @@ class WebsiteController extends Controller
         return to_route('websites.show', $website)->with('status', __('websites.status_messages.created'));
     }
 
-    public function show(Website $website, SectionRegistry $sections, PresetRegistry $presets, ThemeRegistry $themes): View
+    public function show(Request $request, Website $website, SectionRegistry $sections, PresetRegistry $presets, ThemeRegistry $themes, Publication $publication): View
     {
         Gate::authorize('view', $website);
 
         $home = $website->pages()->with('sections')->first();
+        $typesOnPage = ($home->sections ?? collect())->where('is_visible', true)->pluck('type')->all();
+
+        /** @var User $user */
+        $user = $request->user();
 
         return view('websites.show', [
             'website' => $website,
             'sections' => $home->sections ?? collect(),
+            'headerAction' => HeaderAction::fromSettings($website->settings),
+            'headerActions' => collect(HeaderAction::cases())->mapWithKeys(static fn (HeaderAction $choice): array => [
+                $choice->value => in_array($choice->value, $typesOnPage, true)
+                    ? $choice->label()
+                    : __('websites.header_action.missing', ['choice' => $choice->label()]),
+            ])->all(),
             'sectionTypes' => $sections,
             'preset' => $presets->find($website->preset_key),
             'theme' => $themes->findOrDefault($website->template_key),
+            'publication' => $publication->state($website, $user),
         ]);
     }
 
@@ -89,7 +104,13 @@ class WebsiteController extends Controller
     {
         Gate::authorize('update', $website);
 
-        $website->update(['name' => $request->string('name')->toString()]);
+        $changes = ['name' => $request->string('name')->toString()];
+
+        if ($request->has('slug')) {
+            $changes['slug'] = $request->string('slug')->toString();
+        }
+
+        $website->update($changes);
 
         return to_route('websites.show', $website)->with('status', __('websites.status_messages.renamed'));
     }

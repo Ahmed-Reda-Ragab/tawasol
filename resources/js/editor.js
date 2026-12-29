@@ -35,6 +35,7 @@
 import { autosavePart } from './editor/autosave';
 import { fieldErrorsPart } from './editor/field-errors';
 import sectionFields from './editor/fields/form';
+import formFields from './editor/fields/form-fields';
 import imagePicker from './editor/fields/image';
 import imageLibrary from './editor/fields/library';
 import repeaterField from './editor/fields/repeater';
@@ -538,4 +539,5 @@ export function registerEditor(Alpine) {
     Alpine.data('imageLibrary', imageLibrary);
     Alpine.data('repeaterField', repeaterField);
     Alpine.data('urlField', urlField);
+    Alpine.data('formFields', formFields);
 }

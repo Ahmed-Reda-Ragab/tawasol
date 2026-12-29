@@ -12,6 +12,10 @@ use Illuminate\Support\HtmlString;
  *
  * The anchor is unique on the page (gallery, gallery-2…), so menus and tabs link
  * to it, never to the type. The site menu lists the sections with inMenu, under menuLabel.
+ *
+ * sectionId and variant let a layout treat a section apart (the vCard theme keeps a floating
+ * WhatsApp button out of its tabs). link is where the section leads outside the page, for the
+ * header's main button: the wa.me link of a WhatsApp section (P1-45), else null.
  */
 final readonly class RenderedSection
 {
@@ -21,5 +25,16 @@ final readonly class RenderedSection
         public HtmlString $html,
         public bool $inMenu = false,
         public string $menuLabel = '',
+        public string $sectionId = '',
+        public string $variant = '',
+        public ?string $link = null,
     ) {}
+
+    /**
+     * Whether the section floats over the page instead of taking a place in it.
+     */
+    public function floats(): bool
+    {
+        return $this->variant === 'floating';
+    }
 }

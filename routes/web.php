@@ -17,9 +17,12 @@ use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
+use App\Modules\Sites\Http\Controllers\WebsiteHeaderActionController;
 use App\Modules\Sites\Http\Controllers\WebsiteMediaController;
 use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
+use App\Modules\Sites\Http\Controllers\WebsitePublicationController;
 use App\Modules\Sites\Http\Controllers\WebsiteSectionController;
+use App\Modules\Sites\Http\Controllers\WebsiteSeoController;
 use App\Modules\Sites\Http\Controllers\WebsiteStyleController;
 use App\Modules\Sites\Http\Controllers\WebsiteThemeController;
 use Illuminate\Support\Facades\Route;
@@ -59,6 +62,17 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::get('/websites/{website}/style/edit', [WebsiteStyleController::class, 'edit'])->name('websites.style.edit');
     Route::put('/websites/{website}/style', [WebsiteStyleController::class, 'update'])->name('websites.style.update');
     Route::delete('/websites/{website}/style', [WebsiteStyleController::class, 'destroy'])->name('websites.style.destroy');
+
+    // The header's main button (P1-45): the contact, service request or consultation form, or WhatsApp.
+    Route::put('/websites/{website}/header-action', [WebsiteHeaderActionController::class, 'update'])->name('websites.header-action.update');
+
+    // Publishing (P1-09): store puts the draft online as a new version, destroy takes the website offline.
+    Route::post('/websites/{website}/publication', [WebsitePublicationController::class, 'store'])->name('websites.publication.store');
+    Route::delete('/websites/{website}/publication', [WebsitePublicationController::class, 'destroy'])->name('websites.publication.destroy');
+
+    // SEO settings (P1-24): title, description and social image per language, and indexing.
+    Route::get('/websites/{website}/seo/edit', [WebsiteSeoController::class, 'edit'])->name('websites.seo.edit');
+    Route::put('/websites/{website}/seo', [WebsiteSeoController::class, 'update'])->name('websites.seo.update');
 
     // The website's image library, as JSON for the editor; {media} is an image uuid.
     Route::get('/websites/{website}/media', [WebsiteMediaController::class, 'index'])->name('websites.media.index');

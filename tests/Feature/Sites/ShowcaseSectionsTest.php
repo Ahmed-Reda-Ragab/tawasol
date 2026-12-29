@@ -56,7 +56,7 @@ function renderShowcase(string $theme, string $type, string $variant, Locale $lo
 /**
  * The uuid of a new image in the test website's library.
  */
-function showcaseImage(): string
+function showcaseLibraryImage(): string
 {
     return (string) app(UploadWebsiteImage::class)->handle(test()->website, UploadedFile::fake()->image('photo.jpg', 400, 300))->uuid;
 }
@@ -119,7 +119,7 @@ it('starts each section with demo copy that passes its own rules', function (str
 
 describe('gallery', function (): void {
     it('links each photo to its full-size image and opens it in a labelled lightbox', function (string $variant, string $theme): void {
-        $uuid = showcaseImage();
+        $uuid = showcaseLibraryImage();
 
         $html = renderShowcase($theme, 'gallery', $variant, Locale::English, ['items' => [['image' => $uuid, 'caption' => 'Opening day', 'alt' => 'A full café']]]);
 
@@ -138,14 +138,14 @@ describe('gallery', function (): void {
     })->with('gallery variants')->with('site themes');
 
     it('names a photo link by its position when the image has no description', function (): void {
-        $html = renderShowcase('minimal', 'gallery', 'grid', Locale::Arabic, ['items' => [['image' => showcaseImage(), 'caption' => '', 'alt' => '']]]);
+        $html = renderShowcase('minimal', 'gallery', 'grid', Locale::Arabic, ['items' => [['image' => showcaseLibraryImage(), 'caption' => '', 'alt' => '']]]);
 
         expect($html)->toContain('aria-label="فتح الصورة 1"', 'aria-label="عارض الصور"', '<span class="sr-only">الصورة التالية</span>');
     });
 
     it('leaves photos whose image is gone out of public pages and shows them as placeholders in the preview', function (string $variant): void {
         $content = ['items' => [
-            ['image' => showcaseImage(), 'caption' => 'Kept', 'alt' => ''],
+            ['image' => showcaseLibraryImage(), 'caption' => 'Kept', 'alt' => ''],
             ['image' => '0b8a2f3c-6a3e-4d5f-9c1b-2e7d4a6f8b90', 'caption' => 'Deleted photo', 'alt' => ''],
         ]];
 
@@ -168,7 +168,7 @@ describe('gallery', function (): void {
 
     it('escapes captions and descriptions, in the text and in the lightbox data', function (): void {
         $html = renderShowcase('minimal', 'gallery', 'grid', Locale::English, ['items' => [
-            ['image' => showcaseImage(), 'caption' => '"><script>alert(1)</script>', 'alt' => '"><img src=x onerror=alert(2)>'],
+            ['image' => showcaseLibraryImage(), 'caption' => '"><script>alert(1)</script>', 'alt' => '"><img src=x onerror=alert(2)>'],
         ]]);
 
         expect($html)->toContain('data-caption="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"', 'alt="&quot;&gt;&lt;img src=x onerror=alert(2)&gt;"')
@@ -176,7 +176,7 @@ describe('gallery', function (): void {
     });
 
     it('wraps the carousel in a labelled region with labelled buttons mirrored in RTL', function (Locale $locale, array $words): void {
-        $html = renderShowcase('minimal', 'gallery', 'carousel', $locale, ['items' => [['image' => showcaseImage(), 'caption' => '', 'alt' => '']]]);
+        $html = renderShowcase('minimal', 'gallery', 'carousel', $locale, ['items' => [['image' => showcaseLibraryImage(), 'caption' => '', 'alt' => '']]]);
 
         expect($html)->toContain('x-data="siteCarousel"', 'role="region"', 'tabindex="0"', 'rtl:-scale-x-100', ...$words);
     })->with([
@@ -235,7 +235,7 @@ describe('portfolio', function (): void {
 
     it('lays a caption over the project image that stays visible', function (): void {
         $html = renderShowcase('minimal', 'portfolio', 'grid', Locale::English, ['items' => [
-            ['image' => showcaseImage(), 'image_alt' => 'The new store', 'title' => 'Store redesign', 'category' => 'Web'],
+            ['image' => showcaseLibraryImage(), 'image_alt' => 'The new store', 'title' => 'Store redesign', 'category' => 'Web'],
         ]]);
 
         expect($html)->toContain('alt="The new store"', 'absolute inset-x-0 top-0', 'group-hover:from-ink/90', 'group-focus-within:from-ink/90', '<h3 dir="auto"')
@@ -261,7 +261,7 @@ describe('testimonials', function (): void {
     })->with(['cards', 'carousel'])->with('site themes');
 
     it('shows the client photo when it is in the library', function (): void {
-        $uuid = showcaseImage();
+        $uuid = showcaseLibraryImage();
 
         $html = renderShowcase('minimal', 'testimonials', 'cards', Locale::English, ['items' => [
             ['quote' => 'Great work.', 'name' => 'Nour Hassan', 'photo' => $uuid, 'photo_alt' => 'Nour smiling'],
@@ -285,7 +285,7 @@ describe('logos', function (): void {
     });
 
     it('opens other websites in a new tab without passing on ranking, and keeps logos grey until hovered or focused', function (string $variant, string $theme): void {
-        $logo = showcaseImage();
+        $logo = showcaseLibraryImage();
 
         $html = renderShowcase($theme, 'logos', $variant, Locale::English, ['items' => [
             ['image' => $logo, 'name' => 'Bloom Café', 'url' => 'https://bloom.example'],
@@ -307,7 +307,7 @@ describe('logos', function (): void {
 
     it('leaves logos whose image is missing out of public pages and shows them as placeholders in the preview', function (string $variant): void {
         $content = ['items' => [
-            ['image' => showcaseImage(), 'name' => 'Bloom Café', 'url' => 'javascript:alert(1)'],
+            ['image' => showcaseLibraryImage(), 'name' => 'Bloom Café', 'url' => 'javascript:alert(1)'],
             ['image' => null, 'name' => 'Harbor Labs'],
         ]];
 

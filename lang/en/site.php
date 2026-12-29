@@ -23,6 +23,15 @@ return [
         'footer_contact' => 'Contact',
         'footer_follow' => 'Follow',
     ],
+    'header_action' => [
+        'contact' => 'Contact',
+        'service_request' => 'Request a service',
+        'consultation' => 'Book a consultation',
+        'whatsapp' => 'WhatsApp',
+    ],
+    'services' => [
+        'request' => 'Request this service',
+    ],
     'contact' => [
         'name' => 'Name',
         'email' => 'Email',
@@ -30,15 +39,48 @@ return [
         'message' => 'Your message',
         'direct' => 'Or reach me directly',
         'preview_note' => 'The form accepts messages once the website is published.',
+        'whatsapp' => 'Chat on WhatsApp',
+        'location' => 'Location',
     ],
     'footer' => [
         'rights' => '© :year :name',
+    ],
+    'language' => [
+        'label' => 'Language',
+    ],
+    'status' => [
+        'not_found' => [
+            'title' => 'Page not found',
+            'message' => 'There is no website or page at this address. Check the address and try again.',
+        ],
+        'not_published' => [
+            'title' => 'This website is not published',
+            'message' => 'Its owner has not published it yet, or has taken it offline for now. Please come back later.',
+        ],
+        'unavailable' => [
+            'title' => 'This website is unavailable',
+            'message' => 'This website cannot be shown right now.',
+        ],
+        'form_unavailable' => [
+            'title' => 'This form is no longer available',
+            'message' => 'The form you sent is no longer on this website. Please reload the page and try again.',
+        ],
+        'too_many' => [
+            'title' => 'Too many requests',
+            'message' => 'Too many requests were sent from your connection. Please wait a few minutes and try again.',
+        ],
+        'too_large' => [
+            'title' => 'Request too large',
+            'message' => 'What you sent is too long. Please shorten it and try again.',
+        ],
+        'made_with' => 'Create your own website with Tawasol',
     ],
     'preview' => [
         'no_services' => 'Add your services on the Services page to show them here.',
         'no_links' => 'Add your links in your Profile to show them here.',
         'no_about' => 'Write an introduction here or in your Profile.',
         'no_items' => 'Add items in the editor to show this section.',
+        'no_whatsapp' => 'Add your WhatsApp number in the editor, or a phone in your Profile, to show this button.',
     ],
     'gallery' => [
         'open' => 'Open image :position',

@@ -246,6 +246,10 @@ return [
         'portfolio' => 'Selected projects with an image, a category, a short description and a link.',
         'testimonials' => 'Quotes from your clients, with their names, roles and photos.',
         'logos' => 'The logos of the clients and partners you have worked with.',
+        'callback' => 'A quick form for visitors who would like you to call them back.',
+        'service_request' => 'A quote request: the service, the details, a budget and a timeline. It can ask in steps.',
+        'consultation' => 'A consultation request with the topic, how and when to talk, and a short description.',
+        'whatsapp' => 'A button that opens a WhatsApp chat with you, a message already written. Each click is counted.',
     ],
 
     'variants' => [
@@ -267,6 +271,15 @@ return [
         'masonry' => 'Masonry',
         'carousel' => 'Carousel',
         'row' => 'Row',
+        'card' => 'Compact card',
+        'steps' => 'Steps',
+        'floating' => 'Floating button',
+    ],
+
+    'type_variants' => [
+        'contact' => [
+            'split' => 'Form beside your details',
+        ],
     ],
 
     'status' => [
@@ -278,5 +291,21 @@ return [
         'duplicated' => 'A copy of “:section” is added after it.',
         'deleted' => '“:section” is deleted.',
         'failed' => 'That did not work. Try again.',
+    ],
+
+    'form_fields' => [
+        'field' => 'Field',
+        'shown' => 'Show',
+        'required' => 'Required',
+        'always' => 'Always asked',
+        'show' => 'Show “:field”',
+        'require' => 'Require “:field”',
+        'why' => 'The name is always asked, so you know who wrote. Keep the phone or the email required, so you can reply to every request.',
+        'no_reply' => 'Make the phone or the email required, or visitors could send a request you cannot answer.',
+        'reply_channel' => 'Keep the phone or the email shown and required, so you can reply to every request.',
+    ],
+
+    'questions' => [
+        'choice_options' => 'Question :position is a choice: give it :min to :max options, one per line.',
     ],
 ];

@@ -5,34 +5,48 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Sections;
 
 use App\Enums\Locale;
-use App\Modules\Sites\DTOs\Fields\TextareaField;
-use App\Modules\Sites\DTOs\Fields\TextField;
 use App\Modules\Sites\DTOs\Fields\ToggleField;
-use App\Modules\Sites\Enums\SectionCategory;
+use App\Modules\Sites\DTOs\Forms\VisitorField;
+use App\Modules\Sites\DTOs\SiteContext;
+use App\Modules\Sites\Services\WhatsAppSummary;
 
 /**
- * The contact form, plus the public email and phone from the profile when the
- * owner shows them. Submissions become leads once the form is wired in P1-10.
+ * The contact form (form_type contact), plus the public email and phone from the profile
+ * when the owner shows them. "split" puts the form beside the details: the email, the
+ * phone, the location and a WhatsApp link to the phone.
+ *
+ * Content saved before the form framework (title, intro, button_label, success_message,
+ * show_email, show_phone) keeps working: every new key falls back to its default.
  */
-final class ContactSection extends AbstractSectionType
+final class ContactSection extends FormSectionType
 {
     public function key(): string
     {
         return 'contact';
     }
 
-    public function category(): SectionCategory
+    public function formType(): string
     {
-        return SectionCategory::Form;
+        return 'contact';
     }
 
-    public function fields(): array
+    public function standardFields(): array
     {
         return [
-            new TextField('title', 'sections.fields.title', maxLength: 80),
-            new TextareaField('intro', 'sections.fields.intro', maxLength: 300, rows: 3),
-            new TextField('button_label', 'sections.fields.button_label', maxLength: 40),
-            new TextField('success_message', 'sections.fields.success_message', maxLength: 200),
+            VisitorField::name(),
+            VisitorField::email()->withDefaults(true, true),
+            VisitorField::phone()->withDefaults(true, false),
+            VisitorField::company()->withDefaults(false, false),
+            VisitorField::service()->withDefaults(false, false),
+            VisitorField::preferredContact()->withDefaults(false, false),
+            VisitorField::message()->withDefaults(true, true),
+            VisitorField::consent()->withDefaults(false, false),
+        ];
+    }
+
+    protected function ownFields(): array
+    {
+        return [
             new ToggleField('show_email', 'sections.fields.show_email'),
             new ToggleField('show_phone', 'sections.fields.show_phone'),
         ];
@@ -40,18 +54,35 @@ final class ContactSection extends AbstractSectionType
 
     public function variants(): array
     {
-        return ['form'];
+        return ['form', 'split'];
     }
 
     public function defaults(Locale $locale, string $presetKey): array
     {
         return [
-            'title' => __('sections.defaults.contact.title', [], $locale->value),
-            'intro' => __('sections.defaults.contact.intro', [], $locale->value),
-            'button_label' => __('sections.defaults.contact.button_label', [], $locale->value),
-            'success_message' => __('sections.defaults.contact.success_message', [], $locale->value),
+            ...parent::defaults($locale, $presetKey),
             'show_email' => true,
             'show_phone' => false,
         ];
+    }
+
+    /**
+     * The owner's details for the split layout: the email and phone the owner shows, the
+     * location from the profile, and a WhatsApp link when the phone is shown.
+     *
+     * @return array{details: array{email: string|null, phone: string|null, location: string|null, whatsapp: string|null}}
+     */
+    public function viewData(array $content, ?array $binding, SiteContext $site): array
+    {
+        $profile = $site->profile;
+        $email = ($content['show_email'] ?? false) ? $profile?->publicEmail : null;
+        $phone = ($content['show_phone'] ?? false) ? $profile?->publicPhone : null;
+
+        return ['details' => [
+            'email' => filled($email) ? $email : null,
+            'phone' => filled($phone) ? $phone : null,
+            'location' => filled($profile?->location) ? $profile->location : null,
+            'whatsapp' => filled($phone) ? WhatsAppSummary::link($phone) : null,
+        ]];
     }
 }

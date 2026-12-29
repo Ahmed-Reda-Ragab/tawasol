@@ -17,6 +17,10 @@ return [
         'portfolio' => 'Portfolio',
         'testimonials' => 'Testimonials',
         'logos' => 'Logos',
+        'callback' => 'Call-back request',
+        'service_request' => 'Service or quote request',
+        'consultation' => 'Consultation request',
+        'whatsapp' => 'Chat on WhatsApp',
     ],
 
     'fields' => [
@@ -66,6 +70,18 @@ return [
         'logo' => 'logo',
         'company_name' => 'company name',
         'website_link' => 'website link',
+        'form_fields' => 'form fields',
+        'consent_text' => 'consent text',
+        'budgets' => 'budget ranges',
+        'budget_label' => 'range',
+        'custom_questions' => 'your own questions',
+        'question_label' => 'question',
+        'question_type' => 'answer type',
+        'question_options' => 'options',
+        'question_required' => 'required',
+        'after_submit' => 'after sending',
+        'whatsapp_phone' => 'WhatsApp number',
+        'whatsapp_message' => 'message ready to send',
     ],
 
     'hints' => [
@@ -80,6 +96,25 @@ return [
         'checklist' => 'Short points shown under the text, each with a check mark.',
         'prefix' => 'For example $ or +.',
         'suffix' => 'For example +, % or /5.',
+        'form_fields' => 'Choose what visitors are asked. The name is always asked, and the phone or the email must stay required so you can reply.',
+        'consent_text' => 'The text beside the consent box, when you show it.',
+        'budgets' => 'The ranges visitors choose from, in your currency, such as “5,000 to 20,000 EGP”. Without ranges the budget question is not asked.',
+        'custom_questions' => 'Up to 5 questions of your own, asked after the standard fields.',
+        'question_options' => 'For a choice only: one option per line, 2 to 10. Write them in the same order in every language.',
+        'after_submit' => 'With WhatsApp, visitors also get a button that opens a chat with you, their request already written.',
+        'whatsapp_phone' => 'The number visitors chat with, the same in every language. Leave it empty to use the phone in your profile.',
+        'whatsapp_message' => 'Written in the chat for visitors, who can change it before sending.',
+    ],
+
+    'errors' => [
+        'phone' => 'Enter a valid phone number, such as 01012345678 or +971501234567.',
+    ],
+
+    'options' => [
+        'after_submit' => [
+            'message' => 'Show the thank-you message',
+            'whatsapp' => 'Show the message and offer WhatsApp',
+        ],
     ],
 
     'defaults' => [
@@ -161,6 +196,31 @@ return [
         'logos' => [
             'title' => 'Clients I have worked with',
             'names' => ['Bloom Café', 'Harbor Labs', 'Cedar Studio', 'Oasis Travel', 'Sunrise Foods'],
+        ],
+        'callback' => [
+            'title' => 'Request a call',
+            'intro' => 'Leave your number and I will call you back at a time that suits you.',
+            'button_label' => 'Call me back',
+            'success_message' => 'Thank you. I will call you soon.',
+        ],
+        'service_request' => [
+            'title' => 'Request a service or a quote',
+            'intro' => 'Tell me what you need, and I will reply with a clear offer and the next steps.',
+            'button_label' => 'Send my request',
+            'success_message' => 'Thank you, I have your request and will reply with an offer soon.',
+            'budgets' => ['Under 5,000', '5,000 to 20,000', '20,000 to 50,000', 'Over 50,000'],
+        ],
+        'consultation' => [
+            'title' => 'Request a consultation',
+            'intro' => 'Choose a topic and a time that suits you, and I will contact you to confirm the consultation.',
+            'button_label' => 'Request a consultation',
+            'success_message' => 'Thank you. I will contact you soon to confirm the consultation.',
+        ],
+        'whatsapp' => [
+            'title' => 'Prefer to chat?',
+            'text' => 'Send me a message on WhatsApp and I will reply as soon as I can.',
+            'button_label' => 'Chat on WhatsApp',
+            'message' => 'Hello, I found your website and would like to ask about your services.',
         ],
     ],
 

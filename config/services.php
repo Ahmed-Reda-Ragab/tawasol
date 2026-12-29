@@ -37,4 +37,15 @@ return [
         ],
     ],
 
+    /*
+     * Cloudflare Turnstile on the public website forms (P1-11). Off until both keys are set:
+     * the site key draws the widget, the secret verifies its answer at the siteverify URL.
+     */
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret' => env('TURNSTILE_SECRET_KEY'),
+        'verify_url' => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+        'timeout' => 5,
+    ],
+
 ];

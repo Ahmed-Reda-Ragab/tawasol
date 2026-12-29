@@ -32,9 +32,15 @@ final class SectionLabels
         return $this->translated("editor.categories.{$category->value}") ?? Str::headline($category->value);
     }
 
-    public function variantName(string $variant): string
+    /**
+     * The layout's name; a type may name one of its layouts its own way
+     * (editor.type_variants.{type}.{variant}: the contact form's "split" is "Form beside your details").
+     */
+    public function variantName(string $variant, ?string $type = null): string
     {
-        return $this->translated("editor.variants.{$variant}") ?? Str::headline($variant);
+        $own = $type !== null ? $this->translated("editor.type_variants.{$type}.{$variant}") : null;
+
+        return $own ?? $this->translated("editor.variants.{$variant}") ?? Str::headline($variant);
     }
 
     /**
