@@ -1,6 +1,7 @@
 {{--
-    The selected section's form, in two tabs: Content (its generated fields, <x-sections.form>)
-    and Look (layout, background tone and menu, websites/editor/look). Without JavaScript it
+    The selected section's form, in two tabs: Content (its generated fields, <x-sections.form>,
+    and for a section that lists profile items the items to show, websites/editor/items) and
+    Look (layout, background tone and menu, websites/editor/look). Without JavaScript it
     submits and the page reloads; with it, sectionEditor saves it by fetch (data-editor-form):
     about 1.5 s after the last change, or at once with the Save button.
 
@@ -60,6 +61,9 @@
                 >
                     <x-ui.tab-panel name="content" x-on:editor-reveal="select('content')">
                         <x-sections.form :type="$selectedType" :content="$selected->content" :locales="$languages" :website="$website" :images="$images" />
+                        @if ($selectedType instanceof \App\Modules\Sites\Contracts\ChoosesItems)
+                            @include('websites.editor.items')
+                        @endif
                     </x-ui.tab-panel>
 
                     <x-ui.tab-panel name="look" x-on:editor-reveal="select('look')">

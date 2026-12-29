@@ -153,16 +153,16 @@ describe('gallery', function (): void {
         $preview = renderShowcase('minimal', 'gallery', $variant, Locale::English, $content, preview: true);
 
         expect(substr_count($public, '<li'))->toBe(1)
-            ->and($public)->toContain('Kept')->not->toContain('Deleted photo', __('media.placeholder'))
+            ->and($public)->toContain('Kept')->not->toContain('Deleted photo', __('media.placeholder', [], 'en'))
             ->and(substr_count($preview, '<li'))->toBe(2)
-            ->and($preview)->toContain('Kept', 'Deleted photo', __('media.placeholder'));
+            ->and($preview)->toContain('Kept', 'Deleted photo', __('media.placeholder', [], 'en'));
     })->with('gallery variants');
 
     it('is left out of public pages without photos and shows placeholders without a lightbox in the preview', function (string $variant): void {
         $preview = renderShowcase('minimal', 'gallery', $variant, Locale::English, preview: true);
 
         expect(renderShowcase('minimal', 'gallery', $variant, Locale::English))->toBe('')
-            ->and(substr_count($preview, __('media.placeholder')))->toBe(3)
+            ->and(substr_count($preview, __('media.placeholder', [], 'en')))->toBe(3)
             ->and($preview)->not->toContain('<dialog', 'data-lightbox-item');
     })->with('gallery variants');
 
@@ -314,7 +314,7 @@ describe('logos', function (): void {
         $public = renderShowcase('minimal', 'logos', $variant, Locale::English, $content);
 
         expect($public)->toContain('alt="Bloom Café"')->not->toContain('Harbor Labs', 'javascript:', '<a ')
-            ->and(renderShowcase('minimal', 'logos', $variant, Locale::English, $content, preview: true))->toContain(__('media.placeholder'));
+            ->and(renderShowcase('minimal', 'logos', $variant, Locale::English, $content, preview: true))->toContain(__('media.placeholder', [], 'en'));
     })->with(['row', 'grid']);
 
     it('is left out of public pages without logos and asks for them in the preview', function (string $variant): void {

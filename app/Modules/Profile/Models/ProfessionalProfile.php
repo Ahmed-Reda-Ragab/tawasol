@@ -52,8 +52,8 @@ class ProfessionalProfile extends Model implements HasMedia, TranslatedContent
     {
         $this->addMediaCollection(self::AVATAR)
             ->singleFile()
-            ->useDisk('local')
-            ->storeConversionsOnDisk('public')
+            ->useDisk((string) config('media.disks.originals'))
+            ->storeConversionsOnDisk((string) config('media.disks.conversions'))
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
     }
 

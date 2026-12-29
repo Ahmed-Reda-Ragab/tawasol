@@ -6,6 +6,7 @@ import carousel from './site/carousel';
 import categoryFilter from './site/category-filter';
 import siteForm, { listenForServiceRequests } from './site/form';
 import lightbox from './site/lightbox';
+import { listenForEditorPreview } from './site/preview';
 import { listenForWhatsAppClicks } from './site/whatsapp';
 
 window.Alpine = Alpine;
@@ -17,5 +18,6 @@ Alpine.data('siteForm', siteForm);
 
 listenForServiceRequests();
 listenForWhatsAppClicks();
+listenForEditorPreview();
 
 Alpine.start();

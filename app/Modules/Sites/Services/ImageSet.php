@@ -20,11 +20,21 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * query of its own. Images are read through the workspace-scoped media model, so
  * another workspace's uuid never resolves. Only conversion URLs are given out:
  * originals stay private (ADR-008).
+ *
+ * Conversions are made by a queued job (P2-03). Until it has run, an image is
+ * pending: a public page leaves it out, and the owner's preview (previewing(true),
+ * set by SectionRenderer) shows the original through the owner-only route
+ * websites.media.show. A page that met a pending image says so (hasPending()), so
+ * PublicSitePage does not cache it without the image.
  */
 final class ImageSet
 {
-    /** @var array<string, SiteImage|null> uuid => image; null once looked up and not found */
-    private array $images = [];
+    /** @var array<string, Media|null> uuid => library image; null once looked up and not found */
+    private array $media = [];
+
+    private bool $preview = false;
+
+    private bool $pending = false;
 
     /**
      * Loads the images in one query. Nested arrays are walked and values that are not
@@ -37,7 +47,7 @@ final class ImageSet
         $wanted = [];
 
         foreach (Arr::flatten($uuids) as $uuid) {
-            if (is_string($uuid) && Str::isUuid($uuid) && ! array_key_exists($uuid, $this->images)) {
+            if (is_string($uuid) && Str::isUuid($uuid) && ! array_key_exists($uuid, $this->media)) {
                 $wanted[$uuid] = null;
             }
         }
@@ -46,7 +56,7 @@ final class ImageSet
             return;
         }
 
-        $this->images += $wanted;
+        $this->media += $wanted;
         $website = new Website;
 
         /** @var class-string<Media> $mediaModel */
@@ -59,15 +69,45 @@ final class ImageSet
             ->get();
 
         foreach ($found as $media) {
-            $this->images[(string) $media->uuid] = $this->siteImage($media);
+            $this->media[(string) $media->uuid] = $media;
         }
+    }
+
+    /**
+     * Whether the page being rendered is the owner's preview, where a pending image
+     * shows its original instead of nothing.
+     */
+    public function previewing(bool $preview): void
+    {
+        $this->preview = $preview;
     }
 
     public function find(string $uuid): ?SiteImage
     {
         $this->preload([$uuid]);
+        $media = $this->media[$uuid] ?? null;
 
-        return $this->images[$uuid] ?? null;
+        if ($media === null) {
+            return null;
+        }
+
+        $image = $this->siteImage($media);
+
+        if ($image !== null || ! $this->isPending($media)) {
+            return $image;
+        }
+
+        $this->pending = true;
+
+        return $this->preview ? $this->pendingImage($media) : null;
+    }
+
+    /**
+     * Whether an image looked up since the set was made is still waiting for its conversions.
+     */
+    public function hasPending(): bool
+    {
+        return $this->pending;
     }
 
     /**
@@ -75,8 +115,7 @@ final class ImageSet
      */
     private function siteImage(Media $media): ?SiteImage
     {
-        $width = (int) $media->getCustomProperty('width');
-        $height = (int) $media->getCustomProperty('height');
+        [$width, $height] = $this->originalSize($media);
 
         if ($width < 1 || $height < 1) {
             return null;
@@ -105,5 +144,51 @@ final class ImageSet
             ->implode(', ');
 
         return new SiteImage((string) $media->uuid, $src['url'], $srcset, $src['width'], $src['height'], $largest['url']);
+    }
+
+    /**
+     * A recorded size and no conversion made yet: the queued job has not run (or failed,
+     * and media:regenerate-missing will queue it again).
+     */
+    private function isPending(Media $media): bool
+    {
+        [$width, $height] = $this->originalSize($media);
+
+        if ($width < 1 || $height < 1) {
+            return false;
+        }
+
+        foreach (array_keys(Website::IMAGE_WIDTHS) as $conversion) {
+            if ($media->hasGeneratedConversion($conversion)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The original through the owner-only route, sized as the 960 px conversion will be,
+     * so the preview's layout does not move when the conversions arrive.
+     */
+    private function pendingImage(Media $media): SiteImage
+    {
+        [$width, $height] = $this->originalSize($media);
+        $size = Fit::Max->calculateSize($width, $height, Website::IMAGE_WIDTHS['md']);
+        $url = static fn (string $conversion): string => route('websites.media.show', [
+            'website' => (string) $media->getAttribute('model_id'),
+            'media' => (string) $media->uuid,
+            'size' => $conversion,
+        ]);
+
+        return new SiteImage((string) $media->uuid, $url('md'), '', $size->width, $size->height, $url('lg'));
+    }
+
+    /**
+     * @return array{int, int}
+     */
+    private function originalSize(Media $media): array
+    {
+        return [(int) $media->getCustomProperty('width'), (int) $media->getCustomProperty('height')];
     }
 }

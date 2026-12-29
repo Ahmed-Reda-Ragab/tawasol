@@ -21,6 +21,11 @@ return [
         'service_request' => 'Service or quote request',
         'consultation' => 'Consultation request',
         'whatsapp' => 'Chat on WhatsApp',
+        'experience' => 'Experience',
+        'education' => 'Education',
+        'skills' => 'Skills',
+        'projects' => 'Profile projects',
+        'certifications' => 'Certifications',
     ],
 
     'fields' => [
@@ -221,6 +226,21 @@ return [
             'text' => 'Send me a message on WhatsApp and I will reply as soon as I can.',
             'button_label' => 'Chat on WhatsApp',
             'message' => 'Hello, I found your website and would like to ask about your services.',
+        ],
+        'experience' => [
+            'title' => 'Experience',
+        ],
+        'education' => [
+            'title' => 'Education',
+        ],
+        'skills' => [
+            'title' => 'Skills',
+        ],
+        'projects' => [
+            'title' => 'Selected projects',
+        ],
+        'certifications' => [
+            'title' => 'Certifications',
         ],
     ],
 

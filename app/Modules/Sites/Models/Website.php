@@ -29,7 +29,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  *
  * Its image library (P1-26) keeps each original on the private disk and publishes
  * only re-encoded webp conversions, so EXIF data such as a GPS location never
- * leaves the server (ADR-008). Sections store an image as its media uuid.
+ * leaves the server (ADR-008). Sections store an image as its media uuid. The disks
+ * come from config/media.php; the conversions run in a queued job on the media
+ * queue (P2-03), so an upload answers at once.
  *
  * @property string $id
  * @property string $workspace_id
@@ -138,21 +140,23 @@ class Website extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection(self::LIBRARY)
-            ->useDisk('local')
-            ->storeConversionsOnDisk('public')
+            ->useDisk((string) config('media.disks.originals'))
+            ->storeConversionsOnDisk((string) config('media.disks.conversions'))
             ->acceptsMimeTypes(self::IMAGE_TYPES);
     }
 
     /**
      * Each conversion fits within its width without cropping or enlarging a smaller
      * image. spatie/image turns a photo upright from its EXIF orientation when it loads it.
+     * They run in one queued job (media-library.queue_name); until it has run, the
+     * owner sees the original through websites.media.show and visitors see nothing.
      */
     public function registerMediaConversions(?Media $media = null): void
     {
         foreach (self::IMAGE_WIDTHS as $conversion => $width) {
             $this->addMediaConversion($conversion)
                 ->performOnCollections(self::LIBRARY)
-                ->nonQueued()
+                ->queued()
                 ->format('webp')
                 ->fit(Fit::Max, $width);
         }

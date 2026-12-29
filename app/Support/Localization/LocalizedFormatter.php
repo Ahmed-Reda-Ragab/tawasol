@@ -91,6 +91,15 @@ final readonly class LocalizedFormatter
     }
 
     /**
+     * A month without a day, such as the start of a job: (2021, 3) → "مارس 2021" / "March 2021".
+     * It is a calendar value, so no time zone applies.
+     */
+    public function monthYear(int $year, int $month): string
+    {
+        return CarbonImmutable::createFromDate($year, $month, 1)->locale($this->locale->value)->isoFormat('MMMM YYYY');
+    }
+
+    /**
      * "منذ 5 دقائق" / "5 minutes ago".
      */
     public function relative(DateTimeInterface $value): string

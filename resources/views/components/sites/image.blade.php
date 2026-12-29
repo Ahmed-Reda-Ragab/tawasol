@@ -4,13 +4,21 @@
     webp conversion in srcset and carries the size of src, so the page does not jump.
 
     An empty or unknown image prints nothing on a public page. In the owner's preview it
-    prints a placeholder that asks for an upload, drawn with the theme's tokens.
+    prints a placeholder that asks for an upload, drawn with the theme's tokens, in the
+    page language (SectionRenderer renders sections in it). An image whose conversions
+    are still queued is left out of a public page; the preview shows its original
+    through the owner-only route, without srcset (ImageSet).
 
     <x-sites.image :uuid="$content['image'] ?? null" :alt="$content['image_alt'] ?? ''"
         sizes="(min-width: 1024px) 50vw, 100vw" class="w-full rounded-site" :preview="$site->preview" />
+
+    An image that is not in the website library comes ready instead of as a uuid: pass it as
+    :image (a SiteImage, or a profile project's ProfileImage, which has the same parts).
+    <x-sites.image :image="$project->mainImage()" :alt="…" sizes="…" :preview="$site->preview" />
 --}}
 @props([
     'uuid' => null,
+    'image' => null,
     'alt' => '',
     'sizes' => '100vw',
     'loading' => 'lazy',
@@ -18,11 +26,15 @@
 ])
 
 @php
-    $image = is_string($uuid) && $uuid !== '' ? app(\App\Modules\Sites\Services\ImageSet::class)->find($uuid) : null;
+    $image = match (true) {
+        $image instanceof \App\Modules\Sites\DTOs\SiteImage, $image instanceof \App\Modules\Profile\DTOs\ProfileImage => $image,
+        is_string($uuid) && $uuid !== '' => app(\App\Modules\Sites\Services\ImageSet::class)->find($uuid),
+        default => null,
+    };
 @endphp
 
 @if ($image !== null)
-    <img src="{{ $image->src }}" srcset="{{ $image->srcset }}" sizes="{{ $sizes }}" width="{{ $image->width }}" height="{{ $image->height }}" loading="{{ $loading }}" decoding="async" alt="{{ $alt }}" {{ $attributes }}>
+    <img src="{{ $image->src }}"@if ($image->srcset !== '') srcset="{{ $image->srcset }}" sizes="{{ $sizes }}"@endif width="{{ $image->width }}" height="{{ $image->height }}" loading="{{ $loading }}" decoding="async" alt="{{ $alt }}" {{ $attributes }}>
 @elseif ($preview)
     <div {{ $attributes->class('flex flex-col items-center justify-center gap-2 border border-dashed border-line bg-surface p-6 text-center text-sm text-muted rounded-site') }}>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-8" aria-hidden="true">
