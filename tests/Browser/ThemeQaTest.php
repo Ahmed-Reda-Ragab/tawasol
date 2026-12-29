@@ -104,6 +104,9 @@ function themeQaRepublish(Website $website, array $chrome): void
 /**
  * The script installed in every page of a QA browser context: it collects console errors and
  * warnings, failed loads, LCP and CLS, and every keyboard focus with whether it shows.
+ * LCP is reported with the moment the first byte of the page arrived, so the budget can
+ * leave out the test server's response time: PHP's built-in server answers one request at a
+ * time and its wait swings by seconds on a busy machine, which says nothing about the theme.
  *
  * A focus shows when the element has a visible outline, or looks different from its resting
  * state (border, ring, background, colour or underline), itself or through its label.
@@ -264,6 +267,7 @@ function themeQaProbe(): string
                     ...performance.getEntriesByType('resource').filter((entry) => entry.responseStatus >= 400).map((entry) => `HTTP ${entry.responseStatus}: ${entry.name}`),
                 ],
                 lcp: qa.lcp,
+                responseStart: performance.getEntriesByType('navigation')[0]?.responseStart ?? 0,
                 cls: qa.cls,
             });
         })();
@@ -315,7 +319,7 @@ function themeQaCheckPage(mixed $page, string $url, string $label, Locale $local
         ->and($report['problems'])->toBe([], "{$label}: console errors or failed requests");
 
     if ($measure) {
-        expect($report['lcp'])->toBeLessThan(2500, "{$label}: LCP")
+        expect($report['lcp'] - $report['responseStart'])->toBeLessThan(2500, "{$label}: LCP after the first byte")
             ->and($report['cls'])->toBeLessThan(0.1, "{$label}: CLS");
     }
 
