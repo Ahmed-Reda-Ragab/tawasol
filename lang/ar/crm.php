@@ -6,6 +6,7 @@ return [
     'title' => 'العملاء المحتملون',
     'intro' => 'طلبات زوار مواقعك، الأحدث أولًا. بادر بالرد، ثم حدِّث حالة كل عميل محتمل كلما تقدمت في التعامل معه.',
     'unnamed' => 'بدون اسم',
+    'erased_contact' => 'جهة اتصال ممحوّة',
     'removed_website' => 'موقع محذوف',
     'yes' => 'نعم',
     'no' => 'لا',
@@ -96,6 +97,8 @@ return [
         'created_without_form' => 'أُضيف العميل المحتمل',
         'status_changed' => 'غيّر :actor الحالة من «:from» إلى «:to»',
         'status_changed_by_system' => 'تغيّرت الحالة من «:from» إلى «:to»',
+        'contact_erased' => 'محا :actor بيانات جهة الاتصال',
+        'contact_erased_by_system' => 'مُحيت بيانات جهة الاتصال',
     ],
 
     'status_updated' => 'تم تحديث حالة العميل المحتمل.',

@@ -14,6 +14,7 @@ use App\Http\Controllers\Settings\StorageController;
 use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
+use App\Modules\Crm\Http\Controllers\ContactErasureController;
 use App\Modules\Crm\Http\Controllers\CrmExportController;
 use App\Modules\Crm\Http\Controllers\LeadController;
 use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
@@ -93,6 +94,8 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     // Crm module: the leads inbox and a lead's status change. Spam makes no lead, so it never shows here.
     Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
+    // Crm module: erasing a lead's contact at their request (P3-13), across all their leads.
+    Route::post('/leads/{lead}/contact-erasure', [ContactErasureController::class, 'store'])->middleware('throttle:6,1')->name('leads.contact-erasure.store');
 
     // Crm module: the CSV exports of contacts and leads (P3-13), behind the crm.export plan feature.
     Route::get('/exports/{dataset}', [CrmExportController::class, 'show'])->whereIn('dataset', ['contacts', 'leads'])->name('exports.show');

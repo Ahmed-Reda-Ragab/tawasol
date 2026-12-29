@@ -43,6 +43,15 @@ return [
         'banner_action' => 'Keep it',
     ],
 
+    'erasure' => [
+        'title' => 'Erase this contact',
+        'description' => 'When someone asks you to delete their data, erase their name, email, phone and form answers from all their leads. The leads stay, so your counts still add up. This cannot be undone.',
+        'password' => 'Your password, to confirm',
+        'action' => 'Erase the contact',
+        'done' => 'The contact\'s details were erased from all their leads.',
+        'erased' => 'This contact\'s details were erased on :date, at their request.',
+    ],
+
     'mail' => [
         'deletion_requested' => [
             'subject' => 'Your workspace will be deleted',
