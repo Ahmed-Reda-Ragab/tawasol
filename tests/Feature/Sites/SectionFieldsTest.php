@@ -97,6 +97,7 @@ it('accepts web, email, phone and same-page links', function (string $url): void
     'mailto' => ['mailto:hello@example.com?subject=Hello'],
     'tel' => ['tel:+20 100 123-4567'],
     'an anchor' => ['#contact-form'],
+    'the anchor of a section type with an underscore' => ['#service_request-2'],
 ]);
 
 it('rejects scripts, data and every other kind of link', function (string $url): void {
