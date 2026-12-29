@@ -81,6 +81,8 @@ return [
         'no_about' => 'Write an introduction here or in your Profile.',
         'no_items' => 'Add items in the editor to show this section.',
         'no_whatsapp' => 'Add your WhatsApp number in the editor, or a phone in your Profile, to show this button.',
+        'no_pricing' => 'Add services with a price on the Services page to show them here.',
+        'no_content' => 'Write your text in the editor to show this section.',
     ],
     'gallery' => [
         'open' => 'Open image :position',
@@ -105,6 +107,27 @@ return [
     ],
     'logos' => [
         'empty' => 'Add the logos of your clients in the editor to show them here.',
+    ],
+    'pricing' => [
+        'popular' => 'Most popular',
+        'starting_at' => 'Starting at',
+        'per_hour' => '/ hour',
+        'on_request' => 'On request',
+        'service' => 'Service',
+        'price' => 'Price',
+    ],
+    'process' => [
+        'step' => 'Step :number',
+    ],
+    'slider' => [
+        'name' => 'slideshow',
+        'slide' => 'slide',
+        'position' => ':number of :total',
+        'previous' => 'Previous slide',
+        'next' => 'Next slide',
+        'show' => 'Show slide :number',
+        'pause' => 'Pause the slideshow',
+        'play' => 'Play the slideshow',
     ],
     'new_tab' => '(opens in a new tab)',
 ];

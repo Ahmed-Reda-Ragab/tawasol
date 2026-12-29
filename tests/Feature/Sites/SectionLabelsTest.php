@@ -108,6 +108,9 @@ it('starts list sections with the same demo items in both languages, aligned und
     'features' => ['features', 'items'],
     'stats' => ['stats', 'items'],
     'faq' => ['faq', 'items'],
+    'process' => ['process', 'items'],
+    'team' => ['team', 'items'],
+    'hero slider' => ['hero_slider', 'slides'],
 ]);
 
 it('shares each stat number and feature icon across languages', function (): void {
@@ -138,3 +141,15 @@ it('accepts stat numbers with at most one decimal place', function (mixed $numbe
     'below zero' => [-1, false],
     'missing' => [null, false],
 ]);
+
+it('sketches each layout of the content and pricing sections with a wireframe of its own', function (string $type): void {
+    $generic = view('websites.editor.wireframe', ['variant' => 'no-such-layout'])->render();
+    $sketches = [];
+
+    foreach (app(SectionRegistry::class)->find($type)->variants() as $variant) {
+        $sketches[$variant] = view('websites.editor.wireframe', ['variant' => $variant, 'typeKey' => $type])->render();
+    }
+
+    expect($sketches)->each->not->toBe($generic)
+        ->and(array_unique($sketches))->toHaveCount(count($sketches));
+})->with(['pricing', 'custom_content', 'process', 'team', 'hero_slider']);

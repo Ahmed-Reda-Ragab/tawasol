@@ -75,6 +75,11 @@ function contentSectionWord(string $type, Locale $locale): string
         'stats' => $line('stats.items')[0]['label'],
         'cta' => $line('cta.title'),
         'faq' => $line('faq.items')[0]['question'],
+        'pricing' => $locale === Locale::Arabic ? 'تصميم شعار' : 'Logo design',
+        'custom_content' => $line('custom_content.title'),
+        'process' => $line('process.items')[0]['title'],
+        'team' => $line('team.items')[0]['name'],
+        'hero_slider' => $line('hero_slider.slides')[0]['title'],
     };
 }
 
@@ -100,6 +105,16 @@ dataset('content section layouts', [
     'cta boxed' => ['cta', 'boxed'],
     'faq accordion' => ['faq', 'accordion'],
     'faq columns' => ['faq', 'columns'],
+    'pricing cards' => ['pricing', 'cards'],
+    'pricing table' => ['pricing', 'table'],
+    'custom content prose' => ['custom_content', 'prose'],
+    'custom content two columns' => ['custom_content', 'two_columns'],
+    'process steps' => ['process', 'steps'],
+    'process cards' => ['process', 'cards'],
+    'team grid' => ['team', 'grid'],
+    'team list' => ['team', 'list'],
+    'hero slider fade' => ['hero_slider', 'fade'],
+    'hero slider slide' => ['hero_slider', 'slide'],
 ]);
 
 dataset('content section languages', [
@@ -205,6 +220,9 @@ describe('images', function (): void {
         'hero cover' => ['hero', 'cover'],
         'cta band' => ['cta', 'band'],
         'cta boxed' => ['cta', 'boxed'],
+        'custom content two columns' => ['custom_content', 'two_columns'],
+        'hero slider fade' => ['hero_slider', 'fade'],
+        'hero slider slide' => ['hero_slider', 'slide'],
     ]);
 
     it('asks for the about image in the preview and prints none on a public page', function (): void {

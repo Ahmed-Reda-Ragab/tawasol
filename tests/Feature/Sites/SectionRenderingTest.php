@@ -206,5 +206,5 @@ describe('section wrapper', function (): void {
 
         expect(renderSection($theme, $type, Locale::English, settings: ['tone' => 'brand']))
             ->toMatch('/^\s*<(section|footer) id="'.$type.'" data-tone="brand" data-section-id="01JTESTSECTION0000000000000"/');
-    })->with(['hero', 'about', 'services', 'contact', 'social'])->with('themes');
+    })->with(['hero', 'about', 'services', 'contact', 'social', 'pricing', 'custom_content', 'process', 'team', 'hero_slider'])->with('themes');
 });

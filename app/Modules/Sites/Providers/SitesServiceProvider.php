@@ -15,16 +15,21 @@ use App\Modules\Sites\Sections\CallbackSection;
 use App\Modules\Sites\Sections\ConsultationSection;
 use App\Modules\Sites\Sections\ContactSection;
 use App\Modules\Sites\Sections\CtaSection;
+use App\Modules\Sites\Sections\CustomContentSection;
 use App\Modules\Sites\Sections\FaqSection;
 use App\Modules\Sites\Sections\FeaturesSection;
 use App\Modules\Sites\Sections\GallerySection;
 use App\Modules\Sites\Sections\HeroSection;
+use App\Modules\Sites\Sections\HeroSliderSection;
 use App\Modules\Sites\Sections\LogosSection;
 use App\Modules\Sites\Sections\PortfolioSection;
+use App\Modules\Sites\Sections\PricingSection;
+use App\Modules\Sites\Sections\ProcessSection;
 use App\Modules\Sites\Sections\ServiceRequestSection;
 use App\Modules\Sites\Sections\ServicesSection;
 use App\Modules\Sites\Sections\SocialSection;
 use App\Modules\Sites\Sections\StatsSection;
+use App\Modules\Sites\Sections\TeamSection;
 use App\Modules\Sites\Sections\TestimonialsSection;
 use App\Modules\Sites\Sections\WhatsappSection;
 use App\Modules\Sites\Services\FormSchemas;
@@ -71,6 +76,11 @@ class SitesServiceProvider extends ServiceProvider
         ServiceRequestSection::class,
         ConsultationSection::class,
         WhatsappSection::class,
+        PricingSection::class,
+        CustomContentSection::class,
+        ProcessSection::class,
+        TeamSection::class,
+        HeroSliderSection::class,
     ];
 
     public function register(): void

@@ -21,6 +21,11 @@ return [
         'service_request' => 'Service or quote request',
         'consultation' => 'Consultation request',
         'whatsapp' => 'Chat on WhatsApp',
+        'pricing' => 'Pricing',
+        'custom_content' => 'Custom content',
+        'process' => 'Process',
+        'team' => 'Team',
+        'hero_slider' => 'Hero slider',
     ],
 
     'fields' => [
@@ -82,6 +87,15 @@ return [
         'after_submit' => 'after sending',
         'whatsapp_phone' => 'WhatsApp number',
         'whatsapp_message' => 'message ready to send',
+        'pricing_services' => 'services shown',
+        'pricing_highlighted' => 'highlighted service',
+        'pricing_badge' => 'badge text',
+        'steps' => 'steps',
+        'members' => 'team members',
+        'member_role' => 'role',
+        'bio' => 'short bio',
+        'autoplay' => 'play the slides automatically',
+        'slides' => 'slides',
     ],
 
     'hints' => [
@@ -104,6 +118,14 @@ return [
         'after_submit' => 'With WhatsApp, visitors also get a button that opens a chat with you, their request already written.',
         'whatsapp_phone' => 'The number visitors chat with, the same in every language. Leave it empty to use the phone in your profile.',
         'whatsapp_message' => 'Written in the chat for visitors, who can change it before sending.',
+        'pricing_services' => 'Leave all unticked to show your first 6 services with a price. A service whose price is hidden is never listed.',
+        'pricing_highlighted' => 'Optional. This service stands out with a badge.',
+        'pricing_badge' => 'Shown on the highlighted service, such as “Most popular”.',
+        'custom_content_image' => 'Optional. Shown above the text, or beside it in the “Two columns” layout.',
+        'steps' => 'From 2 to 8 steps, in the order clients go through them.',
+        'member_link' => 'Optional: a profile or a website. The name links to it.',
+        'autoplay' => 'Off by default. Slides change every 6 seconds and stop while a visitor points at them or uses them. Visitors who ask their device for less motion never see them move.',
+        'slides' => 'From 2 to 5 slides, each with a title.',
     ],
 
     'errors' => [
@@ -221,6 +243,41 @@ return [
             'text' => 'Send me a message on WhatsApp and I will reply as soon as I can.',
             'button_label' => 'Chat on WhatsApp',
             'message' => 'Hello, I found your website and would like to ask about your services.',
+        ],
+        'pricing' => [
+            'title' => 'Prices',
+            'intro' => 'Clear prices for every service, with no hidden costs.',
+            'badge' => 'Most popular',
+        ],
+        'custom_content' => [
+            'title' => 'My approach',
+            'body' => '<p>Every project starts with listening. I take the time to understand your goals, your audience and what success looks like for you.</p><h3>What you can expect</h3><ul><li>A clear proposal with the scope, the timeline and the price</li><li>One point of contact from start to finish</li><li>Honest advice, even when it means doing less</li></ul>',
+        ],
+        'process' => [
+            'title' => 'How we work together',
+            'intro' => 'Four simple steps from the first message to delivery.',
+            'items' => [
+                ['title' => 'Discovery call', 'text' => 'We talk about your goals, your audience and your timeline.'],
+                ['title' => 'A clear plan', 'text' => 'You get a plan with the scope, the milestones and the price.'],
+                ['title' => 'The work', 'text' => 'I do the work and share progress at every milestone.'],
+                ['title' => 'Delivery and support', 'text' => 'You receive the final work, with support after delivery.'],
+            ],
+        ],
+        'team' => [
+            'title' => 'Meet the team',
+            'intro' => 'The people who will work on your project.',
+            'items' => [
+                ['name' => 'Mariam Adel', 'role' => 'Creative director', 'bio' => 'Leads every project from the first idea to the final design.'],
+                ['name' => 'Youssef Samir', 'role' => 'Web developer', 'bio' => 'Builds fast, reliable websites and keeps them running.'],
+                ['name' => 'Hana Fouad', 'role' => 'Project manager', 'bio' => 'Keeps the work on schedule and you informed at every step.'],
+            ],
+        ],
+        'hero_slider' => [
+            'slides' => [
+                ['eyebrow' => 'Let’s work together', 'title' => 'Ideas that grow your business', 'subtitle' => 'Design and strategy that turn visitors into clients.', 'button_label' => 'Get in touch'],
+                ['eyebrow' => 'Services', 'title' => 'Everything you need, in one place', 'subtitle' => 'From the first idea to launch, with clear steps and prices.', 'button_label' => 'See my services'],
+                ['eyebrow' => 'Results', 'title' => 'Work you can measure', 'subtitle' => 'Clear goals at the start and honest reports at the end.', 'button_label' => 'Start a project'],
+            ],
         ],
     ],
 

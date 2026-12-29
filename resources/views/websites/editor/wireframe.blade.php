@@ -21,12 +21,21 @@
         'card' => 'form-card',
         'steps' => 'form-steps',
         'floating' => 'floating',
+        'table' => 'table',
+        'prose' => 'prose',
+        'two_columns' => 'two-columns',
+        'fade' => 'slider-fade',
+        'slide' => 'slider-slide',
         default => 'generic',
     };
     $shape = [
         'contact.split' => 'form-split',
         'callback.band' => 'form-band',
         'whatsapp.band' => 'chat-band',
+        'pricing.cards' => 'pricing-cards',
+        'process.steps' => 'process-steps',
+        'team.grid' => 'team-grid',
+        'team.list' => 'team-list',
     ][($typeKey ?? '').'.'.$variant] ?? $shape;
 @endphp
 
@@ -228,6 +237,111 @@
             <rect x="28" y="31" width="64" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
             <rect x="28" y="42" width="64" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
             <rect x="70" y="54" width="22" height="7" rx="2" class="fill-brand-400" />
+            @break
+
+        @case('pricing-cards')
+            <rect x="40" y="6" width="40" height="5" rx="2" class="fill-stone-400" />
+            @foreach ([8, 44, 80] as $x)
+                <rect x="{{ $x }}" y="17" width="32" height="49" rx="3" @class(['fill-white', 'stroke-brand-400' => $x === 44, 'stroke-stone-300' => $x !== 44]) />
+                <rect x="{{ $x + 5 }}" y="22" width="16" height="3" rx="1.5" class="fill-stone-400" />
+                <rect x="{{ $x + 5 }}" y="29" width="20" height="6" rx="2" class="fill-stone-500" />
+                <rect x="{{ $x + 5 }}" y="40" width="22" height="2.5" rx="1.25" class="fill-stone-300" />
+                <rect x="{{ $x + 5 }}" y="45" width="18" height="2.5" rx="1.25" class="fill-stone-300" />
+                <rect x="{{ $x + 5 }}" y="55" width="22" height="6" rx="2" @class(['fill-brand-400' => $x === 44, 'fill-stone-200' => $x !== 44]) />
+            @endforeach
+            <rect x="50" y="14" width="20" height="5" rx="2.5" class="fill-brand-400" />
+            @break
+
+        @case('table')
+            <rect x="10" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            <rect x="10" y="20" width="100" height="46" rx="3" class="fill-white stroke-stone-300" />
+            <rect x="10.5" y="20.5" width="99" height="8" rx="2.5" class="fill-stone-100" />
+            @foreach ([34, 46, 58] as $y)
+                <rect x="16" y="{{ $y - 1 }}" width="{{ $y === 46 ? 38 : 46 }}" height="4" rx="2" class="fill-stone-400" />
+                <rect x="84" y="{{ $y - 1 }}" width="20" height="4" rx="2" class="fill-stone-500" />
+            @endforeach
+            <line x1="10" y1="40" x2="110" y2="40" class="stroke-stone-200" />
+            <line x1="10" y1="52" x2="110" y2="52" class="stroke-stone-200" />
+            @break
+
+        @case('prose')
+            <rect x="34" y="8" width="52" height="6" rx="2" class="fill-stone-400" />
+            <rect x="24" y="20" width="72" height="3" rx="1.5" class="fill-stone-300" />
+            <rect x="24" y="26" width="68" height="3" rx="1.5" class="fill-stone-300" />
+            <rect x="24" y="35" width="34" height="4" rx="2" class="fill-stone-400" />
+            @foreach ([44, 51, 58] as $y)
+                <circle cx="27" cy="{{ $y + 1.5 }}" r="1.5" class="fill-brand-400" />
+                <rect x="32" y="{{ $y }}" width="{{ $y === 51 ? 50 : 58 }}" height="3" rx="1.5" class="fill-stone-300" />
+            @endforeach
+            @break
+
+        @case('two-columns')
+            <rect x="10" y="12" width="40" height="6" rx="2" class="fill-stone-400" />
+            @foreach ([24, 30, 36, 42] as $y)
+                <rect x="10" y="{{ $y }}" width="{{ $y === 42 ? 36 : 48 }}" height="3" rx="1.5" class="fill-stone-300" />
+            @endforeach
+            @foreach ([50, 56] as $y)
+                <circle cx="12" cy="{{ $y + 1.5 }}" r="1.5" class="fill-brand-400" />
+                <rect x="17" y="{{ $y }}" width="36" height="3" rx="1.5" class="fill-stone-300" />
+            @endforeach
+            <rect x="66" y="12" width="46" height="48" rx="4" class="fill-stone-300" />
+            @break
+
+        @case('process-steps')
+            <rect x="10" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            <line x1="22" y1="32" x2="98" y2="32" class="stroke-stone-300" stroke-width="1.5" />
+            @foreach ([16, 42, 68, 94] as $x)
+                <circle cx="{{ $x + 6 }}" cy="32" r="6" class="fill-brand-400" />
+                <rect x="{{ $x }}" y="44" width="18" height="4" rx="2" class="fill-stone-400" />
+                <rect x="{{ $x }}" y="52" width="20" height="3" rx="1.5" class="fill-stone-300" />
+            @endforeach
+            @break
+
+        @case('team-grid')
+            <rect x="40" y="6" width="40" height="5" rx="2" class="fill-stone-400" />
+            @foreach ([8, 44, 80] as $x)
+                <rect x="{{ $x }}" y="16" width="32" height="50" rx="3" class="fill-white stroke-stone-300" />
+                <rect x="{{ $x + 0.5 }}" y="16.5" width="31" height="26" rx="2.5" class="fill-stone-300" />
+                <circle cx="{{ $x + 16 }}" cy="27" r="6" class="fill-stone-200" />
+                <rect x="{{ $x + 5 }}" y="47" width="18" height="4" rx="2" class="fill-stone-400" />
+                <rect x="{{ $x + 5 }}" y="54" width="14" height="3" rx="1.5" class="fill-brand-300" />
+                <rect x="{{ $x + 5 }}" y="60" width="22" height="2.5" rx="1.25" class="fill-stone-300" />
+            @endforeach
+            @break
+
+        @case('team-list')
+            <rect x="10" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            @foreach ([10, 64] as $x)
+                @foreach ([22, 46] as $y)
+                    <circle cx="{{ $x + 8 }}" cy="{{ $y + 8 }}" r="8" class="fill-stone-300" />
+                    <rect x="{{ $x + 20 }}" y="{{ $y + 2 }}" width="22" height="4" rx="2" class="fill-stone-400" />
+                    <rect x="{{ $x + 20 }}" y="{{ $y + 9 }}" width="14" height="3" rx="1.5" class="fill-brand-300" />
+                    <rect x="{{ $x + 20 }}" y="{{ $y + 15 }}" width="26" height="2.5" rx="1.25" class="fill-stone-300" />
+                @endforeach
+            @endforeach
+            @break
+
+        @case('slider-fade')
+            <rect x="14" y="10" width="100" height="56" rx="4" class="fill-stone-200" />
+            <rect x="6" y="6" width="108" height="60" rx="4" class="fill-stone-300" />
+            <rect x="38" y="20" width="44" height="7" rx="2" class="fill-white" />
+            <rect x="30" y="31" width="60" height="4" rx="2" class="fill-stone-100" />
+            <rect x="46" y="40" width="28" height="7" rx="3" class="fill-brand-400" />
+            <rect x="52" y="56" width="8" height="3" rx="1.5" class="fill-white" />
+            <circle cx="65" cy="57.5" r="1.5" class="fill-stone-100" />
+            <circle cx="70" cy="57.5" r="1.5" class="fill-stone-100" />
+            @break
+
+        @case('slider-slide')
+            <rect x="6" y="6" width="94" height="60" rx="4" class="fill-stone-300" />
+            <rect x="104" y="6" width="16" height="60" rx="4" class="fill-stone-200" />
+            <rect x="31" y="20" width="44" height="7" rx="2" class="fill-white" />
+            <rect x="25" y="31" width="56" height="4" rx="2" class="fill-stone-100" />
+            <rect x="39" y="40" width="28" height="7" rx="3" class="fill-brand-400" />
+            <circle cx="40" cy="57.5" r="3.5" class="fill-white" />
+            <rect x="47" y="56" width="8" height="3" rx="1.5" class="fill-white" />
+            <circle cx="60" cy="57.5" r="1.5" class="fill-stone-100" />
+            <circle cx="66" cy="57.5" r="3.5" class="fill-white" />
             @break
 
         @default

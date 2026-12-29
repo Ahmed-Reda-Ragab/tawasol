@@ -250,6 +250,11 @@ return [
         'service_request' => 'A quote request: the service, the details, a budget and a timeline. It can ask in steps.',
         'consultation' => 'A consultation request with the topic, how and when to talk, and a short description.',
         'whatsapp' => 'A button that opens a WhatsApp chat with you, a message already written. Each click is counted.',
+        'pricing' => 'Your services and their prices as cards or a table, always in step with your services list. One can stand out as the most popular.',
+        'custom_content' => 'Your own text with headings, lists and links, and an optional image.',
+        'process' => 'The steps of working with you, from the first message to delivery.',
+        'team' => 'The people you work with, with their photos, roles and links.',
+        'hero_slider' => 'An opening section of two to five slides, each with an image, a title and a button.',
     ],
 
     'variants' => [
@@ -274,11 +279,26 @@ return [
         'card' => 'Compact card',
         'steps' => 'Steps',
         'floating' => 'Floating button',
+        'table' => 'Table',
+        'prose' => 'Text column',
+        'two_columns' => 'Two columns',
+        'fade' => 'Fade',
+        'slide' => 'Slide',
+    ],
+
+    'services_picker' => [
+        'none' => 'None',
+        'empty' => 'You have no active services yet.',
+        'empty_priced' => 'You have no active services with a price yet.',
+        'manage' => 'Manage your services',
     ],
 
     'type_variants' => [
         'contact' => [
             'split' => 'Form beside your details',
+        ],
+        'process' => [
+            'steps' => 'Numbered steps',
         ],
     ],
 
