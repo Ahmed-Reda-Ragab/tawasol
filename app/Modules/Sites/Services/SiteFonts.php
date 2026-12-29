@@ -94,7 +94,7 @@ final class SiteFonts
             }
 
             $start = (int) hexdec(str_replace('?', '0', $bounds[1]));
-            $end = isset($bounds[2]) && $bounds[2] !== '' ? (int) hexdec($bounds[2]) : (int) hexdec(str_replace('?', 'F', $bounds[1]));
+            $end = isset($bounds[2]) ? (int) hexdec($bounds[2]) : (int) hexdec(str_replace('?', 'F', $bounds[1]));
 
             if ($codePoint >= $start && $codePoint <= $end) {
                 return true;
