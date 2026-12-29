@@ -302,6 +302,16 @@ return [
             'safe' => 'Your websites, contacts and leads are all kept, and your published websites keep receiving leads.',
             'action' => 'See plans',
         ],
+        'founder' => [
+            'subject' => 'The beta has ended: your founder offer',
+            'heading' => 'Thank you for being one of our founders',
+            'intro' => 'The private beta of Tawasol has ended. Thank you for trying it early and helping us shape it.',
+            'free_until' => 'Your workspace stays on the :plan plan, free until :date.',
+            'discount_after' => 'After that, as a founder, you get :percent% off every payment you order until :until, on any plan and period.',
+            'discount' => 'As a founder, you get :percent% off every payment you order until :until, on any plan and period.',
+            'safe' => 'Nothing changes on your websites, and they keep receiving leads.',
+            'action' => 'See the plans',
+        ],
         'payment_received' => [
             'subject' => 'Payment received, receipt :number',
             'heading' => 'Thank you for your payment',
@@ -310,6 +320,12 @@ return [
             'receipt' => 'Your receipt number is :number.',
             'action' => 'View the receipt',
         ],
+    ],
+
+    'founder' => [
+        'title' => 'Founder discount',
+        'body' => ':percent% off every payment you order until :date, on any plan and period. Thank you for joining the beta.',
+        'list_price' => 'List price :amount, founder discount :percent%',
     ],
 
     'admin' => [

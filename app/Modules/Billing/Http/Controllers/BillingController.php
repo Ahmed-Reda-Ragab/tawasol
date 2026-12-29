@@ -13,6 +13,7 @@ use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Models\Subscription;
 use App\Modules\Billing\Services\Downgrades;
 use App\Modules\Billing\Services\EffectivePlans;
+use App\Modules\Billing\Services\FounderDiscounts;
 use App\Modules\Billing\Services\PlanCatalog;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\CurrentWorkspace;
@@ -22,13 +23,14 @@ use Illuminate\Contracts\View\View;
 
 /**
  * The billing page (S16-07): the plan and its status with dates, the usage meters, payments
- * waiting for the money, the payment history with receipts, and cancelling.
+ * waiting for the money, the payment history with receipts, cancelling, and the founder
+ * discount (P4-14) when the workspace has one.
  */
 class BillingController extends Controller
 {
     private const int PER_PAGE = 20;
 
-    public function index(CurrentWorkspace $current, Subscriptions $subscriptions, EffectivePlans $plans, PlanCatalog $catalog, Downgrades $downgrades): View
+    public function index(CurrentWorkspace $current, Subscriptions $subscriptions, EffectivePlans $plans, PlanCatalog $catalog, Downgrades $downgrades, FounderDiscounts $discounts): View
     {
         $workspace = $current->require();
         $summary = $subscriptions->summaryFor($workspace);
@@ -43,6 +45,7 @@ class BillingController extends Controller
             'pending' => Payment::query()->with('plan')->where('status', PaymentStatus::Pending)->latest()->get(),
             'payments' => Payment::query()->with('plan')->where('status', '!=', PaymentStatus::Pending)->latest()->paginate(self::PER_PAGE),
             'choice' => $downgrades->choice(),
+            'founderDiscount' => $discounts->current(),
             'format' => $format,
         ]);
     }

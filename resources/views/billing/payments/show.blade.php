@@ -15,6 +15,9 @@
             <div>
                 <dt class="text-stone-500">{{ __('billing.checkout.amount') }}</dt>
                 <dd class="mt-1 text-lg font-semibold text-stone-900"><bdi>{{ $format->money($payment->amount, $payment->currency) }}</bdi></dd>
+                @if ($payment->list_amount !== null && $payment->discount_percent !== null)
+                    <dd class="mt-1 text-xs text-stone-500" data-founder-price>{{ __('billing.founder.list_price', ['amount' => $format->money($payment->list_amount, $payment->currency), 'percent' => $format->number($payment->discount_percent)]) }}</dd>
+                @endif
             </div>
             <div>
                 <dt class="text-stone-500">{{ __('billing.checkout.reference') }}</dt>

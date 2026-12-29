@@ -43,6 +43,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $gateway
  * @property string|null $gateway_customer_ref
  * @property string|null $gateway_subscription_ref
+ * @property int|null $discount_percent the founder discount (billing:migrate-beta), off every payment ordered until discount_ends_at
+ * @property Carbon|null $discount_ends_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Plan $plan
@@ -167,6 +169,8 @@ class Subscription extends Model
             'cancel_at_period_end' => 'boolean',
             'canceled_at' => 'datetime',
             'ended_at' => 'datetime',
+            'discount_percent' => 'integer',
+            'discount_ends_at' => 'datetime',
         ];
     }
 }

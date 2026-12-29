@@ -10,6 +10,8 @@
         </x-ui.button>
     </x-slot:actions>
 
+    @include('billing.partials.founder-discount')
+
     <x-ui.card :title="__('billing.index.current')" data-current-plan>
         <x-slot:actions>
             @if ($summary->beta)

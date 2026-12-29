@@ -1,11 +1,14 @@
 {{--
     The plans page (S16-07), mobile first: the currency and period to price in, one card per
     public plan (read from the plans tables) with its price and checkout button, the free
-    trial while the workspace may start it, and what each plan includes, translated.
+    trial while the workspace may start it, the founder discount when it has one, and what
+    each plan includes, translated.
     Billing\Http\Controllers\PlanController.
 --}}
 <x-layouts::app help="plans-billing" :title="__('billing.plans_page.title')" :breadcrumbs="[['label' => __('billing.title'), 'url' => route('billing.index')], ['label' => __('billing.plans_page.title')]]">
     <p class="max-w-3xl text-sm text-stone-600">{{ __('billing.plans_page.intro') }}</p>
+
+    @include('billing.partials.founder-discount')
 
     @if ($trialPlan)
         <x-ui.card data-trial>

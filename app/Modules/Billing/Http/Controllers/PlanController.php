@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Billing\Models\Subscription;
 use App\Modules\Billing\Services\EffectivePlans;
+use App\Modules\Billing\Services\FounderDiscounts;
 use App\Modules\Billing\Services\PlanCatalog;
 use App\Modules\Billing\Services\PlanComparison;
 use App\Support\Localization\LocalizedFormatter;
@@ -18,11 +19,12 @@ use Illuminate\Http\Request;
 /**
  * The plans page (S16-07): the public plans side by side, read from the plans tables with
  * their translated features, priced in the currency and period chosen, with the checkout
- * button of each, and the free trial while the workspace may still start it.
+ * button of each, the free trial while the workspace may still start it, and the founder
+ * discount (P4-14) when it has one.
  */
 class PlanController extends Controller
 {
-    public function index(Request $request, CurrentWorkspace $current, PlanCatalog $catalog, PlanComparison $comparison, EffectivePlans $plans, Entitlements $entitlements): View
+    public function index(Request $request, CurrentWorkspace $current, PlanCatalog $catalog, PlanComparison $comparison, EffectivePlans $plans, Entitlements $entitlements, FounderDiscounts $discounts): View
     {
         $workspace = $current->require();
         $currencies = array_values(array_map(strval(...), (array) config('billing.currencies', [])));
@@ -55,6 +57,7 @@ class PlanController extends Controller
             'trialDays' => (int) config('billing.trial.days', 14),
             'fallbackName' => $catalog->name($plans->fallbackFor($workspace)),
             'manual' => config('billing.gateway', 'manual') === 'manual',
+            'founderDiscount' => $discounts->current(),
             'format' => LocalizedFormatter::current(),
         ]);
     }

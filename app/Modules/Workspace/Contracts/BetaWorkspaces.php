@@ -15,4 +15,12 @@ interface BetaWorkspaces
      * Flag the workspace as a beta workspace; a workspace already flagged keeps its date.
      */
     public function enrol(string $workspaceId): void;
+
+    /**
+     * The beta workspaces still in use, oldest first: not deleted, and no deletion pending.
+     * Billing moves them to a paid plan when the beta ends (billing:migrate-beta, P4-14).
+     *
+     * @return list<string>
+     */
+    public function ids(): array;
 }
