@@ -25,15 +25,41 @@ return [
         'reason' => 'You receive this email because new-lead alerts are on for your account.',
     ],
 
+    'appointment_requested' => [
+        'subject' => 'Appointment request: :name, :time',
+        'heading' => 'New appointment request',
+        'intro' => 'A visitor asked for an appointment through your website. Confirm a time, propose another one or decline from your dashboard.',
+        'requested' => 'Requested time',
+        'website' => 'Website',
+        'received' => 'Received',
+        'contact' => 'Contact details',
+        'name' => 'Name',
+        'email' => 'Email',
+        'phone' => 'Phone',
+        'service' => 'Service',
+        'answers' => 'Request details',
+        'notes' => 'Notes',
+        'private' => 'This website handles health information, so the other details are only in your dashboard.',
+        'open' => 'Open the appointment',
+        'visitor' => 'Visitor',
+        'reason' => 'You receive this email because appointment request alerts are on for your account.',
+    ],
+
     'events' => [
         'lead' => [
             'created' => 'New lead',
+        ],
+        'appointment' => [
+            'requested' => 'Appointment request',
         ],
     ],
 
     'event_hints' => [
         'lead' => [
             'created' => 'A visitor sends a form on one of your websites.',
+        ],
+        'appointment' => [
+            'requested' => 'A visitor asks for an appointment on one of your websites.',
         ],
     ],
 
@@ -106,6 +132,10 @@ return [
         'new_lead' => [
             'title' => 'New lead: :type',
             'contact_hidden' => 'Contact details are hidden in Telegram. Open the lead to see them.',
+        ],
+        'appointment_requested' => [
+            'title' => 'New appointment request',
+            'private' => 'Other details are kept private. Open the appointment to see them.',
         ],
         'test_message' => 'Test message from Tawasol. New-lead alerts for “:workspace” will arrive in this chat.',
         'bot' => [

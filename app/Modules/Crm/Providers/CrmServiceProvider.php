@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Providers;
 
+use App\Modules\Crm\Contracts\AppointmentReader;
 use App\Modules\Crm\Contracts\ContactIntents;
 use App\Modules\Crm\Contracts\Intake;
 use App\Modules\Crm\Contracts\LeadReader;
@@ -12,6 +13,7 @@ use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Services\ContactIntentLog;
+use App\Modules\Crm\Services\EloquentAppointmentReader;
 use App\Modules\Crm\Services\EloquentLeadReader;
 use App\Modules\Crm\Services\FormIntake;
 use App\Support\Tenancy\CurrentWorkspace;
@@ -33,6 +35,7 @@ class CrmServiceProvider extends ServiceProvider
         $this->app->scoped(Intake::class, FormIntake::class);
         $this->app->scoped(ContactIntents::class, ContactIntentLog::class);
         $this->app->singleton(LeadReader::class, EloquentLeadReader::class);
+        $this->app->singleton(AppointmentReader::class, EloquentAppointmentReader::class);
     }
 
     /**
