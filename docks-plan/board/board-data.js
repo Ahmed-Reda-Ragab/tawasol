@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T11:00:52+02:00",
+  updatedAt: "2026-12-29T12:03:43+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S9",
@@ -247,8 +247,8 @@ window.BOARD = {
         {"id":"S9-06","ticket":"P1-19","owner":"dev","size":"S","status":"done","title":"أحداث المنتج (product_events): التسجيل، وإنشاء موقع، والنشر، والـ lead، وفتح الـ editor","note":"خلص (فرع s9-ops). موديول Analytics جديد: بيتسجّل التسجيل، وإنشاء موقع، والنشر، والـ lead، وتغيير حالته، وأول فتح للـ editor. أي بيانات شخصية بتتشال قبل الحفظ، وأي خطأ ما بيوقفش الطلب."},
         {"id":"S9-07","ticket":"P1-20","owner":"dev","size":"M","status":"done","title":"أدمن v0: بحث في المستخدمين والـ workspaces والمواقع، وإيقاف موقع بسبب متسجل، وعدد الـ jobs الفاشلة","note":"خلص. الأدمن يقدر يدوّر في المستخدمين والـ workspaces والمواقع، ويوقف موقع أو يرجّعه بسبب بيتسجّل في سجل الأدمن. الموقع الموقوف بيرجّع 410 «الموقع غير متاح» بلغته، وصاحبه بيشوف تنبيه ومش هيقدر ينشر. وصفحة الأدمن الرئيسية بتعرض الـ jobs الفاشلة والتنبيهات اللي ما وصلتش."},
         {"id":"S9-08","ticket":"P1-21","owner":"dev","size":"S","status":"done","title":"الـ abuse: النشر محتاج إيميل متأكد، ولينك «بلّغ عن الموقع» في كل footer، وقائمة مراجعة للأدمن","note":"خلص. النشر كان محتاج إيميل متأكد من S7، واتضاف التست. لينك «بلّغ عن الموقع» في footer الخمس ثيمات، والفورم على دومين المنصة، وفيه honeypot وحد 5 بلاغات في الساعة. والأدمن عنده قائمة مراجعة."},
-        {"id":"S9-09","ticket":"P1-22","owner":"dev","size":"M","status":"todo","title":"تستات end-to-end بالمتصفح: تسجيل ← إنشاء ← نشر ← فورم ← lead ← Telegram","note":""},
-        {"id":"S9-10","ticket":"P1-22","owner":"dev","size":"S","status":"todo","title":"تستات المرونة: لو Telegram أو الإيميل رجّعوا 500، الطلب يفضل محفوظ والإرسال يتعاد من غير تكرار","note":""},
+        {"id":"S9-09","ticket":"P1-22","owner":"dev","size":"M","status":"doing","title":"تستات end-to-end بالمتصفح: تسجيل ← إنشاء ← نشر ← فورم ← lead ← Telegram","note":""},
+        {"id":"S9-10","ticket":"P1-22","owner":"dev","size":"S","status":"doing","title":"تستات المرونة: لو Telegram أو الإيميل رجّعوا 500، الطلب يفضل محفوظ والإرسال يتعاد من غير تكرار","note":""},
         {"id":"S9-11","ticket":"P1-23","owner":"you","size":"M","status":"todo","title":"Production: السيرفر، والمفاتيح الحقيقية، والـ backups، و3–5 مستخدمين alpha","note":"مستنية قرار الاستضافة (سؤال 1 في open-questions.md)."},
         {"id":"S9-12","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة نهائية للـ alpha، والتستات على MySQL","note":""},
         {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
@@ -263,6 +263,64 @@ window.BOARD = {
         {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
         {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
         {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."}
+      ]
+    },
+    {
+      id: "S10",
+      name: "Sprint 10",
+      goal: "Editor v1 (معاينة حيّة، وأحجام الشاشات، والتراجع)، والبروفايل الكامل، وأقسام من البروفايل.",
+      start: "2027-04-19",
+      end: "2027-05-02",
+      tasks: [
+        {"id":"S10-01","ticket":"P2-01","owner":"dev","size":"M","status":"done","title":"الـ editor: معاينة حيّة قبل الحفظ (التعديل يظهر في المعاينة وانت بتكتب)","note":"فرع s10-editor. المعاينة بتستقبل التعديل بـ postMessage، ومن غير ما يتحفظ."},
+        {"id":"S10-02","ticket":"P2-01","owner":"dev","size":"S","status":"done","title":"الـ editor: تبديل المعاينة بين موبايل وتابلت وديسكتوب","note":""},
+        {"id":"S10-03","ticket":"P2-01","owner":"dev","size":"M","status":"done","title":"الـ editor: تراجع عن آخر تعديل (سجل تعديلات لكل قسم)","note":"كل تعديل بيتسجل في section_revisions، والتراجع بيرجّع آخر نسخة."},
+        {"id":"S10-04","ticket":"P2-03","owner":"dev","size":"S","status":"done","title":"الصور: التحويلات في queue لوحدها، والأصل محمي، وصفحة المساحة المستخدمة في الإعدادات","note":"التخزين على S3/R2 مستني موافقتك على الـ package (سؤال في open-questions.md)."},
+        {"id":"S10-05","ticket":"P2-02","owner":"dev","size":"M","status":"done","title":"البروفايل: الخبرات والتعليم، مترجمين ومترتبين","note":"فرع s10-profile."},
+        {"id":"S10-06","ticket":"P2-02","owner":"dev","size":"M","status":"done","title":"البروفايل: المهارات والمشاريع (بصور) والشهادات","note":""},
+        {"id":"S10-07","ticket":"P2-04","owner":"dev","size":"L","status":"done","title":"أقسام من البروفايل: الخبرات والتعليم والمهارات والمشاريع والشهادات، وصاحب الموقع يختار يعرض أنهي عناصر وكام عنصر","note":""},
+        {"id":"S10-08","ticket":"P2-06","owner":"dev","size":"S","status":"done","title":"أشكال إضافية: المشاريع شبكة وقائمة","note":""},
+        {"id":"S10-09","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"دمج الـ editor والبروفايل، والتستات على SQLite وMySQL","note":""}
+      ]
+    },
+    {
+      id: "S11",
+      name: "Sprint 11",
+      goal: "أقسام جديدة (أسعار، محتوى حر، خطوات، فريق، slider)، والثيم v1، والموقع بلغتين، وحزمة الـ SEO.",
+      start: "2027-05-03",
+      end: "2027-05-16",
+      tasks: [
+        {"id":"S11-01","ticket":"P2-05","owner":"dev","size":"S","status":"doing","title":"قسم الأسعار: باقات من الخدمات بالسعر ونوعه","note":"فرع s11-sections."},
+        {"id":"S11-02","ticket":"P2-05","owner":"dev","size":"S","status":"doing","title":"قسم محتوى حر: نص منسّق بعد تنضيفه","note":""},
+        {"id":"S11-03","ticket":"P2-19","owner":"dev","size":"S","status":"doing","title":"قسم خطوات العمل وقسم الفريق","note":""},
+        {"id":"S11-04","ticket":"P2-19","owner":"dev","size":"S","status":"doing","title":"Hero بصور متغيّرة (slider) بيشتغل بالكيبورد وبيحترم تقليل الحركة","note":""},
+        {"id":"S11-05","ticket":"P2-08","owner":"dev","size":"S","status":"doing","title":"الثيم v1: شكل الـ header والـ footer، والـ header الثابت، وشكل الزراير","note":""},
+        {"id":"S11-06","ticket":"P2-09","owner":"dev","size":"M","status":"doing","title":"لغات الموقع: عربي بس، أو إنجليزي بس، أو الاتنين، والتبديل من غير ما المحتوى يضيع","note":""},
+        {"id":"S11-07","ticket":"P2-09","owner":"dev","size":"M","status":"doing","title":"الموقع العام بلغتين: مبدّل لغة في كل ثيم، وhreflang، واللغة التانية تحت prefix","note":""},
+        {"id":"S11-08","ticket":"P2-09","owner":"dev","size":"S","status":"doing","title":"الـ editor يوضّح الترجمات الناقصة، والنشر يتمنع لو فيه نص إجباري ناقص في لغة شغالة","note":""},
+        {"id":"S11-09","ticket":"P2-10","owner":"dev","size":"M","status":"doing","title":"SEO: عنوان ووصف وصورة مشاركة لكل لغة، ومعاينة نتيجة جوجل والمشاركة، وعدّاد الحروف، والـ favicon، وتأكيد Search Console","note":""},
+        {"id":"S11-10","ticket":"P2-10","owner":"dev","size":"M","status":"doing","title":"SEO على الموقع العام: JSON-LD حسب المهنة، وsitemap بكل اللغات، وrobots، وOpen Graph","note":""},
+        {"id":"S11-11","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة الأقسام الجديدة في كل الثيمات بالعربي والإنجليزي، والتستات على MySQL","note":""}
+      ]
+    },
+    {
+      id: "S12",
+      name: "Sprint 12",
+      goal: "Beta wave 1: قوالب جاهزة، ومعالج البداية، والمشاركة، ومراجعة الثيمات، والـ beta، وتحميل الـ CV.",
+      start: "2027-05-17",
+      end: "2027-05-30",
+      tasks: [
+        {"id":"S12-01","ticket":"P2-11","owner":"dev","size":"M","status":"doing","title":"قوالب جاهزة: استشاري، وبورتفوليو، وCV، وفاضي، بمحتوى تجريبي عربي وإنجليزي","note":""},
+        {"id":"S12-02","ticket":"P2-12","owner":"dev","size":"L","status":"doing","title":"معالج البداية: اللغة ← المهنة ← الاسم والخدمات ← الثيم ← الموقع ← النشر ← المشاركة","note":""},
+        {"id":"S12-03","ticket":"P2-13","owner":"dev","size":"S","status":"doing","title":"المشاركة: نسخ اللينك، وQR code (PNG وSVG)، ونص جاهز لواتساب وTelegram","note":""},
+        {"id":"S12-04","ticket":"P2-15","owner":"dev","size":"M","status":"todo","title":"مراجعة الثيمات بالمتصفح: صور بالعربي والإنجليزي على موبايل وديسكتوب، والكيبورد، والتباين","note":""},
+        {"id":"S12-05","ticket":"P2-15","owner":"dev","size":"S","status":"todo","title":"الأداء: LCP وCLS لكل ثيم، وإصلاح أي ثيم مش واصل للحد","note":""},
+        {"id":"S12-06","ticket":"P2-16","owner":"dev","size":"S","status":"todo","title":"الـ beta: دعوات بكود أو قائمة انتظار بموافقة الأدمن، وworkspaces الـ beta بتاخد مميزات Pro","note":""},
+        {"id":"S12-07","ticket":"P2-16","owner":"dev","size":"S","status":"todo","title":"زرار ملاحظات في التطبيق، وإيميل ترحيب للـ beta بالعربي والإنجليزي","note":""},
+        {"id":"S12-08","ticket":"P2-18","owner":"dev","size":"S","status":"todo","title":"رفع CV بصيغة PDF لكل لغة في البروفايل، وتحميله من الموقع المنشور بس","note":""},
+        {"id":"S12-09","ticket":"P2-18","owner":"dev","size":"S","status":"todo","title":"زرار «حمّل الـ CV» في الـ Hero والـ About","note":""},
+        {"id":"S12-10","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة نهائية للـ beta، والتستات على MySQL","note":""},
+        {"id":"S12-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تجيب 10–20 فريلانسر واستشاري للـ beta wave 1 وتبعتلهم الدعوات","note":"بعد ما S12 يخلص."}
       ]
     }
   ],
