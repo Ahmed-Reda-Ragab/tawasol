@@ -9,6 +9,7 @@ use App\Modules\Billing\Services\PlanCatalog;
 use App\Support\Localization\LocalizedFormatter;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -19,7 +20,7 @@ use Illuminate\Mail\Mailables\Envelope;
  * the websites that would be unpublished, nothing deleted, leads still arrive), and how to
  * renew or choose which websites stay published. In the owner's language.
  */
-final class GraceStartedMail extends Mailable
+final class GraceStartedMail extends Mailable implements ShouldQueueAfterCommit
 {
     use Queueable;
 

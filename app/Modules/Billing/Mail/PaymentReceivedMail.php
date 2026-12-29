@@ -9,6 +9,7 @@ use App\Modules\Billing\Services\PlanCatalog;
 use App\Support\Localization\LocalizedFormatter;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -17,7 +18,7 @@ use Illuminate\Mail\Mailables\Envelope;
  * Thanks the owner for a payment (S16-03): the amount, the plan and until when it is paid,
  * the receipt number and a link to the printable receipt. In the owner's language.
  */
-final class PaymentReceivedMail extends Mailable
+final class PaymentReceivedMail extends Mailable implements ShouldQueueAfterCommit
 {
     use Queueable;
 

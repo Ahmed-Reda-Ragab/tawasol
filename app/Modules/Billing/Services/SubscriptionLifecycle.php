@@ -482,7 +482,7 @@ final class SubscriptionLifecycle
 
     private function planKey(Subscription $subscription): string
     {
-        return $this->catalog->findById($subscription->plan_id)?->key ?? $subscription->plan->key;
+        return $this->catalog->findById($subscription->plan_id)->key ?? $subscription->plan->key;
     }
 
     private function graceDays(): int

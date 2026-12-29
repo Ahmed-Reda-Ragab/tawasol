@@ -6,6 +6,7 @@ namespace App\Modules\Billing\Mail;
 
 use App\Modules\Billing\Services\PlanCatalog;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -14,7 +15,7 @@ use Illuminate\Mail\Mailables\Envelope;
  * Tells the owner their subscription or trial ended (S16-03) and which plan the workspace is
  * on now; their websites and leads are kept, and they can subscribe again. In the owner's language.
  */
-final class SubscriptionExpiredMail extends Mailable
+final class SubscriptionExpiredMail extends Mailable implements ShouldQueueAfterCommit
 {
     use Queueable;
 

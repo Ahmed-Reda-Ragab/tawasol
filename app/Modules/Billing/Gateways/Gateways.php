@@ -7,6 +7,7 @@ namespace App\Modules\Billing\Gateways;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
+use RuntimeException;
 
 /**
  * The payment gateways by key, and the one checkouts use (config billing.gateway).
@@ -39,6 +40,7 @@ final class Gateways
 
     /**
      * @throws InvalidArgumentException for an unknown gateway
+     * @throws RuntimeException when the driver refuses to run here (the fake gateway in production)
      */
     public function get(string $key): PaymentGateway
     {

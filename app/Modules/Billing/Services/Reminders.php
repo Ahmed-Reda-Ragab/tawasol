@@ -10,6 +10,7 @@ use App\Modules\Billing\Models\BillingReminder;
 use App\Modules\Billing\Models\Subscription;
 use App\Modules\Workspace\Contracts\WorkspaceOwners;
 use Closure;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
 
@@ -26,7 +27,7 @@ final class Reminders
     ) {}
 
     /**
-     * @param  Closure(User): Mailable  $mail  builds the email for the owner
+     * @param  Closure(User): (Mailable&ShouldQueueAfterCommit)  $mail  builds the email for the owner, queued once the transaction commits
      * @return bool whether the email was queued now
      */
     public function sendOnce(Subscription $subscription, ReminderKind $kind, string $key, Closure $mail): bool
@@ -47,7 +48,7 @@ final class Reminders
             return false;
         }
 
-        Mail::to($owner)->queue($mail($owner)->afterCommit());
+        Mail::to($owner)->queue($mail($owner));
 
         return true;
     }

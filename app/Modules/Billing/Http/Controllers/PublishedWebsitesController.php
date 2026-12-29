@@ -64,9 +64,9 @@ class PublishedWebsitesController extends Controller
     private function kept(array $choice): array
     {
         if ($choice['downgrade']->chosen_at !== null) {
-            return array_values($choice['downgrade']->keep_website_ids ?? []);
+            return $choice['downgrade']->keep_website_ids ?? [];
         }
 
-        return array_values(array_map(static fn (PublishedWebsite $website): string => $website->id, array_slice($choice['websites'], 0, $choice['limit'])));
+        return array_map(static fn (PublishedWebsite $website): string => $website->id, array_slice($choice['websites'], 0, $choice['limit']));
     }
 }

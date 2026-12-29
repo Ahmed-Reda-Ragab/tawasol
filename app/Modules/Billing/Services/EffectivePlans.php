@@ -34,7 +34,7 @@ final class EffectivePlans
         $subscription = $this->currentSubscription($workspace);
 
         if ($subscription !== null && $subscription->givesPlan()) {
-            $key = $this->catalog()->findById($subscription->plan_id)?->key ?? $subscription->plan->key;
+            $key = $this->catalog()->findById($subscription->plan_id)->key ?? $subscription->plan->key;
 
             if ($this->catalog()->exists($key)) {
                 return $key;

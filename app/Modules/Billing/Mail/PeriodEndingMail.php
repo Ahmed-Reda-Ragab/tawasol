@@ -9,6 +9,7 @@ use App\Modules\Billing\Services\PlanCatalog;
 use App\Support\Localization\LocalizedFormatter;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -17,7 +18,7 @@ use Illuminate\Mail\Mailables\Envelope;
  * Reminds the owner that their prepaid period ends soon (S16-03), config billing.reminder_days
  * before the end (7 days and 1 day), with the way to renew. In the owner's language.
  */
-final class PeriodEndingMail extends Mailable
+final class PeriodEndingMail extends Mailable implements ShouldQueueAfterCommit
 {
     use Queueable;
 
