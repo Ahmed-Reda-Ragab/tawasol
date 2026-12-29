@@ -84,13 +84,13 @@ class Lead extends Model
     }
 
     /**
-     * The lead's timeline, newest first.
+     * The lead's timeline, newest first. Events in the same second keep the order they were written in.
      *
      * @return HasMany<CrmActivity, $this>
      */
     public function activities(): HasMany
     {
-        return $this->hasMany(CrmActivity::class)->latest('occurred_at');
+        return $this->hasMany(CrmActivity::class)->latest('occurred_at')->latest('id');
     }
 
     /**
