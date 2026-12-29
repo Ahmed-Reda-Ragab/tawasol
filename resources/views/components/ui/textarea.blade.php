@@ -3,6 +3,7 @@
     <x-ui.textarea name="bio[ar]" :label="__('profile.bio')" rows="6" />
 
     Inside <x-form.locale-panel> the field takes the panel's language and direction.
+    bag="…" reads the error from a named error bag.
 --}}
 @aware([
     'locale' => null,
@@ -14,12 +15,13 @@
     'value' => null,
     'hint' => null,
     'id' => null,
+    'bag' => 'default',
 ])
 
 @php
     $field = new \App\Support\Forms\FieldName($name);
     $id ??= $field->id();
-    $error = ($errors ?? new \Illuminate\Support\ViewErrorBag)->first($field->key());
+    $error = ($errors ?? new \Illuminate\Support\ViewErrorBag)->getBag($bag)->first($field->key());
     $describedBy = implode(' ', array_filter([$hint ? "{$id}-hint" : null, $error ? "{$id}-error" : null]));
     $contentLocale = $locale instanceof \App\Enums\Locale ? $locale : \App\Enums\Locale::tryFrom((string) $locale);
 @endphp
@@ -45,5 +47,5 @@
         <p id="{{ $id }}-hint" class="text-sm text-stone-500">{{ $hint }}</p>
     @endif
 
-    <x-ui.error :for="$name" :id="$id.'-error'" />
+    <x-ui.error :for="$name" :id="$id.'-error'" :bag="$bag" />
 </div>

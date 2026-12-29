@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\Locale;
 use App\Modules\Sites\Http\Controllers\PublicSiteClickController;
 use App\Modules\Sites\Http\Controllers\PublicSiteController;
+use App\Modules\Sites\Http\Controllers\PublicSiteCvController;
 use App\Modules\Sites\Http\Controllers\PublicSiteFallbackController;
 use App\Modules\Sites\Http\Controllers\PublicSiteFormController;
 use App\Modules\Sites\Http\Controllers\PublicSiteRobotsController;
@@ -30,6 +31,12 @@ Route::post('/forms', [PublicSiteFormController::class, 'store'])
 Route::post('/clicks', [PublicSiteClickController::class, 'store'])
     ->middleware([LimitPayload::class.':clicks', 'throttle:site-clicks'])
     ->name('clicks.store');
+
+// The owner's CV in one language (P2-18), while the published website shows its Download CV button.
+Route::get('/cv/{locale}', [PublicSiteCvController::class, 'show'])
+    ->whereIn('locale', array_map(static fn (Locale $locale): string => $locale->value, Locale::cases()))
+    ->middleware('throttle:site-downloads')
+    ->name('cv.show');
 
 Route::get('/{locale?}', [PublicSiteController::class, 'show'])
     ->whereIn('locale', array_map(static fn (Locale $locale): string => $locale->value, Locale::cases()))

@@ -116,6 +116,9 @@ return [
     'logos' => [
         'empty' => 'Add the logos of your clients in the editor to show them here.',
     ],
+    'cv' => [
+        'download' => 'Download CV',
+    ],
     'profile' => [
         'present' => 'Present',
         'until' => 'to',

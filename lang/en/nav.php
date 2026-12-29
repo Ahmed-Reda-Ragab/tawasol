@@ -22,6 +22,9 @@ return [
         'workspaces' => 'Workspaces',
         'websites' => 'Websites',
         'abuse_reports' => 'Abuse reports',
+        'invites' => 'Beta invites',
+        'waitlist' => 'Waitlist',
+        'feedback' => 'Feedback',
         'back_to_dashboard' => 'Back to dashboard',
     ],
 

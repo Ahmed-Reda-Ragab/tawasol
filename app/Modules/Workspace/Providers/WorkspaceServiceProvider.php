@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Workspace\Providers;
 
 use App\Modules\Workspace\Actions\ProvisionWorkspace;
+use App\Modules\Workspace\Contracts\BetaWorkspaces;
 use App\Modules\Workspace\Contracts\ContentVersions;
 use App\Modules\Workspace\Contracts\ProvisionsWorkspaces;
 use App\Modules\Workspace\Contracts\WorkspaceDirectory;
 use App\Modules\Workspace\Contracts\WorkspaceOwners;
+use App\Modules\Workspace\Services\EloquentBetaWorkspaces;
 use App\Modules\Workspace\Services\EloquentContentVersions;
 use App\Modules\Workspace\Services\EloquentWorkspaceDirectory;
 use App\Modules\Workspace\Services\EloquentWorkspaceOwners;
@@ -33,5 +35,6 @@ class WorkspaceServiceProvider extends ServiceProvider
         $this->app->singleton(WorkspaceDirectory::class, EloquentWorkspaceDirectory::class);
         $this->app->singleton(ContentVersions::class, EloquentContentVersions::class);
         $this->app->singleton(WorkspaceOwners::class, EloquentWorkspaceOwners::class);
+        $this->app->singleton(BetaWorkspaces::class, EloquentBetaWorkspaces::class);
     }
 }

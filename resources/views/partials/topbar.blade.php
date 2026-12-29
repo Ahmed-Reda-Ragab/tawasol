@@ -1,4 +1,7 @@
-{{-- Top bar of the dashboard and admin shells. Expects the shell's Alpine state (sidebarOpen). --}}
+{{--
+    Top bar of the dashboard and admin shells. Expects the shell's Alpine state (sidebarOpen).
+    $feedback: show the feedback button (the dashboard, P2-16).
+--}}
 <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-stone-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
     <button
         type="button"
@@ -13,6 +16,10 @@
     </button>
 
     <div class="flex-1"></div>
+
+    @if ($feedback ?? false)
+        @include('partials.app.feedback-button')
+    @endif
 
     @include('partials.locale-switcher')
 

@@ -2,6 +2,7 @@
     Shared shell of the dashboard (layouts/app) and the admin area (layouts/admin):
     a sidebar that is static from lg up and an off-canvas drawer below it, a top bar,
     then breadcrumbs, flash messages, the page heading with optional actions, and the page.
+    The dashboard's top bar has the feedback button; its dialog is printed after the page (P2-16).
     wide drops the usual content width limit, for pages laid out in panels.
     Pages use <x-layouts::app> or <x-layouts::admin>, not this component directly.
 --}}
@@ -74,7 +75,7 @@
             </aside>
 
             <div class="flex min-h-full flex-col lg:ps-64">
-                @include('partials.topbar')
+                @include('partials.topbar', ['feedback' => ! $isAdmin])
 
                 <main id="main" @class(['mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8', 'max-w-6xl' => ! $wide, 'max-w-[120rem]' => $wide])>
                     @include('partials.breadcrumbs', ['items' => $breadcrumbs])
@@ -100,5 +101,9 @@
                 </main>
             </div>
         </div>
+
+        @unless ($isAdmin)
+            @include('partials.app.feedback-dialog')
+        @endunless
     </body>
 </html>

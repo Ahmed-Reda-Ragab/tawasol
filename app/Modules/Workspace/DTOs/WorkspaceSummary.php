@@ -7,7 +7,7 @@ namespace App\Modules\Workspace\DTOs;
 use Carbon\CarbonImmutable;
 
 /**
- * One row of the admin workspaces list.
+ * One row of the admin workspaces list. $beta: created through the private beta (P2-16).
  */
 final readonly class WorkspaceSummary
 {
@@ -19,5 +19,6 @@ final readonly class WorkspaceSummary
         public int $membersCount,
         public string $defaultLocale,
         public CarbonImmutable $createdAt,
+        public bool $beta = false,
     ) {}
 }

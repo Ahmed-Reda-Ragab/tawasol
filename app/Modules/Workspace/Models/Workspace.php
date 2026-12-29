@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * The business container: websites, CRM, services and settings all belong to one (plan §4.1).
+ * beta_joined_at marks one created through the private beta (P2-16, BetaWorkspaces).
  *
  * @property string $id
  * @property int $owner_id
@@ -30,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property string $currency
  * @property array<string, mixed>|null $settings
  * @property int $content_version
+ * @property Carbon|null $beta_joined_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -78,6 +80,7 @@ class Workspace extends Model
             timezone: $this->timezone,
             country: $this->country,
             currency: $this->currency,
+            beta: $this->beta_joined_at !== null,
         );
     }
 
@@ -89,6 +92,7 @@ class Workspace extends Model
         return [
             'settings' => 'array',
             'content_version' => 'integer',
+            'beta_joined_at' => 'datetime',
         ];
     }
 }

@@ -28,9 +28,12 @@
 
             @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid gap-3 text-lg sm:grid-cols-2'])
 
-            @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
-                <div>
-                    <x-sites.link :href="$content['button_url']" dir="auto" class="site-button inline-flex items-center rounded-site bg-primary px-7 py-3 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ $content['button_label'] }}</x-sites.link>
+            @if ((filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null)) || ($cv ?? null))
+                <div class="flex flex-wrap items-center gap-3">
+                    @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
+                        <x-sites.link :href="$content['button_url']" dir="auto" class="site-button inline-flex items-center rounded-site bg-primary px-7 py-3 text-sm font-semibold text-on-primary shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ $content['button_label'] }}</x-sites.link>
+                    @endif
+                    <x-sites.cv-button :cv="$cv ?? null" class="site-button-secondary inline-flex items-center gap-2 rounded-site border border-line bg-surface px-7 py-3 text-sm font-semibold text-ink transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
                 </div>
             @endif
         </div>

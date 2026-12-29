@@ -22,6 +22,9 @@ return [
         'workspaces' => 'مساحات العمل',
         'websites' => 'المواقع',
         'abuse_reports' => 'البلاغات',
+        'invites' => 'دعوات النسخة التجريبية',
+        'waitlist' => 'قائمة الانتظار',
+        'feedback' => 'الملاحظات',
         'back_to_dashboard' => 'العودة للوحة التحكم',
     ],
 

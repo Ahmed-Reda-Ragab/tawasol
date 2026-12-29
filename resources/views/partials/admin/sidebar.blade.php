@@ -20,6 +20,9 @@
             'badge' => $openReports > 0 ? ($openReports > 99 ? '99+' : (string) $openReports) : null,
             'badge_label' => __('admin.abuse_reports.open_count', ['count' => $openReports]),
         ],
+        ['route' => 'admin.invites.index', 'active' => 'admin.invites.*', 'label' => __('nav.admin.invites'), 'icon' => 'envelope'],
+        ['route' => 'admin.waitlist.index', 'active' => 'admin.waitlist.*', 'label' => __('nav.admin.waitlist'), 'icon' => 'clock'],
+        ['route' => 'admin.feedback.index', 'active' => 'admin.feedback.*', 'label' => __('nav.admin.feedback'), 'icon' => 'chat'],
     ],
 ])
 
