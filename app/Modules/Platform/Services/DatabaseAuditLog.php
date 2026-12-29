@@ -14,14 +14,14 @@ use App\Modules\Platform\Models\AdminAuditLog;
  */
 final class DatabaseAuditLog implements AuditLog
 {
-    public function record(?int $actorId, string $action, string $subjectType, string $subjectId, array $meta = []): void
+    public function record(?int $actorId, string $action, string $subjectType, string $subjectId, array $meta = [], ?string $reason = null): void
     {
         AdminAuditLog::query()->create([
             'actor_id' => $actorId,
             'action' => $action,
             'subject_type' => $subjectType,
             'subject_id' => $subjectId,
-            'reason' => null,
+            'reason' => $reason,
             'meta' => $meta === [] ? null : $meta,
         ]);
     }
