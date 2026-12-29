@@ -28,6 +28,7 @@ use App\Modules\Sites\Sections\FeaturesSection;
 use App\Modules\Sites\Sections\GallerySection;
 use App\Modules\Sites\Sections\HeroSection;
 use App\Modules\Sites\Sections\HeroSliderSection;
+use App\Modules\Sites\Sections\LocationsSection;
 use App\Modules\Sites\Sections\LogosSection;
 use App\Modules\Sites\Sections\PortfolioSection;
 use App\Modules\Sites\Sections\PricingSection;
@@ -102,6 +103,7 @@ class SitesServiceProvider extends ServiceProvider
         ProcessSection::class,
         TeamSection::class,
         HeroSliderSection::class,
+        LocationsSection::class,
     ];
 
     public function register(): void

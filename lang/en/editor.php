@@ -307,6 +307,7 @@ return [
         'process' => 'The steps of working with you, from the first message to delivery.',
         'team' => 'The people you work with, with their photos, roles and links.',
         'hero_slider' => 'An opening section of two to five slides, each with an image, a title and a button.',
+        'locations' => 'Your addresses from your profile, with a map link, a phone and the working hours of each day. Today is marked for visitors.',
     ],
 
     'variants' => [

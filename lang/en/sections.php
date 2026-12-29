@@ -31,6 +31,7 @@ return [
         'process' => 'Process',
         'team' => 'Team',
         'hero_slider' => 'Hero slider',
+        'locations' => 'Location and working hours',
     ],
 
     'fields' => [
@@ -263,6 +264,9 @@ return [
         ],
         'certifications' => [
             'title' => 'Certifications',
+        ],
+        'locations' => [
+            'title' => 'Where to find us',
         ],
         'pricing' => [
             'title' => 'Prices',

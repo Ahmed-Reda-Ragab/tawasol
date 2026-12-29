@@ -5,6 +5,7 @@ import Alpine from 'alpinejs';
 import carousel from './site/carousel';
 import categoryFilter from './site/category-filter';
 import siteForm, { listenForServiceRequests } from './site/form';
+import openingHours from './site/hours';
 import { keepPlaceOnLanguageSwitch } from './site/language';
 import lightbox from './site/lightbox';
 import { listenForEditorPreview } from './site/preview';
@@ -18,6 +19,7 @@ Alpine.data('siteLightbox', lightbox);
 Alpine.data('siteCategoryFilter', categoryFilter);
 Alpine.data('siteForm', siteForm);
 Alpine.data('siteSlider', slider);
+Alpine.data('siteOpeningHours', openingHours);
 
 listenForServiceRequests();
 listenForWhatsAppClicks();

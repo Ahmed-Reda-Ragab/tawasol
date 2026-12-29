@@ -88,6 +88,7 @@ return [
         'no_certifications' => 'Add your certifications in your Profile, in the language of this page, to show them here.',
         'no_pricing' => 'Add services with a price on the Services page to show them here.',
         'no_content' => 'Write your text in the editor to show this section.',
+        'no_locations' => 'Add your locations in your Profile, in the language of this page, to show them here.',
     ],
     'gallery' => [
         'open' => 'Open image :position',
@@ -142,6 +143,12 @@ return [
         'show' => 'Show slide :number',
         'pause' => 'Pause the slideshow',
         'play' => 'Play the slideshow',
+    ],
+    'locations' => [
+        'map' => 'Open in maps',
+        'hours' => 'Working hours',
+        'today' => 'Today',
+        'day_range' => ':from – :to',
     ],
     'new_tab' => '(opens in a new tab)',
     'report' => 'Report this site',

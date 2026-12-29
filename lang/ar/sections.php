@@ -31,6 +31,7 @@ return [
         'process' => 'مراحل العمل',
         'team' => 'الفريق',
         'hero_slider' => 'واجهة بشرائح متتابعة',
+        'locations' => 'العنوان ومواعيد العمل',
     ],
 
     'fields' => [
@@ -263,6 +264,9 @@ return [
         ],
         'certifications' => [
             'title' => 'الشهادات المهنية',
+        ],
+        'locations' => [
+            'title' => 'أين تجدوننا',
         ],
         'pricing' => [
             'title' => 'الأسعار',
