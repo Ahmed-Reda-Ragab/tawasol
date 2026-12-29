@@ -1,7 +1,7 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T15:01:55+02:00",
+  updatedAt: "2026-12-29T15:25:53+02:00",
 
   // The sprint the board opens on.
   currentSprint: "S12",
@@ -337,10 +337,10 @@ window.BOARD = {
         {"id":"S13-05","ticket":"P3-16","owner":"dev","size":"M","status":"doing","title":"صاحب الموقع يأكّد الموعد (إيميل بملف .ics أو لينك واتساب جاهز)، أو يقترح وقت تاني، أو يرفض، وقايمة المواعيد الجاية","note":""},
         {"id":"S13-06","ticket":"P3-17","owner":"dev","size":"M","status":"doing","title":"قوالب للدكاترة والمحامين والمحاسبين، ومعاها حماية البيانات الطبية","note":""},
         {"id":"S13-07","ticket":"QA","owner":"dev","size":"S","status":"doing","title":"مراجعة الحجز والفروع، وتستات العزل بين الـ workspaces","note":""},
-        {"id":"S13-08","ticket":"P3-01","owner":"dev","size":"M","status":"doing","title":"قايمة الـ leads: فلتر بالحالة والموقع والخدمة والتاج والتاريخ، وبحث بالاسم والإيميل والتليفون","note":"فرع s13-crm."},
-        {"id":"S13-09","ticket":"P3-02","owner":"dev","size":"M","status":"doing","title":"لوحة الـ pipeline: سحب وإفلات من غير مكتبة، وقايمة «انقل إلى»، وسبب لـ Lost وقيمة لـ Won","note":"سؤال Q8 في open-questions.md."},
-        {"id":"S13-10","ticket":"P3-07","owner":"dev","size":"S","status":"doing","title":"التاجات على الـ contacts والـ leads، والفلتر بالتاج","note":""},
-        {"id":"S13-11","ticket":"P3-04","owner":"dev","size":"S","status":"doing","title":"ملاحظات على الـ lead والـ contact، متشفّرة، وبتظهر في الـ timeline","note":""},
+        {"id":"S13-08","ticket":"P3-01","owner":"dev","size":"M","status":"done","title":"قايمة الـ leads: فلتر بالحالة والموقع والخدمة والتاج والتاريخ، وبحث بالاسم والإيميل والتليفون","note":"فرع s13-crm."},
+        {"id":"S13-09","ticket":"P3-02","owner":"dev","size":"M","status":"done","title":"لوحة الـ pipeline: سحب وإفلات من غير مكتبة، وقايمة «انقل إلى»، وسبب لـ Lost وقيمة لـ Won","note":"فرع s13-crm. السحب والإفلات من غير مكتبة، ولكل كارت قايمة «انقل إلى» بتشتغل بالكيبورد والموبايل."},
+        {"id":"S13-10","ticket":"P3-07","owner":"dev","size":"S","status":"done","title":"التاجات على الـ contacts والـ leads، والفلتر بالتاج","note":""},
+        {"id":"S13-11","ticket":"P3-04","owner":"dev","size":"S","status":"done","title":"ملاحظات على الـ lead والـ contact، متشفّرة، وبتظهر في الـ timeline","note":""},
         {"id":"S13-12","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة الـ CRM، والتستات على MySQL","note":""},
         {"id":"S13-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تفتح beta wave 2 للدكاترة والمحامين والمحاسبين","note":"بعد ما S13 يخلص."}
       ]
@@ -352,12 +352,12 @@ window.BOARD = {
       start: "2027-06-14",
       end: "2027-06-27",
       tasks: [
-        {"id":"S14-01","ticket":"P3-03","owner":"dev","size":"L","status":"todo","title":"صفحة الـ contact: البيانات، وكل الـ leads بتاعته، والـ timeline، والتعديل، ودمج اتنين متكررين","note":""},
-        {"id":"S14-02","ticket":"P3-05","owner":"dev","size":"M","status":"todo","title":"المتابعات: ميعاد المتابعة الجاية، وقايمة «النهارده / متأخر»، وتنبيه لما المتابعة يجي ميعادها","note":""},
-        {"id":"S14-03","ticket":"P3-06","owner":"dev","size":"S","status":"todo","title":"إضافة contact وlead بإيدك من الموبايل","note":""},
-        {"id":"S14-04","ticket":"P3-08","owner":"dev","size":"S","status":"todo","title":"فولدر الـ spam: «مش spam» بيعمل الـ lead، وحظر إيميل أو IP، ومسح بعد 30 يوم","note":""},
-        {"id":"S14-05","ticket":"P3-09","owner":"dev","size":"S","status":"todo","title":"رد تلقائي للزائر بعد ما يبعت الفورم، بنص صاحب الموقع وبلغة الزائر","note":""},
-        {"id":"S14-06","ticket":"P3-10","owner":"dev","size":"M","status":"todo","title":"إعدادات التنبيهات v1 وسجل الإرسال، وإعادة الإرسال بإيدك، وتنبيه لو قناة بتفشل","note":""},
+        {"id":"S14-01","ticket":"P3-03","owner":"dev","size":"L","status":"doing","title":"صفحة الـ contact: البيانات، وكل الـ leads بتاعته، والـ timeline، والتعديل، ودمج اتنين متكررين","note":""},
+        {"id":"S14-02","ticket":"P3-05","owner":"dev","size":"M","status":"doing","title":"المتابعات: ميعاد المتابعة الجاية، وقايمة «النهارده / متأخر»، وتنبيه لما المتابعة يجي ميعادها","note":""},
+        {"id":"S14-03","ticket":"P3-06","owner":"dev","size":"S","status":"doing","title":"إضافة contact وlead بإيدك من الموبايل","note":""},
+        {"id":"S14-04","ticket":"P3-08","owner":"dev","size":"S","status":"doing","title":"فولدر الـ spam: «مش spam» بيعمل الـ lead، وحظر إيميل أو IP، ومسح بعد 30 يوم","note":""},
+        {"id":"S14-05","ticket":"P3-09","owner":"dev","size":"S","status":"doing","title":"رد تلقائي للزائر بعد ما يبعت الفورم، بنص صاحب الموقع وبلغة الزائر","note":""},
+        {"id":"S14-06","ticket":"P3-10","owner":"dev","size":"M","status":"doing","title":"إعدادات التنبيهات v1 وسجل الإرسال، وإعادة الإرسال بإيدك، وتنبيه لو قناة بتفشل","note":""},
         {"id":"S14-07","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة S14، والتستات على MySQL","note":""}
       ]
     },
