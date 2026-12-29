@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Billing\Http\Controllers\WebhookController as BillingWebhookController;
 use App\Modules\Notifications\Http\Controllers\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,3 +16,9 @@ use Illuminate\Support\Facades\Route;
 Route::post('/telegram/webhook', TelegramWebhookController::class)
     ->middleware('throttle:telegram-webhook')
     ->name('telegram.webhook');
+
+// Billing module (P4-06): payment gateways' events, checked by each gateway's signature and applied once.
+Route::post('/billing/webhooks/{gateway}', BillingWebhookController::class)
+    ->where('gateway', '[a-z0-9_-]{1,40}')
+    ->middleware('throttle:billing-webhooks')
+    ->name('billing.webhooks.store');

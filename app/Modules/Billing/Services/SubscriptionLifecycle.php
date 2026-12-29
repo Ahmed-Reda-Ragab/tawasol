@@ -345,10 +345,15 @@ final class SubscriptionLifecycle
     }
 
     /**
-     * Ends the current subscription because a new one takes its place.
+     * Ends the current subscription because a new one takes its place; a recurring one is
+     * canceled at its gateway so it is not charged again.
      */
     private function replace(Subscription $subscription, ?int $actorId, ?string $reason): void
     {
+        if ($subscription->isRecurring() && $subscription->gateway !== null && $subscription->givesPlan() && $this->gateways->has($subscription->gateway)) {
+            $this->gateways->get($subscription->gateway)->cancel($subscription);
+        }
+
         if ($subscription->status->canBecome(SubscriptionStatus::Canceled)) {
             $this->move($subscription, SubscriptionStatus::Canceled, ['canceled_at' => now(), 'ended_at' => now(), 'cancel_at_period_end' => false], $actorId, $reason, ['replaced' => true]);
 

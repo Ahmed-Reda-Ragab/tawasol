@@ -12,6 +12,7 @@ return [
     'leads' => 'Leads',
     'profile' => 'Profile',
     'services' => 'Services',
+    'billing' => 'Plan and billing',
     'settings' => 'Settings',
 
     'admin' => [
@@ -24,6 +25,7 @@ return [
         'invites' => 'Beta invites',
         'waitlist' => 'Waitlist',
         'feedback' => 'Feedback',
+        'billing' => 'Billing',
         'back_to_dashboard' => 'Back to dashboard',
     ],
 

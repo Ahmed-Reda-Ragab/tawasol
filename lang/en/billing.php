@@ -256,6 +256,7 @@ return [
         'not_cancelable' => 'This subscription cannot be canceled.',
         'not_for_sale' => 'This plan is not offered in that currency and period.',
         'payment_not_pending' => 'This payment is no longer waiting for confirmation.',
+        'not_manual' => 'Only a manual payment (bank transfer, InstaPay or wallet) can be marked as paid here.',
         'too_many_websites' => 'Choose no more websites than the new plan includes.',
     ],
 

@@ -48,6 +48,11 @@ final class BillingActionRefused extends RuntimeException
         return new self('payment_not_pending');
     }
 
+    public static function notManual(): self
+    {
+        return new self('not_manual');
+    }
+
     public static function tooManyWebsites(): self
     {
         return new self('too_many_websites');

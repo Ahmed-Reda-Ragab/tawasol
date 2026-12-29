@@ -56,6 +56,9 @@ class BillingServiceProvider extends ServiceProvider
         RateLimiter::for('billing-webhooks', static fn (Request $request): Limit => Limit::perMinute(max(1, (int) config('billing.webhooks_per_minute', 120)))
             ->by('billing-webhooks:'.$request->route('gateway').':'.$request->ip()));
 
+        RateLimiter::for('billing-checkout', static fn (Request $request): Limit => Limit::perMinute(10)
+            ->by('billing-checkout:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
         ViewFactory::composer('partials.app.billing-banner', static function (View $view): void {
             $view->with('billingBanner', app(BillingViews::class)->banner());
         });

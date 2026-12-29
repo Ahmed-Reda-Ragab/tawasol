@@ -1,7 +1,8 @@
 {{--
     The workspace's storage (P2-03): used megabytes against the plan's limit, with a meter
     that turns amber near the limit and red when it is reached. A plan without a limit
-    shows the usage alone. Settings\StorageController.
+    shows the usage alone. The plan's other meters come first (Billing's usage card, S16-05).
+    Settings\StorageController.
 --}}
 @php
     $barColor = match ($level) {
@@ -13,6 +14,8 @@
 
 <x-layouts::app :title="__('settings.storage.title')" :breadcrumbs="[['label' => __('nav.settings')], ['label' => __('settings.storage.title')]]">
     @include('partials.settings-nav')
+
+    <x-billing.usage-card />
 
     <x-ui.card :title="__('settings.storage.usage')" :description="__('settings.storage.intro')">
         @if ($percent !== null)
