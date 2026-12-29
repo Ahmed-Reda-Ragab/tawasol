@@ -10,6 +10,9 @@ namespace App\Modules\Sites\DTOs\Fields;
  * Every stored item carries a stable "id" (a lowercase ULID) besides its
  * sub-fields. SectionForm gives the items of every language the count, order
  * and ids of the first language's list.
+ *
+ * $maxItems caps the list in every language. $minItems, when set, is checked in the first
+ * language only (the others take its count when saved): a process needs at least two steps.
  */
 readonly class RepeaterField extends Field
 {
@@ -18,7 +21,7 @@ readonly class RepeaterField extends Field
     /**
      * @param  list<Field>  $fields  the fields of one item; nested repeaters are not supported
      */
-    public function __construct(string $key, string $label, public array $fields, bool $required = false, ?string $hint = null, public int $maxItems = 12)
+    public function __construct(string $key, string $label, public array $fields, bool $required = false, ?string $hint = null, public int $maxItems = 12, public int $minItems = 0)
     {
         parent::__construct($key, $label, $required, $hint);
     }
@@ -55,6 +58,10 @@ readonly class RepeaterField extends Field
             "{$this->key}.*" => ['array'],
             "{$this->key}.*.".self::ID_KEY => ['nullable', 'string', 'max:26', 'alpha_num'],
         ];
+
+        if ($this->minItems > 0) {
+            $rules[$this->key][] = 'min:'.$this->minItems;
+        }
 
         foreach ($this->fields as $field) {
             foreach ($field->rules() as $key => $fieldRules) {

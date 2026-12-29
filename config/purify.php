@@ -44,8 +44,10 @@ return [
 
         /*
          * Rich text written by website owners (section fields of type "rich_text").
-         * Text structure only: no images, no inline styles, no classes, no scripts.
-         * Links are limited to safe schemes and get rel="nofollow" (ADR-008).
+         * Text structure only: small headings, paragraphs, bold and italic, lists, quotes
+         * and links. No images, iframes, inline styles, classes, scripts or event attributes.
+         * Links are limited to safe schemes and get rel="nofollow"; a link to another website
+         * opens in a new tab with rel="noreferrer noopener" (ADR-008, P2-05).
          */
         'default' => [
             'Core.Encoding' => 'utf-8',
@@ -53,6 +55,7 @@ return [
             'HTML.Allowed' => 'h3,h4,p,br,strong,b,em,i,u,s,ul,ol,li,blockquote,a[href|title]',
             'HTML.ForbiddenElements' => '',
             'HTML.Nofollow' => true,
+            'HTML.TargetBlank' => true,
             'CSS.AllowedProperties' => '',
             'URI.AllowedSchemes' => ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true],
             'AutoFormat.AutoParagraph' => false,

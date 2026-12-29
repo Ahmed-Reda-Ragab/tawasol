@@ -113,6 +113,10 @@
             <x-sections.form-fields :field="$field" :name="$name" :value="$value" />
             @break
 
+        @case('services')
+            <x-sections.service-picker :field="$field" :name="$name" :label="$label" :value="$value" :hint="$hint" :locales="$locales" />
+            @break
+
         @case('repeater')
         @case('gallery')
             <x-sections.repeater :field="$field" :content="$content" :locales="$locales" :images="$images" :media="$media" />

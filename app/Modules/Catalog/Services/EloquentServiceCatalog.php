@@ -33,6 +33,8 @@ final class EloquentServiceCatalog implements ServiceCatalog
                 summary: $text($service, 'summary'),
                 description: $text($service, 'description'),
                 price: $service->formattedPrice($format),
+                amount: $service->formattedAmount($format),
+                priceType: $service->price_type->value,
             ))
             ->values();
 
