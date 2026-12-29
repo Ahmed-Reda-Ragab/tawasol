@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T10:33:39+02:00",
+  updatedAt: "2026-12-29T11:00:52+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S7",
+  currentSprint: "S9",
 
   sprints: [
     {
@@ -208,19 +208,7 @@ window.BOARD = {
         {"id":"S7-10","ticket":"P1-24","owner":"dev","size":"S","status":"done","title":"SEO: قيم افتراضية من البروفايل، وصفحة تعديل العنوان والوصف وصورة المشاركة لكل لغة، وتشغيل/إيقاف الأرشفة","note":"العنوان والوصف بيتعملوا من البروفايل وقت إنشاء الموقع. وصفحة SEO فيها لكل لغة عنوان (60 حرف) ووصف (160) وصورة مشاركة، وتشغيل/إيقاف الأرشفة، ومعاينة شكل جوجل. وفيه JSON-LD لـ WebSite وPerson، وكله متأمّن ضد الـ HTML.","commit":"4ba76c4"},
         {"id":"S7-11","ticket":"P1-11","owner":"dev","size":"M","status":"done","title":"استقبال الفورم على الموقع العام: الحقول بتتاخد من النسخة المنشورة، وhoneypot، وtoken بوقت أدنى، وTurnstile، وحدود للطلبات","note":"خلص (فرع s7-intake). الفورم بيتشيّك بالـ schema اللي في النسخة المنشورة، مش من الطلب. فيه honeypot، وtoken موقّع بوقت أدنى 3 ثواني، وTurnstile لما المفاتيح تتحط، وحدود للطلبات لكل زائر ولكل موقع، وحد 32KB للطلب. الموقع العام فاضل من غير session ولا cookies.","commit":"be69183"},
         {"id":"S7-12","ticket":"P1-11","owner":"dev","size":"S","status":"done","title":"الفورم بيبعت للـ Intake، ورسالة شكر بلغة الموقع، والطلب بيتحفظ حتى لو حاجة بعده وقعت","note":"خلص. الطلب بيتحفظ الأول وبعدين بيروح للـ Intake، ولو حاجة بعده وقعت الطلب بيفضل محفوظ. رسالة الشكر بلغة الموقع، وبيشتغل بـ JavaScript ومن غيره.","commit":"be69183"},
-        {"id":"S7-13","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة: انشر موقع وافتحه على {slug}.localhost بالعربي والإنجليزي، وابعت فورم، وتشغيل التستات على MySQL","note":"خلص. 3 مواقع اتنشرت محليًا (minimal وtech وvcard)، واتبعت كل نوع فورم بسؤال خاص بالعربي والإنجليزي: 9 leads بنوع الفورم الصح والإجابات بأسماء الأسئلة. 44 فحص في المتصفح عدّوا من غير أخطاء.","commit":"be69183"},
-        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."},
-        {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6."}
+        {"id":"S7-13","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة: انشر موقع وافتحه على {slug}.localhost بالعربي والإنجليزي، وابعت فورم، وتشغيل التستات على MySQL","note":"خلص. 3 مواقع اتنشرت محليًا (minimal وtech وvcard)، واتبعت كل نوع فورم بسؤال خاص بالعربي والإنجليزي: 9 leads بنوع الفورم الصح والإجابات بأسماء الأسئلة. 44 فحص في المتصفح عدّوا من غير أخطاء.","commit":"be69183"}
       ]
     },
     {
@@ -241,7 +229,7 @@ window.BOARD = {
         {"id":"S8-09","ticket":"P1-43","owner":"dev","size":"M","status":"done","title":"أسئلة خاصة: لحد 5 أسئلة لكل فورم بأنواعها، بالعربي والإنجليزي، والإجابة بتتحفظ باسم السؤال وقت الإرسال","note":"الاسم لازم يفضل ظاهر وإجباري، والتليفون أو الإيميل لازم واحد فيهم يفضل ظاهر وإجباري، والسيرفر بيرفض غير كده."},
         {"id":"S8-10","ticket":"P1-44","owner":"dev","size":"S","status":"done","title":"قسم واتساب: شريط وزرار عائم، ورسالة جاهزة لكل لغة، وتسجيل الضغطات","note":"خلص (اتدمج مع S7). قسم واتساب بشكلين: شريط وزرار عائم في آخر السطر (بيتقلب في العربي). الرقم بيتظبط E.164 وقت الحفظ، وكل ضغطة بتتسجل في contact_intent_events من غير بيانات شخصية.","commit":"be69183"},
         {"id":"S8-11","ticket":"P1-45","owner":"dev","size":"S","status":"done","title":"زرار «اطلب الخدمة دي» على كروت الخدمات، واختيار زرار الـ header الرئيسي","note":"خلص (اتدمج مع S7). زرار «اطلب الخدمة دي» على كروت الخدمات في كل الثيمات لما يكون فيه قسم «اطلب خدمة». وصاحب الموقع يختار زرار الـ header الرئيسي من صفحة الموقع: تواصل، أو اطلب خدمة، أو استشارة، أو واتساب.","commit":"be69183"},
-        {"id":"S8-12","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة: ابعت كل نوع فورم بالعربي والإنجليزي، والـ lead يظهر في الصندوق والإيميل يوصل، والتستات على MySQL","note":""}
+        {"id":"S8-12","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة: ابعت كل نوع فورم بالعربي والإنجليزي، والـ lead يظهر في الصندوق والإيميل يوصل، والتستات على MySQL","note":"خلص. تست جديد LeadJourneyTest بيمشي الرحلة كلها: زائر يبعت كل نوع فورم (تواصل، اطلب مكالمة، اطلب خدمة، اطلب استشارة) بالعربي والإنجليزي على موقع منشور، والإيميل يوصل لصاحب الموقع، والـ lead يظهر في الصندوق وصفحته فيها الإجابات. 8 حالات عدّت.","commit":"4aabf37"}
       ]
     },
     {
@@ -262,7 +250,19 @@ window.BOARD = {
         {"id":"S9-09","ticket":"P1-22","owner":"dev","size":"M","status":"todo","title":"تستات end-to-end بالمتصفح: تسجيل ← إنشاء ← نشر ← فورم ← lead ← Telegram","note":""},
         {"id":"S9-10","ticket":"P1-22","owner":"dev","size":"S","status":"todo","title":"تستات المرونة: لو Telegram أو الإيميل رجّعوا 500، الطلب يفضل محفوظ والإرسال يتعاد من غير تكرار","note":""},
         {"id":"S9-11","ticket":"P1-23","owner":"you","size":"M","status":"todo","title":"Production: السيرفر، والمفاتيح الحقيقية، والـ backups، و3–5 مستخدمين alpha","note":"مستنية قرار الاستضافة (سؤال 1 في open-questions.md)."},
-        {"id":"S9-12","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة نهائية للـ alpha، والتستات على MySQL","note":""}
+        {"id":"S9-12","ticket":"QA","owner":"dev","size":"S","status":"todo","title":"مراجعة نهائية للـ alpha، والتستات على MySQL","note":""},
+        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."},
+        {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8."}
       ]
     }
   ],
