@@ -87,7 +87,7 @@ class PlanController extends Controller
             $values = [];
 
             foreach ($definitions as $planKey => $definition) {
-                $limit = $definition['limits'][$key] ?? 0;
+                $limit = array_key_exists($key, $definition['limits']) ? $definition['limits'][$key] : 0;
                 $values[$planKey] = [
                     'text' => $limit === null
                         ? __('billing.feature_values.unlimited')

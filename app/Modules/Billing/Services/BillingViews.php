@@ -176,7 +176,7 @@ final class BillingViews
             $definition = $this->catalog->definition($plan->key);
 
             if ($isLimit) {
-                $offered = $definition['limits'][$entitlement] ?? 0;
+                $offered = array_key_exists($entitlement, $definition['limits']) ? $definition['limits'][$entitlement] : 0;
 
                 if ($offered === null || ($limit !== null && $offered > $limit)) {
                     return $plan;

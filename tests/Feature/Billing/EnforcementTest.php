@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Billing\Enums\BillingMode;
 use App\Modules\Billing\Models\Plan;
+use App\Modules\Billing\Models\PlanFeature;
 use App\Modules\Billing\Models\Subscription;
 use App\Modules\Billing\Services\SubscriptionLifecycle;
 use App\Modules\Catalog\Models\Service;
@@ -110,6 +111,26 @@ it('lets a Pro workspace create more websites', function (): void {
     });
 
     $this->actingAs($workspace->owner)->get(route('websites.create'))->assertOk();
+});
+
+it('counts a plan without a limit as unlimited on the plans page and in the upgrade prompt', function (): void {
+    PlanFeature::query()->whereRelation('plan', 'key', 'business')->where('key', 'websites.max')->update(['value' => null]);
+    $workspace = Workspace::factory()->create();
+    insideEnforcementWorkspace($workspace, function (): void {
+        Subscription::factory()->create();
+        Website::factory()->count(3)->create();
+    });
+
+    $this->actingAs($workspace->owner)
+        ->get(route('billing.plans.index'))
+        ->assertOk()
+        ->assertSeeText(__('billing.feature_values.unlimited'));
+
+    $this->followingRedirects()
+        ->get(route('websites.create'))
+        ->assertOk()
+        ->assertSee('data-upgrade-prompt="websites.max"', false)
+        ->assertSeeText(__('billing.upgrade.better', ['plan' => 'Business']));
 });
 
 it('refuses to put another website online at the published limit, and still updates the live one', function (): void {
