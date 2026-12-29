@@ -9,6 +9,7 @@
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="flex flex-col gap-6 lg:col-span-2">
             @include('websites.partials.publication', ['website' => $website, 'publication' => $publication])
+            @include('websites.partials.share-kit', ['website' => $website, 'share' => $share])
 
             <x-ui.card :title="__('websites.show.sections')" :description="__('websites.show.sections_intro')">
                 <x-slot:actions>

@@ -36,7 +36,7 @@ it('creates the account, signs the user in and keeps the sign-up language', func
             'password' => 'secret-password',
             'password_confirmation' => 'secret-password',
         ])
-        ->assertRedirect('/dashboard');
+        ->assertRedirect('/onboarding');
 
     $user = User::query()->sole();
 

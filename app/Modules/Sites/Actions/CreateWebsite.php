@@ -20,11 +20,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Creates a draft website from a preset (P1-06): a home page with the preset's
- * sections, each in the layout and with the settings the preset gives it, starting with
- * its demo copy in every website language, and SEO settings generated from the profile
- * (P1-24). The copy is cleaned like an editor save (SectionForm), so shared values match
- * across languages and repeater items get their ids. WebsiteCreated follows the commit.
+ * Creates a draft website from a preset (P1-06), on the preset's theme or the one the
+ * onboarding wizard chose (P2-12): a home page with the preset's sections, each in the
+ * layout and with the settings the preset gives it, starting with its demo copy in every
+ * website language, and SEO settings generated from the profile (P1-24). The copy is
+ * cleaned like an editor save (SectionForm), so shared values match across languages and
+ * repeater items get their ids. WebsiteCreated follows the commit.
  */
 final class CreateWebsite
 {
@@ -38,21 +39,22 @@ final class CreateWebsite
 
     /**
      * @param  list<Locale>  $locales  the website's languages, its default first
+     * @param  string|null  $theme  a registered theme key, or null for the preset's own theme
      *
      * @throws WebsiteLimitReached
      */
-    public function handle(string $name, Preset $preset, array $locales): Website
+    public function handle(string $name, Preset $preset, array $locales, ?string $theme = null): Website
     {
         if ($this->entitlements->for($this->current->require())->remaining('websites.max') === 0) {
             throw WebsiteLimitReached::create();
         }
 
-        return DB::transaction(function () use ($name, $preset, $locales): Website {
+        return DB::transaction(function () use ($name, $preset, $locales, $theme): Website {
             $website = Website::create([
                 'name' => $name,
                 'slug' => $this->provisionalSlug(),
                 'preset_key' => $preset->key,
-                'template_key' => $preset->template,
+                'template_key' => $theme ?? $preset->template,
                 'default_locale' => $locales[0],
                 'locales' => array_map(static fn (Locale $locale): string => $locale->value, $locales),
                 'seo' => $this->seo->generate($locales, $name),
@@ -90,7 +92,7 @@ final class CreateWebsite
                 $section->save();
             }
 
-            WebsiteCreated::dispatch($website->id, $website->workspace_id, $preset->key, $preset->template, $website->locales);
+            WebsiteCreated::dispatch($website->id, $website->workspace_id, $preset->key, $website->template_key, $website->locales);
 
             return $website;
         });

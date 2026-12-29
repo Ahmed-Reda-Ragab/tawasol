@@ -30,6 +30,7 @@ use App\Modules\Profile\Http\Controllers\ProfileItemPositionController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Profile\Http\Controllers\ProjectController;
 use App\Modules\Profile\Http\Controllers\SkillController;
+use App\Modules\Sites\Http\Controllers\OnboardingController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
 use App\Modules\Sites\Http\Controllers\SectionPreviewController;
@@ -39,6 +40,7 @@ use App\Modules\Sites\Http\Controllers\WebsiteHeaderActionController;
 use App\Modules\Sites\Http\Controllers\WebsiteMediaController;
 use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
 use App\Modules\Sites\Http\Controllers\WebsitePublicationController;
+use App\Modules\Sites\Http\Controllers\WebsiteQrCodeController;
 use App\Modules\Sites\Http\Controllers\WebsiteSectionController;
 use App\Modules\Sites\Http\Controllers\WebsiteSeoController;
 use App\Modules\Sites\Http\Controllers\WebsiteStyleController;
@@ -87,6 +89,13 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // Crm module: the leads inbox and a lead's status change. Spam makes no lead, so it never shows here.
     Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
 
+    // Sites module: the onboarding wizard (P2-12), one step at a time; {step} is an OnboardingStep.
+    // index resumes on the right step, destroy skips the wizard for the dashboard.
+    Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding.index');
+    Route::delete('/onboarding', [OnboardingController::class, 'destroy'])->name('onboarding.destroy');
+    Route::get('/onboarding/{step}', [OnboardingController::class, 'show'])->name('onboarding.show');
+    Route::put('/onboarding/{step}', [OnboardingController::class, 'update'])->name('onboarding.update');
+
     // Sites module: websites built from presets; the draft preview is for the owner only.
     Route::resource('websites', WebsiteController::class)->except('edit');
     Route::get('/websites/{website}/preview', WebsitePreviewController::class)->name('websites.preview');
@@ -104,6 +113,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // Publishing (P1-09): store puts the draft online as a new version, destroy takes the website offline.
     Route::post('/websites/{website}/publication', [WebsitePublicationController::class, 'store'])->name('websites.publication.store');
     Route::delete('/websites/{website}/publication', [WebsitePublicationController::class, 'destroy'])->name('websites.publication.destroy');
+
+    // The share kit's QR code (P2-13) as a PNG or SVG download, while the website is online.
+    Route::get('/websites/{website}/qr-code', [WebsiteQrCodeController::class, 'show'])->name('websites.qr-code.show');
 
     // SEO settings (P1-24): title, description and social image per language, and indexing.
     Route::get('/websites/{website}/seo/edit', [WebsiteSeoController::class, 'edit'])->name('websites.seo.edit');

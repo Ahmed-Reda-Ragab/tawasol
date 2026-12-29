@@ -39,6 +39,26 @@ interface ProductEvents
     public const string SHARE_KIT_USED = 'share_kit_used';
 
     /**
+     * Recorded by the onboarding wizard (P2-12) when a workspace first opens it.
+     */
+    public const string ONBOARDING_STARTED = 'onboarding_started';
+
+    /**
+     * Recorded by the onboarding wizard for each step the owner completes, with the step key.
+     */
+    public const string ONBOARDING_STEP_COMPLETED = 'onboarding_step_completed';
+
+    /**
+     * Recorded by the onboarding wizard when the owner leaves it for the dashboard, with the step.
+     */
+    public const string ONBOARDING_SKIPPED = 'onboarding_skipped';
+
+    /**
+     * Recorded by the onboarding wizard when the owner finishes it, after publishing.
+     */
+    public const string ONBOARDING_COMPLETED = 'onboarding_completed';
+
+    /**
      * Records that something happened now.
      *
      * @param  string  $name  one of the constants above (snake_case, at most 60 characters)
