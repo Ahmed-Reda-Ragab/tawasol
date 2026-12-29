@@ -60,10 +60,31 @@ final readonly class WorkspacePlan
             return null;
         }
 
+        return max(0, $max - $this->used($limit));
+    }
+
+    /**
+     * How much of the limit the workspace uses now, from the owning module's meter. It can be
+     * more than the limit after the plan dropped (P4-05).
+     */
+    public function used(string $limit): int
+    {
+        $this->limit($limit);
+
         if (! array_key_exists($limit, $this->meters)) {
             throw new LogicException("No usage meter for plan limit [{$limit}]. The owning module registers one with Entitlements::meterUsing().");
         }
 
-        return max(0, $max - ($this->meters[$limit])($this->workspace));
+        return ($this->meters[$limit])($this->workspace);
+    }
+
+    /**
+     * Whether the workspace uses more than the limit allows (after its plan dropped); never for an unlimited one.
+     */
+    public function isOver(string $limit): bool
+    {
+        $max = $this->limit($limit);
+
+        return $max !== null && $this->used($limit) > $max;
     }
 }

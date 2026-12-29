@@ -7,7 +7,8 @@
 
     A published page (P1-10) also passes $seo (PageSeo: title, meta, canonical, hreflang,
     JSON-LD, icons; sites/partials/seo) and $reportUrl, the "Report this site" form on the app's
-    address (sites/partials/report-link, P1-21). Without them, as in the preview, only a title is printed.
+    address (sites/partials/report-link, P1-21), and $madeWithUrl, where the "Made with Tawasol" badge
+    leads, or null on a plan with branding.remove (P4-04). Without them, as in the preview, only a title is printed.
 
     $languageLinks (optional): the page in the website's other languages, as
     ['locale' => Locale, 'url' => string]; every theme layout puts them in its header (P2-09).
@@ -79,7 +80,7 @@
         ])
 
         @isset($reportUrl)
-            @include('sites.partials.report-link', ['reportUrl' => $reportUrl, 'site' => $site])
+            @include('sites.partials.report-link', ['reportUrl' => $reportUrl, 'madeWithUrl' => $madeWithUrl ?? null, 'site' => $site])
         @endisset
     </body>
 </html>

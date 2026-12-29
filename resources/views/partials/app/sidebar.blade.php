@@ -1,9 +1,12 @@
 {{--
     Owner dashboard navigation (roadmap P0-08). An item whose screen does not exist yet shows as "soon".
     $newLeadsCount and $requestedAppointmentsCount come from the Crm module's view composer (CrmServiceProvider).
+    The website switcher on top has its own composer in the Sites module (P4-08).
 --}}
 @php($newLeads = $newLeadsCount ?? 0)
 @php($requestedAppointments = $requestedAppointmentsCount ?? 0)
+
+@include('partials.app.website-switcher')
 
 @include('partials.nav-list', [
     'label' => __('nav.main'),
@@ -29,6 +32,7 @@
         ],
         ['route' => 'profile.edit', 'active' => 'profile.*', 'label' => __('nav.profile'), 'icon' => 'user'],
         ['route' => 'services.index', 'active' => 'services.*', 'label' => __('nav.services'), 'icon' => 'briefcase'],
+        ['route' => 'billing.index', 'active' => 'billing.*', 'label' => __('nav.billing'), 'icon' => 'credit-card'],
         ['route' => 'settings.account', 'active' => 'settings.*', 'label' => __('nav.settings'), 'icon' => 'cog'],
     ],
 ])

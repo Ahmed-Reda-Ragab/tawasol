@@ -12,6 +12,7 @@
         ['route' => 'admin.users.index', 'active' => 'admin.users.*', 'label' => __('nav.admin.users'), 'icon' => 'users'],
         ['route' => 'admin.workspaces.index', 'active' => 'admin.workspaces.*', 'label' => __('nav.admin.workspaces'), 'icon' => 'building'],
         ['route' => 'admin.websites.index', 'active' => 'admin.websites.*', 'label' => __('nav.admin.websites'), 'icon' => 'globe'],
+        ['route' => 'admin.billing.index', 'active' => 'admin.billing.*', 'label' => __('nav.admin.billing'), 'icon' => 'credit-card'],
         [
             'route' => 'admin.abuse-reports.index',
             'active' => 'admin.abuse-reports.*',

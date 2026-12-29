@@ -162,4 +162,5 @@ return [
     ],
     'new_tab' => '(opens in a new tab)',
     'report' => 'Report this site',
+    'made_with_badge' => 'Made with Tawasol',
 ];
