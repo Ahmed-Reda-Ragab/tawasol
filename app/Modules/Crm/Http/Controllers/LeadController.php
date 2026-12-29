@@ -8,15 +8,20 @@ use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Catalog\Contracts\ServiceCatalog;
+use App\Modules\Catalog\DTOs\ServiceCard;
 use App\Modules\Crm\Actions\ChangeLeadStatus;
+use App\Modules\Crm\Actions\CreateManualLead;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Modules\Crm\Http\Requests\StoreLeadRequest;
 use App\Modules\Crm\Http\Requests\UpdateLeadRequest;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Models\Tag;
 use App\Modules\Crm\Services\AnswerText;
 use App\Modules\Crm\Services\ContactLinks;
+use App\Modules\Crm\Services\EloquentFollowUps;
 use App\Modules\Crm\Services\LeadFilterChoices;
+use App\Modules\Crm\Services\OwnerTimezone;
 use App\Modules\Sites\Contracts\WebsiteDirectory;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\CurrentWorkspace;
@@ -29,16 +34,16 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
- * The leads inbox (P1-13, P3-01): the list with its filters and search, one
- * lead with its answers, source, tags and timeline, and its status change,
- * which the pipeline board uses too. Spam never reaches it: spam submissions
- * make no lead.
+ * The leads inbox (P1-13, P3-01): the list with its filters and search, a lead
+ * added by hand (P3-06), one lead with its answers, source, tags and timeline,
+ * and its status change, which the pipeline board uses too. Spam never reaches
+ * it: spam submissions make no lead.
  */
 class LeadController extends Controller
 {
     private const int PER_PAGE = 20;
 
-    public function index(Request $request, LeadFilterChoices $choices): View
+    public function index(Request $request, LeadFilterChoices $choices, EloquentFollowUps $followUps): View
     {
         Gate::authorize('viewAny', Lead::class);
 
@@ -54,13 +59,14 @@ class LeadController extends Controller
             ->map(static fn (mixed $count): int => (int) $count)
             ->all();
 
-        $leads = $filters->applyStatus(clone $filtered)
+        $listed = $filters->applyStatus(clone $filtered)
             ->with([
                 'contact' => static fn (BelongsTo $contact): BelongsTo => $contact->withTrashed(),
                 'contact.tags',
                 'tags',
-            ])
-            ->orderByDesc('created_at')
+            ]);
+
+        $leads = ($filters->due !== null ? $listed->orderBy('next_follow_up_at') : $listed->orderByDesc('created_at'))
             ->orderByDesc('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString();
@@ -81,11 +87,47 @@ class LeadController extends Controller
             'websiteNames' => $websiteNames,
             'serviceNames' => $serviceNames,
             'tags' => $tags,
+            'followUpCounts' => $followUps->counts(),
             'format' => LocalizedFormatter::current(),
         ]);
     }
 
-    public function show(Lead $lead, WebsiteDirectory $websites, ServiceCatalog $services, CurrentWorkspace $workspace): View
+    /**
+     * The quick-add form (P3-06), one column so it works on a phone.
+     */
+    public function create(ServiceCatalog $services): View
+    {
+        Gate::authorize('create', Lead::class);
+
+        return view('leads.create', [
+            'services' => collect($services->active(Locale::current()))
+                ->mapWithKeys(static fn (ServiceCard $service): array => [$service->id => $service->name])
+                ->all(),
+            'statuses' => LeadStatus::cases(),
+        ]);
+    }
+
+    public function store(StoreLeadRequest $request, CreateManualLead $create): RedirectResponse
+    {
+        Gate::authorize('create', Lead::class);
+
+        /** @var User $member */
+        $member = $request->user();
+
+        $lead = $create->handle(
+            $member,
+            (string) $request->text('name'),
+            $request->text('phone'),
+            $request->text('email'),
+            $request->text('service'),
+            $request->text('note'),
+            $request->status(),
+        );
+
+        return to_route('leads.show', $lead)->with('status', __('crm.manual.created'));
+    }
+
+    public function show(Lead $lead, WebsiteDirectory $websites, ServiceCatalog $services, CurrentWorkspace $workspace, OwnerTimezone $timezone): View
     {
         Gate::authorize('view', $lead);
 
@@ -115,6 +157,7 @@ class LeadController extends Controller
             'statuses' => LeadStatus::cases(),
             'tags' => Tag::query()->orderBy('name')->get(),
             'currency' => $workspace->require()->currency,
+            'timezone' => $timezone->current(),
             'format' => $format,
         ]);
     }

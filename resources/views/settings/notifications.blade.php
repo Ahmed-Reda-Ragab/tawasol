@@ -2,8 +2,9 @@
     Settings → Notifications (P1-16 – P1-18). First the Telegram card: connect with a
     one-time t.me link (the page polls until the chat is connected), the connected chat,
     "hide contact details", the test message and Disconnect, or why alerts stopped.
-    Then the alerts table: one row per event, one switch per channel. Only the owner
-    may change anything ($canManage); other members see the settings read-only.
+    Then the alerts table: one row per event, one switch per channel (a dash where the
+    channel cannot carry the event), with a link to the delivery log (P3-10). Only the
+    owner may change anything ($canManage); other members see the settings read-only.
 --}}
 @php
     $isConnected = $telegram?->isConnectedTelegram() ?? false;
@@ -153,8 +154,15 @@
         @foreach ($channels as $channel)
             <input type="hidden" name="channels[]" value="{{ $channel->id }}">
         @endforeach
+        @foreach ($events as $event)
+            <input type="hidden" name="events_shown[]" value="{{ $event->value }}">
+        @endforeach
 
         <x-ui.card :title="__('notifications.settings.alerts.title')" :description="__('notifications.settings.alerts.intro')">
+            <x-slot:actions>
+                <x-ui.button :href="route('settings.notifications.deliveries')" variant="secondary" size="sm" icon="list-bullet" data-alerts="delivery-log">{{ __('notifications.deliveries.open') }}</x-ui.button>
+            </x-slot:actions>
+
             <div class="overflow-x-auto">
                 <table class="w-full text-sm" data-alerts>
                     <thead>
@@ -189,6 +197,10 @@
                                 </th>
                                 @foreach ($channels as $channel)
                                     <td class="px-4 py-3 text-center">
+                                        @if (! $event->allowsChannel($channel->type))
+                                            <span class="text-stone-400" aria-hidden="true">—</span>
+                                            <span class="sr-only">{{ __('notifications.settings.alerts.not_available', ['event' => $event->label(), 'channel' => $channel->type->label()]) }}</span>
+                                        @else
                                         <input
                                             type="checkbox"
                                             name="events[{{ $channel->id }}][]"
@@ -198,6 +210,7 @@
                                             @disabled(! $canManage)
                                             class="size-4 rounded border-stone-300 text-brand-600 accent-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                                         >
+                                        @endif
                                     </td>
                                 @endforeach
                                 @if (! $hasTelegramColumn && $telegramAvailable)

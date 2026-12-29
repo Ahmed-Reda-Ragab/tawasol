@@ -10,12 +10,20 @@ use App\Support\Tenancy\WorkspaceRecordPolicy;
 use Illuminate\Auth\Access\Response;
 
 /**
- * The leads inbox (P1-13): every member may list, open and move the
+ * The leads inbox (P1-13): every member may list, add, open and move the
  * workspace's leads; another workspace's lead is not found.
  */
 final class LeadPolicy extends WorkspaceRecordPolicy
 {
     public function viewAny(User $user): Response
+    {
+        return $this->withinWorkspace();
+    }
+
+    /**
+     * Adding a lead by hand (P3-06).
+     */
+    public function create(User $user): Response
     {
         return $this->withinWorkspace();
     }

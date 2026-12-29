@@ -67,7 +67,7 @@ class NotificationSettingsController extends Controller
         }
 
         foreach ($channels as $channel) {
-            $preferences->handle($channel, $request->enabledEvents($channel->id));
+            $preferences->handle($channel, $request->enabledEvents($channel->id), $request->shownEvents());
         }
 
         return to_route('settings.notifications')->with('status', __('notifications.settings.alerts.saved'));

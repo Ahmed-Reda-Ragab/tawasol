@@ -25,7 +25,8 @@ use Illuminate\Support\Facades\DB;
  * Won and Lost close the lead (closed_at). Won keeps the optional value, in
  * minor units of the workspace currency; Lost keeps the optional reason. Both
  * are written on the activity too, so the timeline keeps them after the lead
- * moves again; reopening a lead clears them from the lead.
+ * moves again; reopening a lead clears them from the lead. Closing a lead also
+ * clears its follow-up (P3-05): there is nothing left to follow up.
  *
  * A won lead makes its contact a customer (plan §6.1); nothing is copied.
  */
@@ -53,10 +54,11 @@ final readonly class ChangeLeadStatus
             $lead->update([
                 'status' => $status,
                 'status_changed_at' => now(),
-                'closed_at' => in_array($status, [LeadStatus::Won, LeadStatus::Lost], true) ? now() : null,
+                'closed_at' => $status->isClosed() ? now() : null,
                 'value_amount' => $value,
                 'currency' => $currency,
                 'lost_reason' => $lostReason,
+                ...($status->isClosed() ? ['next_follow_up_at' => null, 'follow_up_reminded_at' => null] : []),
             ]);
 
             CrmActivity::query()->create([

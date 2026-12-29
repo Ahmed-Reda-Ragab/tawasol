@@ -13,12 +13,15 @@ use Throwable;
 /**
  * Marks a delivery failed once the queue has given up on it (plan §8.5), and
  * writes one line to the ops log with ids only, never the recipient or the lead.
+ * A channel that keeps failing is reported to the owner (AlertFailingChannel).
  *
  * System code: it finds the delivery whatever workspace is current, because a
  * job can fail before its workspace is restored.
  */
 final class RecordFailedDelivery
 {
+    public function __construct(private readonly AlertFailingChannel $alertFailingChannel) {}
+
     public function handle(string $deliveryId, ?Throwable $exception): void
     {
         $delivery = NotificationDelivery::withoutWorkspaceScope()->find($deliveryId);
@@ -40,5 +43,7 @@ final class RecordFailedDelivery
             'attempts' => $delivery->attempts,
             'error' => $exception !== null ? $exception::class : null,
         ]);
+
+        $this->alertFailingChannel->handle($delivery);
     }
 }

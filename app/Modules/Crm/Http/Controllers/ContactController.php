@@ -6,21 +6,52 @@ namespace App\Modules\Crm\Http\Controllers;
 
 use App\Enums\Locale;
 use App\Http\Controllers\Controller;
+use App\Modules\Crm\Enums\ContactLifecycleStage;
+use App\Modules\Crm\Http\Requests\UpdateContactRequest;
 use App\Modules\Crm\Models\Contact;
 use App\Modules\Crm\Models\Tag;
 use App\Modules\Crm\Services\ContactLinks;
+use App\Modules\Crm\Services\ContactSearch;
 use App\Modules\Sites\Contracts\WebsiteDirectory;
 use App\Support\Localization\LocalizedFormatter;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * A contact's page, the first part of P3-03: how to reach them, their tags
- * and notes (P3-07, P3-04), every lead they sent and one timeline of all of
- * it. Editing and merging contacts come with the rest of P3-03.
+ * Contacts (P3-03): the list with its search; a contact's page with how to reach
+ * them, their tags and notes (P3-07, P3-04), every lead they sent and one timeline
+ * of all of it (submissions, status changes, notes, follow-ups, merges); and their
+ * details, edited by any member. Merging is ContactMergeController.
  */
 class ContactController extends Controller
 {
+    private const int PER_PAGE = 20;
+
+    public function index(Request $request): View
+    {
+        Gate::authorize('viewAny', Contact::class);
+
+        $search = ContactSearch::clean($request->query('q'));
+
+        $contacts = Contact::query()
+            ->when($search !== null, static fn ($query) => ContactSearch::apply($query, (string) $search))
+            ->withCount('leads')
+            ->with('tags')
+            ->orderByDesc('last_activity_at')
+            ->orderByDesc('id')
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
+
+        return view('contacts.index', [
+            'contacts' => $contacts,
+            'search' => $search,
+            'hasContacts' => $search === null ? $contacts->total() > 0 : Contact::query()->exists(),
+            'format' => LocalizedFormatter::current(),
+        ]);
+    }
+
     public function show(Contact $contact, WebsiteDirectory $websites): View
     {
         Gate::authorize('view', $contact);
@@ -46,5 +77,24 @@ class ContactController extends Controller
             'tags' => Tag::query()->orderBy('name')->get(),
             'format' => LocalizedFormatter::current(),
         ]);
+    }
+
+    public function edit(Contact $contact): View
+    {
+        Gate::authorize('update', $contact);
+
+        return view('contacts.edit', [
+            'contact' => $contact,
+            'stages' => ContactLifecycleStage::cases(),
+        ]);
+    }
+
+    public function update(UpdateContactRequest $request, Contact $contact): RedirectResponse
+    {
+        Gate::authorize('update', $contact);
+
+        $contact->update($request->details());
+
+        return to_route('contacts.show', $contact)->with('status', __('crm.contacts.edit.saved'));
     }
 }

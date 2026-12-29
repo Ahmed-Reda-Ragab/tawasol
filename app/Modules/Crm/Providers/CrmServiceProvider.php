@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Providers;
 
+use App\Modules\Crm\Console\PurgeSpamCommand;
+use App\Modules\Crm\Console\SendDueFollowUpsCommand;
 use App\Modules\Crm\Contracts\AppointmentReader;
 use App\Modules\Crm\Contracts\ContactIntents;
+use App\Modules\Crm\Contracts\FollowUps;
 use App\Modules\Crm\Contracts\Intake;
 use App\Modules\Crm\Contracts\LeadReader;
 use App\Modules\Crm\Enums\AppointmentStatus;
@@ -15,9 +18,12 @@ use App\Modules\Crm\Models\Contact;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Services\ContactIntentLog;
 use App\Modules\Crm\Services\EloquentAppointmentReader;
+use App\Modules\Crm\Services\EloquentFollowUps;
 use App\Modules\Crm\Services\EloquentLeadReader;
 use App\Modules\Crm\Services\FormIntake;
+use App\Modules\Crm\Services\SpamFolder;
 use App\Support\Tenancy\CurrentWorkspace;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\View as ViewFactory;
@@ -38,12 +44,15 @@ class CrmServiceProvider extends ServiceProvider
         $this->app->scoped(ContactIntents::class, ContactIntentLog::class);
         $this->app->singleton(LeadReader::class, EloquentLeadReader::class);
         $this->app->singleton(AppointmentReader::class, EloquentAppointmentReader::class);
+        $this->app->singleton(FollowUps::class, EloquentFollowUps::class);
     }
 
     /**
-     * The dashboard navigation shows how many leads are still new, and how many
-     * appointment requests wait for an answer. Tags name the records they sit on
-     * by these aliases (P3-07).
+     * The dashboard navigation shows how many leads are still new and how many
+     * appointment requests wait for an answer, and the CRM's own tabs how many
+     * submissions wait in the spam folder. Tags name the records they sit on by
+     * these aliases (P3-07). Held spam is purged every day (P3-08); due follow-ups
+     * are looked for every five minutes (P3-05).
      */
     public function boot(): void
     {
@@ -57,6 +66,19 @@ class CrmServiceProvider extends ServiceProvider
 
             $view->with('newLeadsCount', $inWorkspace ? Lead::query()->where('status', LeadStatus::New)->count() : 0);
             $view->with('requestedAppointmentsCount', $inWorkspace ? Appointment::query()->where('status', AppointmentStatus::Requested)->count() : 0);
+        });
+
+        ViewFactory::composer('leads.partials.crm-nav', static function (View $view): void {
+            $view->with('spamCount', app(CurrentWorkspace::class)->has() ? app(SpamFolder::class)->count() : 0);
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([PurgeSpamCommand::class, SendDueFollowUpsCommand::class]);
+        }
+
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command(PurgeSpamCommand::class)->dailyAt('03:15')->withoutOverlapping();
+            $schedule->command(SendDueFollowUpsCommand::class)->everyFiveMinutes()->withoutOverlapping();
         });
     }
 }

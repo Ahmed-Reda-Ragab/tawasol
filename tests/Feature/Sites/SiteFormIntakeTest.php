@@ -6,6 +6,7 @@ use App\Modules\Catalog\Models\Service;
 use App\Modules\Crm\Contracts\Intake;
 use App\Modules\Crm\DTOs\IntakeResult;
 use App\Modules\Crm\DTOs\IntakeSubmission;
+use App\Modules\Crm\Enums\SpamReason;
 use App\Modules\Crm\Enums\SpamVerdict;
 use App\Modules\Crm\Events\LeadCreated;
 use App\Modules\Crm\Models\FormSubmission;
@@ -335,6 +336,18 @@ it('keeps a form with the honeypot filled, or sent too fast, as spam without a l
 })->with([
     'honeypot' => [fn (): array => [FormSchema::HONEYPOT_INPUT => 'https://spam.example']],
     'too fast' => [fn (Website $website, PageSection $section): array => [FormSchema::TOKEN_INPUT => intakeToken($website, $section, 1)]],
+]);
+
+it('keeps why a form was held, so the spam folder lists the fast ones but not the bots', function (Closure $spam, SpamReason $reason): void {
+    $website = intakeWebsite();
+    $section = intakeSection($website, 'callback');
+
+    intakeSend([...intakeEnvelope($website, $section, $spam($website, $section)), ...intakeAnswers('callback')])->assertOk();
+
+    expect(FormSubmission::withoutWorkspaceScope()->sole()->spam_reason)->toBe($reason);
+})->with([
+    'honeypot' => [fn (): array => [FormSchema::HONEYPOT_INPUT => 'https://spam.example'], SpamReason::Honeypot],
+    'too fast' => [fn (Website $website, PageSection $section): array => [FormSchema::TOKEN_INPUT => intakeToken($website, $section, 1)], SpamReason::TooFast],
 ]);
 
 it('asks to send again when the token is missing, tampered with, for another form or expired', function (Closure $token): void {

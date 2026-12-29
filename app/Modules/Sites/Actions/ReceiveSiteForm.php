@@ -41,7 +41,9 @@ use Throwable;
  * 1. The language must be one of the website's, and the signed token (FormTokens) valid for
  *    this website and section and not expired; else the visitor is asked to send again.
  * 2. A filled honeypot, or a form sent sooner than a person could fill it, is kept as spam
- *    (no contact, no lead) and answered like any other submit, so bots learn nothing.
+ *    (no contact, no lead) with its reason, and answered like any other submit, so bots
+ *    learn nothing. The owner's spam folder lists the fast ones, which may be people; the
+ *    honeypot catches bots, so those stay out of it (P3-08).
  * 3. The schema's rules, with the labels in the visitor's language.
  * 4. Cloudflare Turnstile, when it is configured. A failed challenge is refused; when
  *    Cloudflare cannot be reached the submission is kept as suspect (still a lead).
@@ -103,9 +105,12 @@ final class ReceiveSiteForm
             return $this->refused($website, $schema, $locale, $placement['anchor'], [FormSchema::FORM_ERROR => [(string) __('forms.errors.appointments_off')]], $old);
         }
 
-        $verdict = filled($request->input(FormSchema::HONEYPOT_INPUT)) || $token === FormTokenCheck::TooFast
-            ? IntakeSubmission::SPAM
-            : IntakeSubmission::CLEAN;
+        $spamReason = match (true) {
+            filled($request->input(FormSchema::HONEYPOT_INPUT)) => IntakeSubmission::REASON_HONEYPOT,
+            $token === FormTokenCheck::TooFast => IntakeSubmission::REASON_TOO_FAST,
+            default => null,
+        };
+        $verdict = $spamReason !== null ? IntakeSubmission::SPAM : IntakeSubmission::CLEAN;
 
         if ($verdict !== IntakeSubmission::SPAM) {
             $validator = Validator::make($request->all(), $schema->rules(), [], $schema->attributes($locale));
@@ -136,7 +141,7 @@ final class ReceiveSiteForm
         $answers = $schema->answers($old, $locale);
 
         try {
-            $this->intake->record($this->submission($website, $schema, $locale, $placement['page'], $old, $answers, $request, $verdict));
+            $this->intake->record($this->submission($website, $schema, $locale, $placement['page'], $old, $answers, $request, $verdict, $spamReason));
         } catch (Throwable $exception) {
             report($exception);
 
@@ -258,8 +263,9 @@ final class ReceiveSiteForm
      * @param  array<string, mixed>  $values  the inputs to keep
      * @param  list<array{key: string, label: string, value: string, type: string}>  $answers
      * @param  string  $verdict  IntakeSubmission::CLEAN, SPAM or SUSPECT
+     * @param  string|null  $spamReason  IntakeSubmission::REASON_HONEYPOT or REASON_TOO_FAST
      */
-    private function submission(Website $website, FormSchema $schema, Locale $locale, ?string $pageId, array $values, array $answers, Request $request, string $verdict): IntakeSubmission
+    private function submission(Website $website, FormSchema $schema, Locale $locale, ?string $pageId, array $values, array $answers, Request $request, string $verdict, ?string $spamReason): IntakeSubmission
     {
         $text = static function (string $key) use ($values): ?string {
             $value = $values[$key] ?? null;
@@ -288,6 +294,7 @@ final class ReceiveSiteForm
             userAgent: $request->userAgent(),
             spamVerdict: $verdict,
             appointment: $schema->formType === AppointmentSection::KEY && $verdict !== IntakeSubmission::SPAM ? $this->appointments->details($website, $values) : null,
+            spamReason: $spamReason,
         );
     }
 
