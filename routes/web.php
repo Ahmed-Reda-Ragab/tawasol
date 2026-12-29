@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Settings\AccountController;
+use App\Http\Controllers\Settings\DataController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\StorageController;
 use App\Http\Controllers\UiKitController;
@@ -19,9 +20,11 @@ use App\Modules\Crm\Http\Controllers\AppointmentController;
 use App\Modules\Crm\Http\Controllers\AppointmentProposalController;
 use App\Modules\Crm\Http\Controllers\AppointmentStatusController;
 use App\Modules\Crm\Http\Controllers\ContactController;
+use App\Modules\Crm\Http\Controllers\ContactErasureController;
 use App\Modules\Crm\Http\Controllers\ContactMergeController;
 use App\Modules\Crm\Http\Controllers\ContactNoteController;
 use App\Modules\Crm\Http\Controllers\ContactTagController;
+use App\Modules\Crm\Http\Controllers\CrmExportController;
 use App\Modules\Crm\Http\Controllers\LeadBoardController;
 use App\Modules\Crm\Http\Controllers\LeadController;
 use App\Modules\Crm\Http\Controllers\LeadFollowUpController;
@@ -75,6 +78,8 @@ use App\Modules\Sites\Http\Controllers\WebsiteSectionController;
 use App\Modules\Sites\Http\Controllers\WebsiteSeoController;
 use App\Modules\Sites\Http\Controllers\WebsiteStyleController;
 use App\Modules\Sites\Http\Controllers\WebsiteThemeController;
+use App\Modules\Workspace\Http\Controllers\WorkspaceDeletionController;
+use App\Modules\Workspace\Http\Controllers\WorkspaceExportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -158,6 +163,11 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::post('/appointments/{appointment}/confirmation', [AppointmentConfirmationController::class, 'store'])->name('appointments.confirmation.store');
     Route::post('/appointments/{appointment}/proposal', [AppointmentProposalController::class, 'store'])->name('appointments.proposal.store');
     Route::put('/appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
+    // Crm module: erasing a lead's contact at their request (P3-13), across all their leads.
+    Route::post('/leads/{lead}/contact-erasure', [ContactErasureController::class, 'store'])->middleware('throttle:6,1')->name('leads.contact-erasure.store');
+
+    // Crm module: the CSV exports of contacts and leads (P3-13), behind the crm.export plan feature.
+    Route::get('/exports/{dataset}', [CrmExportController::class, 'show'])->whereIn('dataset', ['contacts', 'leads'])->name('exports.show');
     // A lead's follow-up (P3-05): set from a quick pick or a custom time, or cleared.
     Route::put('/leads/{lead}/follow-up', [LeadFollowUpController::class, 'update'])->name('leads.follow-up.update');
     Route::delete('/leads/{lead}/follow-up', [LeadFollowUpController::class, 'destroy'])->name('leads.follow-up.destroy');
@@ -235,7 +245,14 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('throttle:feedback')->name('feedback.store');
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
+    // Workspace module: deleting the workspace, and the account with its last workspace (P3-13), after a 14-day grace period.
+    Route::post('/settings/workspace/deletion', [WorkspaceDeletionController::class, 'store'])->middleware('throttle:6,1')->name('settings.workspace.deletion.store');
+    Route::delete('/settings/workspace/deletion', [WorkspaceDeletionController::class, 'destroy'])->name('settings.workspace.deletion.destroy');
     Route::get('/settings/storage', [StorageController::class, 'show'])->name('settings.storage');
+    Route::get('/settings/data', [DataController::class, 'show'])->name('settings.data');
+    // Workspace module: the export of the whole workspace (P3-13), built in the queue; the emailed link is signed and expires.
+    Route::post('/settings/data/export', [WorkspaceExportController::class, 'store'])->middleware('throttle:workspace-exports')->name('settings.data.export.store');
+    Route::get('/settings/data/export/{export}', [WorkspaceExportController::class, 'show'])->whereUlid('export')->middleware('signed')->name('settings.data.export.show');
 
     // Notifications module (P1-16 – P1-18, P3-10): which alerts go to which channel, the delivery
     // log with "send again", and the Telegram connection. "store" makes a one-time t.me link;

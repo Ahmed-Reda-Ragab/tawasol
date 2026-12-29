@@ -6,6 +6,7 @@ namespace App\Modules\Sites\Http\Controllers;
 
 use App\Enums\Locale;
 use App\Http\Controllers\Controller;
+use App\Modules\Analytics\Contracts\SiteVisits;
 use App\Modules\Sites\Enums\WebsiteStatus;
 use App\Modules\Sites\Services\FormResults;
 use App\Modules\Sites\Services\FormTokens;
@@ -30,10 +31,18 @@ use Illuminate\Http\Response;
  * taken before, so it still matches while the page is unchanged. After a form sent
  * without JavaScript, ?form_result={key} draws the page once with its outcome, uncached
  * and never stored by the browser (FormResults).
+ *
+ * Each view of the page (a 200 or a 304, never the form-result draw) is counted for site
+ * analytics (P3-11) here, per request, because the page itself comes from a cache.
  */
 class PublicSiteController extends Controller
 {
-    public function show(Request $request, PublicSites $sites, PublicSitePage $pages, FormTokens $tokens, FormResults $results, string $site, ?string $locale = null): Response|RedirectResponse
+    /**
+     * The key of the one page a website has today, as site analytics count it.
+     */
+    private const string PAGE_KEY = 'home';
+
+    public function show(Request $request, PublicSites $sites, PublicSitePage $pages, FormTokens $tokens, FormResults $results, SiteVisits $visits, string $site, ?string $locale = null): Response|RedirectResponse
     {
         $website = $sites->find($site);
         $preferred = Locale::tryFrom((string) $request->getPreferredLanguage(Locale::codes())) ?? Locale::default();
@@ -81,6 +90,7 @@ class PublicSiteController extends Controller
                 ->header('X-Robots-Tag', 'noindex');
         }
 
+        $visits->record($request, $website->workspace_id, $website->id, self::PAGE_KEY, $requested);
         $html = $pages->html($website, (int) $number, $requested, $contentVersion, $request);
 
         $response = response($tokens->stamp($html, $website->id))->header('Content-Type', 'text/html; charset=UTF-8');

@@ -21,6 +21,7 @@ use App\Modules\Sites\Services\Publication;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Sites\Services\ShareKits;
 use App\Modules\Sites\Services\ThemeRegistry;
+use App\Modules\Sites\Services\WebsiteInsights;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\RedirectResponse;
@@ -30,12 +31,15 @@ use Illuminate\View\View;
 
 class WebsiteController extends Controller
 {
-    public function index(CurrentWorkspace $current, Entitlements $entitlements, PresetRegistry $presets): View
+    public function index(CurrentWorkspace $current, Entitlements $entitlements, PresetRegistry $presets, WebsiteInsights $insights): View
     {
         Gate::authorize('viewAny', Website::class);
 
+        $websites = Website::query()->latest()->get();
+
         return view('websites.index', [
-            'websites' => Website::query()->latest()->get(),
+            'websites' => $websites,
+            'week' => $insights->weekForEach($websites),
             'remaining' => $entitlements->for($current->require())->remaining('websites.max'),
             'presets' => $presets,
             'format' => LocalizedFormatter::current(),
@@ -77,7 +81,7 @@ class WebsiteController extends Controller
         return to_route('websites.show', $website)->with('status', __('websites.status_messages.created'));
     }
 
-    public function show(Request $request, Website $website, SectionRegistry $sections, PresetRegistry $presets, ThemeRegistry $themes, Publication $publication, ShareKits $shareKits): View
+    public function show(Request $request, Website $website, SectionRegistry $sections, PresetRegistry $presets, ThemeRegistry $themes, Publication $publication, ShareKits $shareKits, WebsiteInsights $insights): View
     {
         Gate::authorize('view', $website);
 
@@ -105,6 +109,8 @@ class WebsiteController extends Controller
             'share' => $shareKits->for($website),
             'languageChoices' => collect(SiteLanguages::cases())->mapWithKeys(static fn (SiteLanguages $choice): array => [$choice->value => $choice->label()])->all(),
             'languageChoice' => SiteLanguages::of($website->languages()),
+            'week' => $insights->week($website),
+            'days' => $insights->days($website),
         ]);
     }
 

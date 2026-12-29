@@ -10,6 +10,7 @@ namespace App\Modules\Crm\Enums;
  * contacts merged into one (P3-03).
  * Appointment: the owner confirmed, proposed another time or changed the status of the
  * lead's appointment (P3-16); its payload says which (CrmActivity::summary).
+ * ContactErased marks that the contact's details were erased at their request (P3-13).
  */
 enum ActivityType: string
 {
@@ -17,6 +18,7 @@ enum ActivityType: string
     case StatusChanged = 'status_changed';
     case Appointment = 'appointment';
     case NoteAdded = 'note_added';
+    case ContactErased = 'contact_erased';
     case FollowUpChanged = 'follow_up_changed';
     case ContactMerged = 'contact_merged';
 }

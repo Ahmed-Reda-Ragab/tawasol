@@ -6,7 +6,9 @@ namespace App\Modules\Notifications\Providers;
 
 use App\Modules\Notifications\Console\TelegramPollCommand;
 use App\Modules\Notifications\Console\TelegramSetWebhookCommand;
+use App\Modules\Notifications\Contracts\ChannelStatus;
 use App\Modules\Notifications\Contracts\DeliveryHealth;
+use App\Modules\Notifications\Services\EloquentChannelStatus;
 use App\Modules\Notifications\Services\EloquentDeliveryHealth;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -23,6 +25,7 @@ class NotificationsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(DeliveryHealth::class, EloquentDeliveryHealth::class);
+        $this->app->singleton(ChannelStatus::class, EloquentChannelStatus::class);
     }
 
     public function boot(): void

@@ -32,7 +32,7 @@ class PublicSiteClickController extends Controller
     {
         $website = $sites->find($site);
 
-        if ($website === null || ! $website->isLive() || $website->getAttribute('published_version_number') === null) {
+        if ($website === null || ! $website->isLive() || $website->getAttribute('published_version_number') === null || $sites->contentVersion($website) === null) {
             return $pages->refuse($request, 'not_found', 404, locale: $website?->default_locale);
         }
 

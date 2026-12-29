@@ -76,7 +76,11 @@ class CrmActivity extends Model
         }
 
         if ($this->type === ActivityType::ContactMerged) {
-            $replace = ['name' => is_string($payload['name'] ?? null) && $payload['name'] !== '' ? $payload['name'] : __('crm.unnamed')];
+            $replace = ['name' => match (true) {
+                (bool) ($payload['erased'] ?? false) => __('crm.erased_contact'),
+                is_string($payload['name'] ?? null) && $payload['name'] !== '' => $payload['name'],
+                default => __('crm.unnamed'),
+            }];
 
             return $this->actor !== null
                 ? __('crm.activity.contact_merged', [...$replace, 'actor' => $this->actor->name])
@@ -92,6 +96,12 @@ class CrmActivity extends Model
             return $this->actor !== null
                 ? __('crm.activity.status_changed', [...$replace, 'actor' => $this->actor->name])
                 : __('crm.activity.status_changed_by_system', $replace);
+        }
+
+        if ($this->type === ActivityType::ContactErased) {
+            return $this->actor !== null
+                ? __('crm.activity.contact_erased', ['actor' => $this->actor->name])
+                : __('crm.activity.contact_erased_by_system');
         }
 
         if (($payload['origin'] ?? null) === LeadOrigin::Manual->value) {
