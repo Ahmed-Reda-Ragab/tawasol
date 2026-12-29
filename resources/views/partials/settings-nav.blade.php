@@ -3,6 +3,7 @@
     $pages = [
         ['route' => 'settings.account', 'label' => __('settings.account.title')],
         ['route' => 'settings.security', 'label' => __('settings.security.title')],
+        ['route' => 'settings.notifications', 'label' => __('notifications.settings.title')],
     ];
 @endphp
 

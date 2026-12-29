@@ -28,13 +28,14 @@ use Illuminate\Support\Carbon;
  * @property string $idempotency_key "{event}:{subject id}:{channel id}"
  * @property DeliveryStatus $status
  * @property int $attempts
+ * @property string|null $provider_message_id Telegram's message_id or the mail Message-ID, once sent
  * @property string|null $last_error shortened, without visitor data
  * @property Carbon|null $sent_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read NotificationChannel $channel
  */
-#[Fillable(['channel_id', 'event', 'subject_id', 'idempotency_key', 'status', 'attempts', 'last_error', 'sent_at'])]
+#[Fillable(['channel_id', 'event', 'subject_id', 'idempotency_key', 'status', 'attempts', 'provider_message_id', 'last_error', 'sent_at'])]
 class NotificationDelivery extends Model
 {
     /** @use HasFactory<NotificationDeliveryFactory> */

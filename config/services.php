@@ -37,4 +37,16 @@ return [
         ],
     ],
 
+    /*
+     * The Telegram bot that sends owner alerts (P1-16, plan §8.4). Use a separate
+     * bot for staging and production. Create it with @BotFather; the webhook
+     * secret is any 1–256 characters of A–Z a–z 0–9 _ - (php artisan telegram:set-webhook
+     * registers it). Without a token and username, Telegram is not offered.
+     */
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'bot_username' => env('TELEGRAM_BOT_USERNAME'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+    ],
+
 ];

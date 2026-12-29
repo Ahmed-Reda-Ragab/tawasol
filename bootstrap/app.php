@@ -29,6 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
             Route::get('/up', HealthCheck::class);
 
+            // Webhooks (Telegram, P1-16): stateless, outside the session and CSRF, each checked by its secret.
+            Route::group([], base_path('routes/webhooks.php'));
+
             Route::middleware('web')->group(base_path('routes/web.php'));
         },
         commands: __DIR__.'/../routes/console.php',
