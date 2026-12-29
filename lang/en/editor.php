@@ -296,6 +296,7 @@ return [
         'callback' => 'A quick form for visitors who would like you to call them back.',
         'service_request' => 'A quote request: the service, the details, a budget and a timeline. It can ask in steps.',
         'consultation' => 'A consultation request with the topic, how and when to talk, and a short description.',
+        'appointment' => 'An appointment request: the service, a day and a time, a phone and a note. Closed days are blocked using your working hours. Shown only while appointments are on.',
         'whatsapp' => 'A button that opens a WhatsApp chat with you, a message already written. Each click is counted.',
         'experience' => 'Your jobs from your profile, as a timeline or a list, always in step with it.',
         'education' => 'Your degrees and studies from your profile, as a timeline or a list.',
@@ -307,6 +308,7 @@ return [
         'process' => 'The steps of working with you, from the first message to delivery.',
         'team' => 'The people you work with, with their photos, roles and links.',
         'hero_slider' => 'An opening section of two to five slides, each with an image, a title and a button.',
+        'locations' => 'Your addresses from your profile, with a map link, a phone and the working hours of each day. Today is marked for visitors.',
     ],
 
     'variants' => [

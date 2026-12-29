@@ -100,6 +100,33 @@ final readonly class LocalizedFormatter
     }
 
     /**
+     * A time of day without a date, such as an opening hour: "17:30" → "17:30" / "5:30 PM".
+     * It is a wall-clock value, so no time zone applies.
+     */
+    public function timeOfDay(string $time): string
+    {
+        return CarbonImmutable::createFromFormat('!H:i', $time)->locale($this->locale->value)->isoFormat('LT');
+    }
+
+    /**
+     * A calendar day without a time, such as a requested appointment day: "2027-01-02" →
+     * "السبت، 2 يناير 2027" / "Saturday, January 2, 2027". No time zone applies.
+     */
+    public function calendarDay(string $date): string
+    {
+        return CarbonImmutable::createFromFormat('!Y-m-d', $date)->locale($this->locale->value)->isoFormat($this->locale === Locale::Arabic ? 'dddd، LL' : 'dddd, LL');
+    }
+
+    /**
+     * A moment with its weekday, such as a confirmed appointment: "السبت، 2 يناير 2027، 17:30" /
+     * "Saturday, January 2, 2027, 5:30 PM", in the formatter's time zone.
+     */
+    public function dayAndTime(DateTimeInterface $value): string
+    {
+        return $this->inDisplayZone($value)->isoFormat($this->locale === Locale::Arabic ? 'dddd، LL، LT' : 'dddd, LL, LT');
+    }
+
+    /**
      * "منذ 5 دقائق" / "5 minutes ago".
      */
     public function relative(DateTimeInterface $value): string

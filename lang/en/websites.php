@@ -113,10 +113,22 @@ return [
             'service_request' => 'The service request form',
             'consultation' => 'The consultation form',
             'whatsapp' => 'A WhatsApp chat',
+            'book_appointment' => 'The appointment request form',
         ],
         'missing' => ':choice (not on your page yet)',
         'hint' => 'Without that section on your page, the button leads to the contact form; without a contact form, there is no button.',
         'save' => 'Save the button',
+    ],
+
+    'appointments' => [
+        'title' => 'Appointment requests',
+        'description' => 'Let visitors request an appointment from your website. You confirm each request yourself.',
+        'enabled' => 'Take appointment requests',
+        'enabled_hint' => 'Adds a “Book appointment” section and header button. Days when your locations are closed cannot be picked.',
+        'sensitive' => 'This website handles health information',
+        'sensitive_hint' => 'Email and Telegram alerts then show only the visitor’s name and the requested time. The details stay in your dashboard.',
+        'save' => 'Save appointment settings',
+        'not_in_plan' => 'Your plan does not include appointment requests.',
     ],
 
     'languages_settings' => [
@@ -133,6 +145,9 @@ return [
         'deleted' => '“:name” is deleted.',
         'theme_applied' => 'Your website now uses the “:theme” theme.',
         'header_action_saved' => 'The header button is saved. Publish your website to show it to visitors.',
+        'appointments_added' => 'Appointment requests are on, and a “Book appointment” section is on your page. Publish your website to show it to visitors.',
+        'appointments_saved' => 'Appointment settings saved. Publish your website to show the change to visitors.',
+        'appointments_off' => 'Appointment requests are off. New requests are refused from now on; publish your website to remove the section.',
         'languages_saved' => 'The website languages are saved. Publish your website to show the change to visitors.',
     ],
 

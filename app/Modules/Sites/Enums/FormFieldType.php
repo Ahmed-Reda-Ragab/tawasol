@@ -27,6 +27,9 @@ enum FormFieldType: string
     /** A calendar day, Y-m-d. */
     case Date = 'date';
 
+    /** A time of day, H:i (the appointment's specific time). */
+    case Time = 'time';
+
     case YesNo = 'yes_no';
 
     /** The consent checkbox, labelled with the owner's text. */

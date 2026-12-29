@@ -6,6 +6,7 @@ namespace App\Modules\Sites\Services;
 
 use App\Enums\Locale;
 use App\Modules\Profile\Contracts\ProfileReader;
+use App\Modules\Sites\DTOs\AppointmentSettings;
 use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Enums\HeaderAction;
 use App\Modules\Sites\Models\PageSection;
@@ -41,6 +42,10 @@ use RuntimeException;
  * here and stamped per response (FormTokens::stamp), so a cached page never shares them.
  *
  * Every page ends with a "Report this site" link (P1-21).
+ *
+ * The Book Appointment section shows its form while appointments are on in the published
+ * settings and still on in the live ones (P3-16): turning them off reaches the cached page
+ * within its lifetime, and the endpoint refuses requests at once.
  *
  * A page that shows an image whose conversions are still queued (P2-03) leaves the image
  * out and is not cached, so the image appears as soon as its conversions are made.
@@ -156,7 +161,12 @@ final class PublicSitePage
                 is_string($snapshot['template_key'] ?? null) ? $snapshot['template_key'] : null,
                 is_array($snapshot['style'] ?? null) ? $snapshot['style'] : [],
             );
-            $site = new SiteContext($locale, $this->profiles->current($locale));
+            $site = new SiteContext(
+                $locale,
+                $this->profiles->current($locale),
+                appointments: AppointmentSettings::fromSettings($snapshot['settings'] ?? null)->enabled
+                    && AppointmentSettings::fromSettings($website->settings)->enabled,
+            );
             $seo = $this->seo->for($website->slug, $snapshot, $locale, $site->profile, $website->preset_key);
             $locales = $this->seo->locales($snapshot);
 

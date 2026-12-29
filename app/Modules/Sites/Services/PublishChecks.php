@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Profile\DTOs\ProfileCard;
 use App\Modules\Sites\Contracts\SectionType;
+use App\Modules\Sites\DTOs\AppointmentSettings;
 use App\Modules\Sites\DTOs\PublishProblem;
 use App\Modules\Sites\DTOs\PublishReport;
 use App\Modules\Sites\DTOs\RenderedSection;
@@ -44,7 +45,7 @@ final class PublishChecks
         $default = $website->default_locale;
         $profile = $this->profiles->current($default);
         $sections = $this->visibleSections($website);
-        $rendered = $this->renderer->renderSections($website->template_key, $sections, new SiteContext($default, $profile));
+        $rendered = $this->renderer->renderSections($website->template_key, $sections, new SiteContext($default, $profile, appointments: AppointmentSettings::fromSettings($website->settings)->enabled));
 
         $problems = [];
 

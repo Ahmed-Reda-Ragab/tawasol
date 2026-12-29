@@ -156,8 +156,9 @@ it('saves the alert switches of every channel shown', function (): void {
         'events' => [$mail->id => ['lead.created']],
     ])->assertRedirect(route('settings.notifications'))->assertSessionHas('status', 'Your alert settings are saved.');
 
-    expect(NotificationPreference::query()->where('channel_id', $mail->id)->sole()->enabled)->toBeTrue()
-        ->and(NotificationPreference::query()->where('channel_id', $telegram->id)->sole()->enabled)->toBeFalse()
+    expect(NotificationPreference::query()->where('channel_id', $mail->id)->where('event', 'lead.created')->sole()->enabled)->toBeTrue()
+        ->and(NotificationPreference::query()->where('channel_id', $mail->id)->where('event', 'appointment.requested')->sole()->enabled)->toBeFalse()
+        ->and(NotificationPreference::query()->where('channel_id', $telegram->id)->where('event', 'lead.created')->sole()->enabled)->toBeFalse()
         ->and($telegram->refresh()->load('preferences')->wants(NotificationEvent::LeadCreated))->toBeFalse()
         ->and($this->get(route('settings.notifications'))->getContent())->not->toMatch(notificationSettingsSwitch($telegram));
 
@@ -166,8 +167,8 @@ it('saves the alert switches of every channel shown', function (): void {
         'events' => [$telegram->id => ['lead.created']],
     ]);
 
-    expect(NotificationPreference::query()->where('channel_id', $telegram->id)->sole()->enabled)->toBeTrue()
-        ->and(NotificationPreference::query()->count())->toBe(2);
+    expect(NotificationPreference::query()->where('channel_id', $telegram->id)->where('event', 'lead.created')->sole()->enabled)->toBeTrue()
+        ->and(NotificationPreference::query()->count())->toBe(2 * count(NotificationEvent::cases()));
     expect($this->get(route('settings.notifications'))->getContent())
         ->toMatch(notificationSettingsSwitch($telegram))
         ->toMatch(notificationSettingsSwitch($mail));

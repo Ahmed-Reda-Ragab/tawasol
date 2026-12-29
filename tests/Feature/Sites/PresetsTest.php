@@ -3,9 +3,16 @@
 declare(strict_types=1);
 
 use App\Enums\Locale;
+use App\Modules\Sites\DTOs\AppointmentSettings;
+use App\Modules\Sites\DTOs\Forms\FormField;
+use App\Modules\Sites\DTOs\Forms\VisitorField;
 use App\Modules\Sites\DTOs\Preset;
+use App\Modules\Sites\Enums\HeaderAction;
+use App\Modules\Sites\Enums\OnboardingStep;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Sections\AppointmentSection;
+use App\Modules\Sites\Services\FormSchemas;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Workspace\Models\Workspace;
@@ -16,7 +23,7 @@ use Illuminate\Support\Facades\View;
 it('offers the Freelancer preset on the Minimal theme with the five sections', function (): void {
     $preset = app(PresetRegistry::class)->find('freelancer');
 
-    expect(array_keys(app(PresetRegistry::class)->all()))->toBe(['freelancer', 'consultant', 'portfolio', 'cv', 'tech', 'blank'])
+    expect(array_keys(app(PresetRegistry::class)->all()))->toBe(['freelancer', 'consultant', 'portfolio', 'cv', 'tech', 'doctor', 'lawyer', 'accountant', 'blank'])
         ->and($preset?->template)->toBe('minimal')
         ->and($preset?->sections)->toBe(['hero', 'about', 'services', 'contact', 'social'])
         ->and($preset?->name(Locale::Arabic))->toBe('موقع فريلانسر')
@@ -79,6 +86,8 @@ it('refuses a preset with an unknown section type or a taken key', function (Pre
     'unknown tone' => [new Preset('portfolio', 'minimal', ['hero'], settings: ['hero' => ['tone' => 'neon']]), 'settings it cannot have'],
     'unknown setting' => [new Preset('portfolio', 'minimal', ['hero'], settings: ['hero' => ['width' => 'full']]), 'settings it cannot have'],
     'settings for a missing section' => [new Preset('portfolio', 'minimal', ['hero'], settings: ['about' => ['tone' => 'alt']]), 'settings it cannot have'],
+    'appointment section without appointments' => [new Preset('portfolio', 'minimal', ['hero', 'appointment']), 'without turning appointment requests on'],
+    'appointment button with appointments off' => [new Preset('portfolio', 'minimal', ['hero'], appointments: new AppointmentSettings(enabled: false), headerAction: HeaderAction::BookAppointment), 'without turning appointment requests on'],
 ]);
 
 it('creates each new preset\'s sections in order, with its demo copy in Arabic and English', function (string $key, string $theme, array $sections, string $arabicTitle, string $englishTitle): void {
@@ -109,7 +118,81 @@ it('creates each new preset\'s sections in order, with its demo copy in Arabic a
     'Portfolio' => ['portfolio', 'modern', ['hero', 'portfolio', 'about', 'testimonials', 'contact'], 'هل لديك مشروع؟', 'Have a project in mind?'],
     'CV' => ['cv', 'vcard', ['hero', 'about', 'experience', 'education', 'skills', 'projects', 'certifications', 'contact'], 'تواصل معي', 'Get in touch'],
     'Blank' => ['blank', 'minimal', ['hero', 'contact'], 'تواصل معي', 'Get in touch'],
+    'Doctor' => ['doctor', 'minimal', ['hero', 'about', 'services', 'appointment', 'locations', 'faq', 'contact', 'social'], 'تواصل مع العيادة', 'Contact the clinic'],
+    'Lawyer' => ['lawyer', 'executive', ['hero', 'about', 'services', 'process', 'faq', 'appointment', 'locations', 'contact', 'social'], 'تواصل مع المكتب', 'Contact the office'],
+    'Accountant' => ['accountant', 'executive', ['hero', 'about', 'services', 'features', 'process', 'faq', 'appointment', 'locations', 'contact', 'social'], 'تواصل معنا', 'Contact us'],
 ]);
+
+it('starts the professional presets with appointment requests on, the Book appointment button and no testimonials or prices', function (string $key, bool $sensitive, string $englishTitle, string $arabicTitle): void {
+    $workspace = Workspace::factory()->create(['default_locale' => 'ar']);
+    $this->actingAs($workspace->owner);
+
+    $this->post(route('websites.store'), ['name' => 'Office', 'languages' => 'ar_en', 'preset' => $key])->assertRedirect();
+
+    [$website, $sections] = app(CurrentWorkspace::class)->runAs($workspace->toContext(), fn (): array => [
+        Website::query()->sole(),
+        PageSection::query()->orderBy('sort_order')->get()->keyBy('type'),
+    ]);
+
+    expect(AppointmentSettings::fromSettings($website->settings))->toEqual(new AppointmentSettings(enabled: true, sensitive: $sensitive))
+        ->and(HeaderAction::fromSettings($website->settings))->toBe(HeaderAction::BookAppointment)
+        ->and($sections->keys()->all())->not->toContain('testimonials', 'pricing', 'stats')
+        ->and($sections['services']->contentFor('en')['show_prices'])->toBeFalse()
+        ->and($sections['services']->contentFor('ar')['show_prices'])->toBeFalse()
+        ->and($sections['appointment']->contentFor('en')['title'])->toBe($englishTitle)
+        ->and($sections['appointment']->contentFor('ar')['title'])->toBe($arabicTitle)
+        ->and($sections['appointment']->settings)->toEqual(['in_menu' => true])
+        ->and($sections['hero']->contentFor('en')['secondary_url'])->toBe('#appointment');
+})->with([
+    'Doctor' => ['doctor', true, 'Book an appointment', 'احجز موعدك'],
+    'Lawyer' => ['lawyer', false, 'Book a consultation', 'احجز استشارة'],
+    'Accountant' => ['accountant', false, 'Book a meeting', 'احجز اجتماعًا'],
+]);
+
+it('keeps medical details out of a Doctor website\'s appointment form', function (): void {
+    $workspace = Workspace::factory()->create(['default_locale' => 'en']);
+    $this->actingAs($workspace->owner);
+
+    $this->post(route('websites.store'), ['name' => 'Nour Clinic', 'languages' => 'en_ar', 'preset' => 'doctor']);
+
+    [$section, $schema] = app(CurrentWorkspace::class)->runAs($workspace->toContext(), function (): array {
+        $section = PageSection::query()->where('type', AppointmentSection::KEY)->sole();
+
+        return [$section, app(FormSchemas::class)->forSection($section, [Locale::English, Locale::Arabic])];
+    });
+
+    expect($schema?->questions)->toBe([])
+        ->and(array_map(fn (FormField $field): string => $field->key, $schema->fields ?? []))->toBe(['preferred_day', 'time_preference', VisitorField::PREFERRED_TIME, 'name', 'phone', 'email', 'notes'])
+        ->and($section->contentFor('en')['notes_hint'])->toBe('Please do not include symptoms or other medical details. The doctor will ask about them at your visit.')
+        ->and($section->contentFor('ar')['notes_hint'])->toBe('يُرجى عدم ذكر الأعراض أو أي تفاصيل طبية، وسيسألك الطبيب عنها أثناء الزيارة.');
+});
+
+it('creates a professional website with appointment requests off when the plan leaves them out', function (): void {
+    $workspace = Workspace::factory()->create(['default_locale' => 'ar']);
+    $this->actingAs($workspace->owner);
+    config(['plans.plans.free.features' => [...config('plans.plans.free.features'), 'appointments.requests' => false]]);
+
+    $this->post(route('websites.store'), ['name' => 'Nour Clinic', 'languages' => 'ar', 'preset' => 'doctor'])->assertRedirect();
+
+    $website = app(CurrentWorkspace::class)->runAs($workspace->toContext(), fn (): Website => Website::query()->sole());
+
+    expect(AppointmentSettings::fromSettings($website->settings))->toEqual(new AppointmentSettings(enabled: false, sensitive: true))
+        ->and(HeaderAction::fromSettings($website->settings))->toBe(HeaderAction::Contact);
+});
+
+it('offers the professional presets in the onboarding wizard', function (): void {
+    $this->actingAs(Workspace::factory()->create(['default_locale' => 'ar'])->owner);
+
+    $this->get(route('onboarding.index'));
+    $this->put(route('onboarding.update', OnboardingStep::Language), ['languages' => 'ar_en']);
+
+    $response = $this->get(route('onboarding.show', 'preset'))->assertOk();
+
+    foreach (['doctor', 'lawyer', 'accountant'] as $key) {
+        $response->assertSee('value="'.$key.'"', false)
+            ->assertSeeText(app(PresetRegistry::class)->find($key)?->name());
+    }
+});
 
 it('gives the new presets demo copy of their own in each language', function (): void {
     $workspace = Workspace::factory()->create(['default_locale' => 'en']);

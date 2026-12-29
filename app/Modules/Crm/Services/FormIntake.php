@@ -12,6 +12,7 @@ use App\Modules\Crm\DTOs\IntakeResult;
 use App\Modules\Crm\DTOs\IntakeSubmission;
 use App\Modules\Crm\Enums\FormType;
 use App\Modules\Crm\Enums\SpamVerdict;
+use App\Modules\Crm\Events\AppointmentRequested;
 use App\Modules\Crm\Events\LeadCreated;
 use App\Modules\Crm\Models\Lead;
 use App\Support\Tenancy\CurrentWorkspace;
@@ -24,9 +25,9 @@ use Throwable;
  * The CRM intake (plan §6.2): the submission is stored first, in a transaction
  * of its own; the contact and lead follow in a second one. A failure there is
  * reported and leaves the submission unprocessed, never lost (Principle 9).
- * LeadCreated goes out once the lead is committed; a listener that fails is
- * reported too, and never hides the lead from the caller. Plan entitlements
- * are never consulted.
+ * LeadCreated goes out once the lead is committed, with AppointmentRequested
+ * for an appointment request (P3-16); a listener that fails is reported too,
+ * and never hides the lead from the caller. Plan entitlements are never consulted.
  */
 final class FormIntake implements Intake
 {
@@ -70,6 +71,16 @@ final class FormIntake implements Intake
             LeadCreated::dispatch($lead->id, $lead->workspace_id, $lead->website_id, $formType->value);
         } catch (Throwable $exception) {
             report($exception);
+        }
+
+        $appointmentId = $lead->appointment()->value('id');
+
+        if (is_string($appointmentId)) {
+            try {
+                AppointmentRequested::dispatch($appointmentId, $lead->id, $lead->workspace_id, $lead->website_id);
+            } catch (Throwable $exception) {
+                report($exception);
+            }
         }
     }
 

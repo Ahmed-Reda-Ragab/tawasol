@@ -11,7 +11,8 @@ use InvalidArgumentException;
 /**
  * What a visitor sent, as the intake endpoint hands it to the CRM (plan §6.2).
  *
- * - formType: one of formTypes() (contact, callback, service_request, consultation, whatsapp).
+ * - formType: one of formTypes() (contact, callback, service_request, consultation, whatsapp,
+ *   appointment).
  * - answers: every field shown to the visitor, with its label in the visitor's language
  *   as it was at submit time, so the inbox stays readable after the owner edits the form.
  * - name, email, phone, message: the standard fields, raw; the CRM normalizes them.
@@ -20,6 +21,8 @@ use InvalidArgumentException;
  * - ipHash: a SHA-256 hex digest of the visitor's IP. Anything else is hashed
  *   again before it is stored, so a raw IP never reaches the database.
  * - spamVerdict: one of spamVerdicts() (clean, spam, suspect).
+ * - appointment: what an appointment request asked for (P3-16); the lead then has
+ *   origin appointment and an appointments row. Null for every other form, and for spam.
  */
 final readonly class IntakeSubmission
 {
@@ -54,6 +57,7 @@ final readonly class IntakeSubmission
         public ?string $ipHash = null,
         public ?string $userAgent = null,
         public string $spamVerdict = 'clean',
+        public ?IntakeAppointment $appointment = null,
     ) {
         if (FormType::tryFrom($formType) === null) {
             throw new InvalidArgumentException("Unknown form type [{$formType}].");

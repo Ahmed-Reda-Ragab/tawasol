@@ -12,6 +12,8 @@ use App\Modules\Profile\DTOs\ProfileCard;
  * live profile, whether this is the owner's draft preview, and the types of the page's
  * visible sections, so one section can lead to another (the services cards' "Request this
  * service" button to the service request form). SectionRenderer::renderSections fills them.
+ * appointments says the website takes appointment requests (AppointmentSettings), so the
+ * Book Appointment section shows its form.
  */
 final readonly class SiteContext
 {
@@ -23,6 +25,7 @@ final readonly class SiteContext
         public ?ProfileCard $profile,
         public bool $preview = false,
         public array $sectionTypes = [],
+        public bool $appointments = false,
     ) {}
 
     /**
@@ -32,7 +35,7 @@ final readonly class SiteContext
      */
     public function onPage(array $types): self
     {
-        return new self($this->locale, $this->profile, $this->preview, array_values(array_unique($types)));
+        return new self($this->locale, $this->profile, $this->preview, array_values(array_unique($types)), $this->appointments);
     }
 
     /**

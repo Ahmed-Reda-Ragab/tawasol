@@ -7,6 +7,7 @@ namespace App\Modules\Sites\Http\Controllers;
 use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Modules\Profile\Contracts\ProfileReader;
+use App\Modules\Sites\DTOs\AppointmentSettings;
 use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Enums\HeaderAction;
 use App\Modules\Sites\Models\Website;
@@ -51,7 +52,7 @@ class WebsitePreviewController extends Controller
         );
 
         $home = $website->pages()->with('sections')->first();
-        $site = new SiteContext($locale, $profiles->current($locale), preview: true);
+        $site = new SiteContext($locale, $profiles->current($locale), preview: true, appointments: AppointmentSettings::fromSettings($website->settings)->enabled);
 
         return response()
             ->view('sites.page', [

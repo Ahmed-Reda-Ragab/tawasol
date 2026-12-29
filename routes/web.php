@@ -14,7 +14,19 @@ use App\Http\Controllers\Settings\StorageController;
 use App\Http\Controllers\UiKitController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
+use App\Modules\Crm\Http\Controllers\AppointmentConfirmationController;
+use App\Modules\Crm\Http\Controllers\AppointmentController;
+use App\Modules\Crm\Http\Controllers\AppointmentProposalController;
+use App\Modules\Crm\Http\Controllers\AppointmentStatusController;
+use App\Modules\Crm\Http\Controllers\ContactController;
+use App\Modules\Crm\Http\Controllers\ContactNoteController;
+use App\Modules\Crm\Http\Controllers\ContactTagController;
+use App\Modules\Crm\Http\Controllers\LeadBoardController;
 use App\Modules\Crm\Http\Controllers\LeadController;
+use App\Modules\Crm\Http\Controllers\LeadNoteController;
+use App\Modules\Crm\Http\Controllers\LeadTagController;
+use App\Modules\Crm\Http\Controllers\NoteController;
+use App\Modules\Crm\Http\Controllers\TagController;
 use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
 use App\Modules\Notifications\Http\Controllers\TelegramChannelController;
 use App\Modules\Notifications\Http\Controllers\TelegramConnectionController;
@@ -32,6 +44,7 @@ use App\Modules\Platform\Http\Controllers\WaitlistController;
 use App\Modules\Profile\Http\Controllers\CertificationController;
 use App\Modules\Profile\Http\Controllers\EducationController;
 use App\Modules\Profile\Http\Controllers\ExperienceController;
+use App\Modules\Profile\Http\Controllers\LocationController;
 use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfileCvController;
 use App\Modules\Profile\Http\Controllers\ProfileItemPositionController;
@@ -43,6 +56,7 @@ use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
 use App\Modules\Sites\Http\Controllers\SectionPreviewController;
 use App\Modules\Sites\Http\Controllers\SectionUndoController;
+use App\Modules\Sites\Http\Controllers\WebsiteAppointmentsController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
 use App\Modules\Sites\Http\Controllers\WebsiteHeaderActionController;
 use App\Modules\Sites\Http\Controllers\WebsiteLanguageController;
@@ -95,13 +109,14 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
         Route::delete('/{locale}', 'destroy')->name('destroy');
     });
 
-    // The profile's lists (P2-02), in the order websites show them; {collection} is a ProfileCollection.
+    // The profile's lists (P2-02) and locations with their working hours (P3-15), in the order websites show them; {collection} is a ProfileCollection.
     Route::prefix('profile')->name('profile.')->group(function (): void {
         Route::resource('experience', ExperienceController::class)->except('show');
         Route::resource('education', EducationController::class)->except('show');
         Route::resource('skills', SkillController::class)->except('show');
         Route::resource('projects', ProjectController::class)->except('show');
         Route::resource('certifications', CertificationController::class)->except('show');
+        Route::resource('locations', LocationController::class)->except('show');
         Route::patch('/{collection}/{item}/position', [ProfileItemPositionController::class, 'update'])->name('items.position');
     });
 
@@ -109,8 +124,29 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::resource('services', ServiceController::class)->except('show');
     Route::patch('/services/{service}/position', [ServicePositionController::class, 'update'])->name('services.position.update');
 
-    // Crm module: the leads inbox and a lead's status change. Spam makes no lead, so it never shows here.
+    // Crm module: the leads inbox with its filters and search (P3-01) and a lead's status change,
+    // which the pipeline board (P3-02) also posts to. Spam makes no lead, so it never shows here.
+    // The board is registered first, so "board" is never read as a lead id.
+    Route::get('/leads/board', [LeadBoardController::class, 'index'])->name('leads.board');
     Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
+    Route::resource('contacts', ContactController::class)->only(['show']);
+
+    // Tags (P3-07): managed on their own screen, set on a lead or a contact from its page.
+    Route::resource('tags', TagController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::put('/leads/{lead}/tags', [LeadTagController::class, 'update'])->name('leads.tags.update');
+    Route::put('/contacts/{contact}/tags', [ContactTagController::class, 'update'])->name('contacts.tags.update');
+
+    // Notes (P3-04): written on a lead or a contact; only their author edits or deletes them.
+    Route::post('/leads/{lead}/notes', [LeadNoteController::class, 'store'])->name('leads.notes.store');
+    Route::post('/contacts/{contact}/notes', [ContactNoteController::class, 'store'])->name('contacts.notes.store');
+    Route::resource('notes', NoteController::class)->only(['update', 'destroy']);
+
+    // Crm module: appointment requests (P3-16): the list and one appointment, then the owner's
+    // decisions: confirm with a time, propose another time, and the later statuses.
+    Route::resource('appointments', AppointmentController::class)->only(['index', 'show']);
+    Route::post('/appointments/{appointment}/confirmation', [AppointmentConfirmationController::class, 'store'])->name('appointments.confirmation.store');
+    Route::post('/appointments/{appointment}/proposal', [AppointmentProposalController::class, 'store'])->name('appointments.proposal.store');
+    Route::put('/appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
 
     // Sites module: the onboarding wizard (P2-12), one step at a time; {step} is an OnboardingStep.
     // index resumes on the right step, destroy skips the wizard for the dashboard.
@@ -132,6 +168,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     // The header's main button (P1-45): the contact, service request or consultation form, or WhatsApp.
     Route::put('/websites/{website}/header-action', [WebsiteHeaderActionController::class, 'update'])->name('websites.header-action.update');
+
+    // Appointment requests (P3-16): on or off per website, and whether it handles health information.
+    Route::put('/websites/{website}/appointments', [WebsiteAppointmentsController::class, 'update'])->name('websites.appointments.update');
 
     // The website's languages (P2-09): Arabic only, English only, or both with a default; nothing is deleted.
     Route::put('/websites/{website}/languages', [WebsiteLanguageController::class, 'update'])->name('websites.languages.update');

@@ -49,6 +49,18 @@
                 </form>
             </x-ui.card>
 
+            <x-ui.card :title="__('websites.appointments.title')" :description="__('websites.appointments.description')">
+                <form method="POST" action="{{ route('websites.appointments.update', $website) }}" class="flex flex-col gap-4" data-website="appointments">
+                    @csrf
+                    @method('PUT')
+                    <x-ui.checkbox name="enabled" :label="__('websites.appointments.enabled')" :checked="$appointments->enabled" :hint="__('websites.appointments.enabled_hint')" />
+                    <x-ui.checkbox name="sensitive" :label="__('websites.appointments.sensitive')" :checked="$appointments->sensitive" :hint="__('websites.appointments.sensitive_hint')" />
+                    <div>
+                        <x-ui.button type="submit" variant="secondary">{{ __('websites.appointments.save') }}</x-ui.button>
+                    </div>
+                </form>
+            </x-ui.card>
+
             <x-ui.card :title="__('websites.languages_settings.title')" :description="__('websites.languages_settings.description')">
                 <form method="POST" action="{{ route('websites.languages.update', $website) }}" class="flex flex-col gap-4">
                     @csrf

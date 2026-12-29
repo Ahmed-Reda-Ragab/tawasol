@@ -1,6 +1,6 @@
 {{--
     Small status label. <x-ui.badge color="green">{{ __('websites.status.published') }}</x-ui.badge>
-    Colors: stone (default) · brand · green · amber · red · blue
+    Colors: stone (default) · brand · green · amber · red · blue · violet
 --}}
 @props([
     'color' => 'stone',
@@ -14,6 +14,7 @@
         'amber' => 'bg-amber-50 text-amber-800 ring-amber-200',
         'red' => 'bg-red-50 text-red-700 ring-red-200',
         'blue' => 'bg-sky-50 text-sky-700 ring-sky-200',
+        'violet' => 'bg-violet-50 text-violet-700 ring-violet-200',
         default => throw new InvalidArgumentException("Unknown badge color [{$color}]."),
     };
 @endphp

@@ -41,6 +41,16 @@ final readonly class VisitorField
 
     public const string TIME_WINDOW = 'time_window';
 
+    public const string TIME_PREFERENCE = 'time_preference';
+
+    /** The time a visitor types when their time preference is "a specific time". */
+    public const string PREFERRED_TIME = 'preferred_time';
+
+    /** The time preference that asks for PREFERRED_TIME. */
+    public const string SPECIFIC_TIME = 'specific';
+
+    public const string NOTES = 'notes';
+
     /** The keys the CRM reads to find or create the contact. */
     public const array REPLY_CHANNELS = [self::PHONE, self::EMAIL];
 
@@ -135,6 +145,22 @@ final readonly class VisitorField
     public static function timeWindow(): self
     {
         return new self(self::TIME_WINDOW, FormFieldType::Choice, 'forms.fields.time_window', options: self::optionKeys('time_window', ['morning', 'afternoon', 'evening']));
+    }
+
+    /**
+     * When the visitor would like the appointment (P3-16): a part of the day, or a specific time.
+     */
+    public static function timePreference(): self
+    {
+        return new self(self::TIME_PREFERENCE, FormFieldType::Choice, 'forms.fields.time_preference', options: self::optionKeys('time_preference', ['morning', 'afternoon', 'evening', self::SPECIFIC_TIME]));
+    }
+
+    /**
+     * A short note for the appointment, kept encrypted with it (P3-16).
+     */
+    public static function notes(): self
+    {
+        return new self(self::NOTES, FormFieldType::LongText, 'forms.fields.notes', ['string', 'max:1000']);
     }
 
     /**

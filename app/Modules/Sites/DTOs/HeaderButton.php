@@ -35,7 +35,7 @@ final readonly class HeaderButton
     {
         foreach ($choice === HeaderAction::Contact ? [$choice] : [$choice, HeaderAction::Contact] as $action) {
             foreach ($sections as $section) {
-                if ($section->type !== $action->value) {
+                if ($section->type !== $action->sectionType()) {
                     continue;
                 }
 

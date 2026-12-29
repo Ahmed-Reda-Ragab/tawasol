@@ -31,6 +31,8 @@ return [
         'process' => 'Process',
         'team' => 'Team',
         'hero_slider' => 'Hero slider',
+        'appointment' => 'Book appointment',
+        'locations' => 'Location and working hours',
     ],
 
     'list_separator' => ', ',
@@ -104,6 +106,7 @@ return [
         'bio' => 'short bio',
         'autoplay' => 'play the slides automatically',
         'slides' => 'slides',
+        'notes_hint' => 'hint under the notes',
     ],
 
     'hints' => [
@@ -137,6 +140,7 @@ return [
         'member_link' => 'Optional: a profile or a website. The name links to it.',
         'autoplay' => 'Off by default. Slides change every 6 seconds and stop while a visitor points at them or uses them. Visitors who ask their device for less motion never see them move.',
         'slides' => 'From 2 to 5 slides, each with a title.',
+        'notes_hint' => 'A line under the notes box, such as what to write there and what not to.',
     ],
 
     'errors' => [
@@ -249,6 +253,13 @@ return [
             'button_label' => 'Request a consultation',
             'success_message' => 'Thank you. I will contact you soon to confirm the consultation.',
         ],
+        'appointment' => [
+            'title' => 'Book an appointment',
+            'intro' => 'Choose a day and a time that suit you, and we will contact you to confirm your appointment.',
+            'button_label' => 'Request an appointment',
+            'success_message' => 'Thank you. Your request has arrived, and we will contact you soon to confirm the time.',
+            'notes_hint' => 'Anything we should know before your appointment.',
+        ],
         'whatsapp' => [
             'title' => 'Prefer to chat?',
             'text' => 'Send me a message on WhatsApp and I will reply as soon as I can.',
@@ -269,6 +280,9 @@ return [
         ],
         'certifications' => [
             'title' => 'Certifications',
+        ],
+        'locations' => [
+            'title' => 'Where to find us',
         ],
         'pricing' => [
             'title' => 'Prices',

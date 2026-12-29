@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Services;
 
 use App\Modules\Sites\DTOs\Preset;
+use App\Modules\Sites\Enums\HeaderAction;
 use App\Modules\Sites\Enums\SectionTone;
+use App\Modules\Sites\Sections\AppointmentSection;
 use InvalidArgumentException;
 
 /**
@@ -19,8 +21,10 @@ final class PresetRegistry
     public function __construct(private readonly SectionRegistry $sections) {}
 
     /**
-     * @throws InvalidArgumentException when the key is taken, a section type is unknown, or a
-     *                                  layout or setting does not fit its section
+     * @throws InvalidArgumentException when the key is taken, a section type is unknown, a
+     *                                  layout or setting does not fit its section, or a Book
+     *                                  Appointment section or button comes without appointment
+     *                                  requests on
      */
     public function register(Preset $preset): void
     {
@@ -46,6 +50,12 @@ final class PresetRegistry
             if (! in_array($type, $preset->sections, true) || ! self::validSettings($settings)) {
                 throw new InvalidArgumentException("Preset [{$preset->key}] gives its section [{$type}] settings it cannot have.");
             }
+        }
+
+        $appointments = $preset->appointments->enabled ?? false;
+
+        if (! $appointments && (in_array(AppointmentSection::KEY, $preset->sections, true) || $preset->headerAction === HeaderAction::BookAppointment)) {
+            throw new InvalidArgumentException("Preset [{$preset->key}] books appointments without turning appointment requests on.");
         }
 
         $this->presets[$preset->key] = $preset;

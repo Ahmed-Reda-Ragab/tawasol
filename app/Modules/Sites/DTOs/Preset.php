@@ -6,11 +6,16 @@ namespace App\Modules\Sites\DTOs;
 
 use App\Enums\Locale;
 use App\Modules\Sites\Contracts\SectionType;
+use App\Modules\Sites\Enums\HeaderAction;
 
 /**
  * A starting configuration for a new website (plan §5.1): the suggested theme, the home
  * page sections in order, and for each section type the layout and settings it starts with.
  * Its name, description and demo copy live in lang/{locale}/presets.php under its key.
+ *
+ * A preset can also start the website with appointment requests on (P3-17), for a health
+ * website with only the name and the requested time in alerts, and with a header button
+ * of its choice.
  *
  * PresetRegistry checks the variants and settings when the preset is registered.
  */
@@ -27,6 +32,8 @@ final readonly class Preset
      *                                           not listed starts with its first variant
      * @param  array<string, array{tone?: string, in_menu?: bool}>  $settings  the settings a section type
      *                                                                         starts with, by type key
+     * @param  AppointmentSettings|null  $appointments  the website's appointment requests, or null for off
+     * @param  HeaderAction|null  $headerAction  the header's main button, or null for the contact section
      */
     public function __construct(
         public string $key,
@@ -34,6 +41,8 @@ final readonly class Preset
         public array $sections,
         public array $variants = [],
         public array $settings = [],
+        public ?AppointmentSettings $appointments = null,
+        public ?HeaderAction $headerAction = null,
     ) {}
 
     public function name(?Locale $locale = null): string
@@ -67,6 +76,31 @@ final readonly class Preset
         $variant = $this->variants[$type->key()] ?? null;
 
         return is_string($variant) && in_array($variant, $type->variants(), true) ? $variant : $type->variants()[0];
+    }
+
+    /**
+     * The website settings a new website starts with, or null for none. Appointment requests
+     * stay off when the plan does not include them, and then so does a "Book appointment"
+     * header button (HeaderAction::fromSettings reads it as contact).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function websiteSettings(bool $appointmentsAllowed = true): ?array
+    {
+        $settings = [];
+
+        if ($this->appointments !== null) {
+            $settings[AppointmentSettings::SETTING] = (new AppointmentSettings(
+                $this->appointments->enabled && $appointmentsAllowed,
+                $this->appointments->sensitive,
+            ))->toArray();
+        }
+
+        if ($this->headerAction !== null) {
+            $settings[HeaderAction::SETTING] = $this->headerAction->value;
+        }
+
+        return $settings === [] ? null : $settings;
     }
 
     /**

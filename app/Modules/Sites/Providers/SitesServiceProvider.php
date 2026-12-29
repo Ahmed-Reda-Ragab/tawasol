@@ -15,6 +15,7 @@ use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
 use App\Modules\Sites\Presets\Presets;
 use App\Modules\Sites\Sections\AboutSection;
+use App\Modules\Sites\Sections\AppointmentSection;
 use App\Modules\Sites\Sections\CallbackSection;
 use App\Modules\Sites\Sections\CertificationsSection;
 use App\Modules\Sites\Sections\ConsultationSection;
@@ -28,6 +29,7 @@ use App\Modules\Sites\Sections\FeaturesSection;
 use App\Modules\Sites\Sections\GallerySection;
 use App\Modules\Sites\Sections\HeroSection;
 use App\Modules\Sites\Sections\HeroSliderSection;
+use App\Modules\Sites\Sections\LocationsSection;
 use App\Modules\Sites\Sections\LogosSection;
 use App\Modules\Sites\Sections\PortfolioSection;
 use App\Modules\Sites\Sections\PricingSection;
@@ -91,6 +93,7 @@ class SitesServiceProvider extends ServiceProvider
         CallbackSection::class,
         ServiceRequestSection::class,
         ConsultationSection::class,
+        AppointmentSection::class,
         WhatsappSection::class,
         ExperienceSection::class,
         EducationSection::class,
@@ -102,6 +105,7 @@ class SitesServiceProvider extends ServiceProvider
         ProcessSection::class,
         TeamSection::class,
         HeroSliderSection::class,
+        LocationsSection::class,
     ];
 
     public function register(): void

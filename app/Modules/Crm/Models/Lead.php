@@ -7,6 +7,7 @@ namespace App\Modules\Crm\Models;
 use App\Modules\Crm\Enums\FormType;
 use App\Modules\Crm\Enums\LeadOrigin;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\BelongsToWorkspace;
 use Database\Factories\Modules\Crm\Models\LeadFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -34,15 +37,25 @@ use Illuminate\Support\Str;
  * @property string|null $service_id
  * @property string|null $submission_id
  * @property string|null $message the visitor's message
+ * @property int|null $value_amount a won lead's value in minor units (piasters, cents)
+ * @property string|null $currency ISO 4217, set with value_amount: the workspace currency at the time
+ * @property string|null $lost_reason why a lost lead was lost, as the owner wrote it
  * @property Carbon|null $status_changed_at
+ * @property Carbon|null $closed_at when the lead was won or lost; null while it is open
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  * @property-read Contact $contact
  * @property-read FormSubmission|null $submission
  * @property-read Collection<int, CrmActivity> $activities
+ * @property-read Appointment|null $appointment
+ * @property-read Collection<int, Tag> $tags
+ * @property-read Collection<int, CrmNote> $notes
  */
-#[Fillable(['contact_id', 'website_id', 'origin', 'form_type', 'status', 'service_id', 'submission_id', 'message', 'status_changed_at'])]
+#[Fillable([
+    'contact_id', 'website_id', 'origin', 'form_type', 'status', 'service_id', 'submission_id', 'message',
+    'value_amount', 'currency', 'lost_reason', 'status_changed_at', 'closed_at',
+])]
 class Lead extends Model
 {
     /** @use HasFactory<LeadFactory> */
@@ -65,6 +78,18 @@ class Lead extends Model
         }
 
         return null;
+    }
+
+    /**
+     * A won lead's value in the formatter's language ("EGP 1,500.00"), or null without one.
+     */
+    public function formattedValue(?LocalizedFormatter $format = null): ?string
+    {
+        if ($this->value_amount === null || $this->currency === null) {
+            return null;
+        }
+
+        return ($format ?? LocalizedFormatter::current())->money($this->value_amount, $this->currency);
     }
 
     /**
@@ -94,6 +119,43 @@ class Lead extends Model
     }
 
     /**
+     * The appointment of a lead from an appointment request (P3-16).
+     *
+     * @return HasOne<Appointment, $this>
+     */
+    public function appointment(): HasOne
+    {
+        return $this->hasOne(Appointment::class);
+    }
+
+    /**
+     * @return MorphToMany<Tag, $this, Taggable>
+     */
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable')->using(Taggable::class)->orderBy('name');
+    }
+
+    /**
+     * The lead's own tags and its contact's, once each, by name: what the leads
+     * list shows and filters by. Load tags and contact.tags first.
+     *
+     * @return Collection<int, Tag>
+     */
+    public function tagsWithContact(): Collection
+    {
+        return $this->tags->merge($this->contact->tags)->unique('id')->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
+    }
+
+    /**
+     * @return HasMany<CrmNote, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(CrmNote::class);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -102,7 +164,9 @@ class Lead extends Model
             'origin' => LeadOrigin::class,
             'form_type' => FormType::class,
             'status' => LeadStatus::class,
+            'value_amount' => 'integer',
             'status_changed_at' => 'datetime',
+            'closed_at' => 'datetime',
         ];
     }
 }

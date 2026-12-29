@@ -49,4 +49,22 @@ final class PhoneNumber
 
         return $phoneNumbers->isValidNumber($parsed) ? $phoneNumbers->format($parsed, PhoneNumberFormat::E164) : null;
     }
+
+    /**
+     * The number spaced for reading (+20 10 12345678), or null when it is not a valid number.
+     *
+     * @param  string  $defaultRegion  ISO 3166-1 alpha-2 code, e.g. "EG"
+     */
+    public static function forDisplay(?string $input, string $defaultRegion): ?string
+    {
+        $e164 = self::toE164($input, $defaultRegion);
+
+        if ($e164 === null) {
+            return null;
+        }
+
+        $phoneNumbers = PhoneNumberUtil::getInstance();
+
+        return $phoneNumbers->format($phoneNumbers->parse($e164), PhoneNumberFormat::INTERNATIONAL);
+    }
 }

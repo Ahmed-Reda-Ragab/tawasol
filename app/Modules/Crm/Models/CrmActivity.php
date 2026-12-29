@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Models;
 
+use App\Enums\Locale;
 use App\Models\User;
 use App\Modules\Crm\Enums\ActivityType;
+use App\Modules\Crm\Enums\AppointmentStatus;
 use App\Modules\Crm\Enums\FormType;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\BelongsToWorkspace;
+use Carbon\CarbonImmutable;
 use Database\Factories\Modules\Crm\Models\CrmActivityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -18,22 +22,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * One entry on a lead's timeline (plan §6.4). Written once, never changed.
+ * One entry on a lead's or a contact's timeline (plan §6.4). Written once, never
+ * changed. A note_added entry points at its note and goes away with it.
  *
  * @property string $id
  * @property string $workspace_id
  * @property string|null $lead_id
  * @property string|null $contact_id
+ * @property string|null $note_id the note of a note_added entry
  * @property ActivityType $type
- * @property array<string, mixed>|null $payload what changed, e.g. ['from' => 'new', 'to' => 'contacted']
+ * @property array<string, mixed>|null $payload what changed, e.g. ['from' => 'new', 'to' => 'won', 'value' => 150000, 'currency' => 'EGP'] or ['from' => 'new', 'to' => 'lost', 'reason' => '…']
  * @property int|null $actor_id the member who acted; null for the system
  * @property Carbon $occurred_at
  * @property Carbon|null $created_at
  * @property-read Lead|null $lead
  * @property-read Contact|null $contact
+ * @property-read CrmNote|null $note
  * @property-read User|null $actor
  */
-#[Fillable(['lead_id', 'contact_id', 'type', 'payload', 'actor_id', 'occurred_at'])]
+#[Fillable(['lead_id', 'contact_id', 'note_id', 'type', 'payload', 'actor_id', 'occurred_at'])]
 class CrmActivity extends Model
 {
     /** @use HasFactory<CrmActivityFactory> */
@@ -43,11 +50,21 @@ class CrmActivity extends Model
 
     /**
      * The timeline line, in the dashboard language: "Received: Service request",
-     * "Sara changed the status from "New" to "Contacted"".
+     * "Sara changed the status from "New" to "Contacted"", "Sara added a note".
      */
     public function summary(?FormType $formType = null): string
     {
         $payload = $this->payload ?? [];
+
+        if ($this->type === ActivityType::Appointment) {
+            return $this->appointmentSummary($payload);
+        }
+
+        if ($this->type === ActivityType::NoteAdded) {
+            return $this->actor !== null
+                ? __('crm.activity.note_added', ['actor' => $this->actor->name])
+                : __('crm.activity.note_added_by_former_member');
+        }
 
         if ($this->type === ActivityType::StatusChanged) {
             $replace = [
@@ -68,6 +85,31 @@ class CrmActivity extends Model
     }
 
     /**
+     * The second line of a status change that closed the lead: the value it was
+     * won for, or the reason it was lost. Null for anything else.
+     */
+    public function detail(?LocalizedFormatter $format = null): ?string
+    {
+        $payload = $this->payload ?? [];
+
+        if ($this->type !== ActivityType::StatusChanged) {
+            return null;
+        }
+
+        if (is_int($payload['value'] ?? null) && is_string($payload['currency'] ?? null)) {
+            return __('crm.activity.won_value', [
+                'value' => ($format ?? LocalizedFormatter::current())->money($payload['value'], $payload['currency']),
+            ]);
+        }
+
+        if (is_string($payload['reason'] ?? null) && $payload['reason'] !== '') {
+            return __('crm.activity.lost_reason', ['reason' => $payload['reason']]);
+        }
+
+        return null;
+    }
+
+    /**
      * @return BelongsTo<Lead, $this>
      */
     public function lead(): BelongsTo
@@ -84,11 +126,49 @@ class CrmActivity extends Model
     }
 
     /**
+     * @return BelongsTo<CrmNote, $this>
+     */
+    public function note(): BelongsTo
+    {
+        return $this->belongsTo(CrmNote::class, 'note_id');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');
+    }
+
+    /**
+     * "Sara confirmed the appointment for Saturday, January 2, 2027, 5:30 PM (the visitor was emailed)".
+     *
+     * @param  array<string, mixed>  $payload  action (confirmed, proposed or status), to, starts_at (UTC), timezone, notified
+     */
+    private function appointmentSummary(array $payload): string
+    {
+        $actor = $this->actor !== null ? $this->actor->name : __('crm.activity.someone');
+        $startsAt = is_string($payload['starts_at'] ?? null) ? CarbonImmutable::parse($payload['starts_at']) : null;
+        $timezone = is_string($payload['timezone'] ?? null) ? $payload['timezone'] : LocalizedFormatter::DEFAULT_TIMEZONE;
+        $time = $startsAt !== null ? (new LocalizedFormatter(Locale::current(), $timezone))->dayAndTime($startsAt) : '';
+
+        $line = match ($payload['action'] ?? null) {
+            'confirmed' => __('crm.activity.appointment_confirmed', ['actor' => $actor, 'time' => $time]),
+            'proposed' => __('crm.activity.appointment_proposed', ['actor' => $actor, 'time' => $time]),
+            default => __('crm.activity.appointment_status', [
+                'actor' => $actor,
+                'to' => AppointmentStatus::tryFrom((string) ($payload['to'] ?? ''))?->label() ?? (string) ($payload['to'] ?? ''),
+            ]),
+        };
+
+        $notified = match ($payload['notified'] ?? null) {
+            'email' => ' '.__('crm.activity.notified_email'),
+            'whatsapp' => ' '.__('crm.activity.notified_whatsapp'),
+            default => '',
+        };
+
+        return $line.$notified;
     }
 
     private function statusLabel(mixed $status): string

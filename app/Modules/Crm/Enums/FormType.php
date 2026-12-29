@@ -6,7 +6,7 @@ namespace App\Modules\Crm\Enums;
 
 /**
  * Which kind of form a lead came from (plan §6.2, D16). The inbox and the alerts
- * show it as a badge. Appointment requests join in Phase 3.
+ * show it as a badge. Appointment requests (P3-16) come from the Book Appointment section.
  */
 enum FormType: string
 {
@@ -15,6 +15,7 @@ enum FormType: string
     case ServiceRequest = 'service_request';
     case Consultation = 'consultation';
     case Whatsapp = 'whatsapp';
+    case Appointment = 'appointment';
 
     /**
      * The badge text, in the given language or the current one.
@@ -35,6 +36,7 @@ enum FormType: string
             self::ServiceRequest => 'brand',
             self::Consultation => 'blue',
             self::Whatsapp => 'green',
+            self::Appointment => 'violet',
         };
     }
 }
