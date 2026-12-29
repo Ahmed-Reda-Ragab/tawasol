@@ -92,4 +92,4 @@ jobs:
           php artisan key:generate
 
       - name: Pest
-        run: php artisan test --compact
+        run: vendor/bin/pest --compact --parallel
