@@ -169,7 +169,7 @@ it('leaves a waiting image out of the public page and does not cache the page un
     $ready = (string) $this->get($home)->assertOk()->getContent();
 
     expect($ready)->toContain('alt="الاستوديو"', "{$image->uuid}/conversions/file-md.webp")
-        ->and(Cache::get($cacheKey()))->toBe($ready);
+        ->and(Cache::get($cacheKey()))->toBeString()->toContain('alt="الاستوديو"', "{$image->uuid}/conversions/file-md.webp", 'form-token:pending:');
 });
 
 it('shows the owner\'s preview with the waiting image\'s original', function (): void {
