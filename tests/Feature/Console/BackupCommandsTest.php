@@ -271,7 +271,10 @@ it('dumps MySQL with mysqldump in one transaction, keeping the password off the 
 });
 
 it('explains that an in-memory database cannot be backed up', function (): void {
-    config(['backup.connection' => null]);
+    config([
+        'database.connections.backup-memory' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''],
+        'backup.connection' => 'backup-memory',
+    ]);
 
     $this->artisan('backup:run')
         ->expectsOutputToContain('The SQLite database is not a file, so it cannot be backed up.')

@@ -83,6 +83,7 @@ it('fails when the disk is nearly full', function (): void {
 });
 
 it('fails without leaking the error when the database is down', function (): void {
+    $connection = config('database.default');
     config([
         'database.connections.health-broken' => ['driver' => 'sqlite', 'database' => storage_path('framework/testing/no-such-dir/missing.sqlite'), 'prefix' => ''],
         'database.default' => 'health-broken',
@@ -91,7 +92,7 @@ it('fails without leaking the error when the database is down', function (): voi
     try {
         $response = $this->withToken('health-token-for-tests')->getJson('/health');
     } finally {
-        config(['database.default' => 'sqlite']);
+        config(['database.default' => $connection]);
     }
 
     $response->assertServiceUnavailable()
