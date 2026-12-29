@@ -49,7 +49,7 @@ class WebsiteController extends Controller
         Gate::authorize('create', Website::class);
 
         if ($entitlements->for($current->require())->remaining('websites.max') === 0) {
-            return to_route('websites.index')->with('error', __('websites.limit_reached'));
+            return to_route('websites.index')->with('error', __('websites.limit_reached'))->with('upgrade', 'websites.max');
         }
 
         return view('websites.create', [
@@ -73,7 +73,7 @@ class WebsiteController extends Controller
                 SiteLanguages::from($request->string('languages')->toString())->locales(),
             );
         } catch (WebsiteLimitReached) {
-            return to_route('websites.index')->with('error', __('websites.limit_reached'));
+            return to_route('websites.index')->with('error', __('websites.limit_reached'))->with('upgrade', 'websites.max');
         }
 
         return to_route('websites.show', $website)->with('status', __('websites.status_messages.created'));

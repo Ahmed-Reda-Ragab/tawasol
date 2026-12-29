@@ -54,6 +54,14 @@ return [
     'remaining' => '{0} You have reached your plan\'s website limit.|{1} You can create 1 more website on your plan.|[2,*] You can create :count more websites on your plan.',
     'limit_reached' => 'You have reached your plan\'s website limit. Delete a website or upgrade your plan to create a new one.',
 
+    'switcher' => [
+        'label' => 'Website',
+        'list' => 'Your websites',
+        'create' => 'Create another website',
+        'create_first' => 'Create your website',
+        'upgrade' => 'More websites on a higher plan',
+    ],
+
     'create' => [
         'preset_intro' => 'Your website starts with ready sections and copy that you can change later.',
         'sections' => 'Sections: :list',
@@ -90,6 +98,9 @@ return [
         'preview' => 'Preview with your content',
         'apply' => 'Use this theme',
         'frame' => 'Small preview of the :theme theme',
+        'premium' => 'Premium',
+        'locked' => 'Part of a higher plan',
+        'locked_error' => 'This theme is part of a higher plan. Upgrade to use it.',
     ],
 
     'delete' => 'Delete website',

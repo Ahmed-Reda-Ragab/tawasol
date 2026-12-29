@@ -33,6 +33,9 @@
                             @if ($isCurrent)
                                 <x-ui.badge color="brand">{{ __('websites.themes_page.current') }}</x-ui.badge>
                             @endif
+                            @if ($theme->premium)
+                                <x-ui.badge color="amber" data-premium-theme>{{ __('websites.themes_page.premium') }}</x-ui.badge>
+                            @endif
                         </div>
                         <p class="text-sm text-stone-600">{{ $theme->description() }}</p>
                     </div>
@@ -40,6 +43,8 @@
                     <div class="mt-auto flex flex-wrap gap-2">
                         @if ($isCurrent)
                             <x-ui.button size="sm" icon="swatch" :href="route('websites.style.edit', $website)">{{ __('style.customize') }}</x-ui.button>
+                        @elseif ($theme->premium && ! $premiumUnlocked)
+                            <x-ui.button size="sm" variant="secondary" icon="lock" :href="route('billing.plans.index')">{{ __('websites.themes_page.locked') }}</x-ui.button>
                         @else
                             <form method="POST" action="{{ route('websites.theme.update', $website) }}">
                                 @csrf

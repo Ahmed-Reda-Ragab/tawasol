@@ -1,6 +1,7 @@
 {{--
     Step 4: the theme, from the theme registry, each with a small sketch in its colours and
-    its swatches. The preset's own theme is marked as suggested.
+    its swatches. The preset's own theme is marked as suggested, a premium one as premium
+    (choosing it needs a plan with templates.premium, P4-04).
     $themes (array<string, Theme>), $chosen and $suggested (theme keys).
 --}}
 @php($current = old('theme', $chosen))
@@ -17,6 +18,9 @@
                         <span class="font-semibold text-stone-900">{{ $theme->name() }}</span>
                         @if ($theme->key === $suggested)
                             <x-ui.badge color="brand">{{ __('onboarding.theme.suggested') }}</x-ui.badge>
+                        @endif
+                        @if ($theme->premium)
+                            <x-ui.badge color="amber">{{ __('websites.themes_page.premium') }}</x-ui.badge>
                         @endif
                     </span>
                     <input type="radio" name="theme" value="{{ $theme->key }}" @checked($current === $theme->key) required class="mt-0.5 size-4 shrink-0 accent-brand-600">

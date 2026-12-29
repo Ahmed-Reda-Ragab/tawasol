@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Services;
 
 use App\Enums\Locale;
+use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Enums\HeaderAction;
@@ -28,7 +29,7 @@ use RuntimeException;
  *
  *     site:{website id}:v{version number}:{locale}:{workspace content_version}:{origin}
  *
- * so publishing (a new number) or a profile or catalog change (a new content_version,
+ * so publishing (a new number) or a profile, catalog or plan change (a new content_version,
  * Workspace\Listeners\BumpContentVersion) is seen on the next request, with no purge.
  * {origin} is a short hash of the request's scheme and host and the asset build, so a
  * new address or a deploy never serves HTML with stale links or stylesheets. A page opened
@@ -40,7 +41,8 @@ use RuntimeException;
  * schemas the intake endpoint validates against. Their tokens are left as placeholders
  * here and stamped per response (FormTokens::stamp), so a cached page never shares them.
  *
- * Every page ends with a "Report this site" link (P1-21).
+ * Every page ends with a "Report this site" link (P1-21), and with a "Made with Tawasol"
+ * badge unless the plan includes branding.remove (P4-04).
  *
  * A page that shows an image whose conversions are still queued (P2-03) leaves the image
  * out and is not cached, so the image appears as soon as its conversions are made.
@@ -60,6 +62,7 @@ final class PublicSitePage
         private readonly FormSchemas $forms,
         private readonly FormResults $results,
         private readonly ImageSet $images,
+        private readonly Entitlements $entitlements,
     ) {}
 
     public function cacheKey(Website $website, int $number, Locale $locale, int $contentVersion, Request $request): string
@@ -150,7 +153,7 @@ final class PublicSitePage
         $snapshot = $this->sites->snapshot($website);
         $this->forms->usePublished(is_array($snapshot['form_schemas'] ?? null) ? $snapshot['form_schemas'] : []);
 
-        return $this->current->runAs($workspace, function () use ($website, $snapshot, $locale): string {
+        return $this->current->runAs($workspace, function () use ($workspace, $website, $snapshot, $locale): string {
             $theme = $this->themes->for(
                 $website,
                 is_string($snapshot['template_key'] ?? null) ? $snapshot['template_key'] : null,
@@ -169,6 +172,7 @@ final class PublicSitePage
                 'headerAction' => HeaderAction::fromSettings($snapshot['settings'] ?? null),
                 'seo' => $seo,
                 'reportUrl' => $this->reportUrl($website, $locale),
+                'madeWithUrl' => $this->entitlements->for($workspace)->allows('branding.remove') ? null : $this->madeWithUrl($locale),
                 'languageLinks' => array_values(array_map(
                     static fn (Locale $language): array => [
                         'locale' => $language,
@@ -201,6 +205,15 @@ final class PublicSitePage
     private function reportUrl(Website $website, Locale $locale): string
     {
         return rtrim((string) config('app.url'), '/').route('abuse-reports.create', ['site' => $website->slug, 'lang' => $locale->value], false);
+    }
+
+    /**
+     * Where the "Made with Tawasol" badge leads (P4-04): Tawasol's own home page, in the
+     * page's language. Plans with branding.remove show no badge.
+     */
+    private function madeWithUrl(Locale $locale): string
+    {
+        return rtrim((string) config('app.url'), '/').'/?'.http_build_query(['lang' => $locale->value, 'ref' => 'badge']);
     }
 
     /**

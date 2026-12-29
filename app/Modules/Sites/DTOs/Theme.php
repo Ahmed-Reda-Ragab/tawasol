@@ -21,6 +21,9 @@ use InvalidArgumentException;
  * corner style. Theme v1 (P2-08) adds the page chrome every layout honours: the header
  * arrangement, whether the header sticks, the footer and the button style. Each theme
  * declares its own defaults for them. See withOverrides().
+ *
+ * A premium theme (P4-04) can be chosen only on a plan with templates.premium; a website
+ * already on it keeps rendering it whatever the plan (PremiumThemes).
  */
 final readonly class Theme
 {
@@ -69,6 +72,7 @@ final readonly class Theme
      * @param  bool  $stickyHeader  whether the header stays at the top while the page scrolls
      * @param  FooterLayout  $footer  how the layout closes the page
      * @param  ButtonStyle  $buttons  the look of the page's buttons
+     * @param  bool  $premium  only plans with templates.premium may choose it
      */
     public function __construct(
         public string $key,
@@ -82,6 +86,7 @@ final readonly class Theme
         public bool $stickyHeader = true,
         public FooterLayout $footer = FooterLayout::Simple,
         public ButtonStyle $buttons = ButtonStyle::Solid,
+        public bool $premium = false,
     ) {
         if (preg_match('/^[a-z0-9-]+$/D', $key) !== 1) {
             throw new InvalidArgumentException("Theme key [{$key}] may only use lowercase letters, digits and dashes.");
@@ -250,6 +255,28 @@ final readonly class Theme
             array_key_exists('sticky_header', $overrides) ? $overrides['sticky_header'] : $this->stickyHeader,
             array_key_exists('footer', $overrides) ? self::caseOf(FooterLayout::class, $overrides['footer'], "Theme [{$this->key}] has no footer layout") : $this->footer,
             array_key_exists('buttons', $overrides) ? self::caseOf(ButtonStyle::class, $overrides['buttons'], "Theme [{$this->key}] has no button style") : $this->buttons,
+            $this->premium,
+        );
+    }
+
+    /**
+     * This theme, offered only to plans with templates.premium (or not).
+     */
+    public function withPremium(bool $premium = true): self
+    {
+        return new self(
+            $this->key,
+            $this->colors,
+            $this->fonts,
+            $this->radius,
+            $this->palettes,
+            $this->fontPairs,
+            $this->radii,
+            $this->header,
+            $this->stickyHeader,
+            $this->footer,
+            $this->buttons,
+            $premium,
         );
     }
 

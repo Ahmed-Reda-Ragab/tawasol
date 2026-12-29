@@ -27,6 +27,9 @@ use App\Modules\Sites\Enums\FooterLayout;
  * And its page chrome (P2-08), which the owner can change too: the header arrangement
  * (start unless given), whether the header sticks (yes unless given), the footer (simple
  * unless given) and the button style (solid).
+ *
+ * A theme marked premium: true (or ->withPremium()) is offered only to plans with the
+ * templates.premium feature (P4-04). None is premium yet: the founder decides which.
  */
 final class Themes
 {

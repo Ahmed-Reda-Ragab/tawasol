@@ -13,6 +13,8 @@ use App\Modules\Sites\Actions\CompleteOnboardingStep;
 use App\Modules\Sites\Actions\SkipOnboarding;
 use App\Modules\Sites\Enums\OnboardingStep;
 use App\Modules\Sites\Enums\SiteLanguages;
+use App\Modules\Sites\Exceptions\PremiumThemeLocked;
+use App\Modules\Sites\Exceptions\PublishedWebsiteLimitReached;
 use App\Modules\Sites\Exceptions\WebsiteLimitReached;
 use App\Modules\Sites\Exceptions\WebsiteNotPublishable;
 use App\Modules\Sites\Http\Requests\UpdateOnboardingRequest;
@@ -119,7 +121,11 @@ class OnboardingController extends Controller
         try {
             $complete->handle($progress, $step, $request->validated(), $owner);
         } catch (WebsiteLimitReached) {
-            return to_route('websites.index')->with('error', __('websites.limit_reached'));
+            return to_route('websites.index')->with('error', __('websites.limit_reached'))->with('upgrade', 'websites.max');
+        } catch (PremiumThemeLocked) {
+            return to_route('onboarding.show', $step)->with('error', __('websites.themes_page.locked_error'))->with('upgrade', 'templates.premium');
+        } catch (PublishedWebsiteLimitReached) {
+            return to_route('onboarding.show', $step)->with('error', __('publishing.status.limit_reached'))->with('upgrade', 'websites.published.max');
         } catch (WebsiteNotPublishable $exception) {
             return to_route('onboarding.show', $step)->with('error', $exception->report === null
                 ? __('publishing.status.suspended')
