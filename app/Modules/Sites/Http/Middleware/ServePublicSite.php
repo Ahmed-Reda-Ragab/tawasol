@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Http\Middleware;
 
 use App\Modules\Sites\Services\Turnstile;
+use App\Support\Http\Origin;
 use Closure;
 use Illuminate\Foundation\Vite;
 use Illuminate\Http\Request;
@@ -69,8 +70,8 @@ final class ServePublicSite
      */
     private function contentSecurityPolicy(): string
     {
-        $assets = implode(' ', array_unique(array_filter(["'self'", $this->origin(config('app.asset_url'))])));
-        $images = implode(' ', array_unique(array_filter([$assets, $this->origin(config('filesystems.disks.public.url'))])));
+        $assets = implode(' ', array_unique(array_filter(["'self'", Origin::of(config('app.asset_url'))])));
+        $images = implode(' ', array_unique(array_filter([$assets, Origin::of(config('filesystems.disks.public.url'))])));
         $challenge = $this->turnstile->enabled() ? ' '.Turnstile::ORIGIN : '';
 
         return implode('; ', array_filter([
@@ -86,19 +87,5 @@ final class ServePublicSite
             "object-src 'none'",
             "frame-ancestors 'none'",
         ]));
-    }
-
-    /**
-     * scheme://host[:port] of a URL, or an empty string when it is not one.
-     */
-    private function origin(mixed $url): string
-    {
-        $parts = is_string($url) ? parse_url($url) : false;
-
-        if (! is_array($parts) || ! isset($parts['scheme'], $parts['host'])) {
-            return '';
-        }
-
-        return $parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
     }
 }

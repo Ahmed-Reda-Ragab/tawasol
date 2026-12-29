@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\EnsureAdminAccess;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetCurrentWorkspace;
 use App\Http\Middleware\SetLocale;
 use App\Modules\Sites\Http\Middleware\RefuseSiteHosts;
@@ -41,6 +42,9 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Modules/*/Listeners',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
+        // On every response, outermost: headers a response already has (public websites' own) are kept.
+        $middleware->prepend(SecurityHeaders::class);
+
         $middleware->web(prepend: [
             RefuseSiteHosts::class,
         ], append: [
@@ -73,6 +77,16 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A request that never reached SetLocale (an unknown address, a public website, maintenance)
+        // gets its error page in the browser's language; returning null keeps the default rendering.
+        $exceptions->render(function (Throwable $exception, Request $request): null {
+            if (! $request->hasSession()) {
+                app()->setLocale(SetLocale::fromBrowser($request)->value);
+            }
+
+            return null;
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
