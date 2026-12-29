@@ -1,7 +1,7 @@
 {{--
     A small generic sketch of a section layout, made of boxes, for the add-section picker.
-    $variant: the variant key. Common names get a recognisable shape; any other gets a
-    generic block. Drawn left-to-right and mirrored in RTL, like the pages themselves.
+    $variant: the variant key. Common names get a recognisable shape (a timeline, chips and
+    level bars for the profile sections too); any other gets a generic block. Drawn left-to-right and mirrored in RTL, like the pages themselves.
     $typeKey (optional): the section type, for a layout a type draws its own way (the contact
     form's "split" is a form beside details, the call-back "band" a band with a short form).
 --}}
@@ -20,6 +20,7 @@
         'masonry', 'carousel', 'row' => $variant,
         'card' => 'form-card',
         'steps' => 'form-steps',
+        'timeline', 'chips', 'bars' => $variant,
         default => 'generic',
     };
     $shape = [
@@ -209,6 +210,33 @@
             <rect x="28" y="31" width="64" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
             <rect x="28" y="42" width="64" height="7" rx="2" class="fill-stone-100 stroke-stone-300" />
             <rect x="70" y="54" width="22" height="7" rx="2" class="fill-brand-400" />
+            @break
+
+        @case('timeline')
+            <rect x="10" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            <rect x="15" y="20" width="2" height="46" class="fill-stone-300" />
+            @foreach ([22, 37, 52] as $y)
+                <circle cx="16" cy="{{ $y + 2 }}" r="3.5" class="fill-brand-400" />
+                <rect x="26" y="{{ $y }}" width="22" height="3" rx="1.5" class="fill-brand-300" />
+                <rect x="26" y="{{ $y + 6 }}" width="{{ $y === 37 ? 58 : 70 }}" height="4" rx="2" class="fill-stone-300" />
+            @endforeach
+            @break
+
+        @case('chips')
+            <rect x="10" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            @foreach ([[10, 22, 26], [40, 22, 34], [78, 22, 30], [10, 36, 38], [52, 36, 22], [78, 36, 28], [10, 50, 30], [44, 50, 36]] as [$x, $y, $width])
+                <rect x="{{ $x }}" y="{{ $y }}" width="{{ $width }}" height="9" rx="4.5" class="fill-white stroke-stone-300" />
+            @endforeach
+            @break
+
+        @case('bars')
+            <rect x="10" y="8" width="40" height="6" rx="2" class="fill-stone-400" />
+            @foreach ([[10, 22, 4], [64, 22, 3], [10, 44, 5], [64, 44, 2]] as [$x, $y, $level])
+                <rect x="{{ $x }}" y="{{ $y }}" width="26" height="4" rx="2" class="fill-stone-400" />
+                @for ($step = 0; $step < 5; $step++)
+                    <rect x="{{ $x + $step * 9.4 }}" y="{{ $y + 9 }}" width="8" height="4" rx="2" @class(['fill-brand-400' => $step < $level, 'fill-stone-200' => $step >= $level]) />
+                @endfor
+            @endforeach
             @break
 
         @default

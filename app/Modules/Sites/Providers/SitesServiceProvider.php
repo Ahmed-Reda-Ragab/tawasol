@@ -12,17 +12,22 @@ use App\Modules\Sites\Models\WebsitePage;
 use App\Modules\Sites\Presets\Presets;
 use App\Modules\Sites\Sections\AboutSection;
 use App\Modules\Sites\Sections\CallbackSection;
+use App\Modules\Sites\Sections\CertificationsSection;
 use App\Modules\Sites\Sections\ConsultationSection;
 use App\Modules\Sites\Sections\ContactSection;
 use App\Modules\Sites\Sections\CtaSection;
+use App\Modules\Sites\Sections\EducationSection;
+use App\Modules\Sites\Sections\ExperienceSection;
 use App\Modules\Sites\Sections\FaqSection;
 use App\Modules\Sites\Sections\FeaturesSection;
 use App\Modules\Sites\Sections\GallerySection;
 use App\Modules\Sites\Sections\HeroSection;
 use App\Modules\Sites\Sections\LogosSection;
 use App\Modules\Sites\Sections\PortfolioSection;
+use App\Modules\Sites\Sections\ProjectsSection;
 use App\Modules\Sites\Sections\ServiceRequestSection;
 use App\Modules\Sites\Sections\ServicesSection;
+use App\Modules\Sites\Sections\SkillsSection;
 use App\Modules\Sites\Sections\SocialSection;
 use App\Modules\Sites\Sections\StatsSection;
 use App\Modules\Sites\Sections\TestimonialsSection;
@@ -66,6 +71,11 @@ class SitesServiceProvider extends ServiceProvider
         CallbackSection::class,
         ServiceRequestSection::class,
         ConsultationSection::class,
+        ExperienceSection::class,
+        EducationSection::class,
+        SkillsSection::class,
+        ProjectsSection::class,
+        CertificationsSection::class,
     ];
 
     public function register(): void

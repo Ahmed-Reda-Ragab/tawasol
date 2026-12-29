@@ -20,6 +20,11 @@ return [
         'callback' => 'Call-back request',
         'service_request' => 'Service or quote request',
         'consultation' => 'Consultation request',
+        'experience' => 'Experience',
+        'education' => 'Education',
+        'skills' => 'Skills',
+        'projects' => 'Profile projects',
+        'certifications' => 'Certifications',
     ],
 
     'fields' => [
@@ -206,6 +211,21 @@ return [
             'intro' => 'Choose a topic and a time that suits you, and I will contact you to confirm the consultation.',
             'button_label' => 'Request a consultation',
             'success_message' => 'Thank you. I will contact you soon to confirm the consultation.',
+        ],
+        'experience' => [
+            'title' => 'Experience',
+        ],
+        'education' => [
+            'title' => 'Education',
+        ],
+        'skills' => [
+            'title' => 'Skills',
+        ],
+        'projects' => [
+            'title' => 'Selected projects',
+        ],
+        'certifications' => [
+            'title' => 'Certifications',
         ],
     ],
 
