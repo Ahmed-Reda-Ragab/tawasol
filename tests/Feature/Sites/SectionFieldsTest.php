@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\Locale;
 use App\Modules\Sites\DTOs\Fields\Field;
 use App\Modules\Sites\DTOs\Fields\GalleryField;
 use App\Modules\Sites\DTOs\Fields\IconField;
@@ -10,10 +11,13 @@ use App\Modules\Sites\DTOs\Fields\NumberField;
 use App\Modules\Sites\DTOs\Fields\RepeaterField;
 use App\Modules\Sites\DTOs\Fields\RichTextField;
 use App\Modules\Sites\DTOs\Fields\SelectField;
+use App\Modules\Sites\DTOs\Fields\ServicesField;
 use App\Modules\Sites\DTOs\Fields\TextareaField;
 use App\Modules\Sites\DTOs\Fields\TextField;
 use App\Modules\Sites\DTOs\Fields\ToggleField;
 use App\Modules\Sites\DTOs\Fields\UrlField;
+use App\Modules\Sites\Services\SectionForm;
+use App\Modules\Sites\Services\SectionRegistry;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -39,6 +43,7 @@ it('translates only text, and lists whose items have text', function (Field $fie
     'a list with text' => [new RepeaterField('faqs', 'sections.fields.body', [new TextField('question', 'sections.fields.title')]), true],
     'a list of images only' => [new RepeaterField('logos', 'sections.fields.body', [new ImageField('image', 'sections.fields.image')]), false],
     'a gallery' => [new GalleryField('gallery', 'sections.fields.body'), true],
+    'services' => [new ServicesField('services', 'sections.fields.title'), false],
 ]);
 
 it('accepts only whole numbers within min and max by default', function (mixed $value, array $failing): void {
@@ -154,4 +159,20 @@ it('stores each list item with its valid id and every declared field, and nothin
         ['id' => '01jfq0', 'question' => 'Why?', 'open' => true],
         ['question' => 'How?', 'open' => false],
     ]);
+});
+
+it('stores picked services as distinct valid ids, and a single choice as an id or nothing', function (): void {
+    expect((new ServicesField('services', 'sections.fields.title'))->sanitize(['01jb', '01ja', '01jb', '../x', 7, null]))->toBe(['01jb', '01ja'])
+        ->and((new ServicesField('services', 'sections.fields.title'))->sanitize('01ja'))->toBe([])
+        ->and((new ServicesField('pick', 'sections.fields.title', multiple: false))->sanitize('01ja'))->toBe('01ja')
+        ->and((new ServicesField('pick', 'sections.fields.title', multiple: false))->sanitize(['01ja']))->toBeNull();
+});
+
+it('asks a list for its smallest count in the first language only, which the others follow', function (): void {
+    $process = app(SectionRegistry::class)->find('process');
+    $rules = app(SectionForm::class)->rules($process, [Locale::Arabic, Locale::English]);
+    $step = static fn (string $title): array => ['icon' => 'bolt', 'title' => $title];
+
+    expect(Validator::make(['content' => ['ar' => ['items' => [$step('أ'), $step('ب')]], 'en' => ['items' => [$step('A')]]]], $rules)->passes())->toBeTrue()
+        ->and(Validator::make(['content' => ['ar' => ['items' => [$step('أ')]], 'en' => ['items' => [$step('A'), $step('B')]]]], $rules)->errors()->keys())->toBe(['content.ar.items']);
 });

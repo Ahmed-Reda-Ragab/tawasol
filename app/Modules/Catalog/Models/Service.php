@@ -54,10 +54,7 @@ class Service extends Model implements TranslatedContent
     public function formattedPrice(?LocalizedFormatter $format = null): ?string
     {
         $format ??= LocalizedFormatter::current();
-        $amount = $this->price_type->hasAmount() && $this->price_amount !== null
-            ? $format->money($this->price_amount, $this->currency)
-            : null;
-
+        $amount = $this->formattedAmount($format);
         $language = $format->locale()->value;
 
         return match ($this->price_type) {
@@ -67,6 +64,18 @@ class Service extends Model implements TranslatedContent
             PriceType::OnRequest => __('services.price.on_request', [], $language),
             PriceType::Hidden => null,
         };
+    }
+
+    /**
+     * The amount alone in the formatter's language ("EGP 1,500.00"), or null when the price type shows none.
+     */
+    public function formattedAmount(?LocalizedFormatter $format = null): ?string
+    {
+        if (! $this->price_type->hasAmount() || $this->price_amount === null) {
+            return null;
+        }
+
+        return ($format ?? LocalizedFormatter::current())->money($this->price_amount, $this->currency);
     }
 
     /**
