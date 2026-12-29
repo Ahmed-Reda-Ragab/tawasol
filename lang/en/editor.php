@@ -207,8 +207,37 @@ return [
         'language' => 'Preview language',
         'device' => 'Preview width',
         'mobile' => 'Phone',
+        'tablet' => 'Tablet',
         'desktop' => 'Desktop',
+        'mobile_hint' => 'Phone width: 375 pixels',
+        'tablet_hint' => 'Tablet width: 768 pixels',
+        'desktop_hint' => 'Desktop width',
         'reload' => 'Reload preview',
+    ],
+
+    'undo' => [
+        'button' => 'Undo',
+        'nothing' => 'Nothing to undo',
+        'labels' => [
+            'updated' => 'Undo the last changes to “:section”',
+            'hide' => 'Undo hiding “:section”',
+            'show' => 'Undo showing “:section”',
+            'moved' => 'Undo moving “:section”',
+            'added' => 'Undo adding “:section”',
+            'duplicated' => 'Undo duplicating “:section”',
+            'removed' => 'Undo deleting “:section”',
+        ],
+        'done' => [
+            'updated' => '“:section” is back to how it was before your last changes.',
+            'hidden' => '“:section” is hidden again.',
+            'shown' => '“:section” is visible on your website again.',
+            'moved' => '“:section” is back in its place.',
+            'added' => 'The new section “:section” is removed.',
+            'duplicated' => 'The copy “:section” is removed.',
+            'removed' => '“:section” is back on the page, in its place.',
+        ],
+        'empty' => 'There is nothing to undo.',
+        'stale' => 'That change can no longer be undone.',
     ],
 
     'fields' => [

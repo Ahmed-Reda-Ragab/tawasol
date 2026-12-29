@@ -17,6 +17,8 @@ use App\Modules\Profile\Http\Controllers\ProfileController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
+use App\Modules\Sites\Http\Controllers\SectionPreviewController;
+use App\Modules\Sites\Http\Controllers\SectionUndoController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
 use App\Modules\Sites\Http\Controllers\WebsiteMediaController;
 use App\Modules\Sites\Http\Controllers\WebsitePreviewController;
@@ -86,6 +88,10 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
         Route::delete('/websites/{website}/sections/{section}', [WebsiteSectionController::class, 'destroy'])->name('websites.sections.destroy');
         Route::put('/websites/{website}/sections/{section}/position', [SectionPositionController::class, 'update'])->name('websites.sections.position');
         Route::post('/websites/{website}/sections/{section}/copy', [SectionCopyController::class, 'store'])->name('websites.sections.copy');
+
+        // Editor v1 (P2-01): the selected section drawn from unsaved input, and undo of the last change.
+        Route::post('/websites/{website}/sections/{section}/preview', [SectionPreviewController::class, 'store'])->name('websites.sections.preview');
+        Route::post('/websites/{website}/undo', [SectionUndoController::class, 'store'])->name('websites.undo.store');
     });
 
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');

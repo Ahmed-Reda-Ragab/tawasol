@@ -5,6 +5,7 @@ import carousel from './site/carousel';
 import categoryFilter from './site/category-filter';
 import siteForm, { listenForServiceRequests } from './site/form';
 import lightbox from './site/lightbox';
+import { listenForEditorPreview } from './site/preview';
 
 window.Alpine = Alpine;
 
@@ -14,5 +15,6 @@ Alpine.data('siteCategoryFilter', categoryFilter);
 Alpine.data('siteForm', siteForm);
 
 listenForServiceRequests();
+listenForEditorPreview();
 
 Alpine.start();

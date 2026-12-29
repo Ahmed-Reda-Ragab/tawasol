@@ -11,6 +11,9 @@
 
     The layout gets $nav, the sections shown in the menu as ['anchor' => …, 'label' => …],
     and $hasContact, true when a contact section is shown (its first one is anchored at #contact).
+
+    $editorFrame (bool, the editor's embedded draft preview only) marks <html> with
+    data-editor-frame, so resources/js/site/preview.js accepts the editor's live preview.
 --}}
 @php
     $language = $site->locale->value;
@@ -24,7 +27,7 @@
     $hasContact = collect($sections)->contains(fn ($section): bool => $section->type === 'contact');
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $language }}" dir="{{ $site->locale->direction() }}">
+<html lang="{{ $language }}" dir="{{ $site->locale->direction() }}"@if ($site->preview && ! empty($editorFrame)){{ ' data-editor-frame' }}@endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -12,6 +12,7 @@ use App\Modules\Sites\Actions\UpdateSection;
 use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\DTOs\Theme;
 use App\Modules\Sites\Enums\SectionCategory;
+use App\Modules\Sites\Enums\SectionChange;
 use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Http\Controllers\Concerns\RespondsWithSection;
 use App\Modules\Sites\Http\Requests\StoreSectionRequest;
@@ -20,6 +21,7 @@ use App\Modules\Sites\Http\Resources\WebsiteImageResource;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\Publication;
+use App\Modules\Sites\Services\SectionHistory;
 use App\Modules\Sites\Services\SectionLabels;
 use App\Modules\Sites\Services\SectionMenu;
 use App\Modules\Sites\Services\SectionRegistry;
@@ -47,7 +49,7 @@ class WebsiteSectionController extends Controller
     /** @var list<string> */
     public const array PANELS = ['sections', 'form', 'preview'];
 
-    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu, ThemeRegistry $themes, Publication $publication): View
+    public function index(Request $request, Website $website, SectionRegistry $registry, SectionLabels $labels, SectionMenu $menu, ThemeRegistry $themes, Publication $publication, SectionHistory $history): View
     {
         Gate::authorize('view', $website);
 
@@ -74,6 +76,7 @@ class WebsiteSectionController extends Controller
             'tone' => SectionTone::fromSetting($selected?->settings['tone'] ?? null),
             'swatches' => $this->toneSwatches($themes->findOrDefault($website->template_key)),
             'publication' => $publication->state($website, withChecks: false),
+            'undo' => $this->undoOffer($website, $history, $labels),
         ]);
     }
 
@@ -119,6 +122,32 @@ class WebsiteSectionController extends Controller
 
         return to_route('websites.sections.index', ['website' => $website, 'panel' => 'sections'])
             ->with('status', __('editor.status.deleted', ['section' => $name]));
+    }
+
+    /**
+     * What the Undo button would take back, in words: "Undo moving “About”". Null when the
+     * website has no change to undo.
+     *
+     * @return array{change: string, label: string}|null
+     */
+    private function undoOffer(Website $website, SectionHistory $history, SectionLabels $labels): ?array
+    {
+        $revision = $history->latest($website->id);
+        $section = $revision === null ? null : $history->sectionOf($revision);
+
+        if ($revision === null || $section === null) {
+            return null;
+        }
+
+        $key = match ($revision->change) {
+            SectionChange::Visibility => ($revision->state['is_visible'] ?? true) ? 'hide' : 'show',
+            default => $revision->change->value,
+        };
+
+        return [
+            'change' => $revision->change->value,
+            'label' => __("editor.undo.labels.{$key}", ['section' => $labels->sectionName($section, $website->default_locale)]),
+        ];
     }
 
     /**

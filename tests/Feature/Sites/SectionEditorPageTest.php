@@ -6,6 +6,8 @@ use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
+use Illuminate\Support\Js;
+use Illuminate\Support\Str;
 
 beforeEach(function (): void {
     $this->workspace = Workspace::factory()->create(['default_locale' => 'ar']);
@@ -147,4 +149,58 @@ it('opens the editor from the website page', function (): void {
         ->assertOk()
         ->assertSee('href="'.route('websites.sections.index', $website).'"', false)
         ->assertSee(__('websites.show.edit'));
+});
+
+/**
+ * How one entry of the editor's config is printed in the page (@js).
+ */
+function editorPageConfigEntry(string $key, string $value): string
+{
+    return Str::between((string) Js::from([$key => $value]), "JSON.parse('{", "}')");
+}
+
+it('offers phone, tablet and desktop widths for the preview as pressed toggle buttons', function (string $locale): void {
+    $this->workspace->owner->forceFill(['locale' => $locale])->save();
+    $website = editorPageWebsite();
+
+    $this->get(route('websites.sections.index', $website))
+        ->assertOk()
+        ->assertSee('role="group" aria-label="'.__('editor.preview.device', [], $locale).'"', false)
+        ->assertSeeInOrder(['data-device="mobile"', 'data-device="tablet"', 'data-device="desktop"'], false)
+        ->assertSee("x-bind:aria-pressed=\"(device === 'tablet').toString()\"", false)
+        ->assertSee("x-on:click=\"setDevice('desktop')\"", false)
+        ->assertSeeInOrder([__('editor.preview.mobile', [], $locale), __('editor.preview.tablet', [], $locale), __('editor.preview.desktop', [], $locale)])
+        ->assertSee('title="'.__('editor.preview.tablet_hint', [], $locale).'"', false)
+        ->assertSee(editorPageConfigEntry('deviceKey', 'tawasol.editor.device.'.$this->workspace->owner->id), false);
+})->with(['ar', 'en']);
+
+it('gives the editor the live preview address of the selected section', function (): void {
+    $website = editorPageWebsite();
+    $services = editorPageSection($website, 'services');
+
+    $this->get(route('websites.sections.index', ['website' => $website, 'section' => $services->id]))
+        ->assertOk()
+        ->assertSee(editorPageConfigEntry('livePreviewUrl', route('websites.sections.preview', [$website, $services])), false);
+});
+
+it('keeps the publish state and the undo button in the regions the editor refreshes after every change', function (): void {
+    $website = editorPageWebsite();
+
+    $this->get(route('websites.sections.index', $website))
+        ->assertOk()
+        ->assertSee('<div id="editor-undo" data-editor-region class="contents">', false)
+        ->assertSee('<div id="editor-publish" data-editor-region class="contents">', false)
+        ->assertSee('action="'.route('websites.undo.store', $website).'"', false);
+});
+
+it('lets only the editor\'s embedded preview take live drawings of a section', function (): void {
+    $website = editorPageWebsite();
+
+    $this->get(route('websites.preview', ['website' => $website, 'embed' => 1]))
+        ->assertOk()
+        ->assertSee('<html lang="ar" dir="rtl" data-editor-frame>', false);
+
+    $this->get(route('websites.preview', $website))
+        ->assertOk()
+        ->assertDontSee('data-editor-frame', false);
 });

@@ -12,7 +12,14 @@
  *     re-rendered by the server and swapped in, focus returns to the same
  *     button, and the change is announced through the aria-live region.
  *   - The preview iframe reloads after each save (one reload at a time, the
- *     newest wins) and scrolls to the section.
+ *     newest wins) and scrolls to the section. Before a save, the edited section
+ *     is drawn from the unsaved form and swapped into the frame (live-preview part).
+ *   - The preview is drawn at phone, tablet or desktop width; the choice is kept
+ *     in localStorage for the signed-in user.
+ *   - After every save and list change, the header's Undo button and publish
+ *     badge are swapped in from the server too ([data-editor-region]).
+ *   - Ctrl/Cmd+Z outside text fields presses Undo (undo part); the message of the
+ *     undo (or of any action that reloaded the page) is read out after the load.
  *
  * Adding, duplicating and deleting sections still submit normally, because
  * they change which section is selected.
@@ -41,7 +48,9 @@ import imageLibrary from './editor/fields/library';
 import repeaterField from './editor/fields/repeater';
 import urlField from './editor/fields/url';
 import { guardPart } from './editor/guard';
+import { livePreviewPart } from './editor/live-preview';
 import { createDom, sendForm, translate } from './editor/support';
+import { undoPart } from './editor/undo';
 
 /**
  * Saving the selected section's form.
@@ -71,6 +80,7 @@ const savingPart = (dom) => ({
         }
 
         this.scheduleAutosave();
+        this.scheduleLivePreview();
     },
 
     saveMessage() {
@@ -229,7 +239,22 @@ const listPart = (config, dom) => ({
             current.innerHTML = fresh.innerHTML;
         }
 
+        this.refreshRegions(page);
         await this.$nextTick();
+    },
+
+    /**
+     * The header's Undo button and publish badge sit outside the component; they are
+     * plain markup, so they are swapped in by id from the same page.
+     */
+    refreshRegions(page) {
+        page.querySelectorAll('[data-editor-region][id]').forEach((fresh) => {
+            const current = document.getElementById(fresh.id);
+
+            if (current && current.innerHTML !== fresh.innerHTML) {
+                current.innerHTML = fresh.innerHTML;
+            }
+        });
     },
 
     row(sectionId) {
@@ -271,11 +296,17 @@ const listPart = (config, dom) => ({
 });
 
 /**
- * The live preview: language, phone or desktop width, reload and scroll.
+ * The width each device is drawn at; desktop also fills a panel wider than this.
+ */
+export const DEVICE_WIDTHS = { mobile: 375, tablet: 768, desktop: 1280 };
+
+/**
+ * The preview: language, device width, reload and scroll.
  */
 const previewPart = (config, dom) => ({
     previewUrls: config.previewUrls,
     previewLanguage: config.language,
+    deviceKey: config.deviceKey ?? 'tawasol.editor.device',
     device: 'mobile',
     box: { width: 0, height: 0 },
     previewLoading: false,
@@ -305,7 +336,7 @@ const previewPart = (config, dom) => ({
         };
 
         measure();
-        this.device = this.box.width >= 768 ? 'desktop' : 'mobile';
+        this.device = this.storedDevice() ?? (this.box.width >= DEVICE_WIDTHS.tablet ? 'desktop' : 'mobile');
         new ResizeObserver(measure).observe(box);
 
         if (frame.contentDocument?.readyState === 'complete' && frame.contentDocument.body?.childElementCount) {
@@ -314,17 +345,43 @@ const previewPart = (config, dom) => ({
     },
 
     /**
-     * The page is drawn at phone (390 px) or desktop (1280 px) width and scaled down to fit the panel.
+     * The page is drawn at the device's width and scaled down to fit the panel; desktop
+     * takes the whole panel when the panel is wider than 1280 px.
      */
     frameStyle() {
         if (!this.box.width || !this.box.height) {
             return 'width: 100%; height: 100%;';
         }
 
-        const width = this.device === 'desktop' ? 1280 : 390;
+        const deviceWidth = DEVICE_WIDTHS[this.device] ?? DEVICE_WIDTHS.mobile;
+        const width = this.device === 'desktop' ? Math.max(deviceWidth, this.box.width) : deviceWidth;
         const scale = Math.min(1, this.box.width / width);
 
         return `width: ${width}px; height: ${this.box.height / scale}px; transform: scale(${scale});`;
+    },
+
+    setDevice(device) {
+        if (!(device in DEVICE_WIDTHS)) {
+            return;
+        }
+
+        this.device = device;
+
+        try {
+            window.localStorage.setItem(this.deviceKey, device);
+        } catch {
+            // Storage can be off (private mode): the choice lasts until the page closes.
+        }
+    },
+
+    storedDevice() {
+        try {
+            const device = window.localStorage.getItem(this.deviceKey);
+
+            return device in DEVICE_WIDTHS ? device : null;
+        } catch {
+            return null;
+        }
     },
 
     setPreviewLanguage(code) {
@@ -383,6 +440,7 @@ const previewPart = (config, dom) => ({
      * event in some browsers) stops blocking reloads after a while.
      */
     startPreviewLoad() {
+        this.cancelLivePreview();
         this.previewLoading = true;
         clearTimeout(this.previewTimeout);
         this.previewTimeout = setTimeout(() => this.onPreviewLoad(), 15000);
@@ -400,6 +458,10 @@ const previewPart = (config, dom) => ({
         }
 
         this.scrollPreviewToSection();
+
+        if (this.dirty) {
+            this.scheduleLivePreview(0);
+        }
     },
 
     /**
@@ -485,8 +547,12 @@ const pickerPart = (dom) => ({
  *   sectionId: string|null,
  *   listUrl: string,
  *   previewUrls: Record<string, string>,
+ *   livePreviewUrl?: string|null,
+ *   deviceKey?: string,
  *   language: string,
+ *   announcement?: string|null,
  *   autosaveDelay?: number,
+ *   livePreviewDelay?: number,
  *   messages: Record<string, string>,
  * }} config
  */
@@ -503,13 +569,20 @@ export function sectionEditor(config) {
         ...guardPart(dom),
         ...listPart(config, dom),
         ...previewPart(config, dom),
+        ...livePreviewPart(config),
         ...pickerPart(dom),
+        ...undoPart(),
 
         init() {
             dom.root = this.$el;
             this.initPreview();
             this.initGuard();
+            this.initUndo();
             this.ignoreStrayDrops();
+
+            if (config.announcement) {
+                this.announce(config.announcement);
+            }
         },
 
         /**
