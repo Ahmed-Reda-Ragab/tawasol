@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Crm\Enums\ActivityType;
 use App\Modules\Crm\Enums\FormType;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\BelongsToWorkspace;
 use Database\Factories\Modules\Crm\Models\CrmActivityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -18,22 +19,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * One entry on a lead's timeline (plan §6.4). Written once, never changed.
+ * One entry on a lead's or a contact's timeline (plan §6.4). Written once, never
+ * changed. A note_added entry points at its note and goes away with it.
  *
  * @property string $id
  * @property string $workspace_id
  * @property string|null $lead_id
  * @property string|null $contact_id
+ * @property string|null $note_id the note of a note_added entry
  * @property ActivityType $type
- * @property array<string, mixed>|null $payload what changed, e.g. ['from' => 'new', 'to' => 'contacted']
+ * @property array<string, mixed>|null $payload what changed, e.g. ['from' => 'new', 'to' => 'won', 'value' => 150000, 'currency' => 'EGP'] or ['from' => 'new', 'to' => 'lost', 'reason' => '…']
  * @property int|null $actor_id the member who acted; null for the system
  * @property Carbon $occurred_at
  * @property Carbon|null $created_at
  * @property-read Lead|null $lead
  * @property-read Contact|null $contact
+ * @property-read CrmNote|null $note
  * @property-read User|null $actor
  */
-#[Fillable(['lead_id', 'contact_id', 'type', 'payload', 'actor_id', 'occurred_at'])]
+#[Fillable(['lead_id', 'contact_id', 'note_id', 'type', 'payload', 'actor_id', 'occurred_at'])]
 class CrmActivity extends Model
 {
     /** @use HasFactory<CrmActivityFactory> */
@@ -43,11 +47,17 @@ class CrmActivity extends Model
 
     /**
      * The timeline line, in the dashboard language: "Received: Service request",
-     * "Sara changed the status from "New" to "Contacted"".
+     * "Sara changed the status from "New" to "Contacted"", "Sara added a note".
      */
     public function summary(?FormType $formType = null): string
     {
         $payload = $this->payload ?? [];
+
+        if ($this->type === ActivityType::NoteAdded) {
+            return $this->actor !== null
+                ? __('crm.activity.note_added', ['actor' => $this->actor->name])
+                : __('crm.activity.note_added_by_former_member');
+        }
 
         if ($this->type === ActivityType::StatusChanged) {
             $replace = [
@@ -68,6 +78,31 @@ class CrmActivity extends Model
     }
 
     /**
+     * The second line of a status change that closed the lead: the value it was
+     * won for, or the reason it was lost. Null for anything else.
+     */
+    public function detail(?LocalizedFormatter $format = null): ?string
+    {
+        $payload = $this->payload ?? [];
+
+        if ($this->type !== ActivityType::StatusChanged) {
+            return null;
+        }
+
+        if (is_int($payload['value'] ?? null) && is_string($payload['currency'] ?? null)) {
+            return __('crm.activity.won_value', [
+                'value' => ($format ?? LocalizedFormatter::current())->money($payload['value'], $payload['currency']),
+            ]);
+        }
+
+        if (is_string($payload['reason'] ?? null) && $payload['reason'] !== '') {
+            return __('crm.activity.lost_reason', ['reason' => $payload['reason']]);
+        }
+
+        return null;
+    }
+
+    /**
      * @return BelongsTo<Lead, $this>
      */
     public function lead(): BelongsTo
@@ -81,6 +116,14 @@ class CrmActivity extends Model
     public function contact(): BelongsTo
     {
         return $this->belongsTo(Contact::class);
+    }
+
+    /**
+     * @return BelongsTo<CrmNote, $this>
+     */
+    public function note(): BelongsTo
+    {
+        return $this->belongsTo(CrmNote::class, 'note_id');
     }
 
     /**

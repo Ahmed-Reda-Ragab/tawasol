@@ -11,4 +11,9 @@ enum ContactLifecycleStage: string
 {
     case Lead = 'lead';
     case Customer = 'customer';
+
+    public function label(): string
+    {
+        return __('crm.lifecycle.'.$this->value);
+    }
 }

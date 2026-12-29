@@ -8,12 +8,14 @@ use App\Modules\Crm\Contracts\ContactIntents;
 use App\Modules\Crm\Contracts\Intake;
 use App\Modules\Crm\Contracts\LeadReader;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Modules\Crm\Models\Contact;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Services\ContactIntentLog;
 use App\Modules\Crm\Services\EloquentLeadReader;
 use App\Modules\Crm\Services\FormIntake;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Support\ServiceProvider;
 
@@ -34,10 +36,16 @@ class CrmServiceProvider extends ServiceProvider
     }
 
     /**
-     * The dashboard navigation shows how many leads are still new.
+     * The dashboard navigation shows how many leads are still new. Tags name
+     * the records they sit on by these aliases (P3-07).
      */
     public function boot(): void
     {
+        Relation::morphMap([
+            'lead' => Lead::class,
+            'contact' => Contact::class,
+        ]);
+
         ViewFactory::composer('partials.app.sidebar', static function (View $view): void {
             $view->with('newLeadsCount', app(CurrentWorkspace::class)->has()
                 ? Lead::query()->where('status', LeadStatus::New)->count()
