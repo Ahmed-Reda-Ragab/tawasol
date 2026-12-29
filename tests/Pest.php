@@ -5,10 +5,13 @@ declare(strict_types=1);
 use App\Models\User;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
+use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Tests\Support\ParseMultipartBodies;
 use Tests\Support\WorkspaceIsolation;
 use Tests\TestCase;
 
@@ -25,7 +28,20 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature');
+    ->in('Feature', 'Browser');
+
+/*
+ * Browser tests (tests/Browser, pestphp/pest-plugin-browser with Playwright's Chromium) wait up
+ * to 10 seconds for an element: the editor and the public site build their pages with Alpine.
+ * The plugin's server leaves multipart bodies unread, so ParseMultipartBodies reads them first.
+ */
+pest()->browser()->timeout(10000);
+
+pest()->beforeEach(function (): void {
+    /** @var HttpKernel $kernel */
+    $kernel = app(HttpKernelContract::class);
+    $kernel->prependMiddleware(ParseMultipartBodies::class);
+})->in('Browser');
 
 /*
 |--------------------------------------------------------------------------
