@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Profile\Providers;
 
 use App\Modules\Profile\Contracts\ProfileCollections;
+use App\Modules\Profile\Contracts\ProfileIntroduction;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Profile\Models\ProfessionalProfile;
 use App\Modules\Profile\Models\Project;
 use App\Modules\Profile\Services\EloquentProfileCollections;
+use App\Modules\Profile\Services\EloquentProfileIntroduction;
 use App\Modules\Profile\Services\EloquentProfileReader;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +25,7 @@ class ProfileServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ProfileReader::class, EloquentProfileReader::class);
         $this->app->singleton(ProfileCollections::class, EloquentProfileCollections::class);
+        $this->app->bind(ProfileIntroduction::class, EloquentProfileIntroduction::class);
     }
 
     public function boot(): void
