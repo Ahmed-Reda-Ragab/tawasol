@@ -152,6 +152,14 @@ it('queues the reply, so the visitor never waits for the mail provider', functio
     Queue::assertPushed(SendAutoReply::class, fn (SendAutoReply $job): bool => $job->leadId === $result->leadId && $job->websiteId === $website->id);
 });
 
+it('queues nothing for a website whose auto-reply is off', function (): void {
+    Queue::fake();
+
+    IntakeSubmissions::record(autoReplyWebsite(false));
+
+    Queue::assertNotPushed(SendAutoReply::class);
+});
+
 it('keeps the auto-reply inside its workspace', function (): void {
     workspaceIsolation(fn (): Website => autoReplyWebsite(false))
         ->update(fn (Website $website): string => route('websites.auto-reply.update', $website), ['enabled' => '1', 'text' => ['ar' => 'Changed']])
