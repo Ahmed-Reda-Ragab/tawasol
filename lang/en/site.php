@@ -149,4 +149,33 @@ return [
     'new_tab' => '(opens in a new tab)',
     'report' => 'Report this site',
     'made_with_badge' => 'Made with Tawasol',
+
+    // The website's privacy notice (P4-11), linked from every form, and its "page not found" (P4-13).
+    'privacy' => [
+        'title' => 'Privacy notice',
+        'intro' => 'This website belongs to :owner. This notice explains what happens to the details you send through its forms.',
+        'who_title' => 'Who receives your details',
+        'who' => ':owner receives the details you send through the forms on this website, such as your name, phone number, email address and message, to answer your request. :owner decides how they are used and is responsible for them.',
+        'contact_title' => 'Your rights',
+        'contact' => 'To ask what :owner holds about you, to correct it or to have it deleted, contact :owner directly.',
+        'contact_email' => 'Email:',
+        'contact_phone' => 'Phone:',
+        'contact_form' => 'You can also write through the form on this website.',
+        'tawasol_title' => 'Tawasol’s role',
+        'tawasol' => 'This website is built with Tawasol. Tawasol stores your details for :owner and processes them only on their behalf, to run this website and deliver your request. Tawasol does not sell your details or use them for advertising.',
+        'stored_title' => 'What is kept, and how',
+        'stored' => 'Your answers are stored encrypted. Your IP address is never stored; only a protected fingerprint of it is kept, to stop spam. This website sets no cookies and has no advertising or tracking scripts, and visits are counted without cookies.',
+        'turnstile' => 'Before a form is sent, a check by Cloudflare Turnstile confirms that the sender is a person.',
+        'retention' => 'Your details are kept for as long as :owner keeps them, and are deleted when :owner deletes them or closes their account.',
+        'links_title' => 'More information',
+        'tawasol_privacy' => 'Tawasol’s privacy policy',
+        'tawasol_processing' => 'Tawasol’s data processing terms',
+        'back' => 'Back to the website',
+        'owner_fallback' => 'the owner of this website',
+    ],
+    'missing' => [
+        'title' => 'Page not found',
+        'message' => 'This page is not on this website. It may have moved, or the address may be mistyped.',
+        'home' => 'Go to the home page',
+    ],
 ];

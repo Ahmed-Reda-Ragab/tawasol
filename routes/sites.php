@@ -8,6 +8,7 @@ use App\Modules\Sites\Http\Controllers\PublicSiteController;
 use App\Modules\Sites\Http\Controllers\PublicSiteCvController;
 use App\Modules\Sites\Http\Controllers\PublicSiteFallbackController;
 use App\Modules\Sites\Http\Controllers\PublicSiteFormController;
+use App\Modules\Sites\Http\Controllers\PublicSitePrivacyController;
 use App\Modules\Sites\Http\Controllers\PublicSiteRobotsController;
 use App\Modules\Sites\Http\Controllers\PublicSiteSitemapController;
 use App\Modules\Sites\Http\Middleware\LimitPayload;
@@ -37,6 +38,11 @@ Route::get('/cv/{locale}', [PublicSiteCvController::class, 'show'])
     ->whereIn('locale', array_map(static fn (Locale $locale): string => $locale->value, Locale::cases()))
     ->middleware('throttle:site-downloads')
     ->name('cv.show');
+
+// The privacy notice every form links to (P4-11): the owner, how to reach them, and Tawasol's processor role.
+Route::get('/privacy/{locale?}', [PublicSitePrivacyController::class, 'show'])
+    ->whereIn('locale', array_map(static fn (Locale $locale): string => $locale->value, Locale::cases()))
+    ->name('privacy');
 
 Route::get('/{locale?}', [PublicSiteController::class, 'show'])
     ->whereIn('locale', array_map(static fn (Locale $locale): string => $locale->value, Locale::cases()))
