@@ -119,6 +119,25 @@ return [
         'save' => 'Save the button',
     ],
 
+    'auto_reply' => [
+        'title' => 'Auto-reply',
+        'description' => 'An email to visitors who leave their email address in a form, saying you received their message. In their language, never for spam, at most once a day per visitor. Changes apply at once.',
+        'on' => 'On',
+        'off' => 'Off',
+        'enabled' => 'Send the auto-reply',
+        'enabled_hint' => 'Only visitors who give an email address receive it.',
+        'text_in' => 'Text (:language)',
+        'text_hint' => 'Plain text: links and formatting are shown as typed. Line breaks are kept.',
+        'default_text' => 'Thank you for getting in touch. We received your message and will reply as soon as we can.',
+        'save' => 'Save the auto-reply',
+        'saved' => 'The auto-reply is saved.',
+        'mail' => [
+            'subject' => 'We received your message: :website',
+            'heading' => 'Thank you for your message',
+            'footer' => 'This is an automatic reply from :website.',
+        ],
+    ],
+
     'languages_settings' => [
         'title' => 'Website languages',
         'description' => 'Choose which languages visitors can read your website in, and the one it opens in.',

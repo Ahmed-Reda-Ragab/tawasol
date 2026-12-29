@@ -49,6 +49,7 @@ use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
 use App\Modules\Sites\Http\Controllers\SectionPreviewController;
 use App\Modules\Sites\Http\Controllers\SectionUndoController;
+use App\Modules\Sites\Http\Controllers\WebsiteAutoReplyController;
 use App\Modules\Sites\Http\Controllers\WebsiteController;
 use App\Modules\Sites\Http\Controllers\WebsiteHeaderActionController;
 use App\Modules\Sites\Http\Controllers\WebsiteLanguageController;
@@ -156,6 +157,9 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
 
     // The website's languages (P2-09): Arabic only, English only, or both with a default; nothing is deleted.
     Route::put('/websites/{website}/languages', [WebsiteLanguageController::class, 'update'])->name('websites.languages.update');
+
+    // The auto-reply to visitors who leave an email (P3-09): on or off, and its text per language.
+    Route::put('/websites/{website}/auto-reply', [WebsiteAutoReplyController::class, 'update'])->name('websites.auto-reply.update');
 
     // Publishing (P1-09): store puts the draft online as a new version, destroy takes the website offline.
     Route::post('/websites/{website}/publication', [WebsitePublicationController::class, 'store'])->name('websites.publication.store');

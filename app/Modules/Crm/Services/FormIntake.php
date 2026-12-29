@@ -105,7 +105,7 @@ final class FormIntake implements Intake
         });
 
         if ($lead !== null) {
-            $this->announce($lead, $submission->form_type);
+            $this->announce($lead, $submission->form_type, released: true);
         }
 
         return $lead;
@@ -115,10 +115,10 @@ final class FormIntake implements Intake
      * Dispatched outside the lead's transaction: listeners that run at its commit
      * would otherwise throw out of it, after the lead was already saved.
      */
-    private function announce(Lead $lead, FormType $formType): void
+    private function announce(Lead $lead, FormType $formType, bool $released = false): void
     {
         try {
-            LeadCreated::dispatch($lead->id, $lead->workspace_id, $lead->website_id, $formType->value);
+            LeadCreated::dispatch($lead->id, $lead->workspace_id, $lead->website_id, $formType->value, $released);
         } catch (Throwable $exception) {
             report($exception);
         }

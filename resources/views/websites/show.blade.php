@@ -67,6 +67,8 @@
                 </form>
             </x-ui.card>
 
+            @include('websites.partials.auto-reply', ['website' => $website, 'autoReply' => $autoReply])
+
             <x-ui.card :title="__('publishing.address.title')">
                 <form method="POST" action="{{ route('websites.update', $website) }}" class="flex flex-col gap-4">
                     @csrf
