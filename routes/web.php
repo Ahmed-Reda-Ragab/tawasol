@@ -55,6 +55,7 @@ use App\Modules\Profile\Http\Controllers\ProfileItemPositionController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Profile\Http\Controllers\ProjectController;
 use App\Modules\Profile\Http\Controllers\SkillController;
+use App\Modules\Sites\Http\Controllers\CurrentWebsiteController;
 use App\Modules\Sites\Http\Controllers\OnboardingController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
@@ -144,6 +145,8 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::put('/onboarding/{step}', [OnboardingController::class, 'update'])->name('onboarding.update');
 
     // Sites module: websites built from presets; the draft preview is for the owner only.
+    // The shell's website switcher (P4-08) remembers the current website in the session.
+    Route::put('/websites/current', [CurrentWebsiteController::class, 'update'])->name('websites.current.update');
     Route::resource('websites', WebsiteController::class)->except('edit');
     Route::get('/websites/{website}/preview', WebsitePreviewController::class)->name('websites.preview');
     Route::get('/websites/{website}/themes', [WebsiteThemeController::class, 'index'])->name('websites.themes');

@@ -14,6 +14,7 @@ use App\Modules\Sites\Exceptions\WebsiteLimitReached;
 use App\Modules\Sites\Http\Requests\StoreWebsiteRequest;
 use App\Modules\Sites\Http\Requests\UpdateWebsiteRequest;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Services\CurrentWebsite;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\Publication;
 use App\Modules\Sites\Services\SectionRegistry;
@@ -79,9 +80,11 @@ class WebsiteController extends Controller
         return to_route('websites.show', $website)->with('status', __('websites.status_messages.created'));
     }
 
-    public function show(Request $request, Website $website, SectionRegistry $sections, PresetRegistry $presets, ThemeRegistry $themes, Publication $publication, ShareKits $shareKits, WebsiteInsights $insights): View
+    public function show(Request $request, Website $website, SectionRegistry $sections, PresetRegistry $presets, ThemeRegistry $themes, Publication $publication, ShareKits $shareKits, WebsiteInsights $insights, CurrentWebsite $currentWebsite): View
     {
         Gate::authorize('view', $website);
+
+        $currentWebsite->remember($website);
 
         $home = $website->pages()->with('sections')->first();
         $typesOnPage = ($home->sections ?? collect())->where('is_visible', true)->pluck('type')->all();

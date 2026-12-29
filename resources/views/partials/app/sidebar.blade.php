@@ -1,8 +1,11 @@
 {{--
     Owner dashboard navigation (roadmap P0-08). An item whose screen does not exist yet shows as "soon".
     $newLeadsCount comes from the Crm module's view composer (CrmServiceProvider).
+    The website switcher on top has its own composer in the Sites module (P4-08).
 --}}
 @php($newLeads = $newLeadsCount ?? 0)
+
+@include('partials.app.website-switcher')
 
 @include('partials.nav-list', [
     'label' => __('nav.main'),

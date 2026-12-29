@@ -43,6 +43,7 @@ use App\Modules\Sites\Sections\StatsSection;
 use App\Modules\Sites\Sections\TeamSection;
 use App\Modules\Sites\Sections\TestimonialsSection;
 use App\Modules\Sites\Sections\WhatsappSection;
+use App\Modules\Sites\Services\CurrentWebsite;
 use App\Modules\Sites\Services\EloquentOnboardingStatus;
 use App\Modules\Sites\Services\EloquentPublishedWebsites;
 use App\Modules\Sites\Services\EloquentWebsiteDirectory;
@@ -170,6 +171,24 @@ class SitesServiceProvider extends ServiceProvider
             ->by((string) $request->user()?->getAuthIdentifier()));
 
         $this->publicLimits();
+
+        ViewFactory::composer('partials.app.website-switcher', static function (View $view): void {
+            $workspace = app(CurrentWorkspace::class)->get();
+
+            if ($workspace === null) {
+                $view->with('switcher', null);
+
+                return;
+            }
+
+            $websites = Website::query()->orderBy('name')->get(['id', 'workspace_id', 'name', 'updated_at']);
+
+            $view->with('switcher', [
+                'websites' => $websites,
+                'current' => app(CurrentWebsite::class)->pick($websites),
+                'canCreate' => app(Entitlements::class)->for($workspace)->remaining('websites.max') !== 0,
+            ]);
+        });
 
         ViewFactory::composer('partials.app.suspension-banner', static function (View $view): void {
             $view->with('suspendedWebsites', app(CurrentWorkspace::class)->has()
