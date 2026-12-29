@@ -119,9 +119,165 @@ it('keeps every text colour of the brand tone at AA on its page and cards, in ev
     }
 })->with(fn (): array => Themes::all());
 
+/**
+ * A colour mixed in OKLab like CSS color-mix(in oklab, $first $weight, $second), for opaque
+ * sRGB colours, clamped back into sRGB.
+ */
+function themesTestMix(string $first, string $second, float $weight): string
+{
+    $toLinear = static fn (float $channel): float => $channel <= 0.04045 ? $channel / 12.92 : (($channel + 0.055) / 1.055) ** 2.4;
+    $toOklab = static function (string $hex) use ($toLinear): array {
+        [$red, $green, $blue] = array_map(static fn (string $pair): float => $toLinear(hexdec($pair) / 255), str_split(ltrim($hex, '#'), 2));
+        $long = (0.4122214708 * $red + 0.5363325363 * $green + 0.0514459929 * $blue) ** (1 / 3);
+        $medium = (0.2119034982 * $red + 0.6806995451 * $green + 0.1073969566 * $blue) ** (1 / 3);
+        $short = (0.0883024619 * $red + 0.2817188376 * $green + 0.6299787005 * $blue) ** (1 / 3);
+
+        return [
+            0.2104542553 * $long + 0.7936177850 * $medium - 0.0040720468 * $short,
+            1.9779984951 * $long - 2.4285922050 * $medium + 0.4505937099 * $short,
+            0.0259040371 * $long + 0.7827717662 * $medium - 0.8086757660 * $short,
+        ];
+    };
+
+    $a = $toOklab($first);
+    $b = $toOklab($second);
+    [$lightness, $greenRed, $blueYellow] = array_map(static fn (int $axis): float => $a[$axis] * $weight + $b[$axis] * (1 - $weight), [0, 1, 2]);
+
+    $long = ($lightness + 0.3963377774 * $greenRed + 0.2158037573 * $blueYellow) ** 3;
+    $medium = ($lightness - 0.1055613458 * $greenRed - 0.0638541728 * $blueYellow) ** 3;
+    $short = ($lightness - 0.0894841775 * $greenRed - 1.2914855480 * $blueYellow) ** 3;
+    $linear = [
+        4.0767416621 * $long - 3.3077115913 * $medium + 0.2309699292 * $short,
+        -1.2684380046 * $long + 2.6097574011 * $medium - 0.3413193965 * $short,
+        -0.0041960863 * $long - 0.7034186147 * $medium + 1.7076147010 * $short,
+    ];
+
+    return '#'.implode('', array_map(static function (float $channel): string {
+        $channel = max(0.0, min(1.0, $channel));
+        $encoded = $channel <= 0.0031308 ? 12.92 * $channel : 1.055 * ($channel ** (1 / 2.4)) - 0.055;
+
+        return sprintf('%02x', (int) round($encoded * 255));
+    }, $linear));
+}
+
+/**
+ * The value of a site colour declaration, read the way the browser does: var(--site-base-X)
+ * is the theme's colour X, var(--site-X) the colour X where it is used, and color-mix(in oklab,
+ * A N%, B) mixes two of them; the share may itself be a var(--site-X, N%) set by the tone.
+ *
+ * @param  array<string, string>  $base
+ * @param  array<string, string>  $current
+ */
+function themesTestCssColor(string $value, array $base, array $current): string
+{
+    $value = (string) preg_replace_callback('/var\(--site-([a-z-]+),\s*(\d+%)\)/', static fn (array $share): string => $current[$share[1]] ?? $share[2], $value);
+    $reference = '\s*var\(--site-(base-)?([a-z-]+)\)\s*';
+    $resolve = static fn (string $isBase, string $token): string => $isBase !== '' ? $base[$token] : $current[$token];
+
+    if (preg_match("/^{$reference}$/", $value, $plain) === 1) {
+        return $resolve($plain[1], $plain[2]);
+    }
+
+    if (preg_match("/^color-mix\(in oklab,{$reference}(\d+)%,{$reference}\)$/", $value, $mix) === 1) {
+        return themesTestMix($resolve($mix[1], $mix[2]), $resolve($mix[4], $mix[5]), ((int) $mix[3]) / 100);
+    }
+
+    throw new UnexpectedValueException("Unreadable site colour [{$value}].");
+}
+
+/**
+ * The colours inside a section of each tone the theme can draw, for one palette: its own
+ * colours in the default tone, re-mapped by the tone blocks of resources/css/sites/_section.css
+ * (and Tech's navy tech-night blocks), plus the small-text accent (--color-accent-ink) each
+ * theme stylesheet mixes from them.
+ *
+ * @param  array<string, string>  $colors
+ * @return array<string, array<string, string>>
+ */
+function themesTestTones(Theme $theme, array $colors): array
+{
+    $sectionCss = (string) file_get_contents(resource_path('css/sites/_section.css'));
+    $themeCss = (string) file_get_contents(base_path($theme->stylesheet()));
+    $blocks = ['default' => ''];
+
+    foreach (SectionTone::cases() as $tone) {
+        if ($tone !== SectionTone::Default && preg_match("/\[data-tone='{$tone->value}'\] \{(.*?)\}/s", $sectionCss, $block) === 1) {
+            $blocks[$tone->value] = $block[1];
+        }
+    }
+
+    if (preg_match('/^\s*\.tech-night \{(.*?)\}/ms', $themeCss, $night) === 1) {
+        $blocks['tech-night'] = $night[1];
+    }
+
+    preg_match('/--color-accent-ink:\s*([^;]+);/', $themeCss, $accentInk);
+    $tones = [];
+
+    foreach ($blocks as $name => $block) {
+        $tokens = $colors;
+        preg_match_all('/--site-([a-z-]+):\s*([^;]+);/', (string) preg_replace('#/\*.*?\*/#s', '', $block), $declarations, PREG_SET_ORDER);
+
+        foreach ($declarations as [, $token, $value]) {
+            $tokens[$token] = preg_match('/^\d+%$/', trim($value)) === 1 ? trim($value) : themesTestCssColor(trim($value), $colors, $tokens);
+        }
+
+        $tokens['accent-ink'] = themesTestCssColor(trim($accentInk[1] ?? 'var(--site-ink)'), $colors, $tokens);
+        $tones[$name] = $tokens;
+    }
+
+    return $tones;
+}
+
+/**
+ * Text (ink, muted, small accent text) on the page and on cards, button text, and focus rings
+ * (the primary; the accent on Tech's navy; the contact fields' focus border). Text in the primary
+ * itself is left to the founder (Q5 of the board).
+ */
+it('keeps text, button text and focus rings readable in every tone, theme and palette', function (Theme $theme): void {
+    preg_match('/focus:border-([a-z-]+)/', (string) file_get_contents(resource_path("views/sites/themes/{$theme->key}/sections/contact/form.blade.php")), $fieldFocus);
+    $failures = [];
+
+    foreach ([null, ...array_keys($theme->palettes)] as $palette) {
+        $colors = ($palette === null ? $theme : $theme->withOverrides(['palette' => $palette]))->colors;
+
+        foreach (themesTestTones($theme, $colors) as $tone => $tokens) {
+            $pairs = [
+                ['ink', 'bg', Contrast::AA_TEXT], ['ink', 'surface', Contrast::AA_TEXT],
+                ['muted', 'bg', Contrast::AA_TEXT], ['muted', 'surface', Contrast::AA_TEXT],
+                ['accent-ink', 'bg', Contrast::AA_TEXT], ['accent-ink', 'surface', Contrast::AA_TEXT],
+                ['on-primary', 'primary', Contrast::AA_TEXT],
+                ...($tone === 'tech-night' ? [
+                    ['accent', 'bg', Contrast::AA_GRAPHICS], ['accent', 'surface', Contrast::AA_GRAPHICS],
+                ] : [
+                    ['primary', 'bg', Contrast::AA_GRAPHICS], ['primary', 'surface', Contrast::AA_GRAPHICS],
+                    [$fieldFocus[1] ?? 'primary', 'bg', Contrast::AA_GRAPHICS], [$fieldFocus[1] ?? 'primary', 'surface', Contrast::AA_GRAPHICS],
+                ]),
+            ];
+
+            foreach ($pairs as [$foreground, $background, $minimum]) {
+                $ratio = Contrast::ratio($tokens[$foreground], $tokens[$background]);
+
+                if ($ratio < $minimum) {
+                    $failures[] = sprintf('%s.%s %s: %s on %s is %.2f', $theme->key, $palette ?? 'default', $tone, $foreground, $background, $ratio);
+                }
+            }
+        }
+    }
+
+    expect($fieldFocus)->not->toBeEmpty()
+        ->and($failures)->toBe([]);
+})->with(fn (): array => Themes::all());
+
+it('mixes colours in OKLab the way the browser does', function (): void {
+    expect(themesTestMix('#ffffff', '#000000', 1.0))->toBe('#ffffff')
+        ->and(themesTestMix('#ffffff', '#000000', 0.0))->toBe('#000000')
+        ->and(themesTestMix('#0f766e', '#0f766e', 0.4))->toBe('#0f766e')
+        ->and(themesTestMix('#ffffff', '#000000', 0.5))->toBe('#636363');
+});
+
 it('gives every theme an accent shade for small text, leaning toward the text colour of each tone', function (Theme $theme): void {
     expect((string) file_get_contents(base_path($theme->stylesheet())))
-        ->toContain('--color-accent-ink: color-mix(in oklab, var(--site-accent) 65%, var(--site-ink));');
+        ->toContain('--color-accent-ink: color-mix(in oklab, var(--site-accent) var(--site-accent-ink-share, 65%), var(--site-ink));');
 })->with(fn (): array => Themes::all());
 
 it('prints site text in the full colour of a token, since only full colours are promised AA in every tone', function (): void {
