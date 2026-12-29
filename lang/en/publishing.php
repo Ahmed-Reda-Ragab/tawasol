@@ -71,6 +71,7 @@ return [
         'unpublished' => 'Your website is offline.',
         'blocked' => '{1} One problem stops publishing. Fix it and try again.|[2,*] :count problems stop publishing. Fix them and try again.',
         'suspended' => 'This website is suspended and cannot be published.',
+        'limit_reached' => 'Your plan\'s limit of published websites is reached. Unpublish another website or upgrade to put this one online.',
     ],
 
     'validation' => [

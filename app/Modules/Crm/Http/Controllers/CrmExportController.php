@@ -35,7 +35,7 @@ class CrmExportController extends Controller
         $workspace = $current->require();
 
         if (! $entitlements->for($workspace)->allows('crm.export')) {
-            return to_route('settings.data')->with('error', __('data.exports.locked'));
+            return to_route('settings.data')->with('error', __('data.exports.locked'))->with('upgrade', 'crm.export');
         }
 
         /** @var User $user */

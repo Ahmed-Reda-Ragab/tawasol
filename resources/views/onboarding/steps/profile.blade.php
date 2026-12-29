@@ -3,10 +3,16 @@
     language (the first one required). Each input carries its language and direction.
     $locales (list<Locale>, the default first), $names and $headlines (by locale code),
     $services (list of names by locale code), $maxServices.
+    The profile and services are the workspace's, shared by every website it has (P4-08).
 --}}
 @php($bilingual = count($locales) > 1)
 
 <div class="flex flex-col gap-6">
+    <p class="flex items-start gap-2 rounded-lg bg-stone-50 px-3 py-2 text-sm text-stone-600" data-shared-profile>
+        <x-ui.icon name="info" class="mt-0.5 size-4 shrink-0" />
+        <span>{{ __('onboarding.steps.profile.shared') }}</span>
+    </p>
+
     @foreach ($locales as $locale)
         <fieldset class="flex flex-col gap-4">
             @if ($bilingual)

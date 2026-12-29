@@ -13,6 +13,20 @@ use App\Http\Controllers\Settings\DataController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\StorageController;
 use App\Http\Controllers\UiKitController;
+use App\Modules\Billing\Http\Controllers\Admin\BillingController as AdminBillingController;
+use App\Modules\Billing\Http\Controllers\Admin\PaymentConfirmationController as AdminPaymentConfirmationController;
+use App\Modules\Billing\Http\Controllers\Admin\PlanGrantController as AdminPlanGrantController;
+use App\Modules\Billing\Http\Controllers\Admin\TrialController as AdminTrialController;
+use App\Modules\Billing\Http\Controllers\Admin\WorkspaceBillingController as AdminWorkspaceBillingController;
+use App\Modules\Billing\Http\Controllers\BillingController;
+use App\Modules\Billing\Http\Controllers\CheckoutController;
+use App\Modules\Billing\Http\Controllers\FakeCheckoutController;
+use App\Modules\Billing\Http\Controllers\PaymentController;
+use App\Modules\Billing\Http\Controllers\PaymentReceiptController;
+use App\Modules\Billing\Http\Controllers\PlanController;
+use App\Modules\Billing\Http\Controllers\PublishedWebsitesController;
+use App\Modules\Billing\Http\Controllers\SubscriptionController;
+use App\Modules\Billing\Http\Controllers\TrialController;
 use App\Modules\Catalog\Http\Controllers\ServiceController;
 use App\Modules\Catalog\Http\Controllers\ServicePositionController;
 use App\Modules\Crm\Http\Controllers\AppointmentConfirmationController;
@@ -60,6 +74,7 @@ use App\Modules\Profile\Http\Controllers\ProfileItemPositionController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Profile\Http\Controllers\ProjectController;
 use App\Modules\Profile\Http\Controllers\SkillController;
+use App\Modules\Sites\Http\Controllers\CurrentWebsiteController;
 use App\Modules\Sites\Http\Controllers\OnboardingController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
 use App\Modules\Sites\Http\Controllers\SectionPositionController;
@@ -187,6 +202,8 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     Route::put('/onboarding/{step}', [OnboardingController::class, 'update'])->name('onboarding.update');
 
     // Sites module: websites built from presets; the draft preview is for the owner only.
+    // The shell's website switcher (P4-08) remembers the current website in the session.
+    Route::put('/websites/current', [CurrentWebsiteController::class, 'update'])->name('websites.current.update');
     Route::resource('websites', WebsiteController::class)->except('edit');
     Route::get('/websites/{website}/preview', WebsitePreviewController::class)->name('websites.preview');
     Route::get('/websites/{website}/themes', [WebsiteThemeController::class, 'index'])->name('websites.themes');
@@ -239,6 +256,22 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
         // Editor v1 (P2-01): the selected section drawn from unsaved input, and undo of the last change.
         Route::post('/websites/{website}/sections/{section}/preview', [SectionPreviewController::class, 'store'])->name('websites.sections.preview');
         Route::post('/websites/{website}/undo', [SectionUndoController::class, 'store'])->name('websites.undo.store');
+    });
+
+    // Billing module (P4-03 â€“ P4-06): the plan, its usage and payments; the plans to compare and
+    // check out; the free trial; cancelling; and, when the plan drops, the websites that stay published.
+    Route::prefix('billing')->name('billing.')->group(function (): void {
+        Route::get('/', [BillingController::class, 'index'])->name('index');
+        Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
+        Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:billing-checkout')->name('checkout.store');
+        Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+        Route::get('/payments/{payment}/receipt', [PaymentReceiptController::class, 'show'])->name('payments.receipt');
+        Route::post('/trial', [TrialController::class, 'store'])->name('trial.store');
+        Route::delete('/subscription', [SubscriptionController::class, 'destroy'])->name('subscription.destroy');
+        Route::get('/published-websites', [PublishedWebsitesController::class, 'edit'])->name('published-websites.edit');
+        Route::put('/published-websites', [PublishedWebsitesController::class, 'update'])->name('published-websites.update');
+        // The fake gateway's payment page, for local work and tests only (404 in production).
+        Route::get('/fake-checkout/{payment}', [FakeCheckoutController::class, 'show'])->name('fake-checkout.show');
     });
 
     // Platform module: the feedback button of every dashboard page (P2-16), rate limited per user.
@@ -299,4 +332,12 @@ Route::middleware(['auth', 'admin', 'password.confirm'])->prefix('admin')->name(
     Route::get('/waitlist', [AdminWaitlistController::class, 'index'])->name('waitlist.index');
     Route::post('/waitlist/{waitlistEntry}/invitation', [AdminWaitlistInvitationController::class, 'store'])->whereUlid('waitlistEntry')->name('waitlist.invitation.store');
     Route::get('/feedback', [AdminFeedbackController::class, 'index'])->name('feedback.index');
+
+    // Billing module (P4-07): pending manual payments, a workspace's subscription and payments, and
+    // granting a plan, starting a trial or confirming a payment, each with an audited reason.
+    Route::get('/billing', [AdminBillingController::class, 'index'])->name('billing.index');
+    Route::get('/billing/workspaces/{workspace}', [AdminWorkspaceBillingController::class, 'show'])->whereUlid('workspace')->name('billing.workspaces.show');
+    Route::post('/billing/workspaces/{workspace}/grant', [AdminPlanGrantController::class, 'store'])->whereUlid('workspace')->name('billing.workspaces.grant.store');
+    Route::post('/billing/workspaces/{workspace}/trial', [AdminTrialController::class, 'store'])->whereUlid('workspace')->name('billing.workspaces.trial.store');
+    Route::post('/billing/payments/{payment}/confirmation', [AdminPaymentConfirmationController::class, 'store'])->whereUlid('payment')->name('billing.payments.confirmation.store');
 });

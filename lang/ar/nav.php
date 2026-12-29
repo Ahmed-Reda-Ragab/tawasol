@@ -13,6 +13,7 @@ return [
     'appointments' => 'المواعيد',
     'profile' => 'الملف المهني',
     'services' => 'الخدمات',
+    'billing' => 'الباقة والفوترة',
     'settings' => 'الإعدادات',
 
     'admin' => [
@@ -25,6 +26,7 @@ return [
         'invites' => 'دعوات النسخة التجريبية',
         'waitlist' => 'قائمة الانتظار',
         'feedback' => 'الملاحظات',
+        'billing' => 'الفوترة',
         'back_to_dashboard' => 'العودة للوحة التحكم',
     ],
 

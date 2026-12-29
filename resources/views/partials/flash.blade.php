@@ -1,5 +1,7 @@
 {{--
     One-time messages: session('status') for success (Fortify's key), session('error') for failures.
+    A failure at a plan limit also carries session('upgrade'), the entitlement hit: the upgrade
+    prompt (Billing, S16-05) is shown in its place, naming the limit and linking to the plans.
     Fortify sets some statuses as keys ("verification-link-sent"); those are shown from lang/*/auth.php.
 --}}
 @php
@@ -8,11 +10,18 @@
         $status = __('auth.status.'.$status);
     }
 
+    $upgrade = session('upgrade');
+    $upgrade = is_string($upgrade) && $upgrade !== '' && app(\App\Support\Tenancy\CurrentWorkspace::class)->has() ? $upgrade : null;
+
     $messages = array_filter([
         'success' => $status,
-        'error' => session('error'),
+        'error' => $upgrade === null ? session('error') : null,
     ]);
 @endphp
+
+@if ($upgrade !== null)
+    <x-billing.upgrade-prompt :entitlement="$upgrade" />
+@endif
 
 @foreach ($messages as $type => $message)
     <div

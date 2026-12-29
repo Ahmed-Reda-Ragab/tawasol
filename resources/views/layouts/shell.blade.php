@@ -84,6 +84,7 @@
                         @include('partials.app.verify-banner')
                         @include('partials.app.suspension-banner')
                         @include('partials.app.deletion-banner')
+                        @include('partials.app.billing-banner')
                     @endunless
 
                     @if (filled($title) || (isset($actions) && $actions->isNotEmpty()))

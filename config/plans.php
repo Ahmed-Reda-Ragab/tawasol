@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 /*
- * Plans and what each one includes (plan §9.2). Phase 0 keeps them here;
- * Phase 4 moves them to the plans / plan_features tables with subscriptions.
+ * Plans and what each one includes (plan §9.2): the source of truth that
+ * `php artisan billing:sync-plans` copies into the plans / plan_features tables
+ * (P4-01). Entitlements read the tables and fall back to this file for a plan
+ * or a key not synced yet. Prices are in config/billing.php.
  *
  * Read them only through the Billing module's Entitlements contract, never
  * with config() in a controller or view. Every plan defines the same keys:
@@ -14,7 +16,7 @@ declare(strict_types=1);
 
 return [
 
-    // Every workspace is on this plan until subscriptions exist (P4).
+    // A workspace without a current subscription is on this plan.
     'default' => 'free',
 
     'plans' => [

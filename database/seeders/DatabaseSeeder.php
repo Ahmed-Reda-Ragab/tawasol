@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(BillingPlansSeeder::class);
+
         // A local owner with a workspace, so the dashboard opens (password: "password", from UserFactory).
         $owner = User::factory()->create([
             'name' => 'Test User',

@@ -12,10 +12,13 @@ use App\Modules\Profile\Contracts\ProfileIntroduction;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Sites\Enums\OnboardingStep;
 use App\Modules\Sites\Enums\SiteLanguages;
+use App\Modules\Sites\Exceptions\PremiumThemeLocked;
+use App\Modules\Sites\Exceptions\PublishedWebsiteLimitReached;
 use App\Modules\Sites\Exceptions\WebsiteLimitReached;
 use App\Modules\Sites\Exceptions\WebsiteNotPublishable;
 use App\Modules\Sites\Models\OnboardingProgress;
 use App\Modules\Sites\Presets\Presets;
+use App\Modules\Sites\Services\PremiumThemes;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\Publication;
 use App\Modules\Sites\Services\ThemeRegistry;
@@ -50,13 +53,16 @@ final class CompleteOnboardingStep
         private readonly ProfileReader $profiles,
         private readonly StarterServices $services,
         private readonly ProductEvents $events,
+        private readonly PremiumThemes $premiumThemes,
     ) {}
 
     /**
      * @param  array<string, mixed>  $input  validated UpdateOnboardingRequest data
      *
      * @throws WebsiteLimitReached when the theme step cannot create another website
+     * @throws PremiumThemeLocked when the theme step picks a premium theme the plan does not include
      * @throws WebsiteNotPublishable when the publish step is refused by the checks
+     * @throws PublishedWebsiteLimitReached when the plan's published websites are all used
      */
     public function handle(OnboardingProgress $progress, OnboardingStep $step, array $input, User $owner): void
     {
@@ -155,10 +161,13 @@ final class CompleteOnboardingStep
      * @return array<string, scalar|null>
      *
      * @throws WebsiteLimitReached
+     * @throws PremiumThemeLocked
      */
     private function theme(OnboardingProgress $progress, array $input, User $owner): array
     {
-        $theme = $this->themes->findOrDefault((string) $input['theme'])->key;
+        $chosen = $this->themes->findOrDefault((string) $input['theme']);
+        $this->premiumThemes->ensureCanChoose($chosen, $progress->website);
+        $theme = $chosen->key;
         $progress->choose(['theme' => $theme]);
 
         $website = $progress->website;
@@ -187,6 +196,7 @@ final class CompleteOnboardingStep
      * @return array<string, scalar|null>
      *
      * @throws WebsiteNotPublishable
+     * @throws PublishedWebsiteLimitReached
      */
     private function publishWebsite(OnboardingProgress $progress, array $input, User $owner): array
     {

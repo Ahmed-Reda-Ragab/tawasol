@@ -31,6 +31,7 @@ return [
             'label' => 'About you',
             'title' => 'Introduce yourself',
             'intro' => 'Your name and headline open your website, and your services appear on it. They are saved to your profile and your services list, so you can edit them there later.',
+            'shared' => 'All your websites share your profile and services: another website you create later uses them as they are, and a change to them shows on every website.',
         ],
         'theme' => [
             'label' => 'Theme',
