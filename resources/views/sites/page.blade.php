@@ -24,6 +24,8 @@
 
     $editorFrame (bool, the editor's embedded draft preview only) marks <html> with
     data-editor-frame, so resources/js/site/preview.js accepts the editor's live preview.
+
+    Every page opens with a skip link to the content: each theme layout's <main id="top"> (P2-15).
 --}}
 @php
     $language = $site->locale->value;
@@ -57,6 +59,8 @@
         @endif
     </head>
     <body class="min-h-screen bg-page font-body text-ink antialiased" data-header="{{ $theme->header->value }}" data-header-sticky="{{ $theme->stickyHeader ? 'on' : 'off' }}" data-buttons="{{ $theme->buttons->value }}">
+        <a href="#top" data-skip-link class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-site focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-primary">{{ __('site.layout.skip', [], $language) }}</a>
+
         @if ($previewBar)
             @include('sites.partials.preview-bar', $previewBar)
         @endif
