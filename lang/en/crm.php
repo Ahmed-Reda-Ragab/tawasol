@@ -277,4 +277,22 @@ return [
             'ip' => 'IP address',
         ],
     ],
+
+    'manual' => [
+        'add' => 'Add lead',
+        'title' => 'Add a lead',
+        'intro' => 'For someone who called, visited or messaged you. If they are already one of your contacts (same email or phone), the lead is added to them. No alert is sent.',
+        'name' => 'Name',
+        'phone' => 'Phone',
+        'phone_hint' => 'A phone or an email is required.',
+        'phone_invalid' => 'Enter a valid phone number, for example 01012345678 or +971501234567.',
+        'email' => 'Email',
+        'service' => 'Service',
+        'no_service' => 'No service',
+        'status' => 'Status',
+        'note' => 'Note',
+        'cancel' => 'Cancel',
+        'save' => 'Add lead',
+        'created' => 'Lead added.',
+    ],
 ];

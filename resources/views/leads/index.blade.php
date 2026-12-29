@@ -18,6 +18,7 @@
 <x-layouts::app :title="__('crm.title')" :breadcrumbs="[['label' => __('crm.title')]]">
     <x-slot:actions>
         @include('leads.partials.view-switch', ['current' => 'list'])
+        <x-ui.button :href="route('leads.create')" icon="plus" data-lead="add">{{ __('crm.manual.add') }}</x-ui.button>
         <x-ui.button :href="route('tags.index')" variant="secondary" icon="tag">{{ __('crm.tags.manage') }}</x-ui.button>
     </x-slot:actions>
 
@@ -26,7 +27,9 @@
     <p class="max-w-2xl text-sm text-stone-600">{{ __('crm.intro') }}</p>
 
     @if (! $hasLeads)
-        <x-ui.empty-state icon="inbox" :title="__('crm.empty.title')" :description="__('crm.empty.body')" />
+        <x-ui.empty-state icon="inbox" :title="__('crm.empty.title')" :description="__('crm.empty.body')">
+            <x-ui.button :href="route('leads.create')" variant="secondary" icon="plus">{{ __('crm.manual.add') }}</x-ui.button>
+        </x-ui.empty-state>
     @else
         <div class="flex flex-col gap-4">
             @include('leads.partials.filters', ['action' => route('leads.index'), 'keepStatus' => true])

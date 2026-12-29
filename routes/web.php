@@ -101,7 +101,7 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // which the pipeline board (P3-02) also posts to. Spam makes no lead, so it never shows here.
     // The board is registered first, so "board" is never read as a lead id.
     Route::get('/leads/board', [LeadBoardController::class, 'index'])->name('leads.board');
-    Route::resource('leads', LeadController::class)->only(['index', 'show', 'update']);
+    Route::resource('leads', LeadController::class)->only(['index', 'create', 'store', 'show', 'update']);
     Route::resource('contacts', ContactController::class)->only(['show']);
 
     // Tags (P3-07): managed on their own screen, set on a lead or a contact from its page.

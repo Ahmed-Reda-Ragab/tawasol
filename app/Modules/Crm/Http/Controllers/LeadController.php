@@ -8,8 +8,11 @@ use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Catalog\Contracts\ServiceCatalog;
+use App\Modules\Catalog\DTOs\ServiceCard;
 use App\Modules\Crm\Actions\ChangeLeadStatus;
+use App\Modules\Crm\Actions\CreateManualLead;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Modules\Crm\Http\Requests\StoreLeadRequest;
 use App\Modules\Crm\Http\Requests\UpdateLeadRequest;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Models\Lead;
@@ -29,10 +32,10 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
- * The leads inbox (P1-13, P3-01): the list with its filters and search, one
- * lead with its answers, source, tags and timeline, and its status change,
- * which the pipeline board uses too. Spam never reaches it: spam submissions
- * make no lead.
+ * The leads inbox (P1-13, P3-01): the list with its filters and search, a lead
+ * added by hand (P3-06), one lead with its answers, source, tags and timeline,
+ * and its status change, which the pipeline board uses too. Spam never reaches
+ * it: spam submissions make no lead.
  */
 class LeadController extends Controller
 {
@@ -83,6 +86,41 @@ class LeadController extends Controller
             'tags' => $tags,
             'format' => LocalizedFormatter::current(),
         ]);
+    }
+
+    /**
+     * The quick-add form (P3-06), one column so it works on a phone.
+     */
+    public function create(ServiceCatalog $services): View
+    {
+        Gate::authorize('create', Lead::class);
+
+        return view('leads.create', [
+            'services' => collect($services->active(Locale::current()))
+                ->mapWithKeys(static fn (ServiceCard $service): array => [$service->id => $service->name])
+                ->all(),
+            'statuses' => LeadStatus::cases(),
+        ]);
+    }
+
+    public function store(StoreLeadRequest $request, CreateManualLead $create): RedirectResponse
+    {
+        Gate::authorize('create', Lead::class);
+
+        /** @var User $member */
+        $member = $request->user();
+
+        $lead = $create->handle(
+            $member,
+            (string) $request->text('name'),
+            $request->text('phone'),
+            $request->text('email'),
+            $request->text('service'),
+            $request->text('note'),
+            $request->status(),
+        );
+
+        return to_route('leads.show', $lead)->with('status', __('crm.manual.created'));
     }
 
     public function show(Lead $lead, WebsiteDirectory $websites, ServiceCatalog $services, CurrentWorkspace $workspace): View
