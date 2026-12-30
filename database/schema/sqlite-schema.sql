@@ -56,6 +56,7 @@ CREATE TABLE "plan_downgrades" ("id" varchar not null, "workspace_id" varchar no
 CREATE TABLE "receipt_counters" ("year" integer not null, "last_number" integer not null default '0', "created_at" datetime, "updated_at" datetime, primary key ("year"));
 CREATE TABLE "payment_records" ("id" integer primary key autoincrement not null, "receipt_number" varchar not null, "plan" varchar not null, "amount" integer not null, "list_amount" integer, "discount_percent" integer, "currency" varchar not null, "period_months" integer not null, "gateway" varchar not null, "paid_at" datetime not null, "created_at" datetime, "updated_at" datetime);
 CREATE TABLE "directory_listings" ("id" varchar not null, "workspace_id" varchar not null, "website_id" varchar not null, "category" varchar not null, "governorate" varchar, "works_online" tinyint(1) not null default '0', "search_text" text, "score" integer not null default '0', "revision" integer not null default '1', "is_demo" tinyint(1) not null default '0', "listed_at" datetime not null, "removed_at" datetime, "removed_reason" varchar, "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "reviews" ("id" varchar not null, "workspace_id" varchar not null, "website_id" varchar not null, "lead_id" varchar not null, "token_hash" varchar not null, "locale" varchar not null, "requests_count" integer not null default '1', "expires_at" datetime not null, "rating" integer, "body" text, "display_name" varchar, "submitted_at" datetime, "published_at" datetime, "decided_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("workspace_id") references "workspaces"("id") on delete cascade, foreign key("website_id") references "websites"("id") on delete cascade, foreign key("lead_id") references "leads"("id") on delete cascade, primary key ("id"));
 CREATE INDEX "sessions_user_id_index" on "sessions" ("user_id");
 CREATE INDEX "sessions_last_activity_index" on "sessions" ("last_activity");
 CREATE INDEX "cache_expiration_index" on "cache" ("expiration");
@@ -140,6 +141,10 @@ CREATE INDEX "payment_records_paid_at_index" on "payment_records" ("paid_at");
 CREATE INDEX "directory_listings_category_governorate_index" on "directory_listings" ("category", "governorate");
 CREATE INDEX "directory_listings_score_listed_at_index" on "directory_listings" ("score", "listed_at");
 CREATE UNIQUE INDEX "directory_listings_website_id_unique" on "directory_listings" ("website_id");
+CREATE INDEX "reviews_website_id_published_at_index" on "reviews" ("website_id", "published_at");
+CREATE INDEX "reviews_workspace_id_submitted_at_index" on "reviews" ("workspace_id", "submitted_at");
+CREATE UNIQUE INDEX "reviews_lead_id_unique" on "reviews" ("lead_id");
+CREATE UNIQUE INDEX "reviews_token_hash_unique" on "reviews" ("token_hash");
 insert into "migrations" ("id", "migration", "batch") values (1, '0001_01_01_000000_create_users_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (2, '0001_01_01_000001_create_cache_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (3, '0001_01_01_000002_create_jobs_table', 1);
@@ -210,3 +215,4 @@ insert into "migrations" ("id", "migration", "batch") values (67, '2026_12_29_17
 insert into "migrations" ("id", "migration", "batch") values (68, '2026_12_30_090000_create_payment_records_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (69, '2026_12_30_090001_add_suspension_message_to_websites_table', 1);
 insert into "migrations" ("id", "migration", "batch") values (70, '2026_12_31_000100_create_directory_listings_table', 1);
+insert into "migrations" ("id", "migration", "batch") values (71, '2026_12_31_000200_create_reviews_table', 1);

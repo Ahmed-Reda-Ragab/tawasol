@@ -4,7 +4,7 @@ window.BOARD = {
   updatedAt: "2026-12-30T14:00:00+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S19",
+  currentSprint: "S20",
 
   sprints: [
     {
@@ -452,6 +452,19 @@ window.BOARD = {
         {"id":"S19-04","ticket":"Growth","owner":"dev","size":"M","status":"done","title":"‎/sitemap.xml و ‎/robots.txt عشان جوجل يلاقي المواقع","note":"صفحات الدليل اللي فيها أقل من 3 مهنيين مش بتدخل جوجل."},
         {"id":"S19-05","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"الاختبارات ما بقتش تقرأ بيانات بوت تيليجرام من ‎.env","note":"كانت بتستخدم التوكن الحقيقي لو موجود."},
         {"id":"S19-F1","ticket":"Growth","owner":"you","size":"M","status":"todo","title":"تملا الدليل بـ 20–30 مهني حقيقي قبل ما تعلن عنه","note":"ركّز على 3 تخصصات، وسجّل الموقع في Google Search Console وابعت ‎/sitemap.xml."}
+      ]
+    },
+    {
+      id: "S20",
+      name: "Sprint 20",
+      goal: "تقييمات حقيقية يكتبها العملاء بأنفسهم.",
+      start: "2026-12-30",
+      end: "2026-12-30",
+      tasks: [
+        {"id":"S20-01","ticket":"Growth","owner":"dev","size":"L","status":"done","title":"العميل يكتب تقييمه من رابط خاص بعد «تم التعاقد»","note":"الرابط لمرة واحدة ولمدة 30 يوم، واتساب أو إيميل، و3 طلبات بحد أقصى لكل عميل."},
+        {"id":"S20-02","ticket":"Growth","owner":"dev","size":"M","status":"done","title":"صاحب الموقع ينشر التقييم أو يخفيه، ومن غير تعديل النص","note":"تبويب التقييمات في العملاء المحتملين، وقسم «تقييمات العملاء» في المحرر، وعدد التقييمات على كارت الدليل."},
+        {"id":"S20-03","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"العميل يحذف تقييمه من نفس الرابط، ومحو جهة الاتصال يمسح تقييمها","note":""},
+        {"id":"S20-04","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"التقييمات مقفولة لمواقع الأطباء والمحامين","note":"لحد مراجعة المحامي (Q19). الإعداد في config/reviews.php."}
       ]
     }
   ],

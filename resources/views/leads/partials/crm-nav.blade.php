@@ -1,14 +1,18 @@
 {{--
     The CRM's own tabs: leads, contacts (P3-03), the spam folder with how many submissions wait there
-    (P3-08), and tags. $spamCount comes from the Crm module's view composer
+    (P3-08), client reviews with how many wait for the owner ($waitingReviewsCount, from the Reviews
+    module's composer), and tags. $spamCount comes from the Crm module's view composer
     (CrmServiceProvider).
 --}}
 @php
     $spam = $spamCount ?? 0;
+    $waitingReviews = $waitingReviewsCount ?? 0;
+    $badge = static fn (int $count): ?string => $count > 0 ? ($count > 99 ? '99+' : (string) $count) : null;
     $pages = [
         ['route' => 'leads.index', 'active' => ['leads.*'], 'label' => __('crm.nav.leads'), 'badge' => null],
         ['route' => 'contacts.index', 'active' => ['contacts.*'], 'label' => __('crm.nav.contacts'), 'badge' => null],
-        ['route' => 'spam.index', 'active' => ['spam.*'], 'label' => __('crm.nav.spam'), 'badge' => $spam > 0 ? ($spam > 99 ? '99+' : (string) $spam) : null],
+        ['route' => 'spam.index', 'active' => ['spam.*'], 'label' => __('crm.nav.spam'), 'badge' => $badge($spam), 'count' => $spam],
+        ['route' => 'reviews.index', 'active' => ['reviews.*'], 'label' => __('crm.nav.reviews'), 'badge' => $badge($waitingReviews), 'count' => $waitingReviews],
         ['route' => 'tags.index', 'active' => ['tags.*'], 'label' => __('crm.nav.tags'), 'badge' => null],
     ];
 @endphp
@@ -30,7 +34,7 @@
                 @if ($page['badge'] !== null)
                     <span class="rounded-full bg-amber-100 px-1.5 text-xs font-semibold text-amber-800" data-crm-nav-badge="{{ $page['route'] }}">
                         <span aria-hidden="true">{{ $page['badge'] }}</span>
-                        <span class="sr-only">{{ __('crm.nav.waiting', ['count' => $spam]) }}</span>
+                        <span class="sr-only">{{ __('crm.nav.waiting', ['count' => $page['count']]) }}</span>
                     </span>
                 @endif
             </a>

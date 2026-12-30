@@ -113,6 +113,11 @@ return [
     'testimonials' => [
         'empty' => 'Add what your clients say in the editor to show it here.',
     ],
+    'reviews' => [
+        'empty' => 'The client reviews you publish show here. Ask for them from the page of each client you won.',
+        'note' => 'Reviews from clients who worked with the owner, who chooses which ones to publish.',
+        'rating' => ':rating out of 5 stars',
+    ],
     'logos' => [
         'empty' => 'Add the logos of your clients in the editor to show them here.',
     ],

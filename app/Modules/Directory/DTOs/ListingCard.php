@@ -20,6 +20,7 @@ final readonly class ListingCard
         public ?string $governorate,
         public bool $worksOnline,
         public string $url,
+        public int $reviewsCount = 0,
     ) {}
 
     public function initial(): string

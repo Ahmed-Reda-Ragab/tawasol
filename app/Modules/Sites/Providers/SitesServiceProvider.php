@@ -38,6 +38,7 @@ use App\Modules\Sites\Sections\PortfolioSection;
 use App\Modules\Sites\Sections\PricingSection;
 use App\Modules\Sites\Sections\ProcessSection;
 use App\Modules\Sites\Sections\ProjectsSection;
+use App\Modules\Sites\Sections\ReviewsSection;
 use App\Modules\Sites\Sections\ServiceRequestSection;
 use App\Modules\Sites\Sections\ServicesSection;
 use App\Modules\Sites\Sections\SkillsSection;
@@ -98,6 +99,7 @@ class SitesServiceProvider extends ServiceProvider
         GallerySection::class,
         PortfolioSection::class,
         TestimonialsSection::class,
+        ReviewsSection::class,
         LogosSection::class,
         CallbackSection::class,
         ServiceRequestSection::class,

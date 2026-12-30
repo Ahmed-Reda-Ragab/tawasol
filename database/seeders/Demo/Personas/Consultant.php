@@ -164,6 +164,10 @@ final class Consultant
                 ],
                 'add' => [
                     [
+                        'type' => 'reviews', 'after' => 'testimonials', 'variant' => 'carousel',
+                        'content' => ['title' => ['ar' => 'تقييمات العملاء', 'en' => 'Client reviews'], 'intro' => ['ar' => '', 'en' => '']],
+                    ],
+                    [
                         'type' => 'logos', 'after' => 'hero', 'variant' => 'row',
                         'content' => [
                             'title' => ['ar' => 'عملت مع', 'en' => 'Trusted by'],
@@ -217,8 +221,8 @@ final class Consultant
                     ],
                 ],
                 'leads' => [
-                    ['form' => 'consultation', 'days_ago' => 27, 'name' => 'سلمى الحسيني', 'phone' => '01000000211', 'email' => 'salma@example.com', 'service' => 0, 'preferred_contact' => 'video', 'preferred_day' => 3, 'time_window' => 'evening', 'message' => 'متجر خضار أونلاين، المبيعات ثابتة من ٦ شهور.', 'questions' => ['ما حجم إيراداتك الشهرية تقريبًا؟' => '١٠٠ – ٥٠٠ ألف'], 'statuses' => ['contacted', 'won'], 'value' => 4500, 'notes' => ['الجلسة يوم الأحد ٧ مساءً على Zoom.', 'طلبت عرضًا لخطة دخول السوق بعد الجلسة.'], 'tags' => ['عميل حالي']],
-                    ['form' => 'consultation', 'days_ago' => 22, 'locale' => 'en', 'name' => 'Fahd Al-Otaibi', 'phone' => '+966500000412', 'email' => 'fahd@example.net', 'company' => 'Minassa', 'service' => 1, 'preferred_contact' => 'call', 'preferred_day' => 2, 'time_window' => 'morning', 'message' => 'We are launching in Egypt next quarter and need a go-to-market plan.', 'questions' => ['Roughly, what is your monthly revenue?' => 'Over 500k'], 'statuses' => ['contacted', 'qualified', 'proposal_sent', 'won'], 'value' => 42000, 'notes' => ['Signed for 4 weeks; kickoff on Sunday.'], 'tags' => ['الخليج', 'مهم']],
+                    ['form' => 'consultation', 'days_ago' => 27, 'name' => 'سلمى الحسيني', 'phone' => '01000000211', 'email' => 'salma@example.com', 'service' => 0, 'preferred_contact' => 'video', 'preferred_day' => 3, 'time_window' => 'evening', 'message' => 'متجر خضار أونلاين، المبيعات ثابتة من ٦ شهور.', 'questions' => ['ما حجم إيراداتك الشهرية تقريبًا؟' => '١٠٠ – ٥٠٠ ألف'], 'statuses' => ['contacted', 'won'], 'value' => 4500, 'review' => ['rating' => 5, 'name' => 'سلمى', 'body' => 'خرجت من الجلسة بخطة واضحة وأولويات محددة، وبدأت التنفيذ في نفس الأسبوع.'], 'notes' => ['الجلسة يوم الأحد ٧ مساءً على Zoom.', 'طلبت عرضًا لخطة دخول السوق بعد الجلسة.'], 'tags' => ['عميل حالي']],
+                    ['form' => 'consultation', 'days_ago' => 22, 'locale' => 'en', 'name' => 'Fahd Al-Otaibi', 'phone' => '+966500000412', 'email' => 'fahd@example.net', 'company' => 'Minassa', 'service' => 1, 'preferred_contact' => 'call', 'preferred_day' => 2, 'time_window' => 'morning', 'message' => 'We are launching in Egypt next quarter and need a go-to-market plan.', 'questions' => ['Roughly, what is your monthly revenue?' => 'Over 500k'], 'statuses' => ['contacted', 'qualified', 'proposal_sent', 'won'], 'value' => 42000, 'review' => ['rating' => 5, 'name' => 'Fahd', 'body' => 'Clear plan, honest advice and a smooth launch in a new market.'], 'notes' => ['Signed for 4 weeks; kickoff on Sunday.'], 'tags' => ['الخليج', 'مهم']],
                     ['form' => 'callback', 'days_ago' => 16, 'name' => 'أحمد ثروت', 'phone' => '01000000212', 'time_window' => 'evening', 'statuses' => ['contacted', 'qualified'], 'notes' => ['شركة تعليم إلكتروني، مهتم بالمستشار الشهري.'], 'follow_up_in' => 2],
                     ['form' => 'consultation', 'days_ago' => 11, 'name' => 'ريهام عبد الله', 'phone' => '01000000213', 'service' => 0, 'preferred_contact' => 'whatsapp', 'time_window' => 'afternoon', 'message' => 'عندنا براند ملابس، والإعلانات بقت مكلفة جدًا.', 'questions' => ['ما حجم إيراداتك الشهرية تقريبًا؟' => 'أقل من ١٠٠ ألف'], 'statuses' => ['contacted', 'lost'], 'lost_reason' => 'غير مناسب الآن، طلبت التواصل بعد رمضان'],
                     ['form' => 'callback', 'days_ago' => 5, 'locale' => 'en', 'name' => 'Mark Hanna', 'phone' => '01000000214', 'time_window' => 'morning', 'message' => 'Investor intro from Ahmed. Please call before noon.', 'statuses' => ['contacted'], 'follow_up_in' => 0, 'tags' => ['مهم']],

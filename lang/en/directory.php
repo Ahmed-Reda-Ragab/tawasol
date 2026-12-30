@@ -31,6 +31,7 @@ return [
         'cta' => 'Is this your field? Make your website and appear here',
     ],
     'card' => [
+        'reviews' => '{1} 1 client review|[2,*] :count client reviews',
         'online' => 'Online',
         'open' => 'Visit website',
         'visit' => 'Visit the website of :name',

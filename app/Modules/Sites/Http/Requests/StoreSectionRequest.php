@@ -9,6 +9,7 @@ use App\Modules\Sites\DTOs\AppointmentSettings;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Sections\AppointmentSection;
+use App\Modules\Sites\Sections\ReviewsSection;
 use App\Modules\Sites\Services\SectionRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -55,7 +56,7 @@ class StoreSectionRequest extends FormRequest
 
     /**
      * The section types the website can add: every type, except Book Appointment while its
-     * appointments are off (P3-16).
+     * appointments are off (P3-16) and client reviews on the presets they are closed to.
      *
      * @return array<string, SectionType>
      */
@@ -63,7 +64,11 @@ class StoreSectionRequest extends FormRequest
     {
         $appointments = AppointmentSettings::fromSettings($website->settings)->enabled;
 
-        return array_filter($registry->all(), static fn (SectionType $type): bool => $appointments || $type->key() !== AppointmentSection::KEY);
+        return array_filter($registry->all(), static fn (SectionType $type): bool => match ($type->key()) {
+            AppointmentSection::KEY => $appointments,
+            ReviewsSection::KEY => ReviewsSection::isOpenTo($website->preset_key),
+            default => true,
+        });
     }
 
     /**

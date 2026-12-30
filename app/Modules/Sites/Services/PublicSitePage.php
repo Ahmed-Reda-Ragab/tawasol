@@ -201,6 +201,7 @@ final class PublicSitePage
                 $this->profiles->current($locale),
                 appointments: AppointmentSettings::fromSettings($snapshot['settings'] ?? null)->enabled
                     && AppointmentSettings::fromSettings($website->settings)->enabled,
+                websiteId: $website->id,
             );
             $seo = $this->seo->for($website->slug, $snapshot, $locale, $site->profile, $website->preset_key);
             $locales = $this->seo->locales($snapshot);

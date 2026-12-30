@@ -8,6 +8,7 @@ use App\Enums\Locale;
 use App\Modules\Directory\DTOs\ListingCard;
 use App\Modules\Directory\Models\DirectoryListing;
 use App\Modules\Profile\Contracts\ProfileReader;
+use App\Modules\Reviews\Contracts\PublishedReviews;
 use App\Modules\Sites\Contracts\LiveWebsites;
 use App\Support\Tenancy\CurrentWorkspace;
 use App\Support\Tenancy\WorkspaceResolver;
@@ -27,6 +28,7 @@ final class ListingCards
         private readonly CurrentWorkspace $current,
         private readonly WorkspaceResolver $workspaces,
         private readonly Repository $cache,
+        private readonly PublishedReviews $reviews,
     ) {}
 
     /**
@@ -37,6 +39,7 @@ final class ListingCards
     {
         $listings = collect($listings);
         $websites = $this->websites->get(array_values($listings->pluck('website_id')->all()));
+        $reviews = $this->reviews->counts(array_keys($websites));
         $cards = [];
 
         foreach ($listings as $listing) {
@@ -59,6 +62,7 @@ final class ListingCards
                 governorate: $listing->governorate,
                 worksOnline: $listing->works_online,
                 url: $website->urlIn($locale),
+                reviewsCount: in_array($listing->category, (array) config('reviews.closed_categories'), true) ? 0 : ($reviews[$listing->website_id] ?? 0),
             );
         }
 

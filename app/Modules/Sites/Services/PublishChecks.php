@@ -45,7 +45,7 @@ final class PublishChecks
         $default = $website->default_locale;
         $profile = $this->profiles->current($default);
         $sections = $this->visibleSections($website);
-        $rendered = $this->renderer->renderSections($website->template_key, $sections, new SiteContext($default, $profile, appointments: AppointmentSettings::fromSettings($website->settings)->enabled));
+        $rendered = $this->renderer->renderSections($website->template_key, $sections, new SiteContext($default, $profile, appointments: AppointmentSettings::fromSettings($website->settings)->enabled, websiteId: $website->id));
 
         $problems = [];
 

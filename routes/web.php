@@ -84,6 +84,9 @@ use App\Modules\Profile\Http\Controllers\ProfileItemPositionController;
 use App\Modules\Profile\Http\Controllers\ProfilePhotoController;
 use App\Modules\Profile\Http\Controllers\ProjectController;
 use App\Modules\Profile\Http\Controllers\SkillController;
+use App\Modules\Reviews\Http\Controllers\ClientReviewController;
+use App\Modules\Reviews\Http\Controllers\ReviewController;
+use App\Modules\Reviews\Http\Controllers\ReviewRequestController;
 use App\Modules\Sites\Http\Controllers\CurrentWebsiteController;
 use App\Modules\Sites\Http\Controllers\OnboardingController;
 use App\Modules\Sites\Http\Controllers\SectionCopyController;
@@ -137,6 +140,13 @@ Route::get('/ui-kit', UiKitController::class)->name('ui-kit');
 // Platform module: "Report this site", linked from every public website's footer (P1-21). Open to anyone, rate limited.
 Route::get('/report/{site}', [AbuseReportController::class, 'create'])->where('site', '[a-z0-9-]{3,40}')->middleware('throttle:public-pages')->name('abuse-reports.create');
 Route::post('/report/{site}', [AbuseReportController::class, 'store'])->where('site', '[a-z0-9-]{3,40}')->middleware('throttle:abuse-reports')->name('abuse-reports.store');
+
+// Reviews module: a client's own page behind the secret link they were sent.
+Route::controller(ClientReviewController::class)->prefix('review/{token}')->where(['token' => '[A-Za-z0-9]{40}'])->name('review.')->group(function (): void {
+    Route::get('/', 'show')->middleware(['throttle:public-pages', UseLanguageFromQuery::class])->name('show');
+    Route::post('/', 'store')->middleware('throttle:10,1')->name('store');
+    Route::delete('/', 'destroy')->middleware('throttle:10,1')->name('destroy');
+});
 
 // Platform module: the private beta's waitlist (P2-16). In waitlist mode the sign-up page posts
 // here instead of creating an account, then shows the thank-you page; in other modes both are a 404.
@@ -201,6 +211,10 @@ Route::middleware(['auth', 'workspace', EnsureTermsAccepted::class])->group(func
     Route::resource('tags', TagController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::put('/leads/{lead}/tags', [LeadTagController::class, 'update'])->name('leads.tags.update');
     Route::put('/contacts/{contact}/tags', [ContactTagController::class, 'update'])->name('contacts.tags.update');
+
+    // Reviews module: asking a won lead's client for a review, and publishing or hiding what they wrote.
+    Route::post('/leads/{lead}/review-request', [ReviewRequestController::class, 'store'])->whereUlid('lead')->middleware('throttle:10,1')->name('leads.review-request.store');
+    Route::resource('reviews', ReviewController::class)->only(['index', 'update']);
 
     // Notes (P3-04): written on a lead or a contact; only their author edits or deletes them.
     Route::post('/leads/{lead}/notes', [LeadNoteController::class, 'store'])->name('leads.notes.store');
