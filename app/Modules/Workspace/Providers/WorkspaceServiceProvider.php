@@ -7,6 +7,7 @@ namespace App\Modules\Workspace\Providers;
 use App\Modules\Workspace\Actions\ProvisionWorkspace;
 use App\Modules\Workspace\Console\PruneWorkspaceExportsCommand;
 use App\Modules\Workspace\Console\PurgeWorkspacesCommand;
+use App\Modules\Workspace\Console\RemoveDemoAccountsCommand;
 use App\Modules\Workspace\Contracts\BetaWorkspaces;
 use App\Modules\Workspace\Contracts\ContentVersions;
 use App\Modules\Workspace\Contracts\ProvisionsWorkspaces;
@@ -62,7 +63,7 @@ class WorkspaceServiceProvider extends ServiceProvider
             ->by(app(CurrentWorkspace::class)->get()->id ?? (string) $request->user()?->getAuthIdentifier()));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PruneWorkspaceExportsCommand::class, PurgeWorkspacesCommand::class]);
+            $this->commands([PruneWorkspaceExportsCommand::class, PurgeWorkspacesCommand::class, RemoveDemoAccountsCommand::class]);
         }
 
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {

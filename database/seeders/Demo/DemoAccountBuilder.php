@@ -153,7 +153,7 @@ final class DemoAccountBuilder
             $user = new User([
                 'name' => $account['name'],
                 'email' => $account['email'],
-                'password' => Hash::make(DemoAccounts::PASSWORD),
+                'password' => Hash::make(DemoAccounts::password()),
                 'locale' => $account['locale'],
             ]);
             $user->forceFill([
