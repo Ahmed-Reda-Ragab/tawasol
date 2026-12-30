@@ -32,6 +32,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class SecurityHeaders
 {
+    /**
+     * The request attribute a page with a Turnstile widget sets to the widget's origin, which
+     * its policy then allows as a script and a frame.
+     */
+    public const string CHALLENGE_ORIGIN = 'csp.challenge_origin';
+
     public function __construct(private readonly Vite $vite) {}
 
     /**
@@ -55,7 +61,7 @@ final class SecurityHeaders
 
         if ($this->sendsPolicy($response)) {
             $header = config('security.csp.report_only') === true ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
-            $response->headers->set($header, $this->contentSecurityPolicy());
+            $response->headers->set($header, $this->contentSecurityPolicy($request->attributes->get(self::CHALLENGE_ORIGIN)));
         }
 
         return $response;
@@ -88,8 +94,9 @@ final class SecurityHeaders
      * and frames to the app itself only; forms post to the app or to an origin listed in
      * security.csp.form_action (a hosted checkout); no plugins and no base tag.
      */
-    private function contentSecurityPolicy(): string
+    private function contentSecurityPolicy(mixed $challengeOrigin): string
     {
+        $challenge = is_string($challengeOrigin) ? ' '.$challengeOrigin : '';
         $assetSources = ["'self'", Origin::of(config('app.asset_url'))];
         $assets = $this->sources($assetSources);
         $images = $this->sources([
@@ -106,12 +113,12 @@ final class SecurityHeaders
 
         return implode('; ', [
             "default-src 'self'",
-            "script-src {$assets} 'unsafe-eval'",
+            "script-src {$assets} 'unsafe-eval'{$challenge}",
             "style-src {$assets} 'unsafe-inline'",
             "font-src {$assets}",
             "img-src {$images}",
             "connect-src 'self'",
-            "frame-src 'self'",
+            "frame-src 'self'{$challenge}",
             "form-action {$forms}",
             "base-uri 'self'",
             "object-src 'none'",

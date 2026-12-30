@@ -37,6 +37,8 @@ We fill these in from your profile, and they reach your website when you publish
 
 People look for professionals by field and governorate in the [directory](/explore). Your website appears there only if you choose it: in the **Professionals directory** card on your website's page, pick your **Field** and **Governorate**, or tick **I work with clients online**, then press **Show my website in the directory**. It is free on every plan, and you can press **Hide from the directory** at any time.
 
+Visitors can also **request a quote** from the directory, choosing up to three professionals in the same field. If they choose you, the request arrives with your leads, along with your usual alert. This is open in fields with at least three professionals, and not in medicine.
+
 ## The share kit
 
 While your website is online, its page shows **Share your website**:

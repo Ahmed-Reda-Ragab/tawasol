@@ -2,7 +2,7 @@
     The professionals directory (Directory\Http\Controllers\ExploreController): search and
     filters, the professionals as cards, then links to every field and its governorates.
     $cards (list<ListingCard>), $listings (paginator), $categories, $governorates (key => name),
-    $counts, $category, $governorate (key or null), $search, $online, $noindex.
+    $counts, $category, $governorate (key or null), $search, $online, $noindex, $takesQuotes.
 --}}
 @php
     $format = \App\Support\Localization\LocalizedFormatter::current();
@@ -29,6 +29,13 @@
                 <x-ui.checkbox name="online" :label="__('directory.search.online')" :checked="$online" />
             </div>
         </form>
+
+        @if ($takesQuotes)
+            <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-5" data-directory-quote>
+                <p class="font-medium text-stone-900">{{ __('directory.quote.banner') }}</p>
+                <x-ui.button :href="route('explore.quote.create', array_filter(['category' => $category, 'governorate' => $governorate]))">{{ __('directory.quote.title') }}</x-ui.button>
+            </div>
+        @endif
 
         <section aria-labelledby="directory-results" class="flex flex-col gap-5">
             <div class="flex flex-wrap items-center justify-between gap-3">

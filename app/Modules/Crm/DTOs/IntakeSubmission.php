@@ -16,7 +16,7 @@ use InvalidArgumentException;
  *
  * - websiteId: the website a form was sent on; null for a manual lead.
  * - formType: one of formTypes() (contact, callback, service_request, consultation, whatsapp,
- *   appointment); required for a form, null or a type for a manual lead.
+ *   appointment, quote_request); required for a form, null or a type for a manual lead.
  * - answers: every field shown to the visitor, with its label in the visitor's language
  *   as it was at submit time, so the inbox stays readable after the owner edits the form.
  * - name, email, phone, message: the standard fields, raw; the CRM normalizes them.

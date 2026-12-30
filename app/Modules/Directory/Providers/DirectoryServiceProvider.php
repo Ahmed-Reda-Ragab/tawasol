@@ -12,7 +12,11 @@ use App\Modules\Directory\Services\DirectorySearch;
 use App\Modules\Directory\Services\DirectoryWorkspaceExport;
 use App\Modules\Directory\Services\OwnerEnrollment;
 use App\Modules\Workspace\Contracts\WorkspaceExportSection;
+use App\Support\Privacy\IpHash;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Support\ServiceProvider;
 
@@ -33,6 +37,9 @@ class DirectoryServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('quote-requests', static fn (Request $request): Limit => Limit::perHour((int) config('directory.quotes.visitor_per_hour', 5))
+            ->by('quote:'.IpHash::of($request->ip())));
+
         ViewFactory::composer('websites.partials.directory', static function (View $view): void {
             $website = $view->getData()['website'];
             $catalog = app(DirectoryCatalog::class);

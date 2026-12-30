@@ -29,6 +29,7 @@ return [
         'consultation' => 'Consultation request',
         'whatsapp' => 'WhatsApp',
         'appointment' => 'Appointment request',
+        'quote_request' => 'Quote request',
     ],
 
     'lifecycle' => [
