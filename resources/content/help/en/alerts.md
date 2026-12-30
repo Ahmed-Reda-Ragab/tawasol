@@ -34,6 +34,8 @@ If you send /stop to the bot or block it, alerts stop and the card shows **Stopp
 
 The **Alerts** card is a table of events and channels. Tick the channels you want for each event, such as **New lead** by **Email** and by **Telegram**, then press **Save alerts**. Other events include **Appointment request**, **Follow-up reminder** and **A channel keeps failing**.
 
+The **Weekly summary** arrives on Sunday morning while a website of yours is published: your visits and leads compared with the week before, overdue follow-ups and one tip. It stops by itself when nobody visits your website for four weeks.
+
 The **Delivery log** lists every alert Tawasol sent you or tried to send. Press **Send again** on an alert that failed.
 
 See also: [Health information on doctor websites](/help/health-information).

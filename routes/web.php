@@ -59,6 +59,7 @@ use App\Modules\Directory\Http\Controllers\Admin\DirectoryListingController as A
 use App\Modules\Directory\Http\Controllers\ExploreController;
 use App\Modules\Directory\Http\Controllers\QuoteRequestController;
 use App\Modules\Directory\Http\Controllers\WebsiteDirectoryListingController;
+use App\Modules\Invitations\Http\Controllers\ColleagueInviteController;
 use App\Modules\Notifications\Http\Controllers\NotificationDeliveryController;
 use App\Modules\Notifications\Http\Controllers\NotificationDeliveryRetryController;
 use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
@@ -219,6 +220,9 @@ Route::middleware(['auth', 'workspace', EnsureTermsAccepted::class])->group(func
     // Reviews module: asking a won lead's client for a review, and publishing or hiding what they wrote.
     Route::post('/leads/{lead}/review-request', [ReviewRequestController::class, 'store'])->whereUlid('lead')->middleware('throttle:10,1')->name('leads.review-request.store');
     Route::resource('reviews', ReviewController::class)->only(['index', 'update']);
+
+    // Invitations module: the workspace's link for colleagues, and what it brought.
+    Route::get('/invites', [ColleagueInviteController::class, 'index'])->name('invites.index');
 
     // Notes (P3-04): written on a lead or a contact; only their author edits or deletes them.
     Route::post('/leads/{lead}/notes', [LeadNoteController::class, 'store'])->name('leads.notes.store');

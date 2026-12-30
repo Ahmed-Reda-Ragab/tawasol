@@ -20,6 +20,9 @@ enum NotificationEvent: string
     /** A lead's follow-up time has come (Crm\Events\LeadFollowUpDue, P3-05). */
     case FollowUpDue = 'followup.due';
 
+    /** The workspace's week in figures, on Sunday morning (SendWeeklySummariesCommand). */
+    case WeeklySummary = 'weekly.summary';
+
     /** A channel failed several alerts in a row (AlertFailingChannel, P3-10); by email only. */
     case ChannelFailing = 'channel.failing';
 

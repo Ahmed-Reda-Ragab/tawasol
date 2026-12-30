@@ -14,6 +14,10 @@
         <p role="alert" class="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ $beta->notice }}</p>
     @endif
 
+    @if (filled($inviterName ?? null))
+        <p class="mb-5 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900" data-invited>{{ __('invites.sign_up', ['name' => $inviterName, 'days' => $inviteRewardDays]) }}</p>
+    @endif
+
     @if ($waitlist)
         @include('auth.partials.waitlist-form')
     @else
@@ -21,6 +25,9 @@
 
         <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-5">
             @csrf
+            @if (filled($colleagueCode ?? null))
+                <input type="hidden" name="colleague" value="{{ $colleagueCode }}">
+            @endif
 
             @if ($beta?->asksForInvite)
                 <x-ui.input

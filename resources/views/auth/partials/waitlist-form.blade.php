@@ -9,6 +9,9 @@
 
 <form method="POST" action="{{ route('waitlist.store') }}" class="relative flex flex-col gap-5">
     @csrf
+    @if (filled($colleagueCode ?? null))
+        <input type="hidden" name="colleague" value="{{ $colleagueCode }}">
+    @endif
 
     <x-ui.input name="name" :label="__('validation.attributes.name')" required autofocus autocomplete="name" maxlength="120" />
     <x-ui.input name="email" type="email" :label="__('validation.attributes.email')" required autocomplete="email" maxlength="255" />

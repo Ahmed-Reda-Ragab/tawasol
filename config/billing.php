@@ -20,6 +20,7 @@ declare(strict_types=1);
  *   not built yet, or for premium themes because no theme is premium (Q14). Take a key out
  *   when its feature ships.
  * - trial: the one free trial each workspace may start, on this plan, for these days.
+ * - credit_plan: the plan free days are on (plan_credits: inviting a colleague).
  * - grace_days: how long a lapsed subscription keeps its plan before it expires.
  * - past_due_days: how long a failed recurring renewal waits before the grace period.
  * - reminder_days: before the end of a prepaid period, the days the owner is reminded.
@@ -70,6 +71,8 @@ return [
         'plan' => 'pro',
         'days' => 14,
     ],
+
+    'credit_plan' => 'pro',
 
     'grace_days' => 7,
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Notifications\Providers;
 
+use App\Modules\Notifications\Console\SendWeeklySummariesCommand;
 use App\Modules\Notifications\Console\TelegramPollCommand;
 use App\Modules\Notifications\Console\TelegramSetWebhookCommand;
 use App\Modules\Notifications\Contracts\ChannelStatus;
@@ -11,6 +12,7 @@ use App\Modules\Notifications\Contracts\DeliveryHealth;
 use App\Modules\Notifications\Services\EloquentChannelStatus;
 use App\Modules\Notifications\Services\EloquentDeliveryHealth;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -42,7 +44,12 @@ class NotificationsServiceProvider extends ServiceProvider
             $this->commands([
                 TelegramPollCommand::class,
                 TelegramSetWebhookCommand::class,
+                SendWeeklySummariesCommand::class,
             ]);
         }
+
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command(SendWeeklySummariesCommand::class)->hourly()->withoutOverlapping();
+        });
     }
 }

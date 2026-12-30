@@ -129,7 +129,7 @@ it('builds a zip with the whole workspace, the form answers decrypted and nothin
 
     $files = workspaceExportFiles($this->workspace);
 
-    expect(array_keys($files))->toEqualCanonicalizing(['workspace', 'profile', 'services', 'websites', 'directory', 'reviews', 'contacts', 'leads', 'activities', 'submissions', 'notes', 'tags', 'taggings', 'appointments', 'blocked_emails', 'subscriptions', 'payments'])
+    expect(array_keys($files))->toEqualCanonicalizing(['workspace', 'profile', 'services', 'websites', 'directory', 'reviews', 'invites', 'contacts', 'leads', 'activities', 'submissions', 'notes', 'tags', 'taggings', 'appointments', 'blocked_emails', 'subscriptions', 'payments'])
         ->and($files['workspace'])->toMatchArray(['format' => 'tawasol.workspace-export', 'version' => 1])
         ->and($files['workspace']['workspace'])->toMatchArray(['id' => $this->workspace->id, 'name' => 'Studio Sara'])
         ->and($files['profile']['profile']['name'])->toEqual(['ar' => 'سارة منصور', 'en' => 'Sara Mansour'])
@@ -173,7 +173,7 @@ it('emails the owner a signed link that downloads the zip, and audits the reques
     expect($audits->pluck('action')->all())->toBe(['workspace.export_requested', 'workspace.exported', 'workspace.export_downloaded'])
         ->and($audits->pluck('actor_id')->unique()->all())->toBe([$this->workspace->owner_id])
         ->and($audits->pluck('subject_id')->unique()->all())->toBe([$this->workspace->id])
-        ->and($audits[1]->meta)->toEqual(['files' => 17]);
+        ->and($audits[1]->meta)->toEqual(['files' => 18]);
 });
 
 it('writes the email in the owner language with the link and until when it works', function (): void {

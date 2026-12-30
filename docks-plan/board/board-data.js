@@ -4,7 +4,7 @@ window.BOARD = {
   updatedAt: "2026-12-30T14:00:00+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S21",
+  currentSprint: "S22",
 
   sprints: [
     {
@@ -477,6 +477,18 @@ window.BOARD = {
         {"id":"S21-01","ticket":"Growth","owner":"dev","size":"L","status":"done","title":"صفحة «اطلب عرض سعر»: الزائر يختار لحد 3 مهنيين بنفسه","note":"كل واحد يوصله عميل محتمل عادي بتنبيهاته، ومحدش يعرف مين غيره اتسأل."},
         {"id":"S21-02","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"حماية الفورم من السبام وحد للطلبات في الساعة","note":""},
         {"id":"S21-03","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"مقفولة للطب ولأي تخصص فيه أقل من 3 مهنيين","note":"الإعداد في config/directory.php."}
+      ]
+    },
+    {
+      id: "S22",
+      name: "Sprint 22",
+      goal: "المستخدم يدعو زمايله، ويرجع كل أسبوع يشوف نتيجته.",
+      start: "2026-12-30",
+      end: "2026-12-30",
+      tasks: [
+        {"id":"S22-01","ticket":"Growth","owner":"dev","size":"L","status":"done","title":"«ادعُ زميلًا»: لينك لكل مستخدم، والاتنين ياخدوا 14 يوم Pro","note":"لما الزميل يأكد إيميله وينشر أول موقع. الحد 6 مكافآت في 12 شهر."},
+        {"id":"S22-02","ticket":"Growth","owner":"dev","size":"M","status":"done","title":"الأيام المجانية تتحفظ رصيد لو ما ينفعش تتطبق دلوقتي","note":"زي الـ beta أو باقة تانية. بتبدأ لوحدها من تشغيل الفواتير اليومي."},
+        {"id":"S22-03","ticket":"Growth","owner":"dev","size":"M","status":"done","title":"ملخص أسبوعي يوم الأحد 9 الصبح بالإيميل وتيليجرام","note":"بتوقيت صاحب الحساب، ويقف لوحده بعد 4 أسابيع من غير زيارات."}
       ]
     }
   ],

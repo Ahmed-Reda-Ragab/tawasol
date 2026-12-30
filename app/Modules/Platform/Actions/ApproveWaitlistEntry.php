@@ -64,7 +64,10 @@ final class ApproveWaitlistEntry
                 'expires_at' => $expiresAt->toIso8601String(),
             ]);
 
-            $link = URL::temporarySignedRoute('register', $expiresAt, [BetaGate::QUERY => $invite->code]);
+            $link = URL::temporarySignedRoute('register', $expiresAt, array_filter([
+                BetaGate::QUERY => $invite->code,
+                'colleague' => $entry->colleague_code,
+            ]));
 
             Mail::to($entry->email)->queue(
                 (new BetaInvitationMail($link, $expiresAt))->locale($entry->locale)->afterCommit(),

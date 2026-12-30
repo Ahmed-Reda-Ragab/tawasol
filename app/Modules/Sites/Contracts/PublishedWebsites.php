@@ -7,7 +7,7 @@ namespace App\Modules\Sites\Contracts;
 use App\Modules\Sites\DTOs\PublishedWebsite;
 
 /**
- * The current workspace's published websites, for Billing when a plan drops below them
+ * Published websites, for other modules. live() and unpublish() read the current workspace: for Billing when a plan drops below them
  * (P4-05, plan §9.3): the owner picks which stay published, and the rest are unpublished.
  * Unpublishing deletes nothing; the websites stay editable and can be published again.
  */
@@ -19,6 +19,13 @@ interface PublishedWebsites
      * @return list<PublishedWebsite>
      */
     public function live(): array;
+
+    /**
+     * Every workspace with a website visitors can see now, for scheduled system code only.
+     *
+     * @return list<string>
+     */
+    public function workspaceIds(): array;
 
     /**
      * Takes these websites offline, like their owner's "Unpublish"; ids that are not live

@@ -45,6 +45,11 @@ final readonly class EloquentFollowUps implements FollowUps
         return $this->dueByEndOfToday()->count();
     }
 
+    public function overdueCount(): int
+    {
+        return $this->open()->where('next_follow_up_at', '<', CarbonImmutable::now())->count();
+    }
+
     /**
      * How many follow-ups are still due later today, and how many are overdue.
      *
@@ -56,7 +61,7 @@ final readonly class EloquentFollowUps implements FollowUps
 
         return [
             'today' => $this->dueByEndOfToday()->where('next_follow_up_at', '>=', $now)->count(),
-            'overdue' => $this->open()->where('next_follow_up_at', '<', $now)->count(),
+            'overdue' => $this->overdueCount(),
         ];
     }
 

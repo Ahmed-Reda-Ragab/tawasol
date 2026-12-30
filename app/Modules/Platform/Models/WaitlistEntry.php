@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $profession
  * @property string $locale
+ * @property string|null $colleague_code the colleague's invite link they came through (Invitations module)
  * @property WaitlistStatus $status
  * @property string|null $invite_id
  * @property int|null $approved_by
@@ -33,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property-read BetaInvite|null $invite
  * @property-read User|null $approver
  */
-#[Fillable(['email', 'name', 'profession', 'locale'])]
+#[Fillable(['email', 'name', 'profession', 'locale', 'colleague_code'])]
 class WaitlistEntry extends Model
 {
     /** @use HasFactory<WaitlistEntryFactory> */

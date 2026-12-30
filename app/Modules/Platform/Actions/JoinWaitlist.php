@@ -15,13 +15,13 @@ use App\Modules\Platform\Models\WaitlistEntry;
 final class JoinWaitlist
 {
     /**
-     * @param  array{name: string, email: string, profession: string}  $input  validated JoinWaitlistRequest data
+     * @param  array{name: string, email: string, profession: string, colleague?: string|null}  $input  validated JoinWaitlistRequest data
      */
     public function handle(array $input, Locale $locale): WaitlistEntry
     {
         return WaitlistEntry::query()->firstOrCreate(
             ['email' => mb_strtolower(trim($input['email']))],
-            ['name' => trim($input['name']), 'profession' => trim($input['profession']), 'locale' => $locale->value],
+            ['name' => trim($input['name']), 'profession' => trim($input['profession']), 'locale' => $locale->value, 'colleague_code' => $input['colleague'] ?? null],
         );
     }
 }

@@ -25,4 +25,9 @@ interface FollowUps
      * How many follow-ups are due by the end of today, overdue ones included.
      */
     public function dueCount(): int;
+
+    /**
+     * How many open follow-ups have passed their time.
+     */
+    public function overdueCount(): int;
 }

@@ -38,6 +38,17 @@ final class EloquentPublishedWebsites implements PublishedWebsites
             ->all();
     }
 
+    public function workspaceIds(): array
+    {
+        return array_values(Website::withoutWorkspaceScope()
+            ->where('status', WebsiteStatus::Published)
+            ->whereNotNull('published_version_id')
+            ->distinct()
+            ->orderBy('workspace_id')
+            ->pluck('workspace_id')
+            ->all());
+    }
+
     public function unpublish(array $ids): int
     {
         if ($ids === []) {

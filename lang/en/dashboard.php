@@ -53,7 +53,7 @@ return [
         'empty' => 'No follow-ups due. When you set a date to get back to a lead, it shows here on that day.',
         'count' => 'Due: :count',
         'today' => 'Today',
-        'overdue' => 'Overdue since :time',
+        'overdue' => 'Overdue, due :time',
     ],
 
     'websites' => [

@@ -25,6 +25,8 @@ We handle personal data in two roles:
 
 **Client reviews.** If a website owner sends you a link to write a review, we keep your rating, your text and the name you choose. The public sees it only with your agreement and once the owner publishes it, and the owner cannot edit it. You can delete it at any time from the same link.
 
+**Inviting colleagues.** If you share your invite link, whoever opens it sees your name on the sign-up page. When someone signs up with it, we keep that their account came from your invite, so we can reward you both. We tell you how many joined, not who. No cookie is used for this.
+
 **Billing.** Your plan, its periods, your payments with their reference codes, and your receipts. We do not receive card details today. [[Card payment gateway: not chosen]]
 
 **Your messages to us.** Feedback you send from the dashboard (with the address of the page you were on), emails to {contact_email}, and, during the beta, your waitlist entry (name, email, profession and language).

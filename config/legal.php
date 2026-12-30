@@ -24,7 +24,7 @@ return [
 
     'reviewed' => (bool) env('LEGAL_REVIEWED', false),
 
-    'version' => env('LEGAL_VERSION', '2027-01-draft-4'),
+    'version' => env('LEGAL_VERSION', '2027-01-draft-5'),
 
     'effective_date' => env('LEGAL_EFFECTIVE_DATE', '[[Effective date: set on launch day]]'),
 

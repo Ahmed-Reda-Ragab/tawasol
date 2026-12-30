@@ -8,6 +8,7 @@ use App\Modules\Crm\Contracts\AppointmentReader;
 use App\Modules\Crm\Contracts\LeadReader;
 use App\Modules\Crm\DTOs\AppointmentSummary;
 use App\Modules\Crm\DTOs\LeadSummary;
+use App\Modules\Notifications\DTOs\WeeklySummary;
 use App\Modules\Notifications\Enums\ChannelType;
 use App\Modules\Notifications\Enums\DeliveryStatus;
 use App\Modules\Notifications\Enums\DisabledReason;
@@ -18,14 +19,17 @@ use App\Modules\Notifications\Mail\AppointmentRequestedMail;
 use App\Modules\Notifications\Mail\ChannelFailingMail;
 use App\Modules\Notifications\Mail\FollowUpDueMail;
 use App\Modules\Notifications\Mail\NewLeadMail;
+use App\Modules\Notifications\Mail\WeeklySummaryMail;
 use App\Modules\Notifications\Models\NotificationChannel;
 use App\Modules\Notifications\Models\NotificationDelivery;
 use App\Modules\Notifications\Services\DeliveryError;
+use App\Modules\Notifications\Services\WeeklySummaries;
 use App\Modules\Notifications\Telegram\AppointmentRequestedMessage;
 use App\Modules\Notifications\Telegram\FollowUpDueMessage;
 use App\Modules\Notifications\Telegram\NewLeadMessage;
 use App\Modules\Notifications\Telegram\TelegramAvailability;
 use App\Modules\Notifications\Telegram\TelegramBot;
+use App\Modules\Notifications\Telegram\WeeklySummaryMessage;
 use App\Modules\Sites\Contracts\WebsiteDirectory;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Support\Facades\Mail;
@@ -34,8 +38,8 @@ use Throwable;
 
 /**
  * Sends one pending delivery through its channel's driver (email or Telegram):
- * a new lead, an appointment request (P3-16), a follow-up reminder or a failing
- * channel, in the recipient's language (their own choice, else the workspace's).
+ * a new lead, an appointment request (P3-16), a follow-up reminder, a weekly summary
+ * or a failing channel, in the recipient's language (their own choice, else the workspace's).
  * Runs in the delivery's workspace (queued jobs restore it).
  *
  * A delivery that was sent, failed or skipped is left alone, so a retry never
@@ -51,6 +55,7 @@ final class DeliverNotification
         private readonly LeadReader $leads,
         private readonly AppointmentReader $appointments,
         private readonly WebsiteDirectory $websites,
+        private readonly WeeklySummaries $summaries,
         private readonly TelegramBot $telegram,
         private readonly TelegramAvailability $telegramAvailability,
         private readonly DisableTelegramChannels $disableTelegram,
@@ -114,12 +119,13 @@ final class DeliverNotification
     /**
      * What the delivery's event is about, or why there is nothing to send: the lead
      * for lead.created and followup.due, the appointment for appointment.requested
-     * (P3-16), the failing channel for channel.failing. A follow-up reminder is not
+     * (P3-16), the failing channel for channel.failing, the figures of the week before the
+     * delivery was made for weekly.summary. A follow-up reminder is not
      * sent once the follow-up was cleared, the lead closed, or the follow-up moved to
      * a later time (that time is reminded of when it comes); a failing-channel alert
      * not once the channel works again.
      */
-    private function subject(NotificationDelivery $delivery): LeadSummary|AppointmentSummary|NotificationChannel|string
+    private function subject(NotificationDelivery $delivery): LeadSummary|AppointmentSummary|NotificationChannel|WeeklySummary|string
     {
         if ($delivery->event === NotificationEvent::ChannelFailing) {
             $failing = NotificationChannel::query()->find($delivery->subject_id);
@@ -129,6 +135,10 @@ final class DeliverNotification
                 ! AlertFailingChannel::isFailing(AlertFailingChannel::latestFinished($failing->id)) => 'The channel works again.',
                 default => $failing,
             };
+        }
+
+        if ($delivery->event === NotificationEvent::WeeklySummary) {
+            return $this->summaries->build(($delivery->created_at ?? now())->toImmutable());
         }
 
         if ($delivery->event === NotificationEvent::AppointmentRequested) {
@@ -145,7 +155,7 @@ final class DeliverNotification
         };
     }
 
-    private function sendMail(NotificationChannel $channel, NotificationEvent $event, LeadSummary|AppointmentSummary|NotificationChannel $subject): ?string
+    private function sendMail(NotificationChannel $channel, NotificationEvent $event, LeadSummary|AppointmentSummary|NotificationChannel|WeeklySummary $subject): ?string
     {
         $workspace = $this->current->require();
         $timezone = $channel->recipientTimezone($workspace);
@@ -153,6 +163,8 @@ final class DeliverNotification
         if ($subject instanceof NotificationChannel) {
             $latest = AlertFailingChannel::latestFinished($subject->id);
             $mail = new ChannelFailingMail($subject, $latest->count(), $latest->first()?->last_error, $latest->last()?->updated_at, $timezone);
+        } elseif ($subject instanceof WeeklySummary) {
+            $mail = new WeeklySummaryMail($subject, $workspace->name);
         } elseif ($subject instanceof AppointmentSummary) {
             $mail = new AppointmentRequestedMail($subject, $this->websiteName($subject), $timezone);
         } else {
@@ -164,7 +176,7 @@ final class DeliverNotification
         return Mail::to($channel->address ?? $channel->user)->send($mail->locale($channel->recipientLocale($workspace)->value))?->getMessageId();
     }
 
-    private function sendTelegram(NotificationChannel $channel, NotificationEvent $event, LeadSummary|AppointmentSummary|NotificationChannel $subject): string
+    private function sendTelegram(NotificationChannel $channel, NotificationEvent $event, LeadSummary|AppointmentSummary|NotificationChannel|WeeklySummary $subject): string
     {
         if ($subject instanceof NotificationChannel) {
             throw new LogicException('channel.failing is sent by email only.');
@@ -173,6 +185,7 @@ final class DeliverNotification
         $workspace = $this->current->require();
 
         $message = match (true) {
+            $subject instanceof WeeklySummary => new WeeklySummaryMessage($subject, $workspace->name, $channel->recipientLocale($workspace)),
             $subject instanceof AppointmentSummary => new AppointmentRequestedMessage(
                 appointment: $subject,
                 websiteName: $this->websiteName($subject),
