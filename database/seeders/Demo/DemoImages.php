@@ -90,7 +90,7 @@ final class DemoImages
      */
     private function draw(string $kind, int $seed, array $palette, bool $png): string
     {
-        mt_srand($seed * 7919 + crc32($kind));
+        DemoRandom::seed($seed * 7919 + crc32($kind));
 
         [$width, $height] = array_map(fn (int $pixels): int => max(16, (int) round($pixels * $this->size)), match ($kind) {
             'portrait' => [720, 720],
@@ -141,7 +141,7 @@ final class DemoImages
 
         $skins = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'];
         $hair = ['#2b1d0e', '#3b2a1a', '#121212', '#5a3825', '#6b4226'];
-        $skin = $skins[mt_rand(0, count($skins) - 1)];
+        $skin = $skins[DemoRandom::between(0, count($skins) - 1)];
 
         // Shoulders, neck, head and hair.
         $this->ellipse($image, (int) ($w / 2), (int) ($h * 1.02), (int) ($w * 0.86), (int) ($h * 0.62), $palette[3]);
@@ -149,10 +149,10 @@ final class DemoImages
         $this->rect($image, (int) ($w * 0.44), (int) ($h * 0.52), (int) ($w * 0.56), (int) ($h * 0.74), $this->mix($skin, '#000000', 0.12));
         $this->ellipse($image, (int) ($w / 2), (int) ($h * 0.42), (int) ($w * 0.34), (int) ($h * 0.4), $skin);
 
-        if (mt_rand(0, 1) === 1) {
-            $this->ellipse($image, (int) ($w / 2), (int) ($h * 0.31), (int) ($w * 0.37), (int) ($h * 0.24), $hair[mt_rand(0, count($hair) - 1)]);
+        if (DemoRandom::between(0, 1) === 1) {
+            $this->ellipse($image, (int) ($w / 2), (int) ($h * 0.31), (int) ($w * 0.37), (int) ($h * 0.24), $hair[DemoRandom::between(0, count($hair) - 1)]);
         } else {
-            $this->ellipse($image, (int) ($w / 2), (int) ($h * 0.4), (int) ($w * 0.42), (int) ($h * 0.46), $hair[mt_rand(0, count($hair) - 1)]);
+            $this->ellipse($image, (int) ($w / 2), (int) ($h * 0.4), (int) ($w * 0.42), (int) ($h * 0.46), $hair[DemoRandom::between(0, count($hair) - 1)]);
             $this->ellipse($image, (int) ($w / 2), (int) ($h * 0.45), (int) ($w * 0.32), (int) ($h * 0.36), $skin);
         }
     }
@@ -168,9 +168,9 @@ final class DemoImages
         $h = imagesy($image);
         $this->gradient($image, $palette[1], $palette[2], vertical: true);
         $sun = $this->isDark($palette[4]) ? '#fff1c1' : $palette[4];
-        $this->ellipse($image, (int) ($w * mt_rand(20, 80) / 100), (int) ($h * 0.3), (int) ($h * 0.28), (int) ($h * 0.28), $sun);
+        $this->ellipse($image, (int) ($w * DemoRandom::between(20, 80) / 100), (int) ($h * 0.3), (int) ($h * 0.28), (int) ($h * 0.28), $sun);
 
-        if (mt_rand(0, 2) === 0) {
+        if (DemoRandom::between(0, 2) === 0) {
             foreach ([[0.62, 0.22], [0.78, 0.15]] as [$x, $size]) {
                 $base = (int) ($h * 0.72);
                 $half = (int) ($w * $size / 2);
@@ -184,7 +184,7 @@ final class DemoImages
 
             for ($i = 0; $i <= $steps; $i++) {
                 $points[] = (int) ($w * $i / $steps);
-                $points[] = (int) ($h * ($level + mt_rand(-6, 6) / 100));
+                $points[] = (int) ($h * ($level + DemoRandom::between(-6, 6) / 100));
             }
 
             $points[] = $w;
@@ -204,7 +204,7 @@ final class DemoImages
         $h = imagesy($image);
         $this->gradient($image, $palette[0], $palette[1], vertical: false);
 
-        if (mt_rand(0, 2) === 0) {
+        if (DemoRandom::between(0, 2) === 0) {
             // A phone, with the design stacked.
             $pw = (int) ($w * 0.26);
             $x = (int) (($w - $pw) / 2);
@@ -294,7 +294,7 @@ final class DemoImages
         $this->rect($image, 0, 0, $w, $h, $wall);
         $this->rect($image, 0, (int) ($h * 0.72), $w, $h, $this->mix($palette[3], $palette[2], 0.55));
 
-        $wx = (int) ($w * mt_rand(8, 14) / 100);
+        $wx = (int) ($w * DemoRandom::between(8, 14) / 100);
         $this->rect($image, $wx, (int) ($h * 0.12), $wx + (int) ($w * 0.3), (int) ($h * 0.56), '#ffffff');
         $this->gradient($image, $this->mix($palette[1], '#ffffff', 0.5), $this->mix($palette[1], '#ffffff', 0.8), vertical: true, box: [$wx + 14, (int) ($h * 0.12) + 14, $wx + (int) ($w * 0.3) - 14, (int) ($h * 0.56) - 14]);
         $this->rect($image, $wx + (int) ($w * 0.15) - 6, (int) ($h * 0.12), $wx + (int) ($w * 0.15) + 6, (int) ($h * 0.56), '#ffffff');
@@ -313,7 +313,7 @@ final class DemoImages
         $this->roundRect($image, (int) ($w * 0.08), (int) ($h * 0.62), (int) ($w * 0.16), (int) ($h * 0.8), 12, $palette[4]);
 
         foreach ([[-0.04, -0.06], [0.03, -0.09], [0.0, -0.13], [-0.03, -0.15], [0.04, -0.16]] as [$dx, $dy]) {
-            $this->ellipse($image, (int) ($w * (0.12 + $dx)), (int) ($h * (0.62 + $dy)), (int) ($w * 0.07), (int) ($h * 0.1), $this->mix('#2d6a4f', '#52b788', mt_rand(0, 10) / 10));
+            $this->ellipse($image, (int) ($w * (0.12 + $dx)), (int) ($h * (0.62 + $dy)), (int) ($w * 0.07), (int) ($h * 0.1), $this->mix('#2d6a4f', '#52b788', DemoRandom::between(0, 10) / 10));
         }
     }
 
@@ -327,12 +327,12 @@ final class DemoImages
         $w = imagesx($image);
         $h = imagesy($image);
         $this->rect($image, 0, 0, $w, $h, '#ffffff');
-        $colour = $palette[mt_rand(0, 1) === 0 ? 0 : 3];
+        $colour = $palette[DemoRandom::between(0, 1) === 0 ? 0 : 3];
         $cx = (int) ($w * 0.2);
         $cy = (int) ($h / 2);
         $size = (int) ($h * 0.42);
 
-        match (mt_rand(0, 3)) {
+        match (DemoRandom::between(0, 3)) {
             0 => $this->ellipse($image, $cx, $cy, $size, $size, $colour),
             1 => $this->roundRect($image, $cx - (int) ($size / 2), $cy - (int) ($size / 2), $cx + (int) ($size / 2), $cy + (int) ($size / 2), (int) ($size / 5), $colour),
             2 => $this->polygon($image, [$cx - (int) ($size / 2), $cy + (int) ($size / 2), $cx, $cy - (int) ($size / 2), $cx + (int) ($size / 2), $cy + (int) ($size / 2)], $colour),
@@ -340,8 +340,8 @@ final class DemoImages
         };
 
         $this->ellipse($image, $cx, $cy, (int) ($size * 0.35), (int) ($size * 0.35), '#ffffff');
-        $this->roundRect($image, (int) ($w * 0.36), (int) ($h * 0.36), (int) ($w * mt_rand(70, 88) / 100), (int) ($h * 0.52), 14, $colour);
-        $this->roundRect($image, (int) ($w * 0.36), (int) ($h * 0.6), (int) ($w * mt_rand(55, 70) / 100), (int) ($h * 0.66), 8, $this->mix($colour, '#ffffff', 0.5));
+        $this->roundRect($image, (int) ($w * 0.36), (int) ($h * 0.36), (int) ($w * DemoRandom::between(70, 88) / 100), (int) ($h * 0.52), 14, $colour);
+        $this->roundRect($image, (int) ($w * 0.36), (int) ($h * 0.6), (int) ($w * DemoRandom::between(55, 70) / 100), (int) ($h * 0.66), 8, $this->mix($colour, '#ffffff', 0.5));
     }
 
     /**
@@ -356,8 +356,8 @@ final class DemoImages
         $this->gradient($image, $palette[0], $palette[3], vertical: false);
 
         for ($i = 0; $i < 7; $i++) {
-            $size = (int) ($h * mt_rand(30, 90) / 100);
-            $this->ellipse($image, mt_rand(0, $w), mt_rand(0, $h), $size, $size, $palette[mt_rand(1, 4)], mt_rand(40, 80));
+            $size = (int) ($h * DemoRandom::between(30, 90) / 100);
+            $this->ellipse($image, DemoRandom::between(0, $w), DemoRandom::between(0, $h), $size, $size, $palette[DemoRandom::between(1, 4)], DemoRandom::between(40, 80));
         }
     }
 

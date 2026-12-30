@@ -14,6 +14,7 @@ use Database\Seeders\Demo\DemoAccountBuilder;
 use Database\Seeders\Demo\DemoAccounts;
 use Database\Seeders\Demo\DemoCv;
 use Database\Seeders\Demo\DemoImages;
+use Database\Seeders\Demo\DemoRandom;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -63,7 +64,7 @@ class DemoSeeder extends Seeder
 
         $today = CarbonImmutable::now();
         $directory = storage_path('framework/demo-images');
-        mt_srand(2027);
+        DemoRandom::seed(2027);
 
         try {
             $builder = new DemoAccountBuilder(new DemoImages($directory, $this->imageSize), new DemoCv($directory), $this->staff(), $today);

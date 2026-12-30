@@ -2,7 +2,7 @@
 
 Written on 30 December 2026, after the founder chose to host on cPanel and deploy it themselves (Q1). `runbook.md` still applies for monitoring, backups and incidents; this page replaces its §2 (deploying) and its queue worker.
 
-**Not tried on a real cPanel server yet.** The two scripts were tested on the development machine. Do the first install as staging, not in front of customers.
+**Not tried on a real cPanel server yet.** The first install, the build and the update script were rehearsed on the development machine (Windows, MySQL 8.4). Do the first install as staging, not in front of customers.
 
 ## 1. Ask the host before you pay
 
