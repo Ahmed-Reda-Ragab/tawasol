@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Content\Providers;
 
+use App\Modules\Content\Contracts\HelpPages;
+use App\Modules\Content\Services\HelpCenter;
 use App\Modules\Content\Services\MarkdownPages;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,5 +18,6 @@ class ContentServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(MarkdownPages::class, static fn (): MarkdownPages => new MarkdownPages(resource_path('content')));
+        $this->app->bind(HelpPages::class, HelpCenter::class);
     }
 }

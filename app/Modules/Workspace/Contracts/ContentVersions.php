@@ -17,4 +17,12 @@ interface ContentVersions
      * treat null as "this workspace is gone" and go offline.
      */
     public function of(string $workspaceId): ?int;
+
+    /**
+     * The same for several workspaces at once; those that are gone are left out.
+     *
+     * @param  list<string>  $workspaceIds
+     * @return array<string, int> workspace id => content version
+     */
+    public function ofMany(array $workspaceIds): array;
 }

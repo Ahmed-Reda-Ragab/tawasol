@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Http\Requests;
 
 use App\Enums\Locale;
+use App\Modules\Directory\Contracts\DirectoryEnrollment;
 use App\Modules\Sites\Enums\OnboardingStep;
 use App\Modules\Sites\Enums\SiteLanguages;
 use App\Modules\Sites\Models\OnboardingProgress;
@@ -25,7 +26,7 @@ use Illuminate\Validation\Rule;
  * - profile: the name and headline, required in the website's first language, and up to
  *   three services, each named at least in that language;
  * - theme: a registered theme;
- * - publish: an address the owner may take;
+ * - publish: an address the owner may take and, when they tick it, their place in the directory;
  * - preview and share: nothing.
  */
 class UpdateOnboardingRequest extends FormRequest
@@ -50,7 +51,7 @@ class UpdateOnboardingRequest extends FormRequest
             OnboardingStep::Preset => ['preset' => ['required', 'string', Rule::in(array_keys(app(PresetRegistry::class)->all()))]],
             OnboardingStep::Profile => $this->profileRules(),
             OnboardingStep::Theme => ['theme' => ['required', 'string', Rule::in(array_keys(app(ThemeRegistry::class)->all()))]],
-            OnboardingStep::Publish => ['slug' => ['required', 'string', new WebsiteSlug($this->progress()?->website)]],
+            OnboardingStep::Publish => $this->publishRules(),
             OnboardingStep::Preview, OnboardingStep::Share => [],
         };
     }
@@ -65,6 +66,8 @@ class UpdateOnboardingRequest extends FormRequest
             'preset' => __('websites.fields.preset'),
             'theme' => __('websites.show.theme'),
             'slug' => __('publishing.fields.slug'),
+            'directory_category' => __('directory.fields.category'),
+            'directory_governorate' => __('directory.fields.governorate'),
             ...Translations::attributes('name', __('onboarding.fields.name')),
             ...Translations::attributes('headline', __('onboarding.fields.headline')),
         ];
@@ -101,6 +104,21 @@ class UpdateOnboardingRequest extends FormRequest
                 static fn (mixed $row): bool => ! is_array($row) || Translations::filled(array_map(static fn (mixed $value): mixed => is_string($value) ? trim($value) : $value, $row)) !== [],
             ))]);
         }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function publishRules(): array
+    {
+        $directory = app(DirectoryEnrollment::class);
+
+        return [
+            'slug' => ['required', 'string', new WebsiteSlug($this->progress()?->website)],
+            'directory' => ['nullable', 'boolean'],
+            'directory_category' => ['nullable', 'required_if_accepted:directory', 'string', Rule::in(array_keys($directory->categories()))],
+            'directory_governorate' => ['nullable', 'string', Rule::in(array_keys($directory->governorates()))],
+        ];
     }
 
     /**

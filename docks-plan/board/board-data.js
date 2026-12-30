@@ -4,7 +4,7 @@ window.BOARD = {
   updatedAt: "2026-12-30T14:00:00+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S18",
+  currentSprint: "S19",
 
   sprints: [
     {
@@ -437,6 +437,21 @@ window.BOARD = {
         {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"done","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"اتقفلت بقرارك (2026-12-30) من غير ما تتعمل، لأن المنتج اتبنى خلاص."},
         {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
         {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"}
+      ]
+    },
+    {
+      id: "S19",
+      name: "Sprint 19",
+      goal: "الناس تلاقي المهنيين: دليل عام، وظهور المواقع في جوجل.",
+      start: "2026-12-30",
+      end: "2026-12-30",
+      tasks: [
+        {"id":"S19-01","ticket":"Growth","owner":"dev","size":"L","status":"done","title":"دليل المهنيين على /explore بالتخصص والمحافظة والبحث","note":"الظهور باختيار صاحب الموقع بس، ومن غير أي ترتيب مدفوع. القوايم في config/directory.php."},
+        {"id":"S19-02","ticket":"Growth","owner":"dev","size":"M","status":"done","title":"اختيار الظهور في الدليل وقت النشر ومن صفحة الموقع","note":"مش متعلّم عليه من الأول. إلغاء النشر أو الإيقاف يخفي الكارت فورًا."},
+        {"id":"S19-03","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"صفحة أدمن لإزالة موقع من الدليل بسبب","note":"/admin/directory، وبتتسجل في سجل العمليات."},
+        {"id":"S19-04","ticket":"Growth","owner":"dev","size":"M","status":"done","title":"‎/sitemap.xml و ‎/robots.txt عشان جوجل يلاقي المواقع","note":"صفحات الدليل اللي فيها أقل من 3 مهنيين مش بتدخل جوجل."},
+        {"id":"S19-05","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"الاختبارات ما بقتش تقرأ بيانات بوت تيليجرام من ‎.env","note":"كانت بتستخدم التوكن الحقيقي لو موجود."},
+        {"id":"S19-F1","ticket":"Growth","owner":"you","size":"M","status":"todo","title":"تملا الدليل بـ 20–30 مهني حقيقي قبل ما تعلن عنه","note":"ركّز على 3 تخصصات، وسجّل الموقع في Google Search Console وابعت ‎/sitemap.xml."}
       ]
     }
   ],

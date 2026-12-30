@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Providers;
 
 use App\Modules\Billing\Contracts\Entitlements;
+use App\Modules\Sites\Contracts\LiveWebsites;
 use App\Modules\Sites\Contracts\OnboardingStatus;
 use App\Modules\Sites\Contracts\PublishedWebsites;
 use App\Modules\Sites\Contracts\SectionType;
@@ -46,6 +47,7 @@ use App\Modules\Sites\Sections\TeamSection;
 use App\Modules\Sites\Sections\TestimonialsSection;
 use App\Modules\Sites\Sections\WhatsappSection;
 use App\Modules\Sites\Services\CurrentWebsite;
+use App\Modules\Sites\Services\EloquentLiveWebsites;
 use App\Modules\Sites\Services\EloquentOnboardingStatus;
 use App\Modules\Sites\Services\EloquentPublishedWebsites;
 use App\Modules\Sites\Services\EloquentWebsiteDirectory;
@@ -152,6 +154,7 @@ class SitesServiceProvider extends ServiceProvider
         $this->app->singleton(WebsiteDirectory::class, EloquentWebsiteDirectory::class);
         $this->app->singleton(WebsiteList::class, EloquentWebsiteList::class);
         $this->app->singleton(WebsiteModeration::class, EloquentWebsiteModeration::class);
+        $this->app->bind(LiveWebsites::class, EloquentLiveWebsites::class);
         $this->app->bind(PublishedWebsites::class, EloquentPublishedWebsites::class);
         $this->app->bind(OnboardingStatus::class, EloquentOnboardingStatus::class);
         $this->app->tag([SitesWorkspaceExport::class], WorkspaceExportSection::TAG);

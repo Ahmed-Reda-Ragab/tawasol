@@ -27,6 +27,17 @@
             <p class="text-sm text-stone-500" dir="ltr">{{ $address['before'] }}<span x-text="slug">{{ old('slug', $slug) }}</span>{{ $address['after'] }}</p>
         </div>
 
+        @if ($directory->choiceFor($website->id) === null)
+            <fieldset class="flex flex-col gap-4 rounded-xl border border-stone-200 bg-stone-50 p-4" x-data="{ listed: {{ \Illuminate\Support\Js::from((bool) old('directory')) }} }" data-onboarding-directory>
+                <legend class="sr-only">{{ __('directory.listing.title') }}</legend>
+                <x-ui.checkbox name="directory" :label="__('directory.onboarding.join')" :hint="__('directory.onboarding.hint')" x-model="listed" />
+                <div class="grid gap-4 sm:grid-cols-2" x-show="listed">
+                    <x-ui.select name="directory_category" :label="__('directory.fields.category')" :options="$directory->categories()" :value="$directory->suggestedCategory($website->preset_key)" :placeholder="__('directory.choose')" />
+                    <x-ui.select name="directory_governorate" :label="__('directory.fields.governorate')" :options="$directory->governorates()" :placeholder="__('directory.online_only')" />
+                </div>
+            </fieldset>
+        @endif
+
         @if ($publication->report !== null)
             @include('websites.partials.publish-checks', ['report' => $publication->report])
         @endif

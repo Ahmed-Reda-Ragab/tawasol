@@ -19,6 +19,8 @@ We handle personal data in two roles:
 
 **Your workspace.** What you add to build your websites: your professional profile (name, headline, bio, location, photo, CV files in each language, experience, education, skills, projects, certifications, and the public email, phone and social links you choose to show), your services and prices, and your websites with their sections, images and SEO settings. Original images are kept private; resized copies are public on your website.
 
+**The professionals directory.** If you choose to show your website in the directory, we show the public your name, photo, headline, field, governorate and a link to your website, and search engines may show the directory's pages. No website is listed unless its owner chooses it, and you can leave at any time from the website's page.
+
 **Billing.** Your plan, its periods, your payments with their reference codes, and your receipts. We do not receive card details today. [[Card payment gateway: not chosen]]
 
 **Your messages to us.** Feedback you send from the dashboard (with the address of the page you were on), emails to {contact_email}, and, during the beta, your waitlist entry (name, email, profession and language).

@@ -22,6 +22,7 @@ return [
         'users' => 'المستخدمون',
         'workspaces' => 'مساحات العمل',
         'websites' => 'المواقع',
+        'directory' => 'دليل المهنيين',
         'abuse_reports' => 'البلاغات',
         'invites' => 'دعوات النسخة التجريبية',
         'waitlist' => 'قائمة الانتظار',

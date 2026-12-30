@@ -21,6 +21,8 @@ interface AuditLog
 
     public const string CONTACT = 'contact';
 
+    public const string WEBSITE = 'website';
+
     /**
      * @param  int|null  $actorId  the user who acted; null for the system (a scheduled purge)
      * @param  string  $action  e.g. workspace.deletion_requested, at most 60 characters

@@ -17,6 +17,7 @@ return [
         'faq' => 'FAQ',
         'login' => 'Sign in',
         'start' => 'Start free',
+        'explore' => 'Find a professional',
         'pricing' => 'Pricing',
         'help' => 'Help',
         'dashboard' => 'Dashboard',
