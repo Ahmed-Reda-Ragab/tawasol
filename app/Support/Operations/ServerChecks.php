@@ -99,7 +99,6 @@ final class ServerChecks
     {
         $url = (string) $this->config->get('app.url');
         $appHost = (string) parse_url($url, PHP_URL_HOST);
-        $sitesDomain = (string) $this->config->get('sites.domain');
         $queue = (string) $this->config->get('queue.default');
 
         return [
@@ -107,14 +106,32 @@ final class ServerChecks
             self::check('APP_ENV', $this->config->get('app.env') === 'production', 'production', 'is '.$this->config->get('app.env').', not production'),
             self::check('APP_DEBUG', ! $this->config->get('app.debug'), 'off', 'on: visitors would see the code and settings on an error'),
             self::check('APP_URL', str_starts_with($url, 'https://'), $url, $url.' is not https'),
-            self::check('SITES_DOMAIN', $sitesDomain !== '' && $sitesDomain !== 'localhost', $sitesDomain, 'not set: published websites have no address'),
-            self::check('Separate websites domain', $sitesDomain !== $appHost && ! str_ends_with($appHost, '.'.$sitesDomain), 'websites are apart from the app', 'the app is on the websites domain; ADR-004 asks for a separate one', 'warn'),
+            ...$this->websiteAddresses($url, $appHost),
             self::check('SESSION_SECURE_COOKIE', (bool) $this->config->get('session.secure'), 'on', 'off: set it to true'),
             self::check('Queue', $queue !== 'sync', $queue.($this->config->get('queue.work_from_scheduler') ? ', worked by the scheduler' : ', needs a running worker'), 'sync: every form waits for its emails. Use database'),
             self::check('Mail', ! in_array($this->config->get('mail.default'), ['log', 'array'], true), (string) $this->config->get('mail.default'), $this->config->get('mail.default').': no email leaves the server'),
             self::check('SUPPORT_EMAIL', filled($this->config->get('platform.support_email')), 'set', 'empty: owners of suspended websites get no address to write to', 'warn'),
             self::check('HEALTH_TOKEN', filled($this->config->get('health.token')), 'set', 'empty: /health is off, so nothing can watch the site', 'warn'),
             self::check('BACKUP_PASSWORD', filled($this->config->get('backup.password')), 'set', 'empty: backups are not encrypted', 'warn'),
+        ];
+    }
+
+    /**
+     * Where published websites live (config sites.address).
+     *
+     * @return list<Check>
+     */
+    private function websiteAddresses(string $url, string $appHost): array
+    {
+        if ($this->config->get('sites.address') !== 'subdomain') {
+            return [self::check('SITES_ADDRESS', true, rtrim($url, '/').'/'.$this->config->get('sites.path').'/{slug}', '')];
+        }
+
+        $sitesDomain = (string) $this->config->get('sites.domain');
+
+        return [
+            self::check('SITES_DOMAIN', $sitesDomain !== '' && $sitesDomain !== 'localhost', $sitesDomain, 'not set: published websites have no address'),
+            self::check('Separate websites domain', $sitesDomain !== $appHost && ! str_ends_with($appHost, '.'.$sitesDomain), 'websites are apart from the app', 'the app is on the websites domain; ADR-004 asks for a separate one', 'warn'),
         ];
     }
 

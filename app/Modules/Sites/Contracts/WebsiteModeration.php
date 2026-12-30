@@ -33,7 +33,7 @@ interface WebsiteModeration
     public function find(string $websiteId): ?WebsiteOverview;
 
     /**
-     * The website at this public address ({slug}.{sites.domain}), whatever its status;
+     * The website with this slug in its public address, whatever its status;
      * null when no website, or only a deleted one, has it.
      */
     public function findByAddress(string $slug): ?WebsiteOverview;
@@ -44,6 +44,11 @@ interface WebsiteModeration
      * @return array<string, string> status => label in the current language
      */
     public function statuses(): array;
+
+    /**
+     * The public address of a slug as people read it, without the scheme.
+     */
+    public function address(string $slug): string;
 
     /**
      * How many websites (deleted ones left out) have this status.

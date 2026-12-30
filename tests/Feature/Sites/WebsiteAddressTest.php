@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 
@@ -88,5 +89,18 @@ it('shows the address field with the host on the website page', function (): voi
         ->assertOk()
         ->assertSee('name="slug"', false)
         ->assertSee('value="site-a1b2c3d4"', false)
-        ->assertSeeText('.'.config('sites.domain'));
+        ->assertSeeText(SiteAddress::display('site-a1b2c3d4'));
 });
+
+it('shows an address and finds its slug in both kinds of address', function (string $mode, string $shown, string $link, string $elsewhere): void {
+    config(['sites.address' => $mode, 'app.url' => 'https://tawasol.test', 'sites.domain' => 'sites.test']);
+
+    expect(SiteAddress::display('sara'))->toBe($shown)
+        ->and(SiteAddress::slugIn($shown))->toBe('sara')
+        ->and(SiteAddress::slugIn($link))->toBe('sara')
+        ->and(SiteAddress::slugIn($elsewhere))->toBeNull()
+        ->and(SiteAddress::slugIn('Studio Sara'))->toBeNull();
+})->with([
+    'under the app' => ['path', 'tawasol.test/website/sara', 'https://tawasol.test/website/sara/en', 'https://tawasol.test/pricing'],
+    'on a subdomain' => ['subdomain', 'sara.sites.test', 'https://sara.sites.test/en', 'https://sara.example.com'],
+]);

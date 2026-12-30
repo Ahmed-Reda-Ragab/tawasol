@@ -194,6 +194,7 @@ class OnboardingController extends Controller
             OnboardingStep::Preview => [],
             OnboardingStep::Publish => [
                 'publication' => $progress->website !== null ? app(Publication::class)->state($progress->website, $owner) : null,
+                'address' => SiteAddress::around(),
                 'slug' => $progress->website !== null ? $this->suggestedSlug($progress->website) : null,
             ],
             OnboardingStep::Share => [

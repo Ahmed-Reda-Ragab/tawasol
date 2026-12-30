@@ -12,6 +12,7 @@ use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsiteVersion;
 use App\Modules\Sites\Services\PublishChecks;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\UploadedFile;
@@ -106,7 +107,7 @@ it('publishes the draft as version 1, then as version 2 on update', function ():
 
     $this->post($publish)
         ->assertRedirect(route('websites.show', $website))
-        ->assertSessionHas('status', __('publishing.status.published', ['address' => 'sara.localhost']));
+        ->assertSessionHas('status', __('publishing.status.published', ['address' => SiteAddress::display('sara')]));
 
     $first = WebsiteVersion::withoutWorkspaceScope()->sole();
     expect($website->fresh())
@@ -205,7 +206,7 @@ it('refuses to publish while another language misses required text, naming that 
         'en' => ['title' => 'FAQ', 'items' => [['id' => '01JFAQITEM0000000000000000', 'question' => 'When?', 'answer' => 'Tomorrow']]],
     ]]));
 
-    $this->post($publish)->assertSessionHas('status', __('publishing.status.published', ['address' => 'sara.localhost']));
+    $this->post($publish)->assertSessionHas('status', __('publishing.status.published', ['address' => SiteAddress::display('sara')]));
 
     expect(WebsiteVersion::withoutWorkspaceScope()->count())->toBe(1);
 });
@@ -268,7 +269,7 @@ it('shows where the website is online and whether the draft has changes since', 
     $this->post(route('websites.publication.store', $website));
 
     $this->get($show)->assertOk()
-        ->assertSee('href="http://sara.localhost:8000"', false)
+        ->assertSee('href="'.SiteAddress::url('sara').'"', false)
         ->assertSeeText(__('publishing.actions.copy'))
         ->assertSeeText(__('publishing.state.up_to_date'))
         ->assertDontSeeText(__('publishing.state.changes'))
@@ -295,7 +296,7 @@ it('puts the publish control in the editor header', function (): void {
     $this->get($editor)->assertOk()
         ->assertSeeText(__('publishing.state.changes'))
         ->assertSeeText(__('publishing.actions.update'))
-        ->assertSee('href="http://sara.localhost:8000"', false);
+        ->assertSee('href="'.SiteAddress::url('sara').'"', false);
 });
 
 it('takes the website offline and puts it back online as a new version', function (): void {
@@ -312,7 +313,7 @@ it('takes the website offline and puts it back online as a new version', functio
         ->status->toBe(WebsiteStatus::Unpublished)
         ->published_version_id->toBe($first);
 
-    $this->post($publication)->assertSessionHas('status', __('publishing.status.published', ['address' => 'sara.localhost']));
+    $this->post($publication)->assertSessionHas('status', __('publishing.status.published', ['address' => SiteAddress::display('sara')]));
 
     $live = $website->fresh();
     expect($live->status)->toBe(WebsiteStatus::Published)

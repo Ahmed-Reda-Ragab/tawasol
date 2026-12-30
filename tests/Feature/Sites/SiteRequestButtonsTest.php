@@ -157,7 +157,7 @@ describe('the header button', function (): void {
             'href="https://wa.me/201001234567?text=',
             'target="_blank"',
             'rel="noopener noreferrer"',
-            'data-whatsapp-click="'.$section->id.'" data-click-url="/clicks"',
+            'data-whatsapp-click="'.$section->id.'" data-click-url="'.route('sites.clicks.store', ['site' => 'sara'], false).'"',
             'data-header-action="whatsapp"',
         );
     })->with(['minimal', 'vcard', 'tech']);

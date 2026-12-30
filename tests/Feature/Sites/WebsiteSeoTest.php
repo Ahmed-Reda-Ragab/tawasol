@@ -8,6 +8,7 @@ use App\Modules\Sites\Actions\UploadWebsiteImage;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\UploadedFile;
@@ -153,7 +154,7 @@ it('shows the settings of each language with a search result preview', function 
         ->assertSee('maxlength="120"', false)
         ->assertSee('maxlength="320"', false)
         ->assertSeeText(__('seo.preview.title'))
-        ->assertSeeText($website->slug.'.'.config('sites.domain'))
+        ->assertSeeText(SiteAddress::display($website->slug))
         ->assertSee('name="image[ar]" value="'.$image->uuid.'"', false);
 });
 

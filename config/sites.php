@@ -3,13 +3,22 @@
 declare(strict_types=1);
 
 /*
- * Public websites (plan §5.9, ADR-004). A published website lives at
- * {slug}.{domain}: locally http://{slug}.localhost:8000, since browsers resolve
- * *.localhost to 127.0.0.1. On a server, SITES_DOMAIN is the separate
- * registrable domain the founder picks (open question Q3).
+ * Public websites (plan §5.9, ADR-004). Where a published website lives depends on SITES_ADDRESS:
+ *
+ * - "path" (today, one domain for everything): {APP_URL}/website/{slug}, locally
+ *   http://localhost:8000/website/{slug}.
+ * - "subdomain" (once the websites have a domain of their own, open question Q3):
+ *   {slug}.{SITES_DOMAIN}, locally http://{slug}.localhost:8000, since browsers resolve
+ *   *.localhost to 127.0.0.1.
+ *
+ * After changing it, run php artisan optimize: the routes and pages are cached.
  */
 
 return [
+
+    'address' => env('SITES_ADDRESS', 'path'),
+
+    'path' => 'website',
 
     'domain' => env('SITES_DOMAIN', 'localhost'),
 

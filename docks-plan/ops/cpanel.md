@@ -14,12 +14,14 @@ Shared plans differ, and a "no" to any of the first six means the plan will not 
 | 2 | Is `proc_open` allowed? | The scheduler and the backups start other commands with it |
 | 3 | A cron job every minute? | Emails, Telegram alerts and images wait for it. Some plans allow only every 5 or 15 minutes |
 | 4 | Terminal or SSH access? | The install and the updates run commands |
-| 5 | A wildcard subdomain (`*.your-sites-domain`) pointing at a folder I choose? | Every customer website is a subdomain |
+| 5 | Can I choose the document root of the domain? | It must be `tawasol/public` |
 | 6 | MySQL 8? | Tawasol is tested on MySQL 8 only. Many cPanel servers run MariaDB, which has not been tested |
-| 7 | A wildcard SSL certificate, or may I install my own? | See §3 |
+| 7 | Free SSL (AutoSSL) for the domain? | The whole site runs on HTTPS |
 | 8 | `memory_limit` 256M and uploads of 12 MB? | Large photos |
 
 Shared hosting also has limits on processes and CPU that a busy day can reach. When that happens, or if the answers above are poor, a small VPS runs the same code (`runbook.md` §2).
+
+Only for later, when websites get their own subdomains (§6): a wildcard subdomain and a wildcard certificate.
 
 ## 2. Build the release on your machine
 
@@ -33,10 +35,10 @@ The zip goes to `tawasol-releases` in your home folder. It holds the last commit
 
 ## 3. First install
 
-Two domains are needed (ADR-004): one for the app, such as `app-domain.com`, and one for the customers' websites, such as `sites-domain.com`.
+One domain is enough, such as `app-domain.com`. Customers' websites open at `app-domain.com/website/{name}`.
 
 1. **Upload** the zip to your home folder (not `public_html`) and unpack it into `~/tawasol`. Only `~/tawasol/public` may be reachable from the web: if the whole project sits in `public_html`, its settings and code can leak.
-2. **Domains.** In cPanel → Domains, add the app domain, the sites domain and `*.sites-domain.com`. Give all three the document root `tawasol/public`.
+2. **Domains.** In cPanel → Domains, add the domain and give it the document root `tawasol/public`.
 3. **Database.** In cPanel → MySQL Databases, create a database and a user with all privileges on it.
 4. **PHP.** In MultiPHP Manager choose PHP 8.3 for the domains. In MultiPHP INI Editor set `memory_limit` 256M, `upload_max_filesize` 12M and `post_max_size` 13M. Turn on the extensions step 7 reports as missing.
 5. **Settings.** Copy `.env.example` to `.env` and set at least:
@@ -45,7 +47,7 @@ Two domains are needed (ADR-004): one for the app, such as `app-domain.com`, and
    APP_ENV=production
    APP_DEBUG=false
    APP_URL=https://app-domain.com
-   SITES_DOMAIN=sites-domain.com
+   SITES_ADDRESS=path
    LOG_LEVEL=warning
    DB_CONNECTION=mysql
    DB_HOST=localhost
@@ -88,14 +90,10 @@ Two domains are needed (ADR-004): one for the app, such as `app-domain.com`, and
    ```
 
    An email can wait up to a minute before it goes out.
-9. **SSL.** Every customer website needs a certificate, so the sites domain needs a wildcard one. Two ways:
-   - The host's AutoSSL covers `*.sites-domain.com`. It usually can only when the domain uses the host's nameservers.
-   - Or put the domain on Cloudflare (free plan): proxy the `@` and `*` records, create an Origin Certificate for `sites-domain.com` and `*.sites-domain.com`, install it in cPanel → SSL/TLS, and choose the mode "Full (strict)". Then set `TRUSTED_PROXIES` to Cloudflare's address ranges. Without it, all visitors share one address and hit the rate limits together.
-
-   Then turn on "Force HTTPS Redirect" for the domains in cPanel → Domains.
+9. **SSL.** Run AutoSSL for the domain in cPanel → SSL/TLS Status, then turn on "Force HTTPS Redirect" in cPanel → Domains. Behind Cloudflare, set `TRUSTED_PROXIES` to its address ranges, or all visitors share one address and hit the rate limits together.
 10. **Your admin account.** Sign up on the site (with `BETA_MODE=open` for that minute), then `php artisan staff:grant you@example.com`, and turn on two-step verification.
 
-Test it: publish a site, open it on its subdomain from a phone, send its form, and see the lead and the email arrive.
+Test it: publish a site, open it at `/website/{name}` from a phone, send its form, and see the lead and the email arrive.
 
 After any change to `.env`, run `php artisan optimize` again, or it is not read.
 
@@ -132,3 +130,15 @@ The site stays in maintenance mode, so nothing is written meanwhile.
 `backup:run` writes to the same server, in `storage/app/private/backups`. **A backup on the same server is lost with the server.** Until an off-site disk is set up, download the newest archive at least once a week, and turn on the host's own backups if the plan has them.
 
 The backup and the restore need `mysqldump` and `mysql`. If they are not found, set their full paths in `BACKUP_MYSQLDUMP` and `BACKUP_MYSQL`.
+
+## 6. Later: websites on their own subdomains
+
+When there is a separate domain for the websites, such as `sites-domain.com` (ADR-004):
+
+1. In cPanel → Domains add `sites-domain.com` and `*.sites-domain.com`, both with the document root `tawasol/public`.
+2. The domain needs a wildcard certificate. Two ways:
+   - The host's AutoSSL covers `*.sites-domain.com`. It usually can only when the domain uses the host's nameservers.
+   - Or put the domain on Cloudflare (free plan): proxy the `@` and `*` records, create an Origin Certificate for both names, install it in cPanel → SSL/TLS, choose the mode "Full (strict)", and set `TRUSTED_PROXIES` to Cloudflare's address ranges.
+3. In `.env` set `SITES_ADDRESS=subdomain` and `SITES_DOMAIN=sites-domain.com`, then run `php artisan optimize` and `php artisan app:check-server`.
+
+The old `/website/{name}` links stop working then, so add redirects first if customers already share them.

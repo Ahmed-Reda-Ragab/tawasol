@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The owner's CV in one language, downloaded from their public website (P2-18) at
- * {site}.{sites.domain}/cv/{locale}. Only while the website is live (published, not
+ * {website address}/cv/{locale}. Only while the website is live (published, not
  * suspended) and its published version has a hero or about section with the Download CV
  * button on; {locale} is the CV's language, which may differ from the page's when the
  * page falls back to the other language's CV. Anything else is the site's 404.

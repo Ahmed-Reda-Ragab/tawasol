@@ -72,7 +72,7 @@ final class LegalPages
             'effective_date' => $this->localized('legal.effective_date', $locale),
             'version' => $this->version(),
             'app_url' => (string) $this->config->get('app.url'),
-            'sites_domain' => (string) $this->config->get('sites.domain'),
+            'sites_domain' => $this->config->get('sites.address') === 'subdomain' ? (string) $this->config->get('sites.domain') : (string) parse_url((string) $this->config->get('app.url'), PHP_URL_HOST),
             'workspace_grace_days' => (string) WorkspaceDeletions::GRACE_DAYS,
             'export_link_hours' => (string) self::EXPORT_LINK_HOURS,
             'spam_retention_days' => (string) (int) $this->config->get('crm.spam.purge_after_days', 30),

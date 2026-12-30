@@ -30,7 +30,7 @@ final class EloquentPublishedWebsites implements PublishedWebsites
             ->map(static fn (Website $website): PublishedWebsite => new PublishedWebsite(
                 id: $website->id,
                 name: $website->name,
-                host: SiteAddress::host($website->slug),
+                host: SiteAddress::display($website->slug),
                 url: SiteAddress::url($website->slug),
                 publishedAt: $website->published_at?->toImmutable(),
             ))

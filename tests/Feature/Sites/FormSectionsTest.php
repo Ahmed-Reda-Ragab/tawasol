@@ -167,7 +167,7 @@ it('posts to the intake endpoint of the website address, with the button enabled
 
     $html = formSectionHtml('minimal', 'callback', 'card', Locale::English);
 
-    expect($html)->toContain('action="/forms"')
+    expect($html)->toContain('action="'.route('sites.forms.store', ['site' => 'sara'], false).'"')
         ->and(preg_match('/<button type="submit" disabled/', $html))->toBe(0)
         ->and(formSectionHtml('minimal', 'callback', 'card', Locale::English, preview: true))->toMatch('/<button type="submit" disabled/');
 });

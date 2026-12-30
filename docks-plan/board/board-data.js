@@ -415,6 +415,7 @@ window.BOARD = {
         {"id":"S18-07","ticket":"P0-13","owner":"dev","size":"M","status":"done","title":"تجهيز cPanel: الدليل، وسكريبت البناء والتحديث، والـ queue من الـ cron، وأمر app:check-server","note":"اتجرّب على جهاز التطوير، ولسه ما اتجرّبش على cPanel حقيقي."},
         {"id":"S18-08","ticket":"P2-15","owner":"dev","size":"S","status":"done","title":"درجة أغمق للنصوص الصغيرة وأزرار Modern بلون واحد (Q5)","note":"التباين متشيّك 4.5 على كل الثيمات والألوان والدرجات."},
         {"id":"S18-09","ticket":"P3-14","owner":"dev","size":"M","status":"done","title":"مسودات: المقابلات، والمنافسين، ودعوات الـ beta، وإعلان الإطلاق","note":"في docks-plan/founder، ومحتاجة مراجعتك."},
+        {"id":"S18-10","ticket":"P1-10","owner":"dev","size":"M","status":"done","title":"المواقع تفتح على /website/{اسم الموقع} على نفس الدومين","note":"كود الـ subdomain لسه موجود، ويشتغل بـ SITES_ADDRESS=subdomain لما الدومين يتظبط."},
         {"id":"S17-F1","ticket":"P4-11","owner":"you","size":"M","status":"todo","title":"مراجعة المحامي للصفحات القانونية","note":"المسودات جاهزة في S17-02."},
         {"id":"S17-F2","ticket":"P4-14","owner":"you","size":"S","status":"todo","title":"الإعلان عن الإطلاق، ومين متاح في أسبوع الإطلاق","note":"المسودة جاهزة لمراجعتك: docks-plan/founder/launch-announcement.md"},
         {"id":"S16-F1","ticket":"P4","owner":"you","size":"S","status":"todo","title":"تحدد الأسعار النهائية ومدة التجربة (Q11)","note":"قررت خصم إطلاق 50% (اتعمل في S18-01). فاضل: تاريخ نهاية العرض، والأسعار النهائية بعد الـ beta."},

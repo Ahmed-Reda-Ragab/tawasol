@@ -50,7 +50,7 @@ class WebsitePublicationController extends Controller
 
         return back(fallback: route('websites.show', $website))->with('status', __(
             $wasLive ? 'publishing.status.updated' : 'publishing.status.published',
-            ['address' => SiteAddress::host($website->slug), 'version' => $version->number],
+            ['address' => SiteAddress::display($website->slug), 'version' => $version->number],
         ));
     }
 

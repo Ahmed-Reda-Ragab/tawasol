@@ -10,6 +10,7 @@ use App\Modules\Sites\Actions\UnpublishWebsite;
 use App\Modules\Sites\Enums\SiteLanguages;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 
@@ -40,7 +41,7 @@ function privacyNoticeWebsite(array $profile = [], bool $publish = true): Websit
 
 function privacyNoticeUrl(string $path = ''): string
 {
-    return 'http://rana.'.config('sites.domain').$path;
+    return rtrim(SiteAddress::url('rana'), '/').$path;
 }
 
 it('puts a consent line under every form, naming the owner and linking the privacy notice in the page language', function (string $path, string $locale, string $owner): void {
@@ -50,7 +51,7 @@ it('puts a consent line under every form, naming the owner and linking the priva
         ->assertOk()
         ->assertSee('data-form-privacy', false)
         ->assertSeeText(__('forms.privacy_line', ['owner' => $owner], $locale))
-        ->assertSee('href="/privacy/'.$locale.'"', false);
+        ->assertSee('href="'.route('sites.privacy', ['site' => 'rana', 'locale' => $locale], false).'"', false);
 })->with([
     'Arabic' => ['/', 'ar', 'رنا فؤاد'],
     'English' => ['/en', 'en', 'Rana Fouad'],

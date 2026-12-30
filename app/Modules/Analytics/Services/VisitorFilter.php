@@ -14,8 +14,8 @@ use Illuminate\Http\Request;
  * - a bot, crawler, link preview (WhatsApp, Telegram…), monitor or script, by its user
  *   agent, and a request without one;
  * - the owner's own look at the website: a request sent from the dashboard (its referrer
- *   is the dashboard's host), such as "View website". The draft preview never reaches the
- *   public site at all.
+ *   is the dashboard's host), such as "View website". Websites that share that host, under
+ *   /website, are not the dashboard. The draft preview never reaches the public site at all.
  */
 final class VisitorFilter
 {
@@ -57,9 +57,16 @@ final class VisitorFilter
 
     private function isFromDashboard(Request $request): bool
     {
-        $referrer = parse_url((string) $request->headers->get('referer'), PHP_URL_HOST);
+        $referrer = (string) $request->headers->get('referer');
+        $host = parse_url($referrer, PHP_URL_HOST);
         $dashboard = parse_url((string) config('app.url'), PHP_URL_HOST);
 
-        return is_string($referrer) && is_string($dashboard) && strcasecmp($referrer, $dashboard) === 0;
+        if (! is_string($host) || ! is_string($dashboard) || strcasecmp($host, $dashboard) !== 0) {
+            return false;
+        }
+
+        $sharesHost = config('sites.address') !== 'subdomain';
+
+        return ! $sharesHost || ! str_starts_with((string) parse_url($referrer, PHP_URL_PATH), '/'.config('sites.path').'/');
     }
 }

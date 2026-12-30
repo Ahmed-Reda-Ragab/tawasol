@@ -14,7 +14,9 @@ use App\Modules\Sites\Actions\CreateWebsite;
 use App\Modules\Sites\Actions\PublishWebsite;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
+use App\Support\Http\Origin;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Routing\UrlGenerator;
 
@@ -404,11 +406,11 @@ function themeQaCheckKeyboard(mixed $page, string $label): void
 
 it('passes the theme QA in both languages on a phone and a desktop', function (string $theme, string $preset): void {
     $website = themeQaWebsite($theme, $preset);
-    $origin = sprintf('http://%s.%s:%d', $website->slug, config('sites.domain'), parse_url((string) config('app.url'), PHP_URL_PORT));
+    $origin = SiteAddress::url($website->slug);
 
     /** @var UrlGenerator $url */
     $url = app('url');
-    $url->useAssetOrigin($origin);
+    $url->useAssetOrigin((string) Origin::of($origin));
 
     $phone = themeQaScreen($origin, 'phone');
     $desktop = themeQaScreen($origin, 'desktop');

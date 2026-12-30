@@ -21,7 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * The public form endpoint (P1-11, plan §6.2): POST {slug}.{sites.domain}/forms, route
+ * The public form endpoint (P1-11, plan §6.2): POST {website address}/forms, route
  * sites.forms.store, for every form section of a published website. ReceiveSiteForm does
  * the work; this answers in the way the form was sent.
  *

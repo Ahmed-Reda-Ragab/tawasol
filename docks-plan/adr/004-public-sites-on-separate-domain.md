@@ -1,8 +1,16 @@
 # ADR-004: Public websites on a separate registrable domain
 
-- **Status:** Proposed (confirm when the domains are bought, S1-F6 / P0-15)
+- **Status:** Postponed on 2026-12-30; websites live under the app for now (below). Still the plan once there is a domain for them.
 - **Date:** 2026-12-27
 - **Plan ref:** D5, §5.9, §13
+
+## For now (2026-12-30): one domain, `/website/{slug}`
+
+The founder starts with a single domain, so a published website opens at `<app-domain>/website/{slug}`. The subdomain code stays and is tested in CI. `SITES_ADDRESS` chooses: `path` (default) or `subdomain`.
+
+- **What we accept meanwhile:** the first two points under "Context" apply. One abusive website can get the whole domain flagged, and websites share the dashboard's origin. Website pages still have no session, set no cookies and keep their strict Content-Security-Policy.
+- **Moving later:** set `SITES_ADDRESS=subdomain` and `SITES_DOMAIN`, then run `php artisan optimize`. Links already shared under `/website/{slug}`, printed QR codes included, stop working unless redirects are added first (not built). Move before many customers share their links.
+- `robots.txt` and `sitemap.xml` of a website sit under its path. Search engines read `robots.txt` at the root of a domain only, so they are not told about the sitemap by it.
 
 ## Context
 

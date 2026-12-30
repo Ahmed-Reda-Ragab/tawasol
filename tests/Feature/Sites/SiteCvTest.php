@@ -12,6 +12,7 @@ use App\Modules\Sites\Enums\WebsiteStatus;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\UploadedFile;
@@ -175,7 +176,7 @@ describe('the download', function (): void {
         siteCvProfile();
         siteCvWebsite();
 
-        $this->get('http://sara.'.config('sites.domain').'/cv/fr')->assertNotFound();
+        $this->get(SiteAddress::url('sara').'/cv/fr')->assertNotFound();
     });
 });
 
@@ -186,14 +187,14 @@ describe('the button', function (): void {
 
         $this->get(route('sites.page', ['site' => 'sara']))
             ->assertOk()
-            ->assertSee('href="/cv/ar"', false)
+            ->assertSee('href="'.route('sites.cv.show', ['site' => 'sara', 'locale' => 'ar'], false).'"', false)
             ->assertSee('data-cv-download="ar"', false)
             ->assertSee('download', false)
             ->assertSeeText('تنزيل السيرة الذاتية');
 
         $this->get(route('sites.page', ['site' => 'sara', 'locale' => 'en']))
             ->assertOk()
-            ->assertSee('href="/cv/en"', false)
+            ->assertSee('href="'.route('sites.cv.show', ['site' => 'sara', 'locale' => 'en'], false).'"', false)
             ->assertSeeText('Download CV');
     })->with([
         'minimal' => ['minimal', []],
@@ -212,10 +213,10 @@ describe('the button', function (): void {
 
         $this->get(route('sites.page', ['site' => 'sara', 'locale' => 'en']))
             ->assertOk()
-            ->assertSee('href="/cv/ar"', false)
+            ->assertSee('href="'.route('sites.cv.show', ['site' => 'sara', 'locale' => 'ar'], false).'"', false)
             ->assertSee('hreflang="ar"', false)
             ->assertSee('<bdi lang="ar">العربية</bdi>', false)
-            ->assertDontSee('href="/cv/en"', false);
+            ->assertDontSee('href="'.route('sites.cv.show', ['site' => 'sara', 'locale' => 'en'], false).'"', false);
     });
 
     it('is not there without a CV, or with the button off', function (bool $hasCv, bool $showCv): void {

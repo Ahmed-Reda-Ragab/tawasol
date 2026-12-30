@@ -78,7 +78,7 @@ final class PublishChecks
         }
 
         if (SiteAddress::isProvisional($website->slug)) {
-            $warnings[] = $this->warning('provisional_address', ['address' => SiteAddress::host($website->slug)]);
+            $warnings[] = $this->warning('provisional_address', ['address' => SiteAddress::display($website->slug)]);
         }
 
         return new PublishReport([...$problems, ...$warnings]);
