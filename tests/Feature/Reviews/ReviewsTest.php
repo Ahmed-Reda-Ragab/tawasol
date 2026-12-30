@@ -16,6 +16,7 @@ use App\Modules\Sites\Enums\SiteLanguages;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\SectionRegistry;
+use App\Modules\Sites\Services\SiteAddress;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(function (): void {
@@ -63,18 +64,19 @@ it('takes a review from the ask to the owner\'s website', function (): void {
     $website = reviewWebsite();
     app(AddSection::class)->handle($website, app(SectionRegistry::class)->find('reviews'), 'cards');
     app(PublishWebsite::class)->handle($website, $this->workspace->owner);
-    $public = '/'.$website->refresh()->slug;
+    $public = SiteAddress::url($website->refresh()->slug);
     $link = reviewLink(wonLead($website));
 
     $this->get($link)->assertOk()->assertSee('Bright Studio')->assertHeader('Referrer-Policy', 'no-referrer');
     $this->post($link, reviewAnswer())->assertSessionHasNoErrors()->assertRedirect($link);
     $this->get($public)->assertOk()->assertDontSee('Careful work and on time.');
 
-    $review = Review::query()->sole();
-    $this->patch(route('reviews.update', $review), ['published' => '1'])->assertSessionHas('status');
+    // On the app's own address: after a visit to the website, route() would use the website's.
+    $decision = config('app.url').route('reviews.update', Review::query()->sole(), absolute: false);
+    $this->patch($decision, ['published' => '1'])->assertSessionHas('status');
     $this->get($public)->assertSee('Careful work and on time.')->assertSee('4 out of 5 stars')->assertDontSee('aggregateRating');
 
-    $this->patch(route('reviews.update', $review), ['published' => '0']);
+    $this->patch($decision, ['published' => '0']);
     $this->get($public)->assertDontSee('Careful work and on time.');
 });
 
