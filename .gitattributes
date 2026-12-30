@@ -9,3 +9,6 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Built by "npm run build" and committed, because the server has no Node.js.
+/public/build/** -text -diff linguist-generated

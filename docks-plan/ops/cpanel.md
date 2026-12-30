@@ -125,6 +125,25 @@ The site stays in maintenance mode, so nothing is written meanwhile.
 
    Migrations only add, so the previous release works with the newer database. Delete `tawasol-failed` once the site is fine.
 
+### Updating with Git instead
+
+`public/build` is committed, so a server that has the repository can also update without Node.js:
+
+```bash
+cd ~/tawasol
+php artisan backup:run --no-files
+php artisan down --retry=60
+git pull --ff-only
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan billing:sync-plans
+php artisan optimize
+php artisan queue:restart
+php artisan up
+```
+
+Whoever changes a view, CSS or JavaScript runs `npm run build` and commits `public/build` with it.
+
 ## 5. Backups
 
 `backup:run` writes to the same server, in `storage/app/private/backups`. **A backup on the same server is lost with the server.** Until an off-site disk is set up, download the newest archive at least once a week, and turn on the host's own backups if the plan has them.
