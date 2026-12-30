@@ -16,7 +16,7 @@
         @endif
 
         @if (filled($content['eyebrow'] ?? null))
-            <p class="mt-2 text-xs font-bold text-primary" dir="auto">{{ $content['eyebrow'] }}</p>
+            <p class="mt-2 text-xs font-bold text-primary-ink" dir="auto">{{ $content['eyebrow'] }}</p>
         @endif
 
         @if (filled($title))
@@ -40,9 +40,9 @@
                     <a href="#contact" class="site-button w-full rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</a>
                 @endif
                 @if ($hasSecondary)
-                    <x-sites.link :href="$content['secondary_url']" dir="auto" class="site-button-secondary w-full rounded-full border border-line px-6 py-3 text-sm font-bold transition hover:border-primary hover:text-primary">{{ $content['secondary_label'] }}</x-sites.link>
+                    <x-sites.link :href="$content['secondary_url']" dir="auto" class="site-button-secondary w-full rounded-full border border-line px-6 py-3 text-sm font-bold transition hover:border-primary hover:text-primary-ink">{{ $content['secondary_label'] }}</x-sites.link>
                 @endif
-                <x-sites.cv-button :cv="$cv ?? null" class="site-button-secondary inline-flex items-center gap-2 justify-center w-full rounded-full border border-line px-6 py-3 text-sm font-bold transition hover:border-primary hover:text-primary" />
+                <x-sites.cv-button :cv="$cv ?? null" class="site-button-secondary inline-flex items-center gap-2 justify-center w-full rounded-full border border-line px-6 py-3 text-sm font-bold transition hover:border-primary hover:text-primary-ink" />
             </div>
         @endif
     </div>

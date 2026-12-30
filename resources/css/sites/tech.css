@@ -21,6 +21,8 @@
     --color-accent: var(--site-accent);
     /* Small text in the accent hue: the accent is only promised 3:1 on the page (a graphic), so it leans toward the text colour, in every tone. */
     --color-accent-ink: color-mix(in oklab, var(--site-accent) var(--site-accent-ink-share, 65%), var(--site-ink));
+    /* Small text in the primary hue (Q5): the primary too is only promised 3:1 on the page, so it leans toward the text colour the same way. */
+    --color-primary-ink: color-mix(in oklab, var(--site-primary) var(--site-primary-ink-share, 65%), var(--site-ink));
     --color-page: var(--site-bg);
     --color-surface: var(--site-surface);
     --color-ink: var(--site-ink);

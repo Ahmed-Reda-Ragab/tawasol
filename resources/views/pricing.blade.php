@@ -10,6 +10,9 @@
         <header class="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
             <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{{ __('pricing.heading') }}</h1>
             <p class="text-lg text-pretty text-stone-600">{{ __('pricing.intro') }}</p>
+            @if ($launchDiscount)
+                <p class="rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-800" data-launch-discount>{{ $launchEndsAt ? __('pricing.launch_until', ['percent' => $launchDiscount, 'date' => $launchEndsAt]) : __('pricing.launch', ['percent' => $launchDiscount]) }}</p>
+            @endif
         </header>
 
         <div class="flex flex-col items-center gap-4" data-price-options>
@@ -55,6 +58,9 @@
                             <p class="text-sm text-stone-500">{{ __('pricing.free_note') }}</p>
                         @elseif ($plan['price'] !== null)
                             <p class="text-3xl font-bold text-stone-900" data-price><bdi>{{ $plan['price'] }}</bdi></p>
+                            @if ($plan['listPrice'] !== null)
+                                <p class="text-sm text-stone-500" data-list-price><span class="sr-only">{{ __('billing.plans_page.list_price') }}</span> <s><bdi>{{ $plan['listPrice'] }}</bdi></s></p>
+                            @endif
                             <p class="text-sm text-stone-500">{{ __('pricing.for_months', ['months' => trans_choice('billing.months', $period)]) }}</p>
                             @if ($plan['monthly'] !== null)
                                 <p class="text-xs text-stone-500">{{ __('pricing.per_month', ['amount' => $plan['monthly']]) }}</p>
@@ -95,7 +101,7 @@
         </div>
 
         <ul class="mx-auto flex max-w-3xl flex-col gap-2 text-sm text-stone-600">
-            @foreach (['leads', 'payment', 'downgrade', 'placeholder'] as $note)
+            @foreach (['leads', 'payment', 'downgrade', 'launch_prices'] as $note)
                 <li class="flex items-start gap-2">
                     <x-ui.icon name="info" class="mt-0.5 size-4 shrink-0 text-stone-400" />
                     <span>{{ __('pricing.notes.'.$note) }}</span>

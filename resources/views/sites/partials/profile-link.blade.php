@@ -11,7 +11,7 @@
         href="{{ $url }}"
         target="_blank"
         rel="noopener"
-        class="mt-auto inline-flex items-center gap-1.5 self-start rounded-site text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        class="mt-auto inline-flex items-center gap-1.5 self-start rounded-site text-sm font-semibold text-primary-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
         {{ $label }}
         <span class="sr-only">: {{ $name }} {{ __('site.new_tab', [], $locale) }}</span>

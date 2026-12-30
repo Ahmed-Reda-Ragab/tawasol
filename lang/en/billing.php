@@ -19,7 +19,7 @@ return [
         ],
         'business' => [
             'name' => 'Business',
-            'tagline' => 'Many websites, your own domain and a small team.',
+            'tagline' => 'Many websites and more storage.',
         ],
     ],
 
@@ -118,6 +118,7 @@ return [
     ],
 
     'plans_page' => [
+        'list_price' => 'List price',
         'title' => 'Plans',
         'intro' => 'Choose the plan that fits your work. Prices are for the whole period, paid in advance.',
         'currency' => 'Currency',
@@ -139,6 +140,7 @@ return [
     ],
 
     'checkout' => [
+        'list_price' => 'List price :amount, discount :percent%',
         'title' => 'Payment :reference',
         'summary' => ':plan plan for :months',
         'amount' => 'Amount',
@@ -309,6 +311,7 @@ return [
             'free_until' => 'Your workspace stays on the :plan plan, free until :date.',
             'discount_after' => 'After that, as a founder, you get :percent% off every payment you order until :until, on any plan and period.',
             'discount' => 'As a founder, you get :percent% off every payment you order until :until, on any plan and period.',
+            'best' => 'The launch discount running now is bigger, :percent%, so you get that one instead for as long as it runs. The two are not added together.',
             'safe' => 'Nothing changes on your websites, and they keep receiving leads.',
             'action' => 'See the plans',
         ],
@@ -322,10 +325,15 @@ return [
         ],
     ],
 
+    'launch' => [
+        'title' => 'Launch discount',
+        'body' => ':percent% off every plan and period, already taken off the prices.',
+        'body_until' => ':percent% off every plan and period until :date, already taken off the prices.',
+    ],
+
     'founder' => [
         'title' => 'Founder discount',
         'body' => ':percent% off every payment you order until :date, on any plan and period. Thank you for joining the beta.',
-        'list_price' => 'List price :amount, founder discount :percent%',
     ],
 
     'admin' => [

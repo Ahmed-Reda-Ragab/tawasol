@@ -12,7 +12,7 @@
         @endif
     </div>
 
-    @include('sites.partials.direct-contacts', ['linkClass' => 'font-bold text-primary hover:underline'])
+    @include('sites.partials.direct-contacts', ['linkClass' => 'font-bold text-primary-ink hover:underline'])
 
     <x-sites.form :schema="$form" :site="$site" :section-id="$sectionId" :styles="[
         'label' => 'text-sm font-bold',

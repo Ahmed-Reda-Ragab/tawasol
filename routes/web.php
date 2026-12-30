@@ -13,7 +13,9 @@ use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\DataController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\StorageController;
+use App\Http\Controllers\TermsAcceptanceController;
 use App\Http\Controllers\UiKitController;
+use App\Http\Middleware\EnsureTermsAccepted;
 use App\Http\Middleware\UseLanguageFromQuery;
 use App\Modules\Billing\Http\Controllers\Admin\BillingController as AdminBillingController;
 use App\Modules\Billing\Http\Controllers\Admin\PaymentConfirmationController as AdminPaymentConfirmationController;
@@ -134,11 +136,18 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/waitlist', [WaitlistController::class, 'show'])->middleware('throttle:public-pages')->name('waitlist.show');
 });
 
+// Agreeing to a new version of the terms (Q16), where EnsureTermsAccepted sends dashboard visits.
+Route::middleware('auth')->group(function (): void {
+    Route::get('/terms/acceptance', [TermsAcceptanceController::class, 'edit'])->name('terms.acceptance.edit');
+    Route::put('/terms/acceptance', [TermsAcceptanceController::class, 'update'])->name('terms.acceptance.update');
+});
+
 /*
- * Owner dashboard: signed in and inside their workspace (SetCurrentWorkspace).
+ * Owner dashboard: signed in, inside their workspace (SetCurrentWorkspace) and agreed to the
+ * terms in force (EnsureTermsAccepted). Whoever does not agree can still export and delete.
  * Authentication screens and actions are registered by Fortify.
  */
-Route::middleware(['auth', 'workspace'])->group(function (): void {
+Route::middleware(['auth', 'workspace', EnsureTermsAccepted::class])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Profile module: one professional profile per workspace.
@@ -294,15 +303,15 @@ Route::middleware(['auth', 'workspace'])->group(function (): void {
     // Platform module: the feedback button of every dashboard page (P2-16), rate limited per user.
     Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('throttle:feedback')->name('feedback.store');
 
-    Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account');
+    Route::get('/settings/account', [AccountController::class, 'edit'])->withoutMiddleware(EnsureTermsAccepted::class)->name('settings.account');
     // Workspace module: deleting the workspace, and the account with its last workspace (P3-13), after a 14-day grace period.
     Route::post('/settings/workspace/deletion', [WorkspaceDeletionController::class, 'store'])->middleware('throttle:6,1')->name('settings.workspace.deletion.store');
     Route::delete('/settings/workspace/deletion', [WorkspaceDeletionController::class, 'destroy'])->name('settings.workspace.deletion.destroy');
     Route::get('/settings/storage', [StorageController::class, 'show'])->name('settings.storage');
-    Route::get('/settings/data', [DataController::class, 'show'])->name('settings.data');
+    Route::get('/settings/data', [DataController::class, 'show'])->withoutMiddleware(EnsureTermsAccepted::class)->name('settings.data');
     // Workspace module: the export of the whole workspace (P3-13), built in the queue; the emailed link is signed and expires.
     Route::post('/settings/data/export', [WorkspaceExportController::class, 'store'])->middleware('throttle:workspace-exports')->name('settings.data.export.store');
-    Route::get('/settings/data/export/{export}', [WorkspaceExportController::class, 'show'])->whereUlid('export')->middleware('signed')->name('settings.data.export.show');
+    Route::get('/settings/data/export/{export}', [WorkspaceExportController::class, 'show'])->whereUlid('export')->middleware('signed')->withoutMiddleware(EnsureTermsAccepted::class)->name('settings.data.export.show');
 
     // Notifications module (P1-16 – P1-18, P3-10): which alerts go to which channel, the delivery
     // log with "send again", and the Telegram connection. "store" makes a one-time t.me link;

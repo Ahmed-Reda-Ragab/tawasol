@@ -67,6 +67,9 @@
                             @if (filled($website->suspendedReason))
                                 <span class="mt-1 block text-stone-600" dir="auto">{{ $website->suspendedReason }}</span>
                             @endif
+                            @if (filled($website->suspendedMessage))
+                                <span class="mt-1 block text-stone-600">{{ __('admin.websites.owner_message') }}: <bdi>{{ $website->suspendedMessage }}</bdi></span>
+                            @endif
                         </dd>
                     </div>
                 @endif
@@ -85,6 +88,9 @@
                         @endif
 
                         <x-ui.textarea name="reason" :label="__('admin.websites.reason')" :hint="__('admin.websites.reason_hint')" rows="3" dir="auto" required maxlength="255" />
+                        @unless ($website->isSuspended())
+                            <x-ui.textarea name="owner_message" :label="__('admin.websites.owner_message')" :hint="__('admin.websites.owner_message_hint')" rows="3" dir="auto" required maxlength="500" />
+                        @endunless
 
                         <div>
                             @if ($website->isSuspended())

@@ -76,7 +76,7 @@
                             aria-expanded="false"
                             x-bind:aria-expanded="menuOpen.toString()"
                             data-menu-button
-                            class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-1.5 text-sm font-bold text-ink transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-1.5 text-sm font-bold text-ink transition hover:border-primary hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                             <x-ui.icon name="menu" class="size-4" />
                             <span x-text="@js($panels->pluck('menuLabel', 'anchor')->all())[tab] ?? ''">{{ $panels->first()?->menuLabel }}</span>
@@ -98,8 +98,8 @@
                                     role="tab"
                                     x-on:click="tab = @js($panel->anchor)"
                                     x-bind:aria-selected="tab === @js($panel->anchor)"
-                                    x-bind:class="{ 'border-primary text-primary': tab === @js($panel->anchor), 'border-transparent text-muted hover:text-ink': tab !== @js($panel->anchor) }"
-                                    @class(['-mb-px shrink-0 border-b-2 px-4 pb-3 text-sm font-bold transition', 'border-primary text-primary' => $loop->first, 'border-transparent text-muted' => ! $loop->first])
+                                    x-bind:class="{ 'border-primary text-primary-ink': tab === @js($panel->anchor), 'border-transparent text-muted hover:text-ink': tab !== @js($panel->anchor) }"
+                                    @class(['-mb-px shrink-0 border-b-2 px-4 pb-3 text-sm font-bold transition', 'border-primary text-primary-ink' => $loop->first, 'border-transparent text-muted' => ! $loop->first])
                                 >{{ $panel->menuLabel }}</button>
                             @endforeach
                         </nav>

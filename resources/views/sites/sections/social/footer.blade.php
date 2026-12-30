@@ -17,7 +17,7 @@
             <ul class="flex flex-wrap justify-center gap-2">
                 @foreach ($links as $link)
                     <li>
-                        <a href="{{ $link->url }}" rel="me noopener noreferrer" target="_blank" class="inline-flex rounded-site border border-line bg-surface px-4 py-2 text-sm font-medium transition hover:border-primary hover:text-primary">{{ $link->label }}</a>
+                        <a href="{{ $link->url }}" rel="me noopener noreferrer" target="_blank" class="inline-flex rounded-site border border-line bg-surface px-4 py-2 text-sm font-medium transition hover:border-primary hover:text-primary-ink">{{ $link->label }}</a>
                     </li>
                 @endforeach
             </ul>

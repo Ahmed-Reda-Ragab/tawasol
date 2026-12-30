@@ -10,7 +10,9 @@ declare(strict_types=1);
  * - reviewed: false shows a "draft, pending legal review" note on every legal page. Set
  *   LEGAL_REVIEWED=true only once the lawyer approved the texts and the placeholders below.
  * - version: the version of the terms a new account accepts, stored on the user with the
- *   time (users.terms_version, users.terms_accepted_at). Change it whenever the texts change.
+ *   time (users.terms_version, users.terms_accepted_at). Change it whenever the texts change:
+ *   once reviewed is true, everyone who agreed to another version is asked to agree again on
+ *   their next dashboard visit (EnsureTermsAccepted, Q16).
  * - effective_date, company, contact_email, governing_law, courts: printed in the texts.
  *   A value may be one string or one per language. Anything in [[double brackets]] is a
  *   placeholder still to be decided and is highlighted on the page.

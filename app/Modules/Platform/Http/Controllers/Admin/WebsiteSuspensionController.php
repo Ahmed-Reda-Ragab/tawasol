@@ -29,7 +29,7 @@ class WebsiteSuspensionController extends Controller
         /** @var User $staff */
         $staff = $request->user();
 
-        $suspend->handle($overview->id, $request->reason(), $staff);
+        $suspend->handle($overview->id, $request->reason(), $request->ownerMessage(), $staff);
 
         return to_route('admin.websites.show', $overview->id)->with('status', __('admin.websites.suspended', ['name' => $overview->name]));
     }

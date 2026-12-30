@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-29T20:31:44+02:00",
+  updatedAt: "2026-12-30T14:00:00+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S17",
+  currentSprint: "S18",
 
   sprints: [
     {
@@ -396,26 +396,44 @@ window.BOARD = {
         {"id":"S17-06","ticket":"P4-13","owner":"dev","size":"M","status":"done","title":"تأمين: security headers، ومراجعة حدود الطلبات، وقائمة OWASP ASVS L1، وصفحات الأخطاء بالعربي والإنجليزي","note":"تفاصيل ASVS وحدود الطلبات في docks-plan/ops. والحد الأدنى للباسورد 8 حروف، ومعاه تشييك على الباسوردات اللي اتسرّبت."},
         {"id":"S17-07","ticket":"P4-13","owner":"dev","size":"M","status":"done","title":"تشغيل: health check للمراقبة، وسكريبت backup واسترجاع مع تجربة استرجاع، وقرار Redis/Horizon، واختبار ضغط على الصفحات العامة والفورم","note":"هنبدأ بـ database queue من غير Redis. الـ runbook فيه إمتى نحتاج Redis. وتجربة الاسترجاع اتعملت على SQLite، وعلى MySQL لسه هتتعمل على السيرفر."},
         {"id":"S17-08","ticket":"P4-14","owner":"dev","size":"S","status":"done","title":"نقل مستخدمي الـ beta لباقات بخصم المؤسسين، وقائمة الإطلاق، وخطة أسبوع الإطلاق","note":"php artisan billing:migrate-beta (بيعرض اللي هيحصل الأول، وبيتنفّذ بـ --force). وقايمة الإطلاق في docks-plan/ops/launch-checklist.md."},
-        {"id":"S17-09","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة S17، وتستات العزل، والتستات على MySQL","note":"كل التستات عدّت: 4159 على SQLite وعلى MySQL، و7 تستات متصفح، وPHPStan من غير أخطاء."},
+        {"id":"S17-09","ticket":"QA","owner":"dev","size":"S","status":"done","title":"مراجعة S17، وتستات العزل، والتستات على MySQL","note":"كل التستات عدّت: 4159 على SQLite وعلى MySQL، و7 تستات متصفح، وPHPStan من غير أخطاء."}
+      ]
+    },
+    {
+      id: "S18",
+      name: "Sprint 18",
+      goal: "تنفيذ قراراتك: خصم الإطلاق، والخصوصية، والشروط، وتجهيز cPanel، والمسودات. والباقي بعده عليك.",
+      start: "2026-12-30",
+      end: "2026-12-30",
+      tasks: [
+        {"id":"S18-01","ticket":"P4-12","owner":"dev","size":"M","status":"done","title":"خصم الإطلاق 50% على كل الأسعار، وللـ beta الأفضل من الخصمين","note":"السعر الأصلي مشطوب وجنبه سعر الخصم. الإعداد: BILLING_LAUNCH_DISCOUNT_PERCENT و BILLING_LAUNCH_DISCOUNT_UNTIL."},
+        {"id":"S18-02","ticket":"P4-12","owner":"dev","size":"S","status":"done","title":"شيل الحاجات اللي لسه ما اتبنتش من صفحات الباقات","note":"الثيمات المميزة، والدومين الخاص، والحجز بمواعيد، وأعضاء الفريق. كل واحدة ترجع لما تتبني."},
+        {"id":"S18-03","ticket":"P1-20","owner":"dev","size":"S","status":"done","title":"الأدمن يكتب سبب الإيقاف لصاحب الموقع، ومعاه إيميل الدعم (Q6)","note":"السبب الداخلي لسه مش بيظهر. حط SUPPORT_EMAIL."},
+        {"id":"S18-04","ticket":"P1-21","owner":"dev","size":"S","status":"done","title":"مسح بيانات المبلّغين بعد 6 شهور من قفل البلاغ (Q7)","note":"الأمر abuse-reports:anonymize بيشتغل كل يوم، وبيمسح الإيميل والنص وبصمة الـ IP."},
+        {"id":"S18-05","ticket":"P4-07","owner":"dev","size":"S","status":"done","title":"سجل الدفع يفضل بعد حذف الحساب بدون بيانات شخصية (Q13)","note":"جدول payment_records."},
+        {"id":"S18-06","ticket":"P4-11","owner":"dev","size":"S","status":"done","title":"شاشة الموافقة على الشروط لما تتغير (Q16)","note":"بتشتغل بعد LEGAL_REVIEWED=true بس. اللي مش موافق يقدر ينزّل بياناته أو يحذف حسابه."},
+        {"id":"S18-07","ticket":"P0-13","owner":"dev","size":"M","status":"done","title":"تجهيز cPanel: الدليل، وسكريبت البناء والتحديث، والـ queue من الـ cron، وأمر app:check-server","note":"اتجرّب على جهاز التطوير، ولسه ما اتجرّبش على cPanel حقيقي."},
+        {"id":"S18-08","ticket":"P2-15","owner":"dev","size":"S","status":"done","title":"درجة أغمق للنصوص الصغيرة وأزرار Modern بلون واحد (Q5)","note":"التباين متشيّك 4.5 على كل الثيمات والألوان والدرجات."},
+        {"id":"S18-09","ticket":"P3-14","owner":"dev","size":"M","status":"done","title":"مسودات: المقابلات، والمنافسين، ودعوات الـ beta، وإعلان الإطلاق","note":"في docks-plan/founder، ومحتاجة مراجعتك."},
         {"id":"S17-F1","ticket":"P4-11","owner":"you","size":"M","status":"todo","title":"مراجعة المحامي للصفحات القانونية","note":"المسودات جاهزة في S17-02."},
-        {"id":"S17-F2","ticket":"P4-14","owner":"you","size":"S","status":"todo","title":"الإعلان عن الإطلاق، ومين متاح في أسبوع الإطلاق","note":""},
-        {"id":"S16-F1","ticket":"P4","owner":"you","size":"S","status":"todo","title":"تحدد الأسعار النهائية ومدة التجربة (Q11)","note":"الأسعار الحالية مؤقتة. (اتنقلت من S16)"},
-        {"id":"S15-F1","ticket":"P4-01","owner":"you","size":"S","status":"todo","title":"تختار بوابة الدفع وبلد الشركة (Q4)","note":"مستني ردك على Q4. (اتنقلت من S15) (اتنقلت من S16)"},
-        {"id":"S15-09","ticket":"P4-02","owner":"dev","size":"L","status":"todo","title":"ربط بوابة الدفع: صفحة الدفع، والـ webhook، وتجربة sandbox","note":"مستني S15-F1. (اتنقلت من S15) (اتنقلت من S16)"},
-        {"id":"S13-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تفتح beta wave 2 للدكاترة والمحامين والمحاسبين","note":"بعد ما S13 يخلص. (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
-        {"id":"S12-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تجيب 10–20 فريلانسر واستشاري للـ beta wave 1 وتبعتلهم الدعوات","note":"بعد ما S12 يخلص. (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
+        {"id":"S17-F2","ticket":"P4-14","owner":"you","size":"S","status":"todo","title":"الإعلان عن الإطلاق، ومين متاح في أسبوع الإطلاق","note":"المسودة جاهزة لمراجعتك: docks-plan/founder/launch-announcement.md"},
+        {"id":"S16-F1","ticket":"P4","owner":"you","size":"S","status":"todo","title":"تحدد الأسعار النهائية ومدة التجربة (Q11)","note":"قررت خصم إطلاق 50% (اتعمل في S18-01). فاضل: تاريخ نهاية العرض، والأسعار النهائية بعد الـ beta."},
+        {"id":"S15-F1","ticket":"P4-01","owner":"you","size":"S","status":"todo","title":"تختار بوابة الدفع وبلد الشركة (Q4)","note":"قرارك: مفيش شركة لسه، والدفع يدوي دلوقتي. نرجعلها لما الشركة تتسجل."},
+        {"id":"S15-09","ticket":"P4-02","owner":"dev","size":"L","status":"todo","title":"ربط بوابة الدفع: صفحة الدفع، والـ webhook، وتجربة sandbox","note":"متأجلة بقرارك لحد ما الشركة تتسجل. الدفع اليدوي (InstaPay وبنك ومحفظة) شغال."},
+        {"id":"S13-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تفتح beta wave 2 للدكاترة والمحامين والمحاسبين","note":"نصوص الدعوات جاهزة: docks-plan/founder/beta-invites.md. مستنية السيرفر."},
+        {"id":"S12-F1","ticket":"Beta","owner":"you","size":"S","status":"todo","title":"تجيب 10–20 فريلانسر واستشاري للـ beta wave 1 وتبعتلهم الدعوات","note":"نصوص الدعوات جاهزة: docks-plan/founder/beta-invites.md. مستنية السيرفر."},
         {"id":"S9-01","ticket":"P1-15","owner":"you","size":"S","status":"todo","title":"Dogfood: تنشر موقعك على staging ويوصلك lead حقيقي على الإيميل","note":"مستنية الـ staging (S2-21). (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
         {"id":"S9-11","ticket":"P1-23","owner":"you","size":"M","status":"todo","title":"Production: السيرفر، والمفاتيح الحقيقية، والـ backups، و3–5 مستخدمين alpha","note":"مستنية قرار الاستضافة (سؤال 1 في open-questions.md). (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
-        {"id":"S2-21","ticket":"P0-13","owner":"dev","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"مستنية قرار الاستضافة والسيرفر (S2-F2). متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
+        {"id":"S2-21","ticket":"P0-13","owner":"you","size":"M","status":"todo","title":"بيئة staging: deploy تلقائي، queue worker، scheduler، backups، مراقبة الأخطاء، wildcard TLS","note":"هترفعه بنفسك على cPanel. الدليل والسكريبتات وأمر app:check-server جاهزين (S18-07). ابدأ بأسئلة الاستضافة في القسم 1 قبل ما تدفع."},
         {"id":"S2-F1","ticket":"P0-01","owner":"you","size":"S","status":"todo","title":"PR من sprint-1 و sprint-2 + حماية الفرع الأساسي","note":"الرفع خلص (sprint-1 و sprint-2 على GitHub). فاضل: افتح PR من sprint-1 للفرع الأساسي، وأول ما الـ CI يعدّي: Settings ← Branches ← فعّل PR إجباري وفحصي quality و tests. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
-        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"todo","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"ده اللي بيفتح S2-21. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
-        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"الأسئلة جاهزة في الـ roadmap §3.1 متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
+        {"id":"S2-F2","ticket":"P0-13","owner":"you","size":"S","status":"done","title":"قرار الاستضافة (ADR-005: Forge + VPS ولا Laravel Cloud) وتجهيز السيرفر","note":"قرارك: cPanel، وإنت اللي هترفع. الدليل في docks-plan/ops/cpanel.md."},
+        {"id":"S1-F2","ticket":"V-01","owner":"you","size":"S","status":"todo","title":"ICP لكل موجة + سكريبت المقابلات بالعربي","note":"المسودة جاهزة لمراجعتك: docks-plan/founder/interviews.md"},
         {"id":"S1-F3","ticket":"V-02","owner":"you","size":"M","status":"todo","title":"بدء المقابلات (الهدف 12–16 مقابلة لحد أسبوع 4)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
-        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
-        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"todo","title":"Sitemap و 5 user flows","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
+        {"id":"S1-F4","ticket":"V-03","owner":"you","size":"S","status":"todo","title":"تحليل المنافسين (5–8 بدائل)","note":"المسودة جاهزة لمراجعتك: docks-plan/founder/competitors.md. فيها حاجات محتاجة تتأكد منها بنفسك، زي سعر Wuilt."},
+        {"id":"S1-F5","ticket":"V-04","owner":"you","size":"S","status":"done","title":"Sitemap و 5 user flows","note":"اتقفلت بقرارك (2026-12-30) من غير ما تتعمل، لأن المنتج اتبنى خلاص."},
         {"id":"S1-F6","ticket":"P0-15","owner":"you","size":"S","status":"todo","title":"الحسابات الخارجية: الدومينات، بوتات Telegram، Turnstile، مزود الإيميل","note":"متنقلة من Sprint 1. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
         {"id":"S2-F3","ticket":"V-08","owner":"you","size":"S","status":"todo","title":"مراجعة Gate A في آخر الـ sprint (بعد المقابلات)","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
-        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"todo","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
+        {"id":"S3-F1","ticket":"V-05","owner":"you","size":"M","status":"done","title":"Wireframes: الداشبورد، والـ leads inbox على الموبايل، والـ editor، والـ onboarding","note":"اتقفلت بقرارك (2026-12-30) من غير ما تتعمل، لأن المنتج اتبنى خلاص."},
         {"id":"S3-F3","ticket":"V-09","owner":"you","size":"S","status":"todo","title":"مراجعة نصوص preset الفريلانسر التجريبية بالعربي والإنجليزي","note":"هكتب المسودة في S3-18، وإنت تراجعها. متنقلة من Sprint 3. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"},
         {"id":"S4-F1","ticket":"V-06","owner":"you","size":"S","status":"todo","title":"راجع الثيمات الأربعة والـ landing page: الشكل والألوان والنصوص","note":"افتح /websites/{id}/themes و / (وإنت مش مسجّل دخول). قولي إيه اللي مش عاجبك في أي ثيم، وراجع نصوص الـ landing خصوصًا الحاجات اللي بتوعد بيها. متنقلة من Sprint 4. متنقلة من Sprint 5. متنقلة من Sprint 6. متنقلة من Sprint 7. متنقلة من Sprint 8. (اتنقلت من S9) (اتنقلت من S10) (اتنقلت من S11) (اتنقلت من S12) (اتنقلت من S13) (اتنقلت من S14) (اتنقلت من S15) (اتنقلت من S16)"}
       ]
@@ -440,7 +458,8 @@ window.BOARD = {
     {"id":"S14","phase":"P3","days":10.25,"focus":"صفحة العميل والمتابعات والملاحظات والـ spam","tickets":["P3-03","P3-04","P3-05","P3-06","P3-07","P3-08","P3-09","P3-10"]},
     {"id":"S15","phase":"P3","days":9.5,"focus":"الإحصائيات وتصدير البيانات + بداية الدفع","tickets":["P3-11","P3-12","P3-13","P3-14","P4-01","P4-02"],"milestone":"Gate B"},
     {"id":"S16","phase":"P4","days":9.5,"focus":"الاشتراكات والحدود وشاشة الفواتير","tickets":["P4-03","P4-04","P4-05","P4-06","P4-07","P4-08"]},
-    {"id":"S17","phase":"P4","days":7.25,"focus":"الشارة والقانوني وصفحة الأسعار والمساعدة والتجهيز للإطلاق","tickets":["P4-09","P4-11","P4-12","P4-13","P4-14"],"milestone":"الإطلاق المدفوع"}
+    {"id":"S17","phase":"P4","days":7.25,"focus":"الشارة والقانوني وصفحة الأسعار والمساعدة والتجهيز للإطلاق","tickets":["P4-09","P4-11","P4-12","P4-13","P4-14"],"milestone":"الإطلاق المدفوع"},
+    {"id":"S18","phase":"P4","days":5,"focus":"قرارات المؤسس: خصم الإطلاق، والخصوصية، والشروط، و cPanel، والمسودات","tickets":["P0-13","P4-14"]}
   ],
 
   // Roadmap tickets. A ticket's status is computed from its sprint tasks when it has any;

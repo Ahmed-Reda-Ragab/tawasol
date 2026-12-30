@@ -121,7 +121,7 @@ final class DemoImages
         }
 
         imagecopyresampled($final, $image, 0, 0, 0, 0, $width, $height, $width * self::SCALE, $height * self::SCALE);
-        $path = $this->directory.DIRECTORY_SEPARATOR."{$kind}-{$seed}-".substr(md5(implode('', $palette)), 0, 6);
+        $path = $this->directory.DIRECTORY_SEPARATOR."{$kind}-{$seed}-".substr(hash('sha256', implode('', $palette)), 0, 6);
         $png ? imagepng($final, $path, 6) : imagejpeg($final, $path, 86);
 
         return $path;

@@ -188,8 +188,8 @@ function themesTestCssColor(string $value, array $base, array $current): string
 /**
  * The colours inside a section of each tone the theme can draw, for one palette: its own
  * colours in the default tone, re-mapped by the tone blocks of resources/css/sites/_section.css
- * (and Tech's navy tech-night blocks), plus the small-text accent (--color-accent-ink) each
- * theme stylesheet mixes from them.
+ * (and Tech's navy tech-night blocks), plus the small-text shades (--color-accent-ink,
+ * --color-primary-ink) each theme stylesheet mixes from them.
  *
  * @param  array<string, string>  $colors
  * @return array<string, array<string, string>>
@@ -211,6 +211,7 @@ function themesTestTones(Theme $theme, array $colors): array
     }
 
     preg_match('/--color-accent-ink:\s*([^;]+);/', $themeCss, $accentInk);
+    preg_match('/--color-primary-ink:\s*([^;]+);/', $themeCss, $primaryInk);
     $tones = [];
 
     foreach ($blocks as $name => $block) {
@@ -222,6 +223,7 @@ function themesTestTones(Theme $theme, array $colors): array
         }
 
         $tokens['accent-ink'] = themesTestCssColor(trim($accentInk[1] ?? 'var(--site-ink)'), $colors, $tokens);
+        $tokens['primary-ink'] = themesTestCssColor(trim($primaryInk[1] ?? 'var(--site-ink)'), $colors, $tokens);
         $tones[$name] = $tokens;
     }
 
@@ -230,8 +232,8 @@ function themesTestTones(Theme $theme, array $colors): array
 
 /**
  * Text (ink, muted, small accent text) on the page and on cards, button text, and focus rings
- * (the primary; the accent on Tech's navy; the contact fields' focus border). Text in the primary
- * itself is left to the founder (Q5 of the board).
+ * (the primary; the accent on Tech's navy; the contact fields' focus border). Small text
+ * in the primary hue uses its own shade (--color-primary-ink, Q5); the primary itself is for large text and graphics.
  */
 it('keeps text, button text and focus rings readable in every tone, theme and palette', function (Theme $theme): void {
     preg_match('/focus:border-([a-z-]+)/', (string) file_get_contents(resource_path("views/sites/themes/{$theme->key}/sections/contact/form.blade.php")), $fieldFocus);
@@ -245,6 +247,7 @@ it('keeps text, button text and focus rings readable in every tone, theme and pa
                 ['ink', 'bg', Contrast::AA_TEXT], ['ink', 'surface', Contrast::AA_TEXT],
                 ['muted', 'bg', Contrast::AA_TEXT], ['muted', 'surface', Contrast::AA_TEXT],
                 ['accent-ink', 'bg', Contrast::AA_TEXT], ['accent-ink', 'surface', Contrast::AA_TEXT],
+                ['primary-ink', 'bg', Contrast::AA_TEXT], ['primary-ink', 'surface', Contrast::AA_TEXT],
                 ['on-primary', 'primary', Contrast::AA_TEXT],
                 ...($tone === 'tech-night' ? [
                     ['accent', 'bg', Contrast::AA_GRAPHICS], ['accent', 'surface', Contrast::AA_GRAPHICS],
@@ -319,3 +322,16 @@ it('falls back to the default theme for a key it does not know', function (): vo
 it('refuses to register two themes with the same key', function (): void {
     app(ThemeRegistry::class)->register(makeTheme(['key' => 'modern']));
 })->throws(InvalidArgumentException::class, 'already registered');
+
+it('never puts button text on a gradient toward the accent, whose contrast with it is not promised', function (): void {
+    $gradients = [];
+    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views/sites'), FilesystemIterator::SKIP_DOTS));
+
+    foreach ($iterator as $file) {
+        if (preg_match_all('/to-accent[^"\']*\bfont-semibold text-on-primary/', (string) file_get_contents($file->getPathname()), $matches) > 0) {
+            $gradients[$file->getFilename()] = $matches[0];
+        }
+    }
+
+    expect($gradients)->toBe([]);
+});

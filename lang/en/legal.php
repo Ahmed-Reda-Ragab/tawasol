@@ -28,4 +28,17 @@ return [
         'required' => 'To create an account, please agree to the Terms of Service and the Privacy Policy.',
     ],
 
+    // A new version of the terms, to agree to again (Q16).
+    'acceptance' => [
+        'title' => 'Our terms have changed',
+        'intro' => 'We updated the Terms of Service and the Privacy Policy. Please read and agree to them to keep using your dashboard. Your published websites work as usual and keep receiving leads.',
+        'submit' => 'Agree and continue',
+        'required' => 'To continue, please agree to the Terms of Service and the Privacy Policy.',
+        'changed_again' => 'The terms changed again while you were reading. Please review the new version and agree to it.',
+        'decline' => 'Do not agree? You can download your data or delete your account.',
+        'export' => 'Export my data',
+        'delete' => 'Account settings and deletion',
+        'logout' => 'Sign out',
+    ],
+
 ];

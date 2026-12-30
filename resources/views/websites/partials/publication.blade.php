@@ -46,7 +46,13 @@
                 @endif
             </div>
         @elseif ($suspended)
-            <p class="flex items-start gap-2 text-sm text-red-700"><x-ui.icon name="warning" class="size-5 shrink-0" />{{ __('publishing.state.suspended') }}</p>
+            <div class="flex items-start gap-2 text-sm text-red-700">
+                <x-ui.icon name="warning" class="size-5 shrink-0" />
+                <div class="flex flex-col gap-1">
+                    <p>{{ __('publishing.state.suspended') }}</p>
+                    @include('partials.app.suspension-reason', ['suspendedWebsite' => $website])
+                </div>
+            </div>
         @elseif ($unpublished)
             <p class="text-sm text-stone-600">{{ __('publishing.state.unpublished') }}</p>
         @else

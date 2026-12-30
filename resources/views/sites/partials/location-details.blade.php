@@ -21,7 +21,7 @@
             href="{{ $location->mapUrl }}"
             target="_blank"
             rel="noopener"
-            class="inline-flex items-center gap-1.5 self-start font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="inline-flex items-center gap-1.5 self-start font-semibold text-primary-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
             {{ __('site.locations.map', [], $locale) }}
             <span class="sr-only">: {{ $location->name }} {{ __('site.new_tab', [], $locale) }}</span>

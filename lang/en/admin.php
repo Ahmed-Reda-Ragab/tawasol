@@ -51,6 +51,8 @@ return [
         'lift_intro' => 'The website gets back the status it had. If it was online, visitors see it again at once.',
         'reason' => 'Reason',
         'reason_hint' => 'Kept in the audit log. The owner does not see it.',
+        'owner_message' => 'Message to the owner',
+        'owner_message_hint' => 'The owner sees it in their dashboard. Say why and what they need to do, and never who reported the website.',
         'suspend' => 'Suspend website',
         'lift' => 'Lift suspension',
         'suspended' => '“:name” is suspended.',

@@ -13,7 +13,7 @@
         <ul class="flex flex-col divide-y divide-line">
             @foreach ($links as $link)
                 <li>
-                    <a href="{{ $link->url }}" rel="me noopener noreferrer" target="_blank" class="group flex items-center justify-between py-3 text-sm font-bold transition hover:text-primary">
+                    <a href="{{ $link->url }}" rel="me noopener noreferrer" target="_blank" class="group flex items-center justify-between py-3 text-sm font-bold transition hover:text-primary-ink">
                         {{ $link->label }}
                         <svg class="size-4 text-muted transition group-hover:text-primary rtl:-scale-x-100" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25" /></svg>
                     </a>

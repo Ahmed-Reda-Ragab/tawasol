@@ -196,7 +196,7 @@ class SitesServiceProvider extends ServiceProvider
 
         ViewFactory::composer('partials.app.suspension-banner', static function (View $view): void {
             $view->with('suspendedWebsites', app(CurrentWorkspace::class)->has()
-                ? Website::query()->where('status', WebsiteStatus::Suspended)->orderBy('name')->get(['id', 'name'])
+                ? Website::query()->where('status', WebsiteStatus::Suspended)->orderBy('name')->get(['id', 'name', 'suspended_message'])
                 : new Collection);
         });
 

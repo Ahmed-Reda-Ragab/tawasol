@@ -1,14 +1,23 @@
-# ADR-005: Forge-managed VPS with Cloudflare and S3-compatible storage
+# ADR-005: Hosting
 
-- **Status:** Proposed (confirm before P0-13, staging environment)
+- **Status:** Superseded on 2026-12-30 by the founder's choice below. The original proposal follows it.
 - **Date:** 2026-12-27
 - **Plan ref:** D6, §14
+
+## Decision of 2026-12-30: cPanel shared hosting
+
+The founder hosts on cPanel and deploys by hand. The guide is `docks-plan/ops/cpanel.md`.
+
+- **Queue:** no long-running worker, so the scheduler's cron line works the queue every minute (`QUEUE_WORK_FROM_SCHEDULER`). Emails can wait up to a minute.
+- **Deploys:** a zip built on the developer's machine and swapped in by a script, with a short maintenance page. Not zero-downtime.
+- **Storage:** the server's own disk (the S3 package was declined), so off-site backups are still to be solved.
+- **Risks:** the host must allow `proc_open`, a cron job every minute, a wildcard subdomain and certificate, and offer MySQL 8. The code stays the same on a VPS, which is the way out if the plan is too small.
 
 ## Context
 
 The product needs queue workers, a scheduler, wildcard subdomains with TLS (ADR-004) and file storage, run by one developer. Shared hosting cannot run long-lived workers or wildcard certificates reliably.
 
-## Decision
+## Original proposal: a Forge-managed VPS
 
 - **Compute:** one VPS managed by Laravel Forge (or Laravel Cloud if its pricing fits better when we provision). Staging and production are separate servers or sites.
 - **Database:** MySQL 8 on the server at first, with daily backups to separate storage and 30-day retention (ADR-003).

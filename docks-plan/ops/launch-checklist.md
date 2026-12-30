@@ -12,11 +12,11 @@ The paid launch (S17-08, P4-14). Written on 29 December 2026.
 
 | # | Item | Owner | Check | Done |
 |---|---|---|---|---|
-| 1 | Hosting: Forge with a VPS, or Laravel Cloud (Q1) | Founder | A server or environment exists, with PHP 8.3, MySQL 8 and a queue worker | ☐ |
+| 1 | Hosting: cPanel (Q1, decided). Ask the host the questions in `cpanel.md` §1 first | Founder | `php artisan app:check-server` on the server has no FAIL | ☐ |
 | 2 | Domain for public websites, such as `tawasol.site` (Q3), and the app domain | Founder | Both are registered and on Cloudflare | ☐ |
-| 3 | Payment gateway and company country (Q4) | Founder | Contract signed. Live and test keys received. | ☐ |
-| 4 | Prices (Q11): replace the PLACEHOLDER prices in `config/billing.php` (`plans`, minor units, EGP and USD) | Founder decides, Dev sets | `/pricing` and `/billing/plans` show the real prices in both currencies. A test checkout charges the same amount. | ☐ |
-| 5 | Founder offer (Q11): `BILLING_FOUNDER_PLAN`, `BILLING_FOUNDER_DISCOUNT_PERCENT`, `BILLING_FOUNDER_DISCOUNT_MONTHS`, `BILLING_FOUNDER_FIRST_PERIOD_DAYS`. The defaults are placeholders: Pro, 30% off for 12 months, 30 free days. | Founder | `php artisan billing:migrate-beta` (dry run) prints the offer you decided | ☐ |
+| 3 | Payments (Q4): manual for now, decided. A gateway waits until a company is registered | Founder | The real InstaPay, bank and wallet details are ready for item 14 | ☐ |
+| 4 | Prices (Q11): 50% launch discount on the list prices in `config/billing.php`, decided. Set its last day in `BILLING_LAUNCH_DISCOUNT_UNTIL` (Q17) | Founder decides, Dev sets | `/pricing` and `/billing/plans` show the real prices in both currencies. A test checkout charges the same amount. | ☐ |
+| 5 | Founder offer (Q15, decided; the bigger of it and the launch discount applies): `BILLING_FOUNDER_PLAN`, `BILLING_FOUNDER_DISCOUNT_PERCENT`, `BILLING_FOUNDER_DISCOUNT_MONTHS`, `BILLING_FOUNDER_FIRST_PERIOD_DAYS`. The defaults: Pro, 30% off for 12 months, 30 free days. | Founder | `php artisan billing:migrate-beta` (dry run) prints the offer you decided | ☐ |
 
 ## B. Infrastructure
 
@@ -26,7 +26,7 @@ The paid launch (S17-08, P4-14). Written on 29 December 2026.
 | 7 | **TLS.** Certificates for the app domain and the wildcard (DNS-01 challenge). Cloudflare SSL mode "Full (strict)". TLS 1.2 and 1.3 only. | Dev | An SSL Labs test of the app domain gives grade A. A website's certificate is valid. | ☐ |
 | 8 | **Server settings** from `runbook.md` §2: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, `SITES_DOMAIN`, `LOG_LEVEL=warning`, OPcache, `expose_php=Off`, `server_tokens off`, nginx rules for dot files | Dev | `curl -sI https://app-domain/login` shows `Strict-Transport-Security` and `Content-Security-Policy`, and no `X-Powered-By` or `Server` version. `https://app-domain/.env` gives 403 or 404. A wrong URL shows the Arabic or English 404 page with no stack trace. | ☐ |
 | 9 | **Proxies and cookies:** `TRUSTED_PROXIES` (Cloudflare's ranges), `SESSION_SECURE_COOKIE=true`, `SESSION_COOKIE=__Host-tawasol-session`, `SESSION_DOMAIN` empty | Dev | After signing in, the browser shows the cookie `__Host-tawasol-session` as Secure, HttpOnly, SameSite=Lax. From one phone, fail to sign in 20 times with made-up emails until it answers 429, then sign in from a phone on another network: it works. If `TRUSTED_PROXIES` were wrong, both would share one address and the second phone would be refused too. | ☐ |
-| 10 | **Queue worker** (supervisor) and **scheduler** (cron) | Dev | `/health` reports `queue: ok`. `php artisan schedule:list` shows the 5 tasks. A password reset email arrives, which proves the worker runs. | ☐ |
+| 10 | **Scheduler** (cron every minute), which also works the queue on cPanel (`QUEUE_WORK_FROM_SCHEDULER=true`) | Dev | `/health` reports `queue: ok`. `php artisan schedule:list` shows `queue:work` and the daily tasks. A password reset email arrives, which proves the worker runs. | ☐ |
 | 11 | **Mail:** provider (Q2), `MAIL_*`, `MAIL_FROM_ADDRESS` on the app domain, SPF, DKIM and DMARC (`p=quarantine`) | Founder sets up the account, Dev sets the env | mail-tester.com scores 9/10 or better. A password reset in Arabic and one in English arrive in a Gmail inbox, not spam. | ☐ |
 | 12 | **Telegram:** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, then `php artisan telegram:set-webhook` | Founder creates the bot, Dev sets it up | Link a test account in Settings, then Notifications. "Send a test" arrives. A form on a test site alerts in Telegram. | ☐ |
 | 13 | **Turnstile:** `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, with the sites domain (and its subdomains) allowed in the Cloudflare widget | Founder creates it, Dev sets it | A contact form on a live site sends. Posting it with `curl` and no Turnstile answer is refused. | ☐ |
@@ -41,7 +41,7 @@ The paid launch (S17-08, P4-14). Written on 29 December 2026.
 
 | # | Item | Owner | Check | Done |
 |---|---|---|---|---|
-| 20 | **Lawyer review (S17-F1)** of the four drafts, in Arabic and English: terms, privacy, acceptable use, data processing (`resources/content/legal/`). Every `[[…]]` placeholder answered. The cookie decision (no banner, strictly necessary cookies only) confirmed. | Founder | The lawyer signs off in writing. No highlighted placeholders are left on `/legal/*`. | ☐ |
+| 20 | **Lawyer review (S17-F1)** of the four drafts, in Arabic and English: terms, privacy, acceptable use, data processing (`resources/content/legal/`). Every `[[…]]` placeholder answered. The struck-through list price beside the launch price is confirmed. The cookie decision (no banner, strictly necessary cookies only) confirmed. | Founder | The lawyer signs off in writing. No highlighted placeholders are left on `/legal/*`. | ☐ |
 | 21 | Legal settings: `LEGAL_COMPANY_NAME_AR/EN`, `LEGAL_COMPANY_ADDRESS_AR/EN`, `LEGAL_CONTACT_EMAIL`, `LEGAL_GOVERNING_LAW_AR/EN`, `LEGAL_COURTS_AR/EN`, `LEGAL_SUBPROCESSOR_*`, `LEGAL_VERSION` (such as `2027-02`), `LEGAL_EFFECTIVE_DATE`, then `LEGAL_REVIEWED=true` | Dev, with the founder's values | The "draft, pending legal review" note is gone from `/legal/*`. The company name and contact show in both languages. New sign-ups store the new version (`users.terms_version`). | ☐ |
 | 22 | Help center read through once by the founder, in Arabic first. The articles on appointments, the CRM and spam describe Sprints 13 and 14, so check them after those merge. | Founder | No wrong screen names or steps | ☐ |
 
@@ -65,5 +65,5 @@ The paid launch (S17-08, P4-14). Written on 29 December 2026.
 
 ## Notes
 
-- **Changing the terms later.** Raise `LEGAL_VERSION`. Users who signed up under an older version keep that version in `users.terms_version`. There is no re-acceptance screen yet, so a material change needs an email to users, and a re-acceptance screen if the lawyer requires it.
+- **Changing the terms later.** Raise `LEGAL_VERSION`. Users who signed up under an older version keep that version in `users.terms_version`. Once `LEGAL_REVIEWED=true`, they are asked to agree to the new one on their next dashboard visit. A material change may also need an email to users: ask the lawyer.
 - **The order of items 23 and 24 matters.** Workspaces created after `BETA_MODE=open` are not beta workspaces and don't get the founder offer.

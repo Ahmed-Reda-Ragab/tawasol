@@ -319,7 +319,7 @@ Total to paid launch: **≈168 dev-days ≈ 34 weeks (17 sprints)**, so plan for
 
 ## 11. Sprint plan (two-week sprints)
 
-**Status 2026-12-29:** S1–S17 are built and merged into `master`; what remains is founder setup and decisions (see [README.md](README.md) §4). Seventeen sprints to the paid launch, about 10 dev-days each (≈168 dev-days, 34 weeks). Sprint N covers weeks 2N−1 and 2N. The task-level breakdown and live status are on the local board: [board/index.html](board/index.html) (data in `board/board-data.js`, same plan under `sprintPlan`). Only the current sprint is broken into tasks; later sprints are re-cut at each sprint start and at every gate (§12).
+**Status 2026-12-30:** S1–S18 are built (S18 carries out the founder's answers, see the board) and merged into `master`; what remains is founder setup and decisions (see [README.md](README.md) §4). Seventeen sprints to the paid launch, about 10 dev-days each (≈168 dev-days, 34 weeks). Sprint N covers weeks 2N−1 and 2N. The task-level breakdown and live status are on the local board: [board/index.html](board/index.html) (data in `board/board-data.js`, same plan under `sprintPlan`). Only the current sprint is broken into tasks; later sprints are re-cut at each sprint start and at every gate (§12).
 
 | Sprint | Weeks | Phase | Focus | Tickets | Dev-days | Ends with |
 |---|---|---|---|---|---|---|

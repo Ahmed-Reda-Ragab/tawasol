@@ -9,7 +9,7 @@
     <a
         href="{{ $project['url'] }}"
         @if ($project['external']) target="_blank" rel="noopener" @endif
-        class="mt-auto inline-flex items-center gap-1.5 self-start rounded-site text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        class="mt-auto inline-flex items-center gap-1.5 self-start rounded-site text-sm font-semibold text-primary-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
         {{ __('site.portfolio.view', [], $locale) }}
         @if ($project['title'] !== '')

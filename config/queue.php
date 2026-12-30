@@ -15,6 +15,12 @@ return [
     |
     */
 
+    /*
+     * On shared hosting (cPanel) no worker can stay running: with this on, the scheduler's cron
+     * line also works the queue every minute (routes/console.php, docks-plan/ops/cpanel.md).
+     */
+    'work_from_scheduler' => (bool) env('QUEUE_WORK_FROM_SCHEDULER', false),
+
     'default' => env('QUEUE_CONNECTION', 'database'),
 
     /*

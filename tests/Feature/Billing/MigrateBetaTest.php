@@ -187,8 +187,8 @@ it('takes the founder discount off the payments ordered before it ends, keeping 
 
     $this->get(route('billing.payments.show', $payment))
         ->assertOk()
-        ->assertSee('data-founder-price', false)
-        ->assertSeeText('founder discount 30%');
+        ->assertSee('data-discounted-price', false)
+        ->assertSeeText('discount 30%');
 
     Carbon::setTestNow('2028-07-02 10:00:00');
     $this->post(route('billing.checkout.store'), ['plan' => 'pro', 'currency' => 'USD', 'period' => 1]);

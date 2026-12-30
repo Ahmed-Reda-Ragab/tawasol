@@ -181,7 +181,9 @@ return [
     ],
 
     'suspended_banner' => [
-        'message' => 'Tawasol has suspended your website “:name”. Visitors see an “unavailable” page, and it cannot be published until the suspension is lifted. Contact Tawasol support to restore it.',
+        'reason' => 'Reason: :reason',
+        'contact' => 'To ask about it or appeal, write to :email.',
+        'message' => 'Tawasol has suspended your website “:name”. Visitors see an “unavailable” page, and it cannot be published until the suspension is lifted.',
         'action' => 'View website',
     ],
 ];

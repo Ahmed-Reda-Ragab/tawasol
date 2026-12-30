@@ -650,7 +650,7 @@ final class DemoAccountBuilder
         }
 
         foreach ((array) ($lead['questions'] ?? []) as $label => $value) {
-            $answers[] = ['key' => 'q_'.substr(md5((string) $label), 0, 10), 'label' => (string) $label, 'value' => (string) $value, 'type' => 'short_text'];
+            $answers[] = ['key' => 'q_'.substr(hash('sha256', (string) $label), 0, 10), 'label' => (string) $label, 'value' => (string) $value, 'type' => 'short_text'];
         }
 
         return $answers;

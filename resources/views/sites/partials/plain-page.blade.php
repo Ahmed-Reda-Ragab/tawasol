@@ -29,7 +29,7 @@
     <body class="flex min-h-screen flex-col bg-page font-body text-ink antialiased" data-plain-page="{{ $page }}">
         <header class="border-b border-line bg-surface">
             <div class="mx-auto flex max-w-3xl items-center justify-between gap-4 px-6 py-5">
-                <a href="{{ $homeUrl }}" dir="auto" class="font-heading text-lg font-semibold text-ink hover:text-primary">{{ $siteName }}</a>
+                <a href="{{ $homeUrl }}" dir="auto" class="font-heading text-lg font-semibold text-ink hover:text-primary-ink">{{ $siteName }}</a>
             </div>
         </header>
 
@@ -51,10 +51,10 @@
                     @if (filled($site->profile?->publicEmail) || filled($site->profile?->publicPhone))
                         <ul class="flex flex-col gap-1">
                             @if (filled($site->profile?->publicEmail))
-                                <li>{{ __('site.privacy.contact_email', [], $language) }} <a href="mailto:{{ $site->profile->publicEmail }}" dir="ltr" class="font-medium text-primary underline underline-offset-2">{{ $site->profile->publicEmail }}</a></li>
+                                <li>{{ __('site.privacy.contact_email', [], $language) }} <a href="mailto:{{ $site->profile->publicEmail }}" dir="ltr" class="font-medium text-primary-ink underline underline-offset-2">{{ $site->profile->publicEmail }}</a></li>
                             @endif
                             @if (filled($site->profile?->publicPhone))
-                                <li>{{ __('site.privacy.contact_phone', [], $language) }} <a href="tel:{{ preg_replace('/[^\d+]/', '', $site->profile->publicPhone) }}" dir="ltr" class="font-medium text-primary underline underline-offset-2">{{ $site->profile->publicPhone }}</a></li>
+                                <li>{{ __('site.privacy.contact_phone', [], $language) }} <a href="tel:{{ preg_replace('/[^\d+]/', '', $site->profile->publicPhone) }}" dir="ltr" class="font-medium text-primary-ink underline underline-offset-2">{{ $site->profile->publicPhone }}</a></li>
                             @endif
                         </ul>
                     @endif
@@ -78,8 +78,8 @@
                 <section class="flex flex-col gap-2">
                     <h2 class="{{ $heading }}">{{ __('site.privacy.links_title', [], $language) }}</h2>
                     <ul class="flex flex-col gap-1">
-                        <li><a href="{{ $legal('privacy') }}" rel="noopener" class="font-medium text-primary underline underline-offset-2">{{ __('site.privacy.tawasol_privacy', [], $language) }}</a></li>
-                        <li><a href="{{ $legal('data-processing') }}" rel="noopener" class="font-medium text-primary underline underline-offset-2">{{ __('site.privacy.tawasol_processing', [], $language) }}</a></li>
+                        <li><a href="{{ $legal('privacy') }}" rel="noopener" class="font-medium text-primary-ink underline underline-offset-2">{{ __('site.privacy.tawasol_privacy', [], $language) }}</a></li>
+                        <li><a href="{{ $legal('data-processing') }}" rel="noopener" class="font-medium text-primary-ink underline underline-offset-2">{{ __('site.privacy.tawasol_processing', [], $language) }}</a></li>
                     </ul>
                 </section>
 

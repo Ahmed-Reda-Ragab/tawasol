@@ -51,10 +51,10 @@ interface WebsiteModeration
     public function countWithStatus(string $status): int;
 
     /**
-     * Suspends the website with the reason staff gave. Suspending a suspended website
-     * only replaces the reason. Null when the website does not exist or was deleted.
+     * Suspends the website with the internal reason staff gave and their message to the
+     * owner, which the owner sees (Q6). Suspending a suspended website only replaces both. Null when the website does not exist or was deleted.
      */
-    public function suspend(string $websiteId, string $reason): ?WebsiteOverview;
+    public function suspend(string $websiteId, string $reason, string $ownerMessage): ?WebsiteOverview;
 
     /**
      * Lifts the suspension: the website gets back the status it had (a published website

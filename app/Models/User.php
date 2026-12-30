@@ -29,7 +29,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property string|null $locale
  * @property string|null $timezone
- * @property Carbon|null $terms_accepted_at when they agreed to the terms at sign-up (P4-11)
+ * @property Carbon|null $terms_accepted_at when they last agreed to the terms (P4-11, Q16)
  * @property string|null $terms_version the version of the terms they agreed to (config legal.version)
  * @property bool $is_staff
  * @property string|null $current_workspace_id
@@ -60,6 +60,15 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function preferredLocale(): ?string
     {
         return Locale::tryFrom((string) $this->locale)?->value;
+    }
+
+    /**
+     * Whether they agreed to the terms in force (config legal.version). Always true while the
+     * terms are drafts (config legal.reviewed), which nobody is asked to agree to again.
+     */
+    public function hasAcceptedCurrentTerms(): bool
+    {
+        return ! config('legal.reviewed') || $this->terms_version === (string) config('legal.version');
     }
 
     /**

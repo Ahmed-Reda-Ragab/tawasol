@@ -12,8 +12,13 @@ declare(strict_types=1);
  *
  * - plans: the order the plans are compared in, and whether owners can buy them.
  * - currencies, periods: what an owner may pay in, and for how many months.
- * - prices: PLACEHOLDERS until the founder decides (open question Q11), in minor units
- *   (piastres, cents) by plan, currency and months. A plan without prices cannot be bought.
+ * - prices: the list prices, in minor units (piastres, cents) by plan, currency and months. A plan without prices cannot be bought.
+ * - launch_discount: percent off every list price for everyone while people start trying
+ *   Tawasol (Q11), until the end of a day (Y-m-d), or until the percent is set to 0 when no day
+ *   is set. The bigger of it and the founder discount applies, never both.
+ * - unlisted_features: plan features and limits the plans pages do not show, because they are
+ *   not built yet, or for premium themes because no theme is premium (Q14). Take a key out
+ *   when its feature ships.
  * - trial: the one free trial each workspace may start, on this plan, for these days.
  * - grace_days: how long a lapsed subscription keeps its plan before it expires.
  * - past_due_days: how long a failed recurring renewal waits before the grace period.
@@ -26,8 +31,8 @@ declare(strict_types=1);
  *   and tests and refuses to run in production.
  * - receipt_prefix: receipts are numbered {prefix}-{year}-{000123}, in sequence per year.
  * - founder_discount: what `php artisan billing:migrate-beta` gives the beta workspaces when
- *   the beta ends (P4-14): the plan, free for first_period_days, then percent off every
- *   payment ordered in the next months. PLACEHOLDERS until the founder decides (Q11).
+ *   the beta ends (P4-14, Q15): the plan, free for first_period_days, then percent off every
+ *   payment ordered in the next months, unless the launch discount is bigger.
  */
 
 return [
@@ -42,7 +47,7 @@ return [
 
     'periods' => [1, 3, 12],
 
-    // PLACEHOLDER prices (Q11): the founder decides the real ones.
+    // The list prices (Q11); launch_discount comes off them.
     'prices' => [
         'pro' => [
             'EGP' => [1 => 19900, 3 => 54900, 12 => 199000],
@@ -53,6 +58,13 @@ return [
             'USD' => [1 => 2400, 3 => 6600, 12 => 24000],
         ],
     ],
+
+    'launch_discount' => [
+        'percent' => (int) env('BILLING_LAUNCH_DISCOUNT_PERCENT', 50),
+        'until' => env('BILLING_LAUNCH_DISCOUNT_UNTIL'),
+    ],
+
+    'unlisted_features' => ['templates.premium', 'booking.slots', 'custom_domain', 'team.members.max'],
 
     'trial' => [
         'plan' => 'pro',
@@ -98,7 +110,7 @@ return [
 
     'receipt_prefix' => 'TW',
 
-    // PLACEHOLDER founder offer (Q11): the founder decides the real one before migrating the beta.
+    // The founder offer (Q15).
     'founder_discount' => [
         'plan' => env('BILLING_FOUNDER_PLAN', 'pro'),
         'percent' => (int) env('BILLING_FOUNDER_DISCOUNT_PERCENT', 30),

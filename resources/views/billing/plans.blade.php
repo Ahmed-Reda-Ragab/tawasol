@@ -1,7 +1,7 @@
 {{--
     The plans page (S16-07), mobile first: the currency and period to price in, one card per
     public plan (read from the plans tables) with its price and checkout button, the free
-    trial while the workspace may start it, the founder discount when it has one, and what
+    trial while the workspace may start it, the launch or founder discount, and what
     each plan includes, translated.
     Billing\Http\Controllers\PlanController.
 --}}
@@ -39,6 +39,7 @@
         @foreach ($plans as $plan)
             @php
                 $price = $plan->prices->first(fn ($price): bool => $price->active && $price->currency === $currency && $price->period_months === $period);
+                $amount = $price ? \App\Modules\Billing\Services\Discounts::apply($price->amount, $discountPercent) : null;
                 $isCurrent = $plan->key === $currentPlan;
                 $isFree = $plan->prices->where('active', true)->isEmpty();
                 $planName = $plan->getTranslation('name', app()->getLocale());
@@ -58,10 +59,13 @@
                     @if ($isFree)
                         <p class="text-2xl font-semibold text-stone-900">{{ __('billing.plans_page.free_price') }}</p>
                     @elseif ($price)
-                        <p class="text-2xl font-semibold text-stone-900"><bdi>{{ $format->money($price->amount, $price->currency) }}</bdi></p>
+                        <p class="text-2xl font-semibold text-stone-900"><bdi>{{ $format->money($amount, $price->currency) }}</bdi></p>
+                        @if ($discountPercent)
+                            <p class="text-sm text-stone-500" data-list-price><span class="sr-only">{{ __('billing.plans_page.list_price') }}</span> <s><bdi>{{ $format->money($price->amount, $price->currency) }}</bdi></s></p>
+                        @endif
                         <p class="text-sm text-stone-500">{{ __('billing.plans_page.for_months', ['months' => trans_choice('billing.months', $period)]) }}</p>
                         @if ($period > 1)
-                            <p class="text-xs text-stone-500">{{ __('billing.plans_page.per_month', ['amount' => $format->money(intdiv($price->amount, $period), $price->currency)]) }}</p>
+                            <p class="text-xs text-stone-500">{{ __('billing.plans_page.per_month', ['amount' => $format->money(intdiv($amount, $period), $price->currency)]) }}</p>
                         @endif
                     @else
                         <p class="text-sm text-stone-500">{{ __('billing.plans_page.not_sold') }}</p>
