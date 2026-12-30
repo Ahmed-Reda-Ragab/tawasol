@@ -62,6 +62,7 @@ The code is ready for the paid launch with manual payments. What is left is most
 |---|---|---|
 | Real payment gateway (S15-09), postponed: payments stay manual until a company is registered | **Q4** | `app/Modules/Billing` |
 | Staging and production servers (S2-21, S9-11) | founder, who deploys to cPanel | [ops/cpanel.md](ops/cpanel.md) |
+| Admin area and Telegram alerts: links, setup, what is sent (Arabic) | founder | [ops/admin-and-telegram.md](ops/admin-and-telegram.md) |
 | Dogfood: your own site on staging with a real lead (S9-01) | staging | — |
 | End date of the launch discount, and the final prices after the beta | **Q17** | `BILLING_LAUNCH_DISCOUNT_UNTIL`; `config/billing.php`, then `php artisan billing:sync-plans` |
 | Lawyer review of the legal pages (S17-F1) | lawyer | `resources/content/legal/{ar,en}`; open points are marked `[[...]]` |
