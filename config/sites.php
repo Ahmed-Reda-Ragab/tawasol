@@ -5,8 +5,8 @@ declare(strict_types=1);
 /*
  * Public websites (plan §5.9, ADR-004). Where a published website lives depends on SITES_ADDRESS:
  *
- * - "path" (today, one domain for everything): {APP_URL}/website/{slug}, locally
- *   http://localhost:8000/website/{slug}.
+ * - "path" (today, one domain for everything): {APP_URL}/{slug}, locally
+ *   http://localhost:8000/{slug}.
  * - "subdomain" (once the websites have a domain of their own, open question Q3):
  *   {slug}.{SITES_DOMAIN}, locally http://{slug}.localhost:8000, since browsers resolve
  *   *.localhost to 127.0.0.1.
@@ -18,15 +18,24 @@ return [
 
     'address' => env('SITES_ADDRESS', 'path'),
 
-    'path' => 'website',
-
     'domain' => env('SITES_DOMAIN', 'localhost'),
 
     /*
      * Addresses nobody may take: our own hosts, technical names and brand terms.
      * Checked on top of the slug format (3–40 of a–z, 0–9 and single hyphens).
+     *
+     * Websites at {APP_URL}/{slug} share the root with the app, so the first part of every app
+     * page and every folder in public/ must be here too (ReservedSlugsTest checks it), with the
+     * names later pages are likely to need: a website that already has one would be hidden by it.
      */
     'reserved_slugs' => [
+        'appointments', 'contacts', 'exports', 'feedback', 'forgot-password', 'health', 'leads', 'locale', 'notes',
+        'onboarding', 'pricing', 'profile', 'report', 'reset-password', 'services', 'spam', 'spam-blocks', 'tags',
+        'telegram', 'two-factor-challenge', 'ui-kit', 'user', 'waitlist', 'website', 'websites', 'themes',
+        'about', 'about-us', 'careers', 'checkout', 'contact', 'contact-us', 'cookies', 'examples', 'explore', 'faq',
+        'features', 'forms', 'home', 'index', 'invite', 'invites', 'jobs', 'join', 'news', 'notifications', 'partners',
+        'plans', 'press', 'search', 'sitemap', 'subscribe', 'team', 'teams', 'templates', 'users', 'webhook', 'webhooks',
+        'css', 'fonts', 'horizon', 'livewire', 'public', 'pulse', 'telescope', 'vendor',
         'www', 'app', 'api', 'admin', 'administrator', 'root', 'mail', 'email', 'smtp', 'imap', 'pop', 'ftp',
         'static', 'assets', 'cdn', 'media', 'img', 'images', 'files', 'storage', 'build',
         'help', 'support', 'status', 'blog', 'docs', 'billing', 'pay', 'payments', 'account', 'accounts',

@@ -42,5 +42,5 @@ it('asks for no websites domain while websites live under the app', function ():
     $checks = array_column(app(ServerChecks::class)->run(), null, 'name');
 
     expect($checks)->not->toHaveKey('SITES_DOMAIN')
-        ->and($checks['SITES_ADDRESS'])->toMatchArray(['status' => 'ok', 'note' => 'https://app.example.com/website/{slug}']);
+        ->and($checks['SITES_ADDRESS'])->toMatchArray(['status' => 'ok', 'note' => 'https://app.example.com/{slug}']);
 });

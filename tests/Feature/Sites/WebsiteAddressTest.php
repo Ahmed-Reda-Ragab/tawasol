@@ -101,6 +101,6 @@ it('shows an address and finds its slug in both kinds of address', function (str
         ->and(SiteAddress::slugIn($elsewhere))->toBeNull()
         ->and(SiteAddress::slugIn('Studio Sara'))->toBeNull();
 })->with([
-    'under the app' => ['path', 'tawasol.test/website/sara', 'https://tawasol.test/website/sara/en', 'https://tawasol.test/pricing'],
+    'under the app' => ['path', 'tawasol.test/sara', 'https://tawasol.test/sara/en', 'https://tawasol.test/pricing'],
     'on a subdomain' => ['subdomain', 'sara.sites.test', 'https://sara.sites.test/en', 'https://sara.example.com'],
 ]);

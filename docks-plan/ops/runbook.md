@@ -8,7 +8,7 @@ The founder chose cPanel shared hosting (Q1): `cpanel.md` replaces §2 and the q
 
 | Part | What it runs | Notes |
 |---|---|---|
-| Web | nginx + PHP-FPM serving `public/index.php` | App host: `APP_URL`. Every website: `{APP_URL}/website/{site}`; or `*.{SITES_DOMAIN}`, through a wildcard DNS record and certificate, with `SITES_ADDRESS=subdomain` (ADR-004). |
+| Web | nginx + PHP-FPM serving `public/index.php` | App host: `APP_URL`. Every website: `{APP_URL}/{site}`; or `*.{SITES_DOMAIN}`, through a wildcard DNS record and certificate, with `SITES_ADDRESS=subdomain` (ADR-004). |
 | Database | MySQL 8 (`utf8mb4`) | Sessions, cache, queue and rate-limit counters all live here at launch (section 8). |
 | Queue worker | `php artisan queue:work --queue=default,media` | Mail, Telegram, analytics roll-ups, image conversions (`media`), exports. One process is enough at launch. |
 | Scheduler | cron: `* * * * * cd /path && php artisan schedule:run >> /dev/null 2>&1` | Tasks below |
@@ -87,7 +87,7 @@ user=www-data
 |---|---|---|---|
 | Liveness | `GET /up` | 200 | 2 failures in a row, checked every minute |
 | Health | `GET /health` with `Authorization: Bearer $HEALTH_TOKEN` | 200, `"status":"ok"` | Any 503, or no answer, 2 in a row, checked every 5 minutes |
-| A live website | `GET {APP_URL}/website/<demo-site>` | 200 | 2 failures in a row |
+| A live website | `GET {APP_URL}/<demo-site>` | 200 | 2 failures in a row |
 | Certificates | the app host and the wildcard | valid more than 14 days | Fewer than 14 days left |
 
 `/health` answers 404 until `HEALTH_TOKEN` is set, and 403 to a wrong token. It checks:

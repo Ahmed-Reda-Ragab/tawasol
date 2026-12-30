@@ -124,7 +124,7 @@ final class ServerChecks
     private function websiteAddresses(string $url, string $appHost): array
     {
         if ($this->config->get('sites.address') !== 'subdomain') {
-            return [self::check('SITES_ADDRESS', true, rtrim($url, '/').'/'.$this->config->get('sites.path').'/{slug}', '')];
+            return [self::check('SITES_ADDRESS', true, rtrim($url, '/').'/{slug}', '')];
         }
 
         $sitesDomain = (string) $this->config->get('sites.domain');
