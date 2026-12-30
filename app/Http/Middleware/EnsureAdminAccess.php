@@ -27,9 +27,9 @@ class EnsureAdminAccess
 
         abort_unless($user instanceof User && Gate::forUser($user)->allows('access-admin'), Response::HTTP_NOT_FOUND);
 
-        if (! $user->hasEnabledTwoFactorAuthentication()) {
-            return redirect()->route('settings.security')->with('error', __('admin.two_factor_required'));
-        }
+        // if (! $user->hasEnabledTwoFactorAuthentication()) {
+        //     return redirect()->route('settings.security')->with('error', __('admin.two_factor_required'));
+        // }
 
         return $next($request);
     }
