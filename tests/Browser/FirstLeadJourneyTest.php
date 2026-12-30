@@ -11,7 +11,9 @@ use App\Modules\Notifications\Models\NotificationChannel;
 use App\Modules\Notifications\Models\NotificationDelivery;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
+use App\Support\Http\Origin;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\Client\Request;
@@ -155,14 +157,14 @@ it('takes a new owner from sign-up to a published website, and a visitor\'s requ
 
     // 4. Publish.
     $page->click('form[action$="/publication"] button[type="submit"]')
-        ->assertSee($copy('publishing.status.published', ['address' => $website->slug.'.'.config('sites.domain')]))
+        ->assertSee($copy('publishing.status.published', ['address' => SiteAddress::display($website->slug)]))
         ->assertNoJavaScriptErrors();
     expect($website->refresh()->isLive())->toBeTrue();
 
     // 5. A visitor opens the public site on its own host and sends the contact form.
-    $siteUrl = sprintf('http://%s.%s:%d', $website->slug, config('sites.domain'), parse_url($appUrl, PHP_URL_PORT));
+    $siteUrl = SiteAddress::url($website->slug);
     $contact = PageSection::withoutWorkspaceScope()->where('website_id', $website->id)->where('type', 'contact')->sole();
-    firstLeadJourneyServeAssetsFrom($siteUrl);
+    firstLeadJourneyServeAssetsFrom(Origin::of($siteUrl));
 
     $site = visit($siteUrl)->withLocale($browserLocale);
     $site->assertSee($heroTitle)

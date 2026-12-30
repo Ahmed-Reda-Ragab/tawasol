@@ -582,7 +582,7 @@ it('gives every form a fresh token in each response, cached page or not', functi
     $second = $this->get($this->home)->assertOk();
     $firstToken = intakeTokenIn((string) $first->getContent(), $section);
 
-    expect($first->getContent())->not->toContain('form-token:pending')->toContain('name="homepage"', 'action="/forms"')
+    expect($first->getContent())->not->toContain('form-token:pending')->toContain('name="homepage"', 'action="'.route('sites.forms.store', ['site' => 'sara'], false).'"')
         ->and($firstToken)->not->toBe(intakeTokenIn((string) $second->getContent(), $section))
         ->and(app(FormTokens::class)->check($firstToken, $website->id, $section->id)->value)->toBe('valid')
         ->and($first->headers->get('ETag'))->toBe($second->headers->get('ETag'));

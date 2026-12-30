@@ -18,7 +18,7 @@ use Illuminate\Http\Response;
 
 /**
  * Counts a click on a WhatsApp button of a published website (P1-44): POST
- * {slug}.{sites.domain}/clicks with section_id and locale, sent by navigator.sendBeacon
+ * {website address}/clicks with section_id and locale, sent by navigator.sendBeacon
  * while wa.me opens (resources/js/site/whatsapp.js). Route sites.clicks.store.
  *
  * The section must be a WhatsApp section of the published snapshot. The click becomes a

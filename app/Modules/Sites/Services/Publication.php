@@ -30,7 +30,7 @@ final class Publication
             status: $website->status ?? WebsiteStatus::Draft,
             isLive: $isLive,
             url: SiteAddress::url($website->slug),
-            host: SiteAddress::host($website->slug),
+            host: SiteAddress::display($website->slug),
             versionNumber: $version?->number,
             publishedAt: $version?->published_at,
             hasUnpublishedChanges: $isLive && $this->snapshots->hash($this->snapshots->build($website)) !== $version->content_hash,

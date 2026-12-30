@@ -9,6 +9,7 @@ use App\Http\Middleware\SetCurrentWorkspace;
 use App\Http\Middleware\SetLocale;
 use App\Modules\Sites\Http\Middleware\RefuseSiteHosts;
 use App\Modules\Sites\Http\Middleware\ServePublicSite;
+use App\Modules\Sites\Services\SiteAddress;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -22,10 +23,14 @@ use Illuminate\Support\Facades\Route;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         using: function (): void {
-            // Public websites first (P1-10, ADR-004): on a {site}.{sites.domain} host they answer
-            // every path, so the app's own routes are never served on a website's address.
-            Route::middleware('site')
-                ->domain('{site}.'.config('sites.domain'))
+            // Public websites first (P1-10, ADR-004), at /website/{site} or, with SITES_ADDRESS=subdomain,
+            // on a {site}.{sites.domain} host. They answer every path under their address, so the
+            // app's own routes are never served there.
+            $websites = SiteAddress::usesSubdomains()
+                ? Route::domain('{site}.'.config('sites.domain'))
+                : Route::prefix(config('sites.path').'/{site}');
+
+            $websites->middleware('site')
                 ->name('sites.')
                 ->group(base_path('routes/sites.php'));
 

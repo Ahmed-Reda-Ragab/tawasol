@@ -100,5 +100,11 @@ jobs:
       - name: Pest
         run: vendor/bin/pest --compact --parallel --testsuite=Unit,Feature,Arch
 
+      # Websites live under /website today; their own subdomains (SITES_ADDRESS=subdomain) come later.
+      - name: Pest public websites on subdomains
+        env:
+          SITES_ADDRESS: subdomain
+        run: vendor/bin/pest --compact --parallel tests/Feature/Sites
+
       - name: Pest browser tests
         run: vendor/bin/pest --compact --testsuite=Browser

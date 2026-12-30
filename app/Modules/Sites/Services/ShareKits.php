@@ -39,7 +39,7 @@ final class ShareKits
         return new ShareKit(
             websiteId: $website->id,
             url: $url,
-            host: SiteAddress::host($website->slug),
+            host: SiteAddress::display($website->slug),
             qrSvg: $this->codes->inlineSvg($url),
             messages: array_map(fn (Locale $locale): ShareMessage => $this->message(
                 $locale,

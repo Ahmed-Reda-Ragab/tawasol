@@ -14,6 +14,7 @@ use App\Modules\Sites\Actions\PublishWebsite;
 use App\Modules\Sites\Enums\SiteLanguages;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 
@@ -100,7 +101,7 @@ it('opens the report form in the website\'s language', function (string $lang, s
         ->assertOk()
         ->assertSee('<html lang="'.$lang.'"', false)
         ->assertSeeText($title)
-        ->assertSeeText('sara.'.config('sites.domain'));
+        ->assertSeeText(SiteAddress::display('sara'));
 })->with([
     'Arabic' => ['ar', 'الإبلاغ عن هذا الموقع'],
     'English' => ['en', 'Report this website'],

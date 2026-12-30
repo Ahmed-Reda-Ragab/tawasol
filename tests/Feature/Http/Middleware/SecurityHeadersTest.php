@@ -9,6 +9,7 @@ use App\Modules\Sites\Actions\PublishWebsite;
 use App\Modules\Sites\Enums\SiteLanguages;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Foundation\Vite;
@@ -146,7 +147,7 @@ it('sends Strict-Transport-Security on HTTPS only', function (): void {
 it('keeps a public website\'s stricter headers and adds the rest', function (): void {
     securityHeadersWebsite();
 
-    $response = $this->get('https://hala.'.config('sites.domain').'/')->assertOk();
+    $response = $this->get(str_replace('http://', 'https://', SiteAddress::url('hala')))->assertOk();
 
     expect($response->headers->get('X-Frame-Options'))->toBe('DENY')
         ->and(securityHeadersPolicy($response)['default-src'])->toBe("'none'")

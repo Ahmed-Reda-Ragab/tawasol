@@ -31,7 +31,7 @@
                     <div class="flex flex-wrap items-center gap-2 text-sm">
                         <x-ui.badge :color="$report->status->color()">{{ $report->status->label() }}</x-ui.badge>
                         <span class="font-semibold text-stone-900">{{ $report->reason->label() }}</span>
-                        <span class="text-stone-500" dir="ltr">{{ $report->website_slug.'.'.config('sites.domain') }}</span>
+                        <span class="text-stone-500" dir="ltr">{{ $addresses[$report->website_slug] }}</span>
                         <time class="ms-auto text-stone-500" datetime="{{ $report->created_at?->toIso8601String() }}" title="{{ $format->dateTime($report->created_at ?? now()) }}">{{ $format->relative($report->created_at ?? now()) }}</time>
                     </div>
 

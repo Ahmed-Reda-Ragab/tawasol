@@ -17,6 +17,7 @@ use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\PublicSitePage;
 use App\Modules\Workspace\Models\Workspace;
+use App\Support\Http\Origin;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -207,7 +208,7 @@ it('links the theme stylesheet with an absolute URL on the website host', functi
 
     preg_match('/<link rel="stylesheet" href="([^"]+)"/', (string) $this->get($this->home)->getContent(), $stylesheet);
 
-    expect($stylesheet[1] ?? null)->toStartWith($this->home.'/build/assets/')->toEndWith('.css');
+    expect($stylesheet[1] ?? null)->toStartWith(Origin::of($this->home).'/build/assets/')->toEndWith('.css');
 });
 
 it('serves the published version, never the draft', function (): void {

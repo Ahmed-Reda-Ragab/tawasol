@@ -26,7 +26,7 @@ final class EloquentWebsiteModeration implements WebsiteModeration
     public function search(?string $term, ?string $status = null, int $perPage = 25): LengthAwarePaginator
     {
         $term = trim((string) $term);
-        $address = $this->slugFromAddress($term);
+        $address = SiteAddress::slugIn($term);
         $status = WebsiteStatus::tryFrom((string) $status);
 
         return $this->websites()
@@ -159,25 +159,9 @@ final class EloquentWebsiteModeration implements WebsiteModeration
             ]);
     }
 
-    /**
-     * The slug in a host or URL on the sites domain: "https://sara.tawasol.site/en" → "sara".
-     */
-    private function slugFromAddress(string $term): ?string
+    public function address(string $slug): string
     {
-        if (! str_contains($term, '.')) {
-            return null;
-        }
-
-        $host = parse_url(str_contains($term, '://') ? $term : 'http://'.$term, PHP_URL_HOST);
-        $suffix = '.'.strtolower((string) config('sites.domain'));
-
-        if (! is_string($host) || ! str_ends_with(strtolower($host), $suffix)) {
-            return null;
-        }
-
-        $slug = substr(strtolower($host), 0, -strlen($suffix));
-
-        return SiteAddress::isWellFormed($slug) ? $slug : null;
+        return SiteAddress::display($slug);
     }
 
     private function overview(Website $website): WebsiteOverview
@@ -189,7 +173,7 @@ final class EloquentWebsiteModeration implements WebsiteModeration
             workspaceId: $website->workspace_id,
             name: $website->name,
             slug: $website->slug,
-            host: SiteAddress::host($website->slug),
+            host: SiteAddress::display($website->slug),
             url: SiteAddress::url($website->slug),
             status: $website->status->value,
             statusLabel: $website->status->label(),

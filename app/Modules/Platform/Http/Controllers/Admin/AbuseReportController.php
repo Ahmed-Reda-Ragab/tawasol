@@ -10,6 +10,7 @@ use App\Modules\Platform\Actions\ChangeAbuseReportStatus;
 use App\Modules\Platform\Enums\AbuseReportStatus;
 use App\Modules\Platform\Http\Requests\UpdateAbuseReportRequest;
 use App\Modules\Platform\Models\AbuseReport;
+use App\Modules\Sites\Contracts\WebsiteModeration;
 use App\Support\Localization\LocalizedFormatter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +25,7 @@ class AbuseReportController extends Controller
 {
     public const string ALL = 'all';
 
-    public function index(Request $request): View
+    public function index(Request $request, WebsiteModeration $websites): View
     {
         $filter = $request->string('status')->toString();
         $status = $filter === self::ALL ? null : (AbuseReportStatus::tryFrom($filter) ?? AbuseReportStatus::Open);
@@ -38,6 +39,7 @@ class AbuseReportController extends Controller
 
         return view('admin.abuse-reports.index', [
             'reports' => $reports,
+            'addresses' => $reports->pluck('website_slug')->unique()->mapWithKeys(static fn (string $slug): array => [$slug => $websites->address($slug)]),
             'filter' => $status->value ?? self::ALL,
             'counts' => $this->counts(),
             'statuses' => AbuseReportStatus::options(),

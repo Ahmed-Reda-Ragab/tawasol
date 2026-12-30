@@ -10,6 +10,7 @@ use App\Modules\Sites\DTOs\Theme;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\SectionRegistry;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Modules\Workspace\Models\Workspace;
 use Carbon\CarbonImmutable;
@@ -30,7 +31,7 @@ function demoSiteUrl(Website $website, string $locale, string $path = ''): strin
 {
     $prefix = $locale === $website->default_locale->value ? '' : '/'.$locale;
 
-    return 'http://'.$website->slug.'.'.config('sites.domain').$prefix.$path;
+    return SiteAddress::url($website->slug).$prefix.$path;
 }
 
 /*
@@ -79,7 +80,7 @@ it('builds every demo account, with every theme, section and variant, leads, app
         }
     }
 
-    $this->get('http://nextstack-careers.'.config('sites.domain').'/')->assertNotFound();
+    $this->get(SiteAddress::url('nextstack-careers'))->assertNotFound();
 
     $cv = $this->get(demoSiteUrl($published->firstWhere('slug', 'omar'), 'en', '/cv/en'));
     $cv->assertOk();

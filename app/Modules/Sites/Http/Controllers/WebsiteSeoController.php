@@ -36,7 +36,7 @@ class WebsiteSeoController extends Controller
             'languages' => $website->languages(),
             'seo' => $website->seo ?? [],
             'fallbacks' => $defaults->generate($website->languages(), $website->name),
-            'host' => SiteAddress::host($website->slug),
+            'host' => SiteAddress::display($website->slug),
             'profilePhoto' => $profiles->current($website->default_locale)?->thumbnailUrl,
             'images' => $website->libraryImages()->orderByDesc('id')->get()->map(static fn (Media $image): array => [
                 'uuid' => (string) $image->uuid,

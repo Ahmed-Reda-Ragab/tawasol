@@ -24,7 +24,7 @@
                 spellcheck="false"
                 x-model="slug"
             />
-            <p class="text-sm text-stone-500" dir="ltr"><span x-text="slug">{{ old('slug', $slug) }}</span>.{{ config('sites.domain') }}</p>
+            <p class="text-sm text-stone-500" dir="ltr">{{ $address['before'] }}<span x-text="slug">{{ old('slug', $slug) }}</span>{{ $address['after'] }}</p>
         </div>
 
         @if ($publication->report !== null)

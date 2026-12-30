@@ -93,7 +93,7 @@ it('opens WhatsApp to the owner with the message of the page language, and count
         ->assertOk()
         ->assertSee(whatsappLink('201112223344', __('sections.defaults.whatsapp.message', [], 'ar')), false)
         ->assertSee(__('sections.defaults.whatsapp.button_label', [], 'ar'))
-        ->assertSee('data-whatsapp-click="'.$section->id.'" data-click-url="/clicks"', false)
+        ->assertSee('data-whatsapp-click="'.$section->id.'" data-click-url="'.route('sites.clicks.store', ['site' => 'sara'], false).'"', false)
         ->assertSee('target="_blank" rel="noopener noreferrer"', false);
 
     $this->get(route('sites.page', ['site' => 'sara', 'locale' => 'en']))

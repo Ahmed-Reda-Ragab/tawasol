@@ -9,6 +9,7 @@ use App\Modules\Platform\Models\AbuseReport;
 use App\Modules\Platform\Models\AdminAuditLog;
 use App\Modules\Sites\Enums\WebsiteStatus;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Support\Str;
@@ -64,7 +65,7 @@ it('lists every website across workspaces, newest first, with its address and st
 
     $this->get(route('admin.websites.index'))
         ->assertOk()
-        ->assertSeeTextInOrder(['Newer Clinic', 'newer.'.config('sites.domain'), 'Suspended', 'Older Studio', 'older.'.config('sites.domain'), 'Draft']);
+        ->assertSeeTextInOrder(['Newer Clinic', SiteAddress::display('newer'), 'Suspended', 'Older Studio', SiteAddress::display('older'), 'Draft']);
 });
 
 it('finds websites by name, by address or by a link to them', function (Closure $term): void {
@@ -79,8 +80,8 @@ it('finds websites by name, by address or by a link to them', function (Closure 
 })->with([
     'part of the name' => [fn (): string => 'studio'],
     'the address' => [fn (): string => 'sara'],
-    'the host' => [fn (): string => 'sara.'.config('sites.domain')],
-    'a link to a page' => [fn (): string => 'https://sara.'.config('sites.domain').'/en'],
+    'the host' => [fn (): string => SiteAddress::display('sara')],
+    'a link to a page' => [fn (): string => route('sites.page', ['site' => 'sara', 'locale' => 'en'])],
 ]);
 
 it('filters websites by status and keeps the search', function (): void {
@@ -123,7 +124,7 @@ it('shows a website with its workspace, owner, reports and history', function ()
 
     $this->get(route('admin.websites.show', $website->id))
         ->assertOk()
-        ->assertSeeText(['Studio Sara', 'sara.'.config('sites.domain'), 'Draft', 'Sara Workspace', 'Sara Mansour', 'sara@example.com', 'Never published'])
+        ->assertSeeText(['Studio Sara', SiteAddress::display('sara'), 'Draft', 'Sara Workspace', 'Sara Mansour', 'sara@example.com', 'Never published'])
         ->assertSeeText('It asks for bank card numbers.')
         ->assertDontSeeText('Another website entirely.')
         ->assertSeeTextInOrder(['History', 'Suspension lifted', $staff->name, 'Checked by phone, a real studio.'])

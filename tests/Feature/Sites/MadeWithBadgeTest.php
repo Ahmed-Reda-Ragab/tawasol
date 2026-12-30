@@ -15,6 +15,7 @@ use App\Modules\Sites\Actions\PublishWebsite;
 use App\Modules\Sites\Enums\SiteLanguages;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\PresetRegistry;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Models\Workspace;
 use App\Support\Tenancy\CurrentWorkspace;
 use Database\Seeders\BillingPlansSeeder;
@@ -45,7 +46,7 @@ it('shows the badge on a free-plan website in its language, linking home with th
     badgePublishedNour(Workspace::factory()->create());
     $expected = rtrim((string) config('app.url'), '/').'/?'.http_build_query(['lang' => $locale, 'ref' => 'badge', 'site' => 'nour']);
 
-    $this->get('http://nour.'.config('sites.domain').$path)
+    $this->get(SiteAddress::url('nour').$path)
         ->assertOk()
         ->assertSee('data-made-with', false)
         ->assertSee('href="'.e($expected).'"', false)
@@ -61,7 +62,7 @@ it('hides the badge on a plan with branding.remove', function (): void {
 
     app(CurrentWorkspace::class)->runAs($workspace->toContext(), fn () => app(SubscriptionLifecycle::class)->applyPeriod(Plan::query()->where('key', 'pro')->sole(), 1, BillingMode::Prepaid, 'EGP', 'manual'));
 
-    $this->get('http://nour.'.config('sites.domain').'/')->assertOk()->assertDontSee('data-made-with', false);
+    $this->get(SiteAddress::url('nour').'/')->assertOk()->assertDontSee('data-made-with', false);
 });
 
 it('counts a visit from the badge once, without cookies or personal data, then shows the plain home page', function (): void {

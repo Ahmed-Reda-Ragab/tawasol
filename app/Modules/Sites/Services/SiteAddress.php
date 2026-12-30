@@ -7,12 +7,13 @@ namespace App\Modules\Sites\Services;
 use App\Enums\Locale;
 
 /**
- * A website's public address, {slug}.{sites.domain} (plan §5.9, D5), and the rules for
- * its slug: 3–40 characters of a–z, 0–9 and single hyphens, starting and ending with a
- * letter or digit, and not on the reserved list (config sites.reserved_slugs).
+ * A website's public address (plan §5.9, D5): {app}/website/{slug}, or {slug}.{sites.domain}
+ * once the websites have a domain of their own (config sites.address). Also the rules for its
+ * slug: 3–40 characters of a–z, 0–9 and single hyphens, starting and ending with a letter or
+ * digit, and not on the reserved list (config sites.reserved_slugs).
  *
  * URLs come from the named public routes, so locally they carry the app's port
- * (http://sara.localhost:8000) and on a server the request's scheme.
+ * (http://localhost:8000/website/sara) and on a server the request's scheme.
  */
 final class SiteAddress
 {
@@ -50,11 +51,59 @@ final class SiteAddress
     }
 
     /**
-     * {slug}.{sites.domain}, without scheme or port.
+     * Whether websites live on {slug}.{sites.domain} instead of under the app's own domain.
      */
-    public static function host(string $slug): string
+    public static function usesSubdomains(): bool
     {
-        return $slug.'.'.config('sites.domain');
+        return config('sites.address') === 'subdomain';
+    }
+
+    /**
+     * What people read before and after the slug in an address, without the scheme:
+     * "tawasol.app/website/" and "", or "" and ".tawasol.site".
+     *
+     * @return array{before: string, after: string}
+     */
+    public static function around(): array
+    {
+        if (self::usesSubdomains()) {
+            return ['before' => '', 'after' => '.'.config('sites.domain')];
+        }
+
+        $app = preg_replace('#^https?://#', '', rtrim((string) config('app.url'), '/'));
+
+        return ['before' => $app.'/'.config('sites.path').'/', 'after' => ''];
+    }
+
+    /**
+     * The address as people read it, without the scheme.
+     */
+    public static function display(string $slug): string
+    {
+        $around = self::around();
+
+        return $around['before'].$slug.$around['after'];
+    }
+
+    /**
+     * The slug in a public address or a link to a page of the website, or null when it is not one:
+     * "https://tawasol.app/website/sara/en" → "sara", or "sara.tawasol.site/en" → "sara".
+     */
+    public static function slugIn(string $address): ?string
+    {
+        $parts = parse_url(str_contains($address, '://') ? $address : 'http://'.$address);
+        $host = strtolower((string) ($parts['host'] ?? ''));
+
+        if (self::usesSubdomains()) {
+            $suffix = '.'.strtolower((string) config('sites.domain'));
+            $slug = str_ends_with($host, $suffix) ? substr($host, 0, -strlen($suffix)) : '';
+        } else {
+            $isApp = $host === strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
+            $segments = explode('/', trim((string) ($parts['path'] ?? ''), '/'));
+            $slug = $isApp && $segments[0] === config('sites.path') ? strtolower($segments[1] ?? '') : '';
+        }
+
+        return self::isWellFormed($slug) ? $slug : null;
     }
 
     /**

@@ -32,7 +32,7 @@ final class PublicSites
     ) {}
 
     /**
-     * The website at {slug}.{sites.domain}, whatever its status, with the number of its
+     * The website at {website address}, whatever its status, with the number of its
      * published version as published_version_number (null when it has none). Null when
      * no website, or only a deleted one, has the address.
      */

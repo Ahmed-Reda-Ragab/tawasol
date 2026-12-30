@@ -18,7 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * A published website at {slug}.{sites.domain} (P1-10, plan §5.9): "/" in its default
+ * A published website at {website address} (P1-10, plan §5.9): "/" in its default
  * language, "/{locale}" in its other one ("/{default}" moves to "/"). Stateless and
  * public: cached by browsers for a minute, with an ETag, and by the server per
  * version and content version (PublicSitePage).
