@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@source not '../../public/build';
 
 @source '../../storage/framework/views/*.php';
 
