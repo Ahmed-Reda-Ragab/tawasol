@@ -72,7 +72,7 @@ One domain is enough, such as `app-domain.com`. Customers' websites open at `app
    php artisan key:generate --force     # once only: changing it later makes encrypted data unreadable
    php artisan migrate --force
    php artisan billing:sync-plans
-   php artisan storage:link
+   ln -sfn ../storage/app/public public/storage   # storage:link fails where the host turns off symlink() and exec()
    php artisan optimize
    ```
 
@@ -112,7 +112,7 @@ It backs up the database, shows the maintenance page, replaces the app, keeps `.
 The site stays in maintenance mode, so nothing is written meanwhile.
 
 1. Look at which folder holds `storage/`: it must end up in `~/tawasol`. If it is still in `~/tawasol-old`, move it: `mv ~/tawasol-old/storage ~/tawasol/storage`.
-2. If the cause is small (a missing extension, a setting), fix it, then run in `~/tawasol`: `php artisan storage:link --force`, `php artisan migrate --force`, `php artisan billing:sync-plans`, `php artisan optimize`, `php artisan up`.
+2. If the cause is small (a missing extension, a setting), fix it, then run in `~/tawasol`: `ln -sfn ../storage/app/public public/storage`, `php artisan migrate --force`, `php artisan billing:sync-plans`, `php artisan optimize`, `php artisan up`.
 3. To go back to the previous release:
 
    ```bash
@@ -120,7 +120,7 @@ The site stays in maintenance mode, so nothing is written meanwhile.
    mv tawasol/storage tawasol-old/storage
    mv tawasol tawasol-failed
    mv tawasol-old tawasol
-   cd tawasol && php artisan storage:link --force && php artisan optimize && php artisan up
+   cd tawasol && ln -sfn ../storage/app/public public/storage && php artisan optimize && php artisan up
    ```
 
    Migrations only add, so the previous release works with the newer database. Delete `tawasol-failed` once the site is fine.

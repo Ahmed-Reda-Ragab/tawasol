@@ -40,7 +40,7 @@ mv "$new" "$APP"
 mv "$old/storage" "$APP/storage"
 
 cd "$APP"
-"$PHP" artisan storage:link --force
+ln -sfn ../storage/app/public public/storage   # storage:link needs symlink() or exec(), which hosts often turn off
 "$PHP" artisan migrate --force
 "$PHP" artisan billing:sync-plans
 "$PHP" artisan optimize
