@@ -292,6 +292,7 @@ return [
         'gallery' => 'Your photos in a grid, a masonry or a carousel. Visitors can open each one full size.',
         'portfolio' => 'Selected projects with an image, a category, a short description and a link.',
         'testimonials' => 'Quotes from your clients, with their names, roles and photos.',
+        'reviews' => 'What your clients wrote themselves on a link you send them. You choose which ones show; the text cannot be edited.',
         'logos' => 'The logos of the clients and partners you have worked with.',
         'callback' => 'A quick form for visitors who would like you to call them back.',
         'service_request' => 'A quote request: the service, the details, a budget and a timeline. It can ask in steps.',

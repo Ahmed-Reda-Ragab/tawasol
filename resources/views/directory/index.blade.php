@@ -66,6 +66,9 @@
                                 @if ($card->governorate)
                                     <li class="flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-1"><x-ui.icon name="map-pin" class="size-3.5" />{{ $governorates[$card->governorate] ?? $card->governorate }}</li>
                                 @endif
+                                @if ($card->reviewsCount > 0)
+                                    <li class="rounded-full bg-amber-50 px-2.5 py-1 text-amber-900">{{ trans_choice('directory.card.reviews', $card->reviewsCount, ['count' => $format->number($card->reviewsCount)]) }}</li>
+                                @endif
                                 @if ($card->worksOnline)
                                     <li class="flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-1"><x-ui.icon name="globe" class="size-3.5" />{{ __('directory.card.online') }}</li>
                                 @endif

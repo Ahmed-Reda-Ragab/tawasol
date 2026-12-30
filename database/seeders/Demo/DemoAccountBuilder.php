@@ -22,6 +22,7 @@ use App\Modules\Crm\Actions\SaveTag;
 use App\Modules\Crm\Actions\SetFollowUp;
 use App\Modules\Crm\Actions\SyncTags;
 use App\Modules\Crm\Contracts\Intake;
+use App\Modules\Crm\Contracts\LeadReader;
 use App\Modules\Crm\DTOs\IntakeAppointment;
 use App\Modules\Crm\DTOs\IntakeSubmission;
 use App\Modules\Crm\Enums\AppointmentStatus;
@@ -47,6 +48,10 @@ use App\Modules\Profile\Models\Experience;
 use App\Modules\Profile\Models\Location;
 use App\Modules\Profile\Models\Project;
 use App\Modules\Profile\Models\Skill;
+use App\Modules\Reviews\Actions\PublishReview;
+use App\Modules\Reviews\Actions\RequestReview;
+use App\Modules\Reviews\Actions\SubmitReview;
+use App\Modules\Reviews\Models\Review;
 use App\Modules\Sites\Actions\AddSection;
 use App\Modules\Sites\Actions\CreateWebsite;
 use App\Modules\Sites\Actions\PublishWebsite;
@@ -567,6 +572,10 @@ final class DemoAccountBuilder
             ));
         }
 
+        if (isset($lead['review'])) {
+            $this->review($model->refresh(), (array) $lead['review']);
+        }
+
         foreach ((array) ($lead['notes'] ?? []) as $note) {
             $this->at($handled, fn () => app(AddNote::class)->handle($model->refresh(), $owner, (string) $note));
         }
@@ -579,6 +588,20 @@ final class DemoAccountBuilder
         if (isset($lead['follow_up_in'])) {
             app(SetFollowUp::class)->handle($model->refresh(), $this->today->addDays((int) $lead['follow_up_in'])->setTime(10, 0), $owner);
         }
+    }
+
+    /**
+     * The client's review of a won lead, published by the owner.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function review(Lead $lead, array $input): void
+    {
+        $summary = app(LeadReader::class)->summary($lead->id) ?? throw new RuntimeException('The demo lead is gone.');
+        app(RequestReview::class)->handle($summary) ?? throw new RuntimeException('The demo lead cannot be asked for a review.');
+        $review = Review::query()->where('lead_id', $lead->id)->sole();
+        app(SubmitReview::class)->handle($review, (int) $input['rating'], (string) $input['body'], (string) $input['name']);
+        app(PublishReview::class)->handle($review->refresh(), true);
     }
 
     /**

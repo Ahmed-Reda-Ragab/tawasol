@@ -52,7 +52,7 @@ class WebsitePreviewController extends Controller
         );
 
         $home = $website->pages()->with('sections')->first();
-        $site = new SiteContext($locale, $profiles->current($locale), preview: true, appointments: AppointmentSettings::fromSettings($website->settings)->enabled);
+        $site = new SiteContext($locale, $profiles->current($locale), preview: true, appointments: AppointmentSettings::fromSettings($website->settings)->enabled, websiteId: $website->id);
 
         return response()
             ->view('sites.page', [

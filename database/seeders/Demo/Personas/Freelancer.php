@@ -163,7 +163,11 @@ final class Freelancer
                         ],
                     ],
                     [
-                        'type' => 'faq', 'after' => 'testimonials', 'variant' => 'accordion', 'tone' => 'alt',
+                        'type' => 'reviews', 'after' => 'testimonials', 'variant' => 'cards',
+                        'content' => ['title' => ['ar' => 'تقييمات العملاء', 'en' => 'Client reviews'], 'intro' => ['ar' => '', 'en' => '']],
+                    ],
+                    [
+                        'type' => 'faq', 'after' => 'reviews', 'variant' => 'accordion', 'tone' => 'alt',
                         'content' => [
                             'title' => ['ar' => 'أسئلة متكررة', 'en' => 'Frequently asked questions'],
                             'items' => [
@@ -201,10 +205,10 @@ final class Freelancer
                     ],
                 ],
                 'leads' => [
-                    ['form' => 'service_request', 'days_ago' => 34, 'name' => 'هاني فؤاد', 'phone' => '01000000201', 'email' => 'hany@example.com', 'service' => 0, 'timeline' => 'month', 'budget' => '١٠٬٠٠٠ – ٢٥٬٠٠٠ ج.م', 'message' => 'نفتتح مقهى جديدًا في الزمالك الشهر القادم ونحتاج هوية كاملة.', 'questions' => ['هل لديك شعار حالي؟' => 'لا'], 'statuses' => ['contacted', 'proposal_sent', 'won'], 'value' => 12000, 'notes' => ['اتفقنا على ٣ مقترحات للشعار، والتسليم بعد ٣ أسابيع.', 'وصل نصف المبلغ بالتحويل.'], 'tags' => ['عميل حالي', 'هوية بصرية'], 'utm' => ['utm_source' => 'instagram', 'utm_medium' => 'social']],
+                    ['form' => 'service_request', 'days_ago' => 34, 'name' => 'هاني فؤاد', 'phone' => '01000000201', 'email' => 'hany@example.com', 'service' => 0, 'timeline' => 'month', 'budget' => '١٠٬٠٠٠ – ٢٥٬٠٠٠ ج.م', 'message' => 'نفتتح مقهى جديدًا في الزمالك الشهر القادم ونحتاج هوية كاملة.', 'questions' => ['هل لديك شعار حالي؟' => 'لا'], 'statuses' => ['contacted', 'proposal_sent', 'won'], 'value' => 12000, 'review' => ['rating' => 5, 'name' => 'هاني فؤاد', 'body' => 'التزام بالمواعيد ومتابعة حتى بعد التسليم. الهوية أعجبت كل زبائن المقهى.'], 'notes' => ['اتفقنا على ٣ مقترحات للشعار، والتسليم بعد ٣ أسابيع.', 'وصل نصف المبلغ بالتحويل.'], 'tags' => ['عميل حالي', 'هوية بصرية'], 'utm' => ['utm_source' => 'instagram', 'utm_medium' => 'social']],
                     ['form' => 'service_request', 'days_ago' => 26, 'locale' => 'en', 'name' => 'Omar Al-Mansoori', 'phone' => '+971500000317', 'email' => 'omar@example.net', 'company' => 'Raha Fintech', 'service' => 1, 'timeline' => 'asap', 'budget' => 'Over EGP 25,000', 'message' => 'We are a Dubai fintech startup and need our onboarding and dashboard screens redesigned.', 'statuses' => ['contacted', 'qualified', 'proposal_sent'], 'notes' => ['Call went well; they want desktop first, mobile in phase two.'], 'tags' => ['مهم', 'الخليج'], 'follow_up_in' => 1, 'utm' => ['utm_source' => 'google', 'utm_medium' => 'organic']],
                     ['form' => 'contact', 'days_ago' => 21, 'name' => 'منى رشاد', 'phone' => '01000000202', 'email' => 'mona.r@example.com', 'message' => 'هل تصممين قوائم طعام مطبوعة؟ عندي مطعم صغير في المعادي.', 'statuses' => ['contacted', 'lost'], 'lost_reason' => 'الميزانية أقل من المطلوب', 'notes' => ['أرسلت لها باقة السوشيال كبديل أرخص.']],
-                    ['form' => 'service_request', 'days_ago' => 15, 'name' => 'عمرو الجندي', 'phone' => '01000000203', 'email' => 'amr@example.com', 'service' => 2, 'timeline' => 'month', 'budget' => 'أقل من ١٠٬٠٠٠ ج.م', 'message' => 'نحتاج قوالب منشورات لصفحة جيم جديد.', 'questions' => ['هل لديك شعار حالي؟' => 'نعم'], 'statuses' => ['contacted', 'won'], 'value' => 6500, 'tags' => ['عميل حالي']],
+                    ['form' => 'service_request', 'days_ago' => 15, 'name' => 'عمرو الجندي', 'phone' => '01000000203', 'email' => 'amr@example.com', 'service' => 2, 'timeline' => 'month', 'budget' => 'أقل من ١٠٬٠٠٠ ج.م', 'message' => 'نحتاج قوالب منشورات لصفحة جيم جديد.', 'questions' => ['هل لديك شعار حالي؟' => 'نعم'], 'statuses' => ['contacted', 'won'], 'value' => 6500, 'review' => ['rating' => 4, 'name' => 'عمرو', 'body' => 'قوالب عملية وسهلة التعديل، ووفرت علينا وقتًا كبيرًا كل أسبوع.'], 'tags' => ['عميل حالي']],
                     ['form' => 'contact', 'days_ago' => 9, 'locale' => 'en', 'name' => 'Laura Becker', 'email' => 'laura@example.org', 'message' => 'Loved your Smile Clinic project. Do you also do brand guidelines for existing logos?', 'statuses' => ['contacted'], 'follow_up_in' => 0, 'notes' => ['Asked for her current logo files.']],
                     ['form' => 'service_request', 'days_ago' => 6, 'name' => 'شيماء ممدوح', 'phone' => '01000000204', 'service' => 1, 'timeline' => 'later', 'budget' => '١٠٬٠٠٠ – ٢٥٬٠٠٠ ج.م', 'message' => 'متجر ملابس أطفال على إنستجرام ونريد موقعًا بسيطًا.', 'statuses' => ['contacted', 'qualified'], 'tags' => ['متجر إلكتروني'], 'follow_up_in' => 3],
                     ['form' => 'contact', 'days_ago' => 3, 'name' => 'يوسف طارق', 'phone' => '01000000205', 'message' => 'محتاج شعار لشركة مقاولات صغيرة، ممكن نعرف التكلفة؟', 'utm' => ['utm_source' => 'facebook', 'utm_medium' => 'cpc', 'utm_campaign' => 'spring-offer']],

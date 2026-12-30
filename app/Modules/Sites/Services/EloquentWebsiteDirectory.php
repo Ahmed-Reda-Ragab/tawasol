@@ -29,6 +29,11 @@ final class EloquentWebsiteDirectory implements WebsiteDirectory
             ->all();
     }
 
+    public function presets(): array
+    {
+        return Website::query()->oldest('id')->pluck('preset_key', 'id')->all();
+    }
+
     public function sectionName(string $sectionId): ?string
     {
         $section = PageSection::query()->find($sectionId);

@@ -20,6 +20,13 @@ interface WebsiteDirectory
     public function names(array $ids): array;
 
     /**
+     * The preset each website (deleted ones left out) was made from, the oldest first.
+     *
+     * @return array<string, string> website id => preset key
+     */
+    public function presets(): array;
+
+    /**
      * The section as the editor names it ("Contact" or "Contact: Write to us"),
      * in the dashboard language; null when the section no longer exists.
      */

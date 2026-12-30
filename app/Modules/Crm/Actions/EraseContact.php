@@ -6,6 +6,7 @@ namespace App\Modules\Crm\Actions;
 
 use App\Models\User;
 use App\Modules\Crm\Enums\ActivityType;
+use App\Modules\Crm\Events\ContactErased;
 use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Contact;
 use App\Modules\Crm\Models\CrmActivity;
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\DB;
  * leads, appointments and tags with their statuses, dates, websites and services
  * stay, so counts and reports still add up.
  * Each lead's timeline says who erased it, and the audit log keeps the counts.
+ * Other modules erase what they hold on ContactErased (the client's reviews).
  * Erasing an erased contact changes nothing.
  */
 final class EraseContact
@@ -76,6 +78,8 @@ final class EraseContact
                     'occurred_at' => now(),
                 ]);
             }
+
+            ContactErased::dispatch($contact->id, $contact->workspace_id, array_values($leads->pluck('id')->all()));
 
             $counts = ['leads' => $leads->count(), 'submissions' => $submissions->count(), 'notes' => $notes, 'appointments' => $appointments, 'merged_contacts' => $mergedContacts];
 

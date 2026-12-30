@@ -16,6 +16,7 @@ return [
         'gallery' => 'Gallery',
         'portfolio' => 'Portfolio',
         'testimonials' => 'Testimonials',
+        'reviews' => 'Client reviews',
         'logos' => 'Logos',
         'callback' => 'Call-back request',
         'service_request' => 'Service or quote request',
@@ -229,6 +230,9 @@ return [
                 ['quote' => 'Every deadline was met and every round of feedback was handled with care. I recommend this work without hesitation.', 'name' => 'Omar Khaled', 'role' => 'Marketing manager'],
                 ['quote' => 'Professional, patient and creative. Our customers noticed the difference from the first week.', 'name' => 'Laila Mahmoud', 'role' => 'Store owner'],
             ],
+        ],
+        'reviews' => [
+            'title' => 'What clients say',
         ],
         'logos' => [
             'title' => 'Clients I have worked with',

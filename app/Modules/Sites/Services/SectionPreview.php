@@ -50,7 +50,7 @@ final class SectionPreview
             ->all();
 
         $theme = $this->themes->for($website);
-        $site = new SiteContext($locale, $this->profiles->current($locale), preview: true, appointments: AppointmentSettings::fromSettings($website->settings)->enabled);
+        $site = new SiteContext($locale, $this->profiles->current($locale), preview: true, appointments: AppointmentSettings::fromSettings($website->settings)->enabled, websiteId: $website->id);
 
         foreach ($this->renderer->renderSections($theme->key, $sections, $site) as $rendered) {
             if ($rendered->sectionId === $section->id) {

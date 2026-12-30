@@ -13,7 +13,7 @@ use App\Modules\Profile\DTOs\ProfileCard;
  * visible sections, so one section can lead to another (the services cards' "Request this
  * service" button to the service request form). SectionRenderer::renderSections fills them.
  * appointments says the website takes appointment requests (AppointmentSettings), so the
- * Book Appointment section shows its form.
+ * Book Appointment section shows its form. websiteId is what the client reviews section reads by.
  */
 final readonly class SiteContext
 {
@@ -26,6 +26,7 @@ final readonly class SiteContext
         public bool $preview = false,
         public array $sectionTypes = [],
         public bool $appointments = false,
+        public ?string $websiteId = null,
     ) {}
 
     /**
@@ -35,7 +36,7 @@ final readonly class SiteContext
      */
     public function onPage(array $types): self
     {
-        return new self($this->locale, $this->profile, $this->preview, array_values(array_unique($types)), $this->appointments);
+        return new self($this->locale, $this->profile, $this->preview, array_values(array_unique($types)), $this->appointments, $this->websiteId);
     }
 
     /**

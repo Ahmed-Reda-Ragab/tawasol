@@ -284,6 +284,7 @@ return [
         'leads' => 'Leads',
         'contacts' => 'Contacts',
         'spam' => 'Spam',
+        'reviews' => 'Reviews',
         'tags' => 'Tags',
         'waiting' => ':count waiting',
     ],

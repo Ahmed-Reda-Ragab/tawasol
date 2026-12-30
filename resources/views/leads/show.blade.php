@@ -134,6 +134,8 @@
                 @include('appointments.partials.lead-card', ['appointment' => $lead->appointment])
             @endif
 
+            @includeWhen($lead->status === \App\Modules\Crm\Enums\LeadStatus::Won, 'leads.partials.review')
+
             <x-ui.card :title="__('crm.follow_up.title')">
                 @include('leads.partials.follow-up', ['lead' => $lead, 'format' => $format, 'timezone' => $timezone])
             </x-ui.card>

@@ -12,7 +12,7 @@ it('has every article in Arabic and English, with a known category and an order'
     $pages = app(MarkdownPages::class);
     $arabic = $pages->slugs('help', Locale::Arabic);
 
-    expect($arabic)->toHaveCount(15)
+    expect($arabic)->toHaveCount(16)
         ->and($pages->slugs('help', Locale::English))->toBe($arabic);
 
     foreach (Locale::cases() as $locale) {
