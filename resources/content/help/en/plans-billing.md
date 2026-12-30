@@ -39,3 +39,9 @@ When your workspace moves to a plan with fewer published websites, press **Choos
 ## The Tawasol badge
 
 Websites on the Free plan show a small "Made with Tawasol" link in the footer. Pro and Business remove it.
+
+## Invite a colleague and get free days
+
+Press **Get my link** on your dashboard and send the link to a colleague. When they sign up with it, confirm their email and publish their first website, each of you gets 14 free days of Pro. You can be rewarded for up to 6 colleagues in any 12 months.
+
+The days are added to your plan right away. When that is not possible, for example during the beta or on another plan, we keep them for you and they start by themselves when your current plan ends.

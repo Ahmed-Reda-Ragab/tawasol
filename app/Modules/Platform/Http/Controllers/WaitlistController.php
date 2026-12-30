@@ -25,7 +25,7 @@ class WaitlistController extends Controller
         abort_unless(BetaMode::configured() === BetaMode::Waitlist, 404);
 
         if (! $request->isFromBot()) {
-            /** @var array{name: string, email: string, profession: string} $input */
+            /** @var array{name: string, email: string, profession: string, colleague?: string|null} $input */
             $input = $request->validated();
             $join->handle($input, Locale::current());
         }

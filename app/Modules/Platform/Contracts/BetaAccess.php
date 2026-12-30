@@ -16,6 +16,11 @@ use Illuminate\Validation\ValidationException;
 interface BetaAccess
 {
     /**
+     * Whether anyone may sign up without a code or a place on the waitlist.
+     */
+    public function isOpen(): bool;
+
+    /**
      * The account form, with or without the invite code field, or the waitlist form.
      */
     public function signUpPage(Request $request): SignUpPage;

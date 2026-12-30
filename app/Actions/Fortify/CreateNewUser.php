@@ -6,6 +6,7 @@ namespace App\Actions\Fortify;
 
 use App\Enums\Locale;
 use App\Models\User;
+use App\Modules\Invitations\Contracts\ColleagueInvitations;
 use App\Modules\Platform\Contracts\BetaAccess;
 use App\Modules\Workspace\Contracts\BetaWorkspaces;
 use App\Modules\Workspace\Contracts\ProvisionsWorkspaces;
@@ -24,7 +25,8 @@ use Laravel\Fortify\Contracts\CreatesNewUsers;
  *
  * During the private beta (P2-16, config beta.mode) the same transaction takes one use of
  * the invite code first, so a code is never counted for an account that was not made, and
- * marks the new workspace as a beta workspace.
+ * marks the new workspace as a beta workspace. A colleague's invite link is remembered too; it
+ * never stands in for the invite code, and a wrong one is ignored.
  */
 class CreateNewUser implements CreatesNewUsers
 {
@@ -34,6 +36,7 @@ class CreateNewUser implements CreatesNewUsers
         private readonly ProvisionsWorkspaces $workspaces,
         private readonly BetaAccess $beta,
         private readonly BetaWorkspaces $betaWorkspaces,
+        private readonly ColleagueInvitations $invitations,
     ) {}
 
     /**
@@ -54,7 +57,9 @@ class CreateNewUser implements CreatesNewUsers
             'terms.accepted' => __('legal.signup.required'),
         ])->validate();
 
-        return DB::transaction(function () use ($validated): User {
+        $colleagueCode = is_string($input['colleague'] ?? null) ? $input['colleague'] : null;
+
+        return DB::transaction(function () use ($validated, $colleagueCode): User {
             $joinsBeta = $this->beta->admit($validated['invite_code'] ?? null);
 
             $user = new User([
@@ -72,6 +77,10 @@ class CreateNewUser implements CreatesNewUsers
 
             if ($joinsBeta) {
                 $this->betaWorkspaces->enrol($workspace->id);
+            }
+
+            if ($colleagueCode !== null) {
+                $this->invitations->recordJoin($colleagueCode, $user, $workspace->id);
             }
 
             return $user;

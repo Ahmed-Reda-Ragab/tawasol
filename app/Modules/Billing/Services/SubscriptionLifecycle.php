@@ -41,6 +41,8 @@ use Illuminate\Support\Facades\DB;
  *   starts the period now. At the end: grace for config billing.grace_days, then expired.
  * - Recurring: the gateway renews it (a payment); a failed renewal makes it past_due; after
  *   config billing.past_due_days, or when the gateway gives up, grace; then expired.
+ * - Credit days (invited colleagues): added to a trial or prepaid period on the same plan, or a
+ *   prepaid period of their own; else they wait (useCreditDays).
  * - Cancel: canceled, usable until the end of the period, then expired; a recurring one is
  *   canceled at the gateway too.
  * - A payment for another plan or billing mode starts a new subscription and ends the old one.
@@ -59,6 +61,7 @@ final class SubscriptionLifecycle
         private readonly Entitlements $entitlements,
         private readonly AuditLog $audit,
         private readonly Gateways $gateways,
+        private readonly FounderDiscounts $founderDiscounts,
         private readonly Repository $config,
     ) {}
 
@@ -219,6 +222,51 @@ final class SubscriptionLifecycle
     }
 
     /**
+     * Gives the current workspace free days on the plan (PlanCreditLedger). They are added to
+     * the end of a trial or a prepaid subscription on the same plan, or start a prepaid one when
+     * no subscription gives a plan. Null, changing nothing, when they have to wait: another
+     * plan, a recurring, late or canceled subscription, or a beta workspace that has not had
+     * its founder offer yet, which must come first (billing:migrate-beta).
+     */
+    public function useCreditDays(Plan $plan, int $days): ?Subscription
+    {
+        $workspace = $this->current->require();
+
+        return DB::transaction(fn (): ?Subscription => $this->watchingPlan($workspace, null, function () use ($workspace, $plan, $days): ?Subscription {
+            $current = Subscription::query()->current()->lockForUpdate()->first();
+            $now = CarbonImmutable::now();
+
+            if ($current !== null && $current->givesPlan()) {
+                return $current->plan_id === $plan->id && $current->isPrepaid() && $this->addDays($current, $days, $now) ? $current : null;
+            }
+
+            if ($this->plans->onBetaPlan($workspace) || ($workspace->beta && ! $this->founderDiscounts->given())) {
+                return null;
+            }
+
+            if ($current !== null) {
+                $this->endWithoutPlan($current, null);
+            }
+
+            $endsAt = $now->addDays($days);
+            $subscription = Subscription::query()->create([
+                'plan_id' => $plan->id,
+                'status' => SubscriptionStatus::Active,
+                'billing_mode' => BillingMode::Prepaid,
+                'current_period_start' => $now,
+                'current_period_end' => $endsAt,
+            ]);
+
+            $this->record(null, 'subscription.credit_started', $subscription, ['days' => $days, 'ends_at' => $endsAt->toIso8601ZuluString()]);
+            $this->downgrades->cancelPending();
+
+            SubscriptionStarted::dispatch($subscription->workspace_id, $subscription->id, $plan->key, SubscriptionStatus::Active->value);
+
+            return $subscription;
+        }));
+    }
+
+    /**
      * The owner cancels: the subscription stays usable until the end of its period, then
      * expires; a recurring one is canceled at the gateway so it is not charged again.
      *
@@ -364,6 +412,35 @@ final class SubscriptionLifecycle
     private function pastDueUntil(Subscription $subscription): ?CarbonImmutable
     {
         return $subscription->past_due_since?->toImmutable()->addDays(max(0, (int) $this->config->get('billing.past_due_days', 7)));
+    }
+
+    /**
+     * Moves the end of a running trial or prepaid period, or brings back one in its grace period.
+     */
+    private function addDays(Subscription $subscription, int $days, CarbonImmutable $now): bool
+    {
+        if ($subscription->status === SubscriptionStatus::Grace) {
+            $this->move($subscription, SubscriptionStatus::Active, ['current_period_start' => $now, 'current_period_end' => $now->addDays($days), 'grace_ends_at' => null], null, null, ['credit_days' => $days]);
+            $this->downgrades->cancelPending();
+
+            return true;
+        }
+
+        $end = $subscription->current_period_end?->toImmutable();
+
+        if ($end === null || ! in_array($subscription->status, [SubscriptionStatus::Trialing, SubscriptionStatus::Active], true)) {
+            return false;
+        }
+
+        $endsAt = ($end->isAfter($now) ? $end : $now)->addDays($days);
+        $subscription->forceFill([
+            'current_period_end' => $endsAt,
+            ...($subscription->isTrial() ? ['trial_ends_at' => $endsAt] : []),
+        ])->save();
+
+        $this->record(null, 'subscription.credit_added', $subscription, ['days' => $days, 'ends_at' => $endsAt->toIso8601ZuluString()]);
+
+        return true;
     }
 
     private function renew(Subscription $subscription, int $months, ?string $currency, ?string $gateway, ?string $gatewaySubscriptionRef, ?int $actorId, ?string $reason, CarbonImmutable $now): void

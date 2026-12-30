@@ -31,6 +31,7 @@ class JoinWaitlistRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255'],
             'profession' => ['required', 'string', 'max:120'],
+            'colleague' => ['nullable', 'string', 'alpha_num:ascii', 'max:12'],
         ];
     }
 

@@ -8,12 +8,14 @@ use App\Modules\Billing\Console\AdvanceSubscriptionsCommand;
 use App\Modules\Billing\Console\MigrateBetaCommand;
 use App\Modules\Billing\Console\SyncPlansCommand;
 use App\Modules\Billing\Contracts\Entitlements;
+use App\Modules\Billing\Contracts\PlanCredits;
 use App\Modules\Billing\Contracts\Subscriptions;
 use App\Modules\Billing\Services\BillingViews;
 use App\Modules\Billing\Services\BillingWorkspaceExport;
 use App\Modules\Billing\Services\EffectivePlans;
 use App\Modules\Billing\Services\EloquentSubscriptions;
 use App\Modules\Billing\Services\PlanCatalog;
+use App\Modules\Billing\Services\PlanCreditLedger;
 use App\Modules\Billing\Services\SubscriptionEntitlements;
 use App\Modules\Workspace\Contracts\WorkspaceExportSection;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -40,6 +42,7 @@ class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(PlanCatalog::class);
         $this->app->scoped(EffectivePlans::class);
         $this->app->bind(Subscriptions::class, EloquentSubscriptions::class);
+        $this->app->bind(PlanCredits::class, PlanCreditLedger::class);
         $this->app->tag([BillingWorkspaceExport::class], WorkspaceExportSection::TAG);
     }
 

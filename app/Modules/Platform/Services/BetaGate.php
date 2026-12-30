@@ -34,6 +34,11 @@ final class BetaGate implements BetaAccess
         private readonly ConnectionInterface $database,
     ) {}
 
+    public function isOpen(): bool
+    {
+        return BetaMode::configured() === BetaMode::Open;
+    }
+
     public function signUpPage(Request $request): SignUpPage
     {
         $mode = BetaMode::configured();

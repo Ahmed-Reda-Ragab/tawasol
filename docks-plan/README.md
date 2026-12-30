@@ -1,6 +1,6 @@
 # Tawasol: where things stand and how to continue
 
-**Updated:** 2026-12-30. **Branch state:** sprints 1–21 are built and merged into `master`, and pushed to GitHub.
+**Updated:** 2026-12-30. **Branch state:** sprints 1–22 are built and merged into `master`, and pushed to GitHub.
 
 This page is the starting point for the next work session.
 - **For a person:** it gives the current state, what is still blocked and on whom, and how the work is done.
@@ -29,7 +29,7 @@ Tawasol lets professionals in Egypt build a bilingual (Arabic-first, plus Englis
 | — | Packages approved after the initial set: `giggsey/libphonenumber-for-php`, and `pestphp/pest-plugin-browser` with Playwright. **Declined:** `league/flysystem-aws-s3-v3` (media stays on local disks for now) |
 | — | Way of working: sprints run with agents without asking. Default answers are taken and real questions go to `open-questions.md`. Each sprint gets its commits, then a `--no-ff` merge into `master`, then a push of `master` and `sprint-N` |
 
-## 3. What was built (S1–S21)
+## 3. What was built (S1–S22)
 
 | Sprint | What it delivered | Branch |
 |---|---|---|
@@ -54,6 +54,7 @@ Tawasol lets professionals in Egypt build a bilingual (Arabic-first, plus Englis
 | S19 | Professionals directory at `/explore` (owners opt in), public `/sitemap.xml` and `/robots.txt`, admin removal from the directory | `sprint-19` |
 | S20 | Client reviews by private link from a won lead, published or hidden by the owner; closed to doctors and lawyers for now | `sprint-20` |
 | S21 | Request a quote at `/explore/request`: the visitor picks up to three professionals of one field, each gets an ordinary lead; closed to medicine and to fields with fewer than three | `sprint-21` |
+| S22 | Invite a colleague (`/invites`): 14 free days of Pro for both, kept when they cannot be used now; weekly summary on Sunday by email and Telegram | `sprint-22` |
 
 **Last full check (S17, on `master`):** 4159 tests on SQLite, 7 browser tests, Pint, PHPStan level 5 with 0 errors, and the whole suite on MySQL 8. CI on GitHub was green for every `master` push.
 

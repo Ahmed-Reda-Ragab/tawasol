@@ -53,6 +53,27 @@ return [
         'reason' => 'You receive this email because follow-up reminders are on for your account.',
     ],
 
+    'weekly_summary' => [
+        'subject' => 'Your week on Tawasol',
+        'heading' => 'Your week in figures',
+        'workspace' => 'Workspace',
+        'period' => 'Week',
+        'visits' => 'Website visits',
+        'leads' => 'Leads received',
+        'compared' => ':now (the week before: :before)',
+        'new_leads' => 'New leads waiting for you',
+        'overdue' => 'Overdue follow-ups',
+        'tips' => [
+            'overdue' => 'Tip: start with your overdue follow-ups. A short message today can bring a client back.',
+            'new_leads' => 'Tip: reply to the new leads first. A quick reply makes a good impression.',
+            'share' => 'Tip: nobody visited this week. Share your link on WhatsApp and add it to your social profiles.',
+            'improve' => 'Tip: people visited but nobody wrote. Check that your services are clear and your contact button is easy to find.',
+            'review' => 'Tip: ask a client you finished work with for a review, and show it on your website.',
+        ],
+        'open' => 'Open my dashboard',
+        'reason' => 'You receive this once a week. You can turn it off under Settings → Notifications.',
+    ],
+
     'channel_failing' => [
         'subject' => 'Your :channel alerts are not getting through',
         'heading' => 'Alerts are not getting through',
@@ -104,6 +125,9 @@ return [
         'followup' => [
             'due' => 'Follow-up reminder',
         ],
+        'weekly' => [
+            'summary' => 'Weekly summary',
+        ],
         'channel' => [
             'failing' => 'A channel keeps failing',
         ],
@@ -118,6 +142,9 @@ return [
         ],
         'followup' => [
             'due' => 'The follow-up time you set for a lead comes.',
+        ],
+        'weekly' => [
+            'summary' => 'Sunday morning, while a website of yours is published: visits, leads and what waits for you.',
         ],
         'channel' => [
             'failing' => 'Several alerts in a row could not be sent through a channel. By email, at most once a day.',

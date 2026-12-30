@@ -8,6 +8,7 @@ use App\Modules\Catalog\Providers\CatalogServiceProvider;
 use App\Modules\Content\Providers\ContentServiceProvider;
 use App\Modules\Crm\Providers\CrmServiceProvider;
 use App\Modules\Directory\Providers\DirectoryServiceProvider;
+use App\Modules\Invitations\Providers\InvitationsServiceProvider;
 use App\Modules\Media\Providers\MediaServiceProvider;
 use App\Modules\Notifications\Providers\NotificationsServiceProvider;
 use App\Modules\Platform\Providers\PlatformServiceProvider;
@@ -25,6 +26,7 @@ return [
     ContentServiceProvider::class,
     CrmServiceProvider::class,
     DirectoryServiceProvider::class,
+    InvitationsServiceProvider::class,
     MediaServiceProvider::class,
     NotificationsServiceProvider::class,
     PlatformServiceProvider::class,

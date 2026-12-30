@@ -172,6 +172,19 @@
         </x-ui.card>
     </div>
 
+    @if ($websites !== [])
+        <aside class="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between" aria-labelledby="invite-title">
+            <div class="flex items-start gap-3">
+                <x-ui.icon name="users" class="mt-0.5 size-5 shrink-0 text-brand-700" />
+                <div class="flex flex-col gap-0.5 text-sm">
+                    <h2 id="invite-title" class="font-semibold text-stone-900">{{ __('invites.title') }}</h2>
+                    <p class="text-stone-600">{{ __('invites.dashboard.body', ['days' => $format->number((int) config('invitations.reward_days', 14))]) }}</p>
+                </div>
+            </div>
+            <x-ui.button :href="route('invites.index')" variant="secondary" class="shrink-0">{{ __('invites.dashboard.action') }}</x-ui.button>
+        </aside>
+    @endif
+
     <x-ui.card :title="__('dashboard.websites.title')" :description="__('dashboard.websites.description')">
         @if ($websites === [])
             <div class="flex flex-col items-start gap-3 text-sm text-stone-600">
