@@ -89,7 +89,7 @@ composer dev              # server :8000 + queue worker + Vite
 
 ### Demo accounts
 
-`php artisan db:seed --class=DemoSeeder` adds eight demo accounts and a staff account, in about two minutes. It only adds, and it runs once: it stops if `admin@tawasol.test` already exists. For a fresh copy, run `php artisan migrate:fresh --seed --seeder=DemoSeeder`; this **erases the whole local database**. It refuses to run in production. Every account has the same password: see `DemoAccounts::PASSWORD` in `database/seeders/Demo/DemoAccounts.php`.
+`php artisan db:seed --class=DemoSeeder` adds eight demo accounts and a staff account, in about two minutes. It only adds, and it runs once: it stops if `admin@tawasol.test` already exists. `php artisan demo:remove` deletes them again and nothing else. It refuses to run in production. Every account has the same password: `DEMO_PASSWORD` from `.env`, or a random one it prints at the end.
 
 | Account | Who | Plan | Theme | What it shows |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ composer dev              # server :8000 + queue worker + Vite
 | `nadia@tawasol.test` | Accountant | Free | Executive | Custom brand colours, call-back card, meeting requests |
 | `admin@tawasol.test` | Tawasol staff | — | — | The admin area (`/admin` asks for two-step verification first) |
 
-- **Sites:** `http://sara.localhost:8000`, `karim`, `laila`, `omar`, `nextstack`, `nextstack-academy`, `dr-mona`, `demerdash`, `nadia`.
+- **Sites:** `http://localhost:8000/sara`, `karim`, `laila`, `omar`, `nextstack`, `nextstack-academy`, `dr-mona`, `demerdash`, `nadia`.
 - **Together** they use every theme and every section type and variant; `tests/Feature/Database/DemoSeederTest.php` checks that.
 - **Pictures:** drawn locally by `DemoImages`, so no downloads and no third-party photos.
 - **Personas:** each account is one file in `database/seeders/Demo/Personas/`. Edit the file to change an account.

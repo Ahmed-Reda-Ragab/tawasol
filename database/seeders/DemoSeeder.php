@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Services\SiteAddress;
 use App\Modules\Workspace\Contracts\ProvisionsWorkspaces;
 use App\Modules\Workspace\Models\Workspace;
 use Carbon\Carbon;
@@ -28,9 +29,11 @@ use Illuminate\Support\Facades\Hash;
  * area. The accounts and their addresses are listed when it finishes.
  *
  * It refuses to run in production, and runs once: it stops if the demo staff account exists.
+ * php artisan demo:remove deletes the accounts again, a run that stopped half way included.
  * While it runs, queued work (image sizes, alerts) runs at once and mail goes to the log, so
  * the demo never emails anyone and its pictures are ready without a queue worker; the image
  * optimizers are skipped, as the pictures are drawn here.
+ * php artisan db:seed --class=DemoSeeder to start over.
  */
 class DemoSeeder extends Seeder
 {
@@ -45,8 +48,16 @@ class DemoSeeder extends Seeder
             return;
         }
 
+        $missing = array_filter(['gd', 'intl'], static fn (string $extension): bool => ! extension_loaded($extension));
+
+        if ($missing !== []) {
+            $this->command?->error('Turn on these PHP extensions first, for the command line too: '.implode(', ', $missing));
+
+            return;
+        }
+
         if (User::query()->where('email', DemoAccounts::STAFF_EMAIL)->exists()) {
-            $this->command?->warn('The demo accounts are already there. For a fresh copy: php artisan migrate:fresh --seed --seeder=DemoSeeder');
+            $this->command?->warn('The demo accounts are already there. To start over: php artisan demo:remove, then run this again.');
 
             return;
         }
@@ -91,7 +102,7 @@ class DemoSeeder extends Seeder
             $staff = new User([
                 'name' => 'Tawasol Admin',
                 'email' => DemoAccounts::STAFF_EMAIL,
-                'password' => Hash::make(DemoAccounts::PASSWORD),
+                'password' => Hash::make(DemoAccounts::password()),
                 'locale' => 'ar',
             ]);
             $staff->forceFill([
@@ -112,26 +123,18 @@ class DemoSeeder extends Seeder
      */
     private function report(): void
     {
-        $rows = User::query()->where('email', 'like', '%@tawasol.test')->orderBy('id')->get()->map(function (User $user): array {
+        $rows = User::query()->where('email', 'like', '%'.DemoAccounts::EMAIL_DOMAIN)->orderBy('id')->get()->map(function (User $user): array {
             $sites = Website::withoutWorkspaceScope()
                 ->whereIn('workspace_id', Workspace::query()->where('owner_id', $user->id)->select('id'))
                 ->orderBy('created_at')
                 ->get()
-                ->map(fn (Website $website): string => $website->published_version_id !== null ? $this->address($website->slug) : "{$website->slug} (draft)")
+                ->map(fn (Website $website): string => $website->published_version_id !== null ? SiteAddress::url($website->slug) : "{$website->slug} (draft)")
                 ->implode(', ');
 
             return [$user->email, $user->is_staff ? 'staff' : $user->name, $sites];
         });
 
         $this->command?->table(['Email', 'Account', 'Websites'], $rows->all());
-        $this->command?->line('Password for every account: see '.DemoAccounts::class.'::PASSWORD');
-    }
-
-    private function address(string $slug): string
-    {
-        $app = parse_url((string) config('app.url'));
-        $port = isset($app['port']) ? ':'.$app['port'] : '';
-
-        return ($app['scheme'] ?? 'http').'://'.$slug.'.'.config('sites.domain').$port;
+        $this->command?->line('Password for every account: '.DemoAccounts::password());
     }
 }

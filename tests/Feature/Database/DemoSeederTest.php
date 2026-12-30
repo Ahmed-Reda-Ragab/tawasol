@@ -16,6 +16,8 @@ use App\Modules\Workspace\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Demo\DemoAccounts;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
@@ -85,6 +87,20 @@ it('builds every demo account, with every theme, section and variant, leads, app
     $cv = $this->get(demoSiteUrl($published->firstWhere('slug', 'omar'), 'en', '/cv/en'));
     $cv->assertOk();
     expect($cv->headers->get('Content-Type'))->toContain('application/pdf');
+
+    expect(Hash::check('password', User::query()->where('email', DemoAccounts::STAFF_EMAIL)->value('password')))->toBeFalse()
+        ->and(Hash::check(DemoAccounts::password(), User::query()->where('email', DemoAccounts::STAFF_EMAIL)->value('password')))->toBeTrue();
+
+    // Removing them again leaves only the accounts that are not demo ones.
+    $real = User::factory()->create(['email' => 'real@example.com']);
+    $workspace = Workspace::factory()->create(['owner_id' => $real->id]);
+    $this->artisan('demo:remove', ['--force' => true])->assertSuccessful();
+
+    expect(User::query()->pluck('email')->all())->toBe(['real@example.com'])
+        ->and(Workspace::withTrashed()->pluck('id')->all())->toBe([$workspace->id])
+        ->and(Website::withoutGlobalScopes()->count())->toBe(0)
+        ->and(DB::table('payment_records')->count())->toBe(0)
+        ->and(DB::table('media')->count())->toBe(0);
 });
 
 it('refuses to run in production', function (): void {
