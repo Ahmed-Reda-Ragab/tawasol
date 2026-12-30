@@ -35,6 +35,7 @@ return [
         'about', 'about-us', 'careers', 'checkout', 'contact', 'contact-us', 'cookies', 'examples', 'explore', 'faq',
         'features', 'forms', 'home', 'index', 'invite', 'invites', 'jobs', 'join', 'news', 'notifications', 'partners',
         'plans', 'press', 'search', 'sitemap', 'subscribe', 'team', 'teams', 'templates', 'users', 'webhook', 'webhooks',
+        'directory', 'quote', 'quotes', 'ref', 'review', 'reviews',
         'css', 'fonts', 'horizon', 'livewire', 'public', 'pulse', 'telescope', 'vendor',
         'www', 'app', 'api', 'admin', 'administrator', 'root', 'mail', 'email', 'smtp', 'imap', 'pop', 'ftp',
         'static', 'assets', 'cdn', 'media', 'img', 'images', 'files', 'storage', 'build',

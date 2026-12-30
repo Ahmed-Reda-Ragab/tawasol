@@ -19,4 +19,17 @@ final class EloquentContentVersions implements ContentVersions
 
         return $version === null ? null : (int) $version;
     }
+
+    public function ofMany(array $workspaceIds): array
+    {
+        $versions = [];
+
+        foreach (array_chunk($workspaceIds, 1000) as $ids) {
+            foreach (Workspace::query()->whereKey($ids)->whereNull('deletion_requested_at')->pluck('content_version', 'id') as $id => $version) {
+                $versions[(string) $id] = (int) $version;
+            }
+        }
+
+        return $versions;
+    }
 }

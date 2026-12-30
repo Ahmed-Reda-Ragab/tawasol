@@ -8,6 +8,7 @@ use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Catalog\Contracts\StarterServices;
+use App\Modules\Directory\Contracts\DirectoryEnrollment;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Sites\Actions\CompleteOnboardingStep;
 use App\Modules\Sites\Actions\SkipOnboarding;
@@ -196,6 +197,7 @@ class OnboardingController extends Controller
                 'publication' => $progress->website !== null ? app(Publication::class)->state($progress->website, $owner) : null,
                 'address' => SiteAddress::around(),
                 'slug' => $progress->website !== null ? $this->suggestedSlug($progress->website) : null,
+                'directory' => app(DirectoryEnrollment::class),
             ],
             OnboardingStep::Share => [
                 'share' => $progress->website !== null ? app(ShareKits::class)->for($progress->website) : null,

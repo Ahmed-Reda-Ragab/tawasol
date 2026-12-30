@@ -29,6 +29,9 @@ use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Models\Tag;
+use App\Modules\Directory\Actions\JoinDirectory;
+use App\Modules\Directory\DTOs\DirectoryChoice;
+use App\Modules\Directory\Services\DirectoryCatalog;
 use App\Modules\Profile\Actions\OpenProfile;
 use App\Modules\Profile\Actions\SaveCertification;
 use App\Modules\Profile\Actions\SaveEducation;
@@ -139,6 +142,23 @@ final class DemoAccountBuilder
         });
 
         return $owner;
+    }
+
+    /**
+     * The website in the professionals directory, marked as a demo so production never shows it.
+     */
+    private function listInDirectory(Website $website): void
+    {
+        $category = match ($website->preset_key) {
+            'freelancer' => 'design',
+            'portfolio' => 'photography',
+            'cv' => 'development',
+            default => app(DirectoryCatalog::class)->suggestedFor($website->preset_key) ?? 'other',
+        };
+
+        app(JoinDirectory::class)->handle($website->id, new DirectoryChoice($category, 'cairo', worksOnline: $category !== 'medicine'))
+            ->forceFill(['is_demo' => true])
+            ->save();
     }
 
     /**
@@ -315,6 +335,8 @@ final class DemoAccountBuilder
 
                 throw new RuntimeException("The demo website [{$website->name}] cannot be published: ".implode('; ', $problems), previous: $exception);
             }
+
+            $this->listInDirectory($website);
         }
 
         return $website->refresh();

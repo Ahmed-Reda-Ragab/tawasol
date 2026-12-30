@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetCurrentWorkspace;
@@ -36,6 +38,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
             // The uptime monitor's deeper check (P4-13): database, cache, queue backlog and disk, behind a token.
             Route::get('/health', HealthController::class)->name('health');
+
+            // For search engines, on the app's own domain: stateless, so they set no cookies.
+            Route::get('/robots.txt', RobotsController::class)->name('robots');
+            Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
             // Webhooks (Telegram, P1-16): stateless, outside the session and CSRF, each checked by its secret.
             Route::group([], base_path('routes/webhooks.php'));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Content\Services;
 
 use App\Enums\Locale;
+use App\Modules\Content\Contracts\HelpPages;
 use App\Modules\Content\DTOs\ContentPage;
 
 /**
@@ -13,7 +14,7 @@ use App\Modules\Content\DTOs\ContentPage;
  * of CATEGORIES) and an order within it. The search matches every word of the query in an
  * article's title or summary, ignoring case and Arabic letter variants.
  */
-final class HelpCenter
+final class HelpCenter implements HelpPages
 {
     /**
      * The categories, in the order the help center shows them; names in lang/*\/help.php.
@@ -86,6 +87,14 @@ final class HelpCenter
     public function find(string $slug, Locale $locale): ?ContentPage
     {
         return $this->pages->find('help', $slug, $locale);
+    }
+
+    public function urls(): array
+    {
+        return [
+            route('help.index'),
+            ...array_map(static fn (ContentPage $article): string => route('help.show', $article->slug), $this->articles(Locale::default())),
+        ];
     }
 
     /**

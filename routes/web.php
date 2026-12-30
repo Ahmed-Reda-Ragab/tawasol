@@ -55,6 +55,9 @@ use App\Modules\Crm\Http\Controllers\NoteController;
 use App\Modules\Crm\Http\Controllers\SpamBlockController;
 use App\Modules\Crm\Http\Controllers\SpamController;
 use App\Modules\Crm\Http\Controllers\TagController;
+use App\Modules\Directory\Http\Controllers\Admin\DirectoryListingController as AdminDirectoryListingController;
+use App\Modules\Directory\Http\Controllers\ExploreController;
+use App\Modules\Directory\Http\Controllers\WebsiteDirectoryListingController;
 use App\Modules\Notifications\Http\Controllers\NotificationDeliveryController;
 use App\Modules\Notifications\Http\Controllers\NotificationDeliveryRetryController;
 use App\Modules\Notifications\Http\Controllers\NotificationSettingsController;
@@ -114,6 +117,12 @@ Route::get('/', HomeController::class)->middleware(['guest', 'throttle:public-pa
 Route::middleware(['throttle:public-pages', UseLanguageFromQuery::class])->group(function (): void {
     // Billing module: the public pricing page (P4-12), from the plans tables.
     Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
+
+    // Directory module: professionals who chose to be found, by category and governorate.
+    Route::get('/explore/{category?}/{governorate?}', [ExploreController::class, 'index'])
+        ->whereIn('category', (array) config('directory.categories'))
+        ->whereIn('governorate', (array) config('directory.governorates'))
+        ->name('explore.index');
 
     // Content module: the help center (P4-12) and the legal pages (P4-11), drafts until reviewed.
     Route::get('/help', [HelpArticleController::class, 'index'])->name('help.index');
@@ -226,6 +235,10 @@ Route::middleware(['auth', 'workspace', EnsureTermsAccepted::class])->group(func
     Route::delete('/onboarding', [OnboardingController::class, 'destroy'])->name('onboarding.destroy');
     Route::get('/onboarding/{step}', [OnboardingController::class, 'show'])->name('onboarding.show');
     Route::put('/onboarding/{step}', [OnboardingController::class, 'update'])->name('onboarding.update');
+
+    // Directory module: the website's place in the directory, chosen by its owner.
+    Route::put('/websites/{website}/directory', [WebsiteDirectoryListingController::class, 'update'])->whereUlid('website')->name('websites.directory.update');
+    Route::delete('/websites/{website}/directory', [WebsiteDirectoryListingController::class, 'destroy'])->whereUlid('website')->name('websites.directory.destroy');
 
     // Sites module: websites built from presets; the draft preview is for the owner only.
     // The shell's website switcher (P4-08) remembers the current website in the session.
@@ -344,6 +357,11 @@ Route::middleware(['auth', 'admin', 'password.confirm'])->prefix('admin')->name(
     Route::get('/', AdminDashboardController::class)->name('dashboard');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::get('/workspaces', [AdminWorkspaceController::class, 'index'])->name('workspaces.index');
+
+    // Directory module: taking a website out of the directory and letting it back in.
+    Route::get('/directory', [AdminDirectoryListingController::class, 'index'])->name('directory.index');
+    Route::put('/directory/{listing}', [AdminDirectoryListingController::class, 'update'])->whereUlid('listing')->name('directory.update');
+    Route::delete('/directory/{listing}', [AdminDirectoryListingController::class, 'destroy'])->whereUlid('listing')->name('directory.destroy');
 
     // Platform module: websites across workspaces, their suspension (P1-20) and the abuse report queue (P1-21).
     Route::get('/websites', [AdminWebsiteController::class, 'index'])->name('websites.index');

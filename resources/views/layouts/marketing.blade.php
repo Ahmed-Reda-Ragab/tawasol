@@ -7,6 +7,7 @@
 @props([
     'title' => null,
     'description' => null,
+    'noindex' => false,
 ])
 
 @php
@@ -18,6 +19,7 @@
         '#how' => __('welcome.nav.how'),
         '#faq' => __('welcome.nav.faq'),
     ] : [];
+    $nav[route('explore.index')] = __('welcome.nav.explore');
     $nav[route('pricing')] = __('welcome.nav.pricing');
     $nav[route('help.index')] = __('welcome.nav.help');
     $signedIn = auth()->check();
@@ -26,7 +28,7 @@
 <!DOCTYPE html>
 <html lang="{{ $locale->value }}" dir="{{ $locale->direction() }}" class="scroll-smooth bg-white">
     <head>
-        @include('partials.head', ['title' => $title, 'description' => $description])
+        @include('partials.head', ['title' => $title, 'description' => $description, 'noindex' => $noindex])
     </head>
     <body class="font-sans text-stone-900 antialiased">
         <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">{{ __('ui.skip_to_content') }}</a>
@@ -74,6 +76,7 @@
 
                 <nav aria-label="{{ __('welcome.footer.product') }}" class="flex flex-col gap-2 text-sm text-stone-600">
                     <p class="font-semibold text-stone-900">{{ __('welcome.footer.product') }}</p>
+                    <a href="{{ route('explore.index') }}" class="hover:text-stone-900">{{ __('welcome.nav.explore') }}</a>
                     <a href="{{ route('pricing') }}" class="hover:text-stone-900">{{ __('welcome.nav.pricing') }}</a>
                     <a href="{{ route('help.index') }}" class="hover:text-stone-900">{{ __('welcome.nav.help') }}</a>
                     @unless ($signedIn)

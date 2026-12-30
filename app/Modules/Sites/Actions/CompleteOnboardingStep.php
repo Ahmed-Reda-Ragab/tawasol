@@ -8,6 +8,8 @@ use App\Enums\Locale;
 use App\Models\User;
 use App\Modules\Analytics\Contracts\ProductEvents;
 use App\Modules\Catalog\Contracts\StarterServices;
+use App\Modules\Directory\Contracts\DirectoryEnrollment;
+use App\Modules\Directory\DTOs\DirectoryChoice;
 use App\Modules\Profile\Contracts\ProfileIntroduction;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Sites\Enums\OnboardingStep;
@@ -35,7 +37,8 @@ use InvalidArgumentException;
  *   changes the theme of the website it generated before;
  * - preview only moves on;
  * - publish sets the address and publishes with the usual checks (PublishWebsite),
- *   unless the site online is already up to date;
+ *   unless the site online is already up to date, and lists it in the directory when the
+ *   owner ticked that;
  * - share finishes the wizard.
  *
  * Each step records onboarding_step_completed with its key, and the last one
@@ -54,6 +57,7 @@ final class CompleteOnboardingStep
         private readonly StarterServices $services,
         private readonly ProductEvents $events,
         private readonly PremiumThemes $premiumThemes,
+        private readonly DirectoryEnrollment $directory,
     ) {}
 
     /**
@@ -213,7 +217,14 @@ final class CompleteOnboardingStep
             $this->publish->handle($website, $owner);
         }
 
-        return [];
+        if (! ($input['directory'] ?? false)) {
+            return [];
+        }
+
+        $governorate = $input['directory_governorate'] ?? null;
+
+        // Someone who names no place works with clients anywhere.
+        return ['directory' => $this->directory->join($website->id, new DirectoryChoice((string) $input['directory_category'], $governorate, worksOnline: $governorate === null))];
     }
 
     /**

@@ -33,6 +33,10 @@ In the **Website details** card, press **Edit title, description and image**. Th
 
 We fill these in from your profile, and they reach your website when you publish.
 
+## The professionals directory
+
+People look for professionals by field and governorate in the [directory](/explore). Your website appears there only if you choose it: in the **Professionals directory** card on your website's page, pick your **Field** and **Governorate**, or tick **I work with clients online**, then press **Show my website in the directory**. It is free on every plan, and you can press **Hide from the directory** at any time.
+
 ## The share kit
 
 While your website is online, its page shows **Share your website**:
