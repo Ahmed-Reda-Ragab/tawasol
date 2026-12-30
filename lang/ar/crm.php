@@ -29,6 +29,7 @@ return [
         'consultation' => 'طلب استشارة',
         'whatsapp' => 'واتساب',
         'appointment' => 'طلب موعد',
+        'quote_request' => 'طلب عرض سعر',
     ],
 
     'lifecycle' => [

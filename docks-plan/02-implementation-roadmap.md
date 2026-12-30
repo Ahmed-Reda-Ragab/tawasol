@@ -343,8 +343,8 @@ Total to paid launch: **≈168 dev-days ≈ 34 weeks (17 sprints)**, so plan for
 | S18 | — | P4 | The founder's answers of 30 December: launch discount, retention, new terms, cPanel | — | — | ✅ Built |
 | S19 | — | Growth | Professionals directory at `/explore`, public sitemap and robots | — | — | ✅ Built |
 | S20 | — | Growth | Client reviews by invitation after a won lead | — | — | ✅ Built |
-| S21 | — | Growth | Request a quote from up to three professionals | — | — | Next |
-| S22 | — | Growth | Invite a colleague, weekly summary | — | — | Planned |
+| S21 | — | Growth | Request a quote from up to three professionals | — | — | ✅ Built |
+| S22 | — | Growth | Invite a colleague, weekly summary | — | — | Next |
 
 **S4 re-cut (2026-12, founder request).** The founder judged the Minimal-only look too weak to show anyone and asked for several themes plus Tawasol's own landing page. S4 therefore built the theme engine (§5.6), Minimal, Modern, Executive and a new vCard theme, the theme gallery (P2-17) and the home page from P4-12. Editor v0, theme v0 and publishing (P1-07 … P1-09) move to S5, and S5's intake and CRM work (P1-24, P1-11 … P1-14) moves to S6, so **the first real lead slips one sprint**. Later sprints lose P2-07, P2-17, P4-10 and part of P4-12, which pays most of it back; the only net addition is the vCard theme. Rows S6 … S15 are re-cut at Gate A.
 

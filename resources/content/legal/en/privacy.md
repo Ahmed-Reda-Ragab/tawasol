@@ -21,6 +21,8 @@ We handle personal data in two roles:
 
 **The professionals directory.** If you choose to show your website in the directory, we show the public your name, photo, headline, field, governorate and a link to your website, and search engines may show the directory's pages. No website is listed unless its owner chooses it, and you can leave at any time from the website's page.
 
+**Quote requests.** If you send a quote request from the directory, we send your request, your name and the contact details you gave only to the professionals you chose. Each of them is then responsible for their copy, as with any form you send from their website.
+
 **Client reviews.** If a website owner sends you a link to write a review, we keep your rating, your text and the name you choose. The public sees it only with your agreement and once the owner publishes it, and the owner cannot edit it. You can delete it at any time from the same link.
 
 **Billing.** Your plan, its periods, your payments with their reference codes, and your receipts. We do not receive card details today. [[Card payment gateway: not chosen]]

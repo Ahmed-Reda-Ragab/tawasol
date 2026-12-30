@@ -36,4 +36,15 @@ return [
 
     'per_page' => 12,
 
+    /*
+     * "Request a quote" (/explore/request). Closed to medicine: what people would write there is
+     * health information. A field opens once it has enough professionals to choose from.
+     */
+    'quotes' => [
+        'closed_categories' => ['medicine'],
+        'min_professionals' => 3,
+        'max_choices' => 3,
+        'visitor_per_hour' => 5,
+    ],
+
 ];

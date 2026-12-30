@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Directory\Services\DirectoryCatalog;
 use App\Modules\Directory\Services\DirectorySearch;
 use App\Modules\Directory\Services\ListingCards;
+use App\Modules\Directory\Services\QuoteRequests;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class ExploreController extends Controller
 {
     private const int MAX_PAGE = 1000;
 
-    public function index(Request $request, DirectorySearch $directory, DirectoryCatalog $catalog, ListingCards $cards, ?string $category = null, ?string $governorate = null): View|RedirectResponse
+    public function index(Request $request, DirectorySearch $directory, DirectoryCatalog $catalog, ListingCards $cards, QuoteRequests $quotes, ?string $category = null, ?string $governorate = null): View|RedirectResponse
     {
         $search = trim(mb_substr($request->string('q')->toString(), 0, 100));
         $online = $request->boolean('online');
@@ -37,12 +38,16 @@ class ExploreController extends Controller
             ->withPath($request->url())
             ->appends(array_filter(['q' => $search, 'online' => $online ? '1' : null]));
 
+        $counts = $directory->counts();
+        $quoteCategories = $quotes->categories($counts);
+
         return view('directory.index', [
             'cards' => $cards->for($listings->items(), Locale::current()),
             'listings' => $listings,
             'categories' => $catalog->categories(),
             'governorates' => $catalog->governorates(),
-            'counts' => $directory->counts(),
+            'counts' => $counts,
+            'takesQuotes' => $category === null ? $quoteCategories !== [] : isset($quoteCategories[$category]),
             'category' => $category,
             'governorate' => $governorate,
             'search' => $search,

@@ -57,6 +57,7 @@ use App\Modules\Crm\Http\Controllers\SpamController;
 use App\Modules\Crm\Http\Controllers\TagController;
 use App\Modules\Directory\Http\Controllers\Admin\DirectoryListingController as AdminDirectoryListingController;
 use App\Modules\Directory\Http\Controllers\ExploreController;
+use App\Modules\Directory\Http\Controllers\QuoteRequestController;
 use App\Modules\Directory\Http\Controllers\WebsiteDirectoryListingController;
 use App\Modules\Notifications\Http\Controllers\NotificationDeliveryController;
 use App\Modules\Notifications\Http\Controllers\NotificationDeliveryRetryController;
@@ -122,6 +123,7 @@ Route::middleware(['throttle:public-pages', UseLanguageFromQuery::class])->group
     Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
 
     // Directory module: professionals who chose to be found, by category and governorate.
+    Route::get('/explore/request', [QuoteRequestController::class, 'create'])->name('explore.quote.create');
     Route::get('/explore/{category?}/{governorate?}', [ExploreController::class, 'index'])
         ->whereIn('category', (array) config('directory.categories'))
         ->whereIn('governorate', (array) config('directory.governorates'))
@@ -132,6 +134,8 @@ Route::middleware(['throttle:public-pages', UseLanguageFromQuery::class])->group
     Route::get('/help/{article}', [HelpArticleController::class, 'show'])->where('article', '[a-z0-9-]{1,60}')->name('help.show');
     Route::get('/legal/{document}', [LegalPageController::class, 'show'])->whereIn('document', ['terms', 'privacy', 'acceptable-use', 'data-processing'])->name('legal.show');
 });
+
+Route::post('/explore/request', [QuoteRequestController::class, 'store'])->middleware('throttle:quote-requests')->name('explore.quote.store');
 
 Route::post('/locale', [LocaleController::class, 'update'])->middleware('throttle:public-pages')->name('locale.update');
 

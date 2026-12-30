@@ -49,6 +49,26 @@ final class DirectorySearch implements DirectoryPages
     }
 
     /**
+     * Live listings of a category that can serve the governorate: there, or online. Fuller first.
+     *
+     * @return list<DirectoryListing>
+     */
+    public function available(string $category, ?string $governorate, int $limit): array
+    {
+        $listings = $this->listed()
+            ->where('category', $category)
+            ->when($governorate !== null, static fn (Builder $listings): Builder => $listings
+                ->where(static fn (Builder $place): Builder => $place->where('governorate', $governorate)->orWhere('works_online', true)))
+            ->orderByDesc('score')
+            ->orderByDesc('listed_at')
+            ->orderByDesc('id')
+            ->get();
+        $live = array_flip($this->live($listings->pluck('website_id')->all()));
+
+        return array_values($listings->filter(static fn (DirectoryListing $listing): bool => isset($live[$listing->website_id]))->take($limit)->all());
+    }
+
+    /**
      * How many live listings each category has, and each governorate within it.
      *
      * @return array<string, array{total: int, governorates: array<string, int>}>

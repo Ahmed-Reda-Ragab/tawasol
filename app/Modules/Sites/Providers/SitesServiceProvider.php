@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Providers;
 
 use App\Modules\Billing\Contracts\Entitlements;
+use App\Modules\Sites\Contracts\FormProtection;
 use App\Modules\Sites\Contracts\LiveWebsites;
 use App\Modules\Sites\Contracts\OnboardingStatus;
 use App\Modules\Sites\Contracts\PublishedWebsites;
@@ -59,6 +60,7 @@ use App\Modules\Sites\Services\ImageSet;
 use App\Modules\Sites\Services\PresetRegistry;
 use App\Modules\Sites\Services\PublicSitePage;
 use App\Modules\Sites\Services\SectionRegistry;
+use App\Modules\Sites\Services\SignedFormProtection;
 use App\Modules\Sites\Services\SitesWorkspaceExport;
 use App\Modules\Sites\Services\ThemeRegistry;
 use App\Modules\Sites\Themes\Themes;
@@ -157,6 +159,7 @@ class SitesServiceProvider extends ServiceProvider
         $this->app->singleton(WebsiteList::class, EloquentWebsiteList::class);
         $this->app->singleton(WebsiteModeration::class, EloquentWebsiteModeration::class);
         $this->app->bind(LiveWebsites::class, EloquentLiveWebsites::class);
+        $this->app->bind(FormProtection::class, SignedFormProtection::class);
         $this->app->bind(PublishedWebsites::class, EloquentPublishedWebsites::class);
         $this->app->bind(OnboardingStatus::class, EloquentOnboardingStatus::class);
         $this->app->tag([SitesWorkspaceExport::class], WorkspaceExportSection::TAG);

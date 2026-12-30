@@ -4,7 +4,7 @@ window.BOARD = {
   updatedAt: "2026-12-30T14:00:00+02:00",
 
   // The sprint the board opens on.
-  currentSprint: "S20",
+  currentSprint: "S21",
 
   sprints: [
     {
@@ -465,6 +465,18 @@ window.BOARD = {
         {"id":"S20-02","ticket":"Growth","owner":"dev","size":"M","status":"done","title":"صاحب الموقع ينشر التقييم أو يخفيه، ومن غير تعديل النص","note":"تبويب التقييمات في العملاء المحتملين، وقسم «تقييمات العملاء» في المحرر، وعدد التقييمات على كارت الدليل."},
         {"id":"S20-03","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"العميل يحذف تقييمه من نفس الرابط، ومحو جهة الاتصال يمسح تقييمها","note":""},
         {"id":"S20-04","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"التقييمات مقفولة لمواقع الأطباء والمحامين","note":"لحد مراجعة المحامي (Q19). الإعداد في config/reviews.php."}
+      ]
+    },
+    {
+      id: "S21",
+      name: "Sprint 21",
+      goal: "الزائر يطلب عرض سعر من الدليل مباشرة.",
+      start: "2026-12-30",
+      end: "2026-12-30",
+      tasks: [
+        {"id":"S21-01","ticket":"Growth","owner":"dev","size":"L","status":"done","title":"صفحة «اطلب عرض سعر»: الزائر يختار لحد 3 مهنيين بنفسه","note":"كل واحد يوصله عميل محتمل عادي بتنبيهاته، ومحدش يعرف مين غيره اتسأل."},
+        {"id":"S21-02","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"حماية الفورم من السبام وحد للطلبات في الساعة","note":""},
+        {"id":"S21-03","ticket":"Growth","owner":"dev","size":"S","status":"done","title":"مقفولة للطب ولأي تخصص فيه أقل من 3 مهنيين","note":"الإعداد في config/directory.php."}
       ]
     }
   ],
