@@ -35,7 +35,7 @@ The zip goes to `tawasol-releases` in your home folder. It holds the last commit
 
 ## 3. First install
 
-One domain is enough, such as `app-domain.com`. Customers' websites open at `app-domain.com/website/{name}`.
+One domain is enough, such as `app-domain.com`. Customers' websites open at `app-domain.com/{name}`.
 
 1. **Upload** the zip to your home folder (not `public_html`) and unpack it into `~/tawasol`. Only `~/tawasol/public` may be reachable from the web: if the whole project sits in `public_html`, its settings and code can leak.
 2. **Domains.** In cPanel → Domains, add the domain and give it the document root `tawasol/public`.
@@ -93,7 +93,7 @@ One domain is enough, such as `app-domain.com`. Customers' websites open at `app
 9. **SSL.** Run AutoSSL for the domain in cPanel → SSL/TLS Status, then turn on "Force HTTPS Redirect" in cPanel → Domains. Behind Cloudflare, set `TRUSTED_PROXIES` to its address ranges, or all visitors share one address and hit the rate limits together.
 10. **Your admin account.** Sign up on the site (with `BETA_MODE=open` for that minute), then `php artisan staff:grant you@example.com`, and turn on two-step verification.
 
-Test it: publish a site, open it at `/website/{name}` from a phone, send its form, and see the lead and the email arrive.
+Test it: publish a site, open it at `/{name}` from a phone, send its form, and see the lead and the email arrive.
 
 After any change to `.env`, run `php artisan optimize` again, or it is not read.
 
@@ -141,4 +141,4 @@ When there is a separate domain for the websites, such as `sites-domain.com` (AD
    - Or put the domain on Cloudflare (free plan): proxy the `@` and `*` records, create an Origin Certificate for both names, install it in cPanel → SSL/TLS, choose the mode "Full (strict)", and set `TRUSTED_PROXIES` to Cloudflare's address ranges.
 3. In `.env` set `SITES_ADDRESS=subdomain` and `SITES_DOMAIN=sites-domain.com`, then run `php artisan optimize` and `php artisan app:check-server`.
 
-The old `/website/{name}` links stop working then, so add redirects first if customers already share them.
+The old `/{name}` links stop working then, so add redirects first if customers already share them.

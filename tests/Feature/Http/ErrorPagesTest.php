@@ -43,7 +43,7 @@ it('shows a crash as the 500 page without the exception\'s message', function ()
 
 it('answers an unknown address with the 404 page in the browser\'s language, without a session', function (string $locale): void {
     $response = $this->withHeader('Accept-Language', $locale)
-        ->get('/no-such-page')
+        ->get('/no/such-page')
         ->assertNotFound()
         ->assertSeeText(__('errors.404.title', locale: $locale))
         ->assertSee(e(route('legal.show', 'privacy')), false);

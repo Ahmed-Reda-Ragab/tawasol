@@ -23,16 +23,14 @@ use Illuminate\Support\Facades\Route;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         using: function (): void {
-            // Public websites first (P1-10, ADR-004), at /website/{site} or, with SITES_ADDRESS=subdomain,
-            // on a {site}.{sites.domain} host. They answer every path under their address, so the
-            // app's own routes are never served there.
-            $websites = SiteAddress::usesSubdomains()
-                ? Route::domain('{site}.'.config('sites.domain'))
-                : Route::prefix(config('sites.path').'/{site}');
-
-            $websites->middleware('site')
-                ->name('sites.')
-                ->group(base_path('routes/sites.php'));
+            // Public websites on a {site}.{sites.domain} host (P1-10, ADR-004) come first: they answer
+            // every path there, so the app's own routes are never served on a website's address.
+            if (SiteAddress::usesSubdomains()) {
+                Route::domain('{site}.'.config('sites.domain'))
+                    ->middleware('site')
+                    ->name('sites.')
+                    ->group(base_path('routes/sites.php'));
+            }
 
             Route::get('/up', HealthCheck::class);
 
@@ -43,6 +41,15 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::group([], base_path('routes/webhooks.php'));
 
             Route::middleware('web')->group(base_path('routes/web.php'));
+
+            // Websites at /{site} come last, and never on a reserved name, so the app's pages win.
+            if (! SiteAddress::usesSubdomains()) {
+                Route::prefix('{site}')
+                    ->where(['site' => SiteAddress::pathPattern()])
+                    ->middleware('site')
+                    ->name('sites.')
+                    ->group(base_path('routes/sites.php'));
+            }
         },
         commands: __DIR__.'/../routes/console.php',
     )

@@ -14,8 +14,8 @@ use Illuminate\Http\Request;
  * - a bot, crawler, link preview (WhatsApp, Telegram…), monitor or script, by its user
  *   agent, and a request without one;
  * - the owner's own look at the website: a request sent from the dashboard (its referrer
- *   is the dashboard's host), such as "View website". Websites that share that host, under
- *   /website, are not the dashboard. The draft preview never reaches the public site at all.
+ *   is the dashboard's host), such as "View website". Websites that share that host, at
+ *   /{slug}, are not the dashboard. The draft preview never reaches the public site at all.
  */
 final class VisitorFilter
 {
@@ -65,8 +65,13 @@ final class VisitorFilter
             return false;
         }
 
-        $sharesHost = config('sites.address') !== 'subdomain';
+        if (config('sites.address') === 'subdomain') {
+            return true;
+        }
 
-        return ! $sharesHost || ! str_starts_with((string) parse_url($referrer, PHP_URL_PATH), '/'.config('sites.path').'/');
+        // The app's own pages are the home page and the reserved names; anything else is a website.
+        $first = explode('/', trim((string) parse_url($referrer, PHP_URL_PATH), '/'))[0];
+
+        return $first === '' || in_array($first, (array) config('sites.reserved_slugs'), true);
     }
 }

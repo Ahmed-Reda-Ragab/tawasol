@@ -63,7 +63,7 @@ it('sends the basic security headers on the app\'s pages', function (string $pat
     'the landing page' => ['/'],
     'the sign-in page' => ['/login'],
     'the pricing page' => ['/pricing'],
-    'a missing page' => ['/no-such-page'],
+    'a missing page' => ['/no/such-page'],
     'the health check' => ['/up'],
 ]);
 

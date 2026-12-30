@@ -15,10 +15,10 @@ use App\Modules\Sites\Http\Middleware\LimitPayload;
 use Illuminate\Support\Facades\Route;
 
 /*
- * Public websites (P1-10, plan §5.9) at /website/{site}, e.g. http://localhost:8000/website/sara, or
+ * Public websites (P1-10, plan §5.9) at /{site}, e.g. http://localhost:8000/sara, or
  * at {site}.{sites.domain} with SITES_ADDRESS=subdomain, e.g. http://sara.localhost:8000.
  *
- * bootstrap/app.php registers this file before the app's routes, named "sites.", in the
+ * bootstrap/app.php registers this file (after the app's routes, or before them on subdomains), named "sites.", in the
  * stateless "site" middleware group: no session, no cookies, no CSRF. Forms posted from
  * a public site go here too, above the catch-all, protected by their own anti-spam checks
  * and rate limits instead of CSRF (plan §6.2).

@@ -83,7 +83,7 @@ composer dev              # server :8000 + queue worker + Vite
 
 - **Sign-up during the beta:** `.env` has `BETA_MODE=invite`. Locally, set `BETA_MODE=open`, or create invite codes at `/admin/invites`.
 - **Admin area:** `php artisan staff:grant you@example.com`, then open `/admin`.
-- **Public sites:** a published site opens at `http://localhost:8000/website/{site}` (`SITES_ADDRESS=path`). With `SITES_ADDRESS=subdomain` it opens at `http://{site}.localhost:8000`, the later step once there is a domain for the websites (ADR-004).
+- **Public sites:** a published site opens at `http://localhost:8000/{site}` (`SITES_ADDRESS=path`). With `SITES_ADDRESS=subdomain` it opens at `http://{site}.localhost:8000`, the later step once there is a domain for the websites (ADR-004).
 - **Telegram locally:** `php artisan telegram:poll`.
 - **Main pages:** `/dashboard`, `/websites`, `/websites/{id}/sections` (the editor), `/leads`, `/contacts`, `/appointments`, `/billing`, `/pricing`, `/help`, `/legal/terms`.
 
