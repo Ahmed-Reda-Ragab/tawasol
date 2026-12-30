@@ -9,7 +9,7 @@
         <a
             href="{{ $member['link'] }}"
             @if ($member['external']) target="_blank" rel="noopener" @endif
-            class="inline-flex items-center gap-1.5 rounded-site underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="inline-flex items-center gap-1.5 rounded-site underline-offset-4 hover:text-primary-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
             <span dir="auto">{{ $member['name'] }}</span>
             @if ($member['external'])

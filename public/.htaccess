@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Never Serve Dot Files (.env, .git), Except .well-known For Certificates...
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

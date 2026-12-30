@@ -71,7 +71,7 @@ it('compares the public plans from the database, priced in the currency and peri
         ->assertSeeText(['Free', 'Pro', 'Business'])
         ->assertSee('$90.00')
         ->assertSee('$240.00')
-        ->assertSeeText(__('billing.features.custom_domain'))
+        ->assertSeeText(__('billing.features.crm_export'))
         ->assertSeeText(__('billing.plans_page.trial_action'))
         ->assertSee('name="period" value="12"', false);
 });

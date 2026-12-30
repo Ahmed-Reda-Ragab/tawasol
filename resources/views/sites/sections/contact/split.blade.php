@@ -8,7 +8,7 @@
 @php
     $language = $site->locale->value;
     $hasDetails = array_filter($details) !== [];
-    $badge = 'flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-primary ring-1 ring-line';
+    $badge = 'flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-primary-ink ring-1 ring-line';
 @endphp
 
 <x-sites.section :anchor="$anchor" :tone="$tone" :section-id="$sectionId" class="px-6 py-16 sm:py-24">

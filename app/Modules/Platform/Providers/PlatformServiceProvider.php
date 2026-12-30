@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Platform\Providers;
 
+use App\Modules\Platform\Console\AnonymizeAbuseReportsCommand;
 use App\Modules\Platform\Contracts\AuditLog;
 use App\Modules\Platform\Contracts\BetaAccess;
 use App\Modules\Platform\Contracts\ModerationQueue;
@@ -11,6 +12,7 @@ use App\Modules\Platform\Services\BetaGate;
 use App\Modules\Platform\Services\DatabaseAuditLog;
 use App\Modules\Platform\Services\EloquentModerationQueue;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -35,10 +37,19 @@ class PlatformServiceProvider extends ServiceProvider
      * A visitor may send five reports an hour, and join the waitlist five times a minute.
      * An owner may send config beta.feedback_per_hour feedback messages an hour. The admin
      * navigation shows how many reports wait for review; the sign-up page asks the beta
-     * what to show (BetaAccess::signUpPage).
+     * what to show (BetaAccess::signUpPage). The personal data of closed reports is cleared
+     * every day once it is old enough (Q7).
      */
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([AnonymizeAbuseReportsCommand::class]);
+        }
+
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command(AnonymizeAbuseReportsCommand::class)->dailyAt('03:30')->withoutOverlapping();
+        });
+
         RateLimiter::for('abuse-reports', static fn (Request $request): Limit => Limit::perHour(5)
             ->by('abuse-reports:'.$request->ip()));
 

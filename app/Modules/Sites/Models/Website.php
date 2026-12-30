@@ -47,7 +47,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property array<string, mixed>|null $seo
  * @property string|null $published_version_id
  * @property Carbon|null $published_at
- * @property string|null $suspended_reason
+ * @property string|null $suspended_reason internal, never shown to the owner
+ * @property string|null $suspended_message what the owner reads (Q6)
  * @property Carbon|null $suspended_at
  * @property WebsiteStatus|null $status_before_suspension
  * @property Carbon|null $created_at

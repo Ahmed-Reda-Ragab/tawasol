@@ -29,9 +29,9 @@
                                 <p class="leading-relaxed text-muted">{{ $service->summary }}</p>
                             @endif
                             @if (($content['show_prices'] ?? false) && filled($service->price))
-                                <p class="mt-auto border-t border-line pt-4 text-sm font-semibold text-primary">{{ $service->price }}</p>
+                                <p class="mt-auto border-t border-line pt-4 text-sm font-semibold text-primary-ink">{{ $service->price }}</p>
                             @endif
-                            <x-sites.request-service :service-id="$service->id" :site="$site" @class(['mt-auto' => ! (($content['show_prices'] ?? false) && filled($service->price)), 'inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary transition hover:gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none']) />
+                            <x-sites.request-service :service-id="$service->id" :site="$site" @class(['mt-auto' => ! (($content['show_prices'] ?? false) && filled($service->price)), 'inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary-ink transition hover:gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none']) />
                         </li>
                     @endforeach
                 </ul>

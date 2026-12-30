@@ -2,7 +2,7 @@
 
 How to run Tawasol in production: deploys, monitoring, backups and restores, maintenance, incidents and capacity. Written for S17-07 on 29 December 2026.
 
-The hosting choice is still open (Q1). This runbook assumes one Linux server with nginx, PHP-FPM 8.3, MySQL 8 and a domain behind Cloudflare. Where a managed platform (Laravel Cloud, Forge) does a step for you, that is noted.
+The founder chose cPanel shared hosting (Q1): `cpanel.md` replaces §2 and the queue worker there. This runbook assumes one Linux server with nginx, PHP-FPM 8.3, MySQL 8 and a domain behind Cloudflare. Where a managed platform (Laravel Cloud, Forge) does a step for you, that is noted.
 
 ## 1. The moving parts
 
@@ -22,7 +22,8 @@ Scheduled tasks (`php artisan schedule:list`, times in UTC):
 | 00:00 | `workspaces:prune-exports` | Deletes data export zips whose download links have expired |
 | 02:00 | `billing:advance` | Renewals, grace periods, reminders and downgrades |
 | 02:30 | `backup:run` | Daily backup (section 4) |
-| 03:00 | `workspaces:purge` | Deletes workspaces whose deletion waiting period is over |
+| 03:00 | `workspaces:purge` | Deletes workspaces whose deletion waiting period is over (their paid payments stay in `payment_records`, without personal data) |
+| 03:30 | `abuse-reports:anonymize` | Clears the reporter's data from reports closed more than 6 months ago |
 
 ## 2. Deploying
 

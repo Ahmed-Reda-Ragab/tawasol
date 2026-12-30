@@ -436,7 +436,7 @@ final class DemoAccountBuilder
             $weekend = in_array($date->dayOfWeekIso, [5, 6], true);
 
             foreach ($locales as $index => $locale) {
-                $visits = (int) round(max(2, $daily * ($index === 0 ? 0.75 : 0.25) * ($weekend ? 0.6 : 1.0) * (0.7 + mt_rand(0, 60) / 100)));
+                $visits = (int) round(max(2, $daily * ($index === 0 ? 0.75 : 0.25) * ($weekend ? 0.6 : 1.0) * (0.7 + DemoRandom::between(0, 60) / 100)));
                 SiteDailyStat::query()->create([
                     'website_id' => $website->id,
                     'date' => $date->toDateString(),
@@ -479,7 +479,7 @@ final class DemoAccountBuilder
             message: isset($lead['message']) ? (string) $lead['message'] : null,
             utm: (array) ($lead['utm'] ?? []),
             referrer: isset($lead['referrer']) ? (string) $lead['referrer'] : null,
-            ipHash: hash('sha256', '198.51.100.'.mt_rand(1, 250)),
+            ipHash: hash('sha256', '198.51.100.'.DemoRandom::between(1, 250)),
             userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36',
             spamVerdict: (string) ($lead['spam'] ?? IntakeSubmission::CLEAN),
             appointment: isset($lead['appointment']) ? new IntakeAppointment(
@@ -650,7 +650,7 @@ final class DemoAccountBuilder
         }
 
         foreach ((array) ($lead['questions'] ?? []) as $label => $value) {
-            $answers[] = ['key' => 'q_'.substr(md5((string) $label), 0, 10), 'label' => (string) $label, 'value' => (string) $value, 'type' => 'short_text'];
+            $answers[] = ['key' => 'q_'.substr(hash('sha256', (string) $label), 0, 10), 'label' => (string) $label, 'value' => (string) $value, 'type' => 'short_text'];
         }
 
         return $answers;
@@ -683,8 +683,8 @@ final class DemoAccountBuilder
      */
     private function at(int $daysAgo, Closure $callback): mixed
     {
-        $moment = $this->today->subDays($daysAgo)->setTime(9 + mt_rand(0, 9), mt_rand(0, 59));
-        $moment = $moment->greaterThan($this->today) ? $this->today->subMinutes(mt_rand(5, 90)) : $moment;
+        $moment = $this->today->subDays($daysAgo)->setTime(9 + DemoRandom::between(0, 9), DemoRandom::between(0, 59));
+        $moment = $moment->greaterThan($this->today) ? $this->today->subMinutes(DemoRandom::between(5, 90)) : $moment;
         Carbon::setTestNow($moment);
         CarbonImmutable::setTestNow($moment);
 

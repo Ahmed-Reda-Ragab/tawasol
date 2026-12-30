@@ -32,8 +32,9 @@
         --site-primary: color-mix(in oklab, var(--site-base-primary) 40%, var(--site-base-bg));
         --site-on-primary: var(--site-base-ink);
         --site-accent: color-mix(in oklab, var(--site-base-accent) 75%, var(--site-base-bg));
-        /* Small accent text (--color-accent-ink) leans further toward the text: the cards of this tone sit closer to the text colour than its page does. */
+        /* Small accent and primary text (--color-accent-ink, --color-primary-ink) leans further toward the text: the cards of this tone sit closer to the text colour than its page does. */
         --site-accent-ink-share: 55%;
+        --site-primary-ink-share: 55%;
     }
 
     /*

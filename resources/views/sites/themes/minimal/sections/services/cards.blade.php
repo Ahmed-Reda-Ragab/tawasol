@@ -4,7 +4,7 @@
         <div class="mx-auto grid max-w-5xl gap-6 border-t border-line pt-12 md:grid-cols-12 md:gap-10">
             <div class="flex flex-col gap-3 md:col-span-4">
                 @if (filled($content['title'] ?? null))
-                    <h2 class="font-heading text-sm font-semibold text-primary">{{ $content['title'] }}</h2>
+                    <h2 class="font-heading text-sm font-semibold text-primary-ink">{{ $content['title'] }}</h2>
                 @endif
                 @if (filled($content['intro'] ?? null))
                     <p class="leading-relaxed text-muted">{{ $content['intro'] }}</p>
@@ -23,10 +23,10 @@
                                     @if (filled($service->summary))
                                         <p class="leading-relaxed text-muted">{{ $service->summary }}</p>
                                     @endif
-                                    <x-sites.request-service :service-id="$service->id" :site="$site" class="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 transition hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
+                                    <x-sites.request-service :service-id="$service->id" :site="$site" class="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary-ink underline-offset-4 transition hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
                                 </div>
                                 @if (($content['show_prices'] ?? false) && filled($service->price))
-                                    <p class="shrink-0 font-medium text-primary">{{ $service->price }}</p>
+                                    <p class="shrink-0 font-medium text-primary-ink">{{ $service->price }}</p>
                                 @endif
                             </li>
                         @endforeach

@@ -6,7 +6,7 @@ order: 1
 ---
 ## The plans
 
-Open **Plan and billing** in the sidebar, then press **See plans**. The **Plans** page compares **Free**, **Pro** and **Business** under **What each plan includes**: how many websites you can have and publish, storage, premium themes, exports and the Tawasol badge on your websites.
+Open **Plan and billing** in the sidebar, then press **See plans**. The **Plans** page compares **Free**, **Pro** and **Business** under **What each plan includes**: how many websites you can have and publish, storage, exports and the Tawasol badge on your websites.
 
 ## What limits mean
 

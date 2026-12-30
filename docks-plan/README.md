@@ -1,6 +1,6 @@
 # Tawasol: where things stand and how to continue
 
-**Updated:** 2026-12-29. **Branch state:** all 17 sprints are built and merged into `master`, and pushed to GitHub.
+**Updated:** 2026-12-30. **Branch state:** all 18 sprints are built and merged into `master`, and pushed to GitHub.
 
 This page is the starting point for the next work session.
 - **For a person:** it gives the current state, what is still blocked and on whom, and how the work is done.
@@ -29,7 +29,7 @@ Tawasol lets professionals in Egypt build a bilingual (Arabic-first, plus Englis
 | — | Packages approved after the initial set: `giggsey/libphonenumber-for-php`, and `pestphp/pest-plugin-browser` with Playwright. **Declined:** `league/flysystem-aws-s3-v3` (media stays on local disks for now) |
 | — | Way of working: sprints run with agents without asking. Default answers are taken and real questions go to `open-questions.md`. Each sprint gets its commits, then a `--no-ff` merge into `master`, then a push of `master` and `sprint-N` |
 
-## 3. What was built (S1–S17)
+## 3. What was built (S1–S18)
 
 | Sprint | What it delivered | Branch |
 |---|---|---|
@@ -50,25 +50,28 @@ Tawasol lets professionals in Egypt build a bilingual (Arabic-first, plus Englis
 | S15 | Cookieless site analytics, owner home, CSV/JSON export, account deletion, contact erasure | `sprint-15` |
 | S16 | Plans and subscriptions, enforced limits, downgrade, billing pages, admin billing, website switcher | `sprint-16` |
 | S17 | "Made with Tawasol" badge, legal drafts, pricing page, help center, security hardening, `/health`, backups, beta → paid migration | `sprint-17` |
+| S18 | The founder's answers of 30 December: 50% launch discount, message to owners of suspended websites, retention of reports and payment records, agreeing to new terms, readable small text, cPanel hosting, draft founder documents | `sprint-18` |
 
 **Last full check (S17, on `master`):** 4159 tests on SQLite, 7 browser tests, Pint, PHPStan level 5 with 0 errors, and the whole suite on MySQL 8. CI on GitHub was green for every `master` push.
 
 ## 4. What is NOT done yet, and who it waits on
 
-The code is ready for the paid launch. What is left is mostly **founder decisions and setup**.
+The code is ready for the paid launch with manual payments. What is left is mostly **founder setup**. The answers given on 30 December are at the top of [open-questions.md](open-questions.md).
 
 | Item | Waits on | Where |
 |---|---|---|
-| Real payment gateway (S15-09). The code has manual payments plus a fake gateway behind the `PaymentGateway` contract | **Q4**: company country and gateway | `app/Modules/Billing` |
-| Staging and production servers (S2-21, S9-11) | **Q1**: hosting (Forge + VPS or Laravel Cloud) | `docks-plan/adr/005-hosting.md`, `docks-plan/ops/runbook.md` |
+| Real payment gateway (S15-09), postponed: payments stay manual until a company is registered | **Q4** | `app/Modules/Billing` |
+| Staging and production servers (S2-21, S9-11) | founder, who deploys to cPanel | [ops/cpanel.md](ops/cpanel.md) |
 | Dogfood: your own site on staging with a real lead (S9-01) | staging | — |
-| Prices, trial and the founder discount | **Q11**, **Q15** | `config/billing.php`, then `php artisan billing:sync-plans` |
+| End date of the launch discount, and the final prices after the beta | **Q17** | `BILLING_LAUNCH_DISCOUNT_UNTIL`; `config/billing.php`, then `php artisan billing:sync-plans` |
 | Lawyer review of the legal pages (S17-F1) | lawyer | `resources/content/legal/{ar,en}`; open points are marked `[[...]]` |
 | External accounts: domains, mail (SPF/DKIM/DMARC), Telegram bots, Turnstile | **Q2**, **Q3** | `.env.example`, launch checklist |
 | Beta waves (S12-F1, S13-F1) and the launch announcement (S17-F2) | founder | board |
-| Interviews, competitor review, wireframes and copy review (S1-F2…S4-F1) | founder | board |
+| Review the drafts (interviews, competitors, beta invitations, launch posts), then hold the interviews | founder | [founder/](founder/) |
+| Copy and theme review (S3-F3, S4-F1) | founder | board |
+| Plan features not built yet, hidden from the plans pages: own domain, slot booking, team members, premium themes | after launch | `billing.unlisted_features` |
 
-All the questions (Q1–Q16), each with the default the code runs on until it is answered, are in [open-questions.md](open-questions.md). The 30 pre-launch steps, each with an owner and a check, are in [ops/launch-checklist.md](ops/launch-checklist.md).
+All the questions (Q1–Q18), each with the default the code runs on until it is answered, are in [open-questions.md](open-questions.md). The 30 pre-launch steps, each with an owner and a check, are in [ops/launch-checklist.md](ops/launch-checklist.md).
 
 ## 5. Run it locally
 
@@ -110,9 +113,9 @@ composer dev              # server :8000 + queue worker + Vite
 - **Plan documents:**
   - [00-plan-evaluation.md](00-plan-evaluation.md): the plan's evaluation, before and after.
   - [01-platform-plan-v2.md](01-platform-plan-v2.md): the product plan, v2.2, decisions D1–D17.
-  - [02-implementation-roadmap.md](02-implementation-roadmap.md): every ticket with its "Done when…", and §11 the 17 sprints.
+  - [02-implementation-roadmap.md](02-implementation-roadmap.md): every ticket with its "Done when…", and §11 the sprints.
   - [adr/](adr/): architecture decisions 001–008.
-  - [ops/](ops/): runbook, launch checklist, ASVS L1 review, rate limits, load-test script.
+  - [ops/](ops/): runbook, cPanel guide and deploy scripts, launch checklist, ASVS L1 review, rate limits, load-test script.
 - **Board:** open [board/index.html](board/index.html) in a browser. Its data is in `board/board-data.js`. Notes are in Egyptian Arabic. Founder tasks have owner `you`. When a sprint closes, its unfinished tasks move to the next sprint.
 - **Code layout:**
   - **Modules:** `app/Modules/{Analytics, Billing, Catalog, Content, Crm, Media, Notifications, Platform, Profile, Sites, Workspace}`. Read `app/Modules/README.md` first.
@@ -144,10 +147,10 @@ composer dev              # server :8000 + queue worker + Vite
 
 ## 8. What to do next (suggested order)
 
-1. **Answer the open questions**, Q4 (gateway) and Q1 (hosting) first, because they unblock the rest.
-2. **Set up staging** (S2-21): deploy, queue worker, scheduler, backups, `HEALTH_TOKEN`. Follow `ops/runbook.md`.
+1. **Choose the cPanel plan** with the questions in `ops/cpanel.md` §1, and buy the two domains.
+2. **Set up staging** (S2-21): follow `ops/cpanel.md`, until `php artisan app:check-server` has no FAIL.
 3. **Dogfood (S9-01):** publish your own site on staging and send yourself a real lead.
-4. **Build the real payment gateway (S15-09)** behind the existing `PaymentGateway` contract, with sandbox tests.
+4. **Once a company is registered**, build the real payment gateway (S15-09) behind the existing `PaymentGateway` contract, with sandbox tests.
 5. **Beta waves:** invite 10–20 freelancers (S12-F1), then the professionals (S13-F1). Collect feedback from the in-app button.
 6. **Before the paid launch:**
    - lawyer review, then `LEGAL_REVIEWED=true`;

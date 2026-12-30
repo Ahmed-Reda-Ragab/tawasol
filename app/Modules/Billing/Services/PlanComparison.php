@@ -10,7 +10,8 @@ use App\Support\Localization\LocalizedFormatter;
 /**
  * What each plan includes, as the plans page (S16-07) and the public pricing page (P4-12)
  * compare them: one row per limit, then per feature, with each plan's value as text in the
- * current language.
+ * current language. Features and limits not built yet (config billing.unlisted_features) are left out,
+ * so no page sells them.
  */
 final class PlanComparison
 {
@@ -36,8 +37,13 @@ final class PlanComparison
         }
 
         $rows = [];
+        $unlisted = (array) config('billing.unlisted_features', []);
 
         foreach (array_keys($first['limits']) as $key) {
+            if (in_array($key, $unlisted, true)) {
+                continue;
+            }
+
             $name = str_replace('.', '_', $key);
             $values = [];
 
@@ -55,6 +61,10 @@ final class PlanComparison
         }
 
         foreach (array_keys($first['features']) as $key) {
+            if (in_array($key, $unlisted, true)) {
+                continue;
+            }
+
             $values = [];
 
             foreach ($definitions as $planKey => $definition) {

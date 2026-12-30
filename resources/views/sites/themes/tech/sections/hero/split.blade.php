@@ -35,7 +35,7 @@
             <div @class(['grid items-center gap-12', '@3xl:grid-cols-[1.05fr_1fr] @3xl:gap-16' => $hasMedia, 'max-w-3xl' => ! $hasMedia])>
                 <div class="flex flex-col items-start gap-6">
                     @if (filled($content['eyebrow'] ?? null))
-                        <p @class(['inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface/60 px-3.5 py-1.5 text-sm font-semibold', 'text-accent' => $tone === 'default', 'text-primary' => $tone !== 'default'])>
+                        <p @class(['inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface/60 px-3.5 py-1.5 text-sm font-semibold', 'text-accent' => $tone === 'default', 'text-primary-ink' => $tone !== 'default'])>
                             <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-accent"></span>
                             <span dir="auto">{{ $content['eyebrow'] }}</span>
                         </p>

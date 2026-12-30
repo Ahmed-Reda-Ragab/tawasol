@@ -63,7 +63,7 @@
                 <h2 class="font-heading text-sm font-semibold text-accent-ink">{{ __('site.layout.footer_follow', [], $language) }}</h2>
                 <ul class="flex flex-wrap gap-2">
                     @foreach ($links as $link)
-                        <li><a href="{{ $link->url }}" rel="me noopener noreferrer" target="_blank" class="inline-flex rounded-site border border-line px-4 py-2 text-sm font-medium transition hover:border-primary hover:text-primary">{{ $link->label }}<span class="sr-only"> {{ __('site.new_tab', [], $language) }}</span></a></li>
+                        <li><a href="{{ $link->url }}" rel="me noopener noreferrer" target="_blank" class="inline-flex rounded-site border border-line px-4 py-2 text-sm font-medium transition hover:border-primary hover:text-primary-ink">{{ $link->label }}<span class="sr-only"> {{ __('site.new_tab', [], $language) }}</span></a></li>
                     @endforeach
                 </ul>
             </div>

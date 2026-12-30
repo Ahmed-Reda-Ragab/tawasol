@@ -7,6 +7,7 @@ namespace App\Modules\Billing\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Models\Plan;
 use App\Modules\Billing\Models\PlanPrice;
+use App\Modules\Billing\Services\Discounts;
 use App\Modules\Billing\Services\PlanCatalog;
 use App\Modules\Billing\Services\PlanComparison;
 use App\Support\Localization\LocalizedFormatter;
@@ -18,11 +19,12 @@ use Illuminate\Http\Request;
  * features, priced in the currency (?currency=, EGP or USD) and period (?period=, 1, 3 or 12
  * months) chosen, and for a longer period the saving against paying month by month. The free
  * plan is shown too. Its buttons lead to sign-up, or to the billing plans page for someone
- * signed in. Prices are config/billing.php's placeholders until the founder decides (Q11).
+ * signed in. The launch discount (Q11), while it runs, comes off the prices, with the list
+ * price struck through beside them.
  */
 class PricingController extends Controller
 {
-    public function index(Request $request, PlanCatalog $catalog, PlanComparison $comparison): View
+    public function index(Request $request, PlanCatalog $catalog, PlanComparison $comparison, Discounts $discounts): View
     {
         $currencies = array_values(array_map(strval(...), (array) config('billing.currencies', [])));
         $periods = array_values(array_map(intval(...), (array) config('billing.periods', [])));
@@ -34,15 +36,19 @@ class PricingController extends Controller
 
         $plans = $catalog->publicPlans();
         $format = LocalizedFormatter::current();
+        $percent = $discounts->launchPercent();
+        $endsAt = $discounts->launchEndsAt();
 
         return view('pricing', [
-            'plans' => $plans->map(fn (Plan $plan): array => $this->card($plan, $currency, $period, $format))->all(),
+            'plans' => $plans->map(fn (Plan $plan): array => $this->card($plan, $currency, $period, $format, $percent))->all(),
             'rows' => $comparison->rows($plans),
             'currencies' => $currencies,
             'periods' => $periods,
             'currency' => $currency,
             'period' => $period,
             'savings' => $this->bestSavings($plans, $currency, $periods),
+            'launchDiscount' => $percent,
+            'launchEndsAt' => $endsAt !== null ? $format->date($endsAt) : null,
             'signedIn' => $request->user() !== null,
         ]);
     }
@@ -50,19 +56,21 @@ class PricingController extends Controller
     /**
      * One plan's card: its name, tagline, whether it is free, and its price for the choice.
      *
-     * @return array{key: string, name: string, free: bool, price: string|null, monthly: string|null, saving: int|null, sold: bool}
+     * @return array{key: string, name: string, free: bool, price: string|null, listPrice: string|null, monthly: string|null, saving: int|null, sold: bool}
      */
-    private function card(Plan $plan, string $currency, int $period, LocalizedFormatter $format): array
+    private function card(Plan $plan, string $currency, int $period, LocalizedFormatter $format, ?int $percent): array
     {
         $free = $plan->prices->where('active', true)->isEmpty();
         $price = $this->price($plan, $currency, $period);
+        $amount = $price !== null ? Discounts::apply($price->amount, $percent) : 0;
 
         return [
             'key' => $plan->key,
             'name' => (string) $plan->getTranslation('name', app()->getLocale()),
             'free' => $free,
-            'price' => $price !== null ? $format->money($price->amount, $price->currency) : null,
-            'monthly' => $price !== null && $period > 1 ? $format->money(intdiv($price->amount, $period), $price->currency) : null,
+            'price' => $price !== null ? $format->money($amount, $price->currency) : null,
+            'listPrice' => $price !== null && $percent !== null ? $format->money($price->amount, $price->currency) : null,
+            'monthly' => $price !== null && $period > 1 ? $format->money(intdiv($amount, $period), $price->currency) : null,
             'saving' => $price !== null ? $this->saving($plan, $price) : null,
             'sold' => $free || $price !== null,
         ];

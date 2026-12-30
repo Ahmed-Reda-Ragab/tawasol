@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Billing\Mail;
 
 use App\Enums\Locale;
+use App\Modules\Billing\Services\Discounts;
 use App\Modules\Billing\Services\PlanCatalog;
 use App\Support\Localization\LocalizedFormatter;
 use Carbon\CarbonImmutable;
@@ -17,8 +18,8 @@ use Illuminate\Mail\Mailables\Envelope;
 /**
  * Tells a beta owner the beta has ended and what their founder offer is (P4-14,
  * billing:migrate-beta): the plan kept free until a date (when the migration started a
- * subscription), then the percent off every payment until the discount ends. In the owner's
- * language.
+ * subscription), then the percent off every payment until the discount ends, and the
+ * launch discount instead while that is bigger. In the owner's language.
  */
 final class FounderDiscountMail extends Mailable implements ShouldQueueAfterCommit
 {
@@ -47,6 +48,8 @@ final class FounderDiscountMail extends Mailable implements ShouldQueueAfterComm
             'date' => $this->freeUntil !== null ? $format->date($this->freeUntil) : '',
         ];
 
+        $launch = app(Discounts::class)->launchPercent();
+
         return new Content(
             markdown: 'settings.mail.notice',
             with: [
@@ -55,6 +58,7 @@ final class FounderDiscountMail extends Mailable implements ShouldQueueAfterComm
                     __('billing.mail.founder.intro'),
                     $this->freeUntil !== null ? __('billing.mail.founder.free_until', $replace) : null,
                     __($this->freeUntil !== null ? 'billing.mail.founder.discount_after' : 'billing.mail.founder.discount', $replace),
+                    $launch !== null && $launch > $this->percent ? __('billing.mail.founder.best', ['percent' => $format->number($launch)]) : null,
                     __('billing.mail.founder.safe'),
                 ])),
                 'action' => __('billing.mail.founder.action'),

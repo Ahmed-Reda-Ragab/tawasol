@@ -15,7 +15,7 @@
             <x-sites.form :schema="$form" :site="$site" :section-id="$sectionId" :styles="[
                 'label' => 'text-sm font-medium text-muted',
                 'field' => 'block w-full rounded-2xl border border-line bg-page px-4 py-3.5 text-ink outline-none transition placeholder:text-muted focus:border-primary focus:ring-4 focus:ring-primary/20',
-                'button' => 'site-button rounded-full bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent px-8 py-3.5 font-semibold text-on-primary',
+                'button' => 'site-button rounded-full bg-primary px-8 py-3.5 font-semibold text-on-primary',
                 'note' => 'text-sm text-muted',
             ]" />
         </div>

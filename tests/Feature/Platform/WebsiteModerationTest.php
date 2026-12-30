@@ -63,7 +63,7 @@ function moderationWebsite(bool $publish = true): Website
  */
 function moderationSuspend(Website $website, string $reason = 'Phishing: asks visitors for bank card numbers.'): void
 {
-    test()->post(route('admin.websites.suspension.store', $website->id), ['reason' => $reason])
+    test()->post(route('admin.websites.suspension.store', $website->id), ['reason' => $reason, 'owner_message' => 'Your contact page asks for bank details. Remove it and write to us.'])
         ->assertRedirect(route('admin.websites.show', $website->id));
 }
 
@@ -87,7 +87,7 @@ it('suspends a website with the reason staff give, and audits it', function (): 
             'subject_id' => $website->id,
             'reason' => 'Phishing: asks visitors for bank card numbers.',
         ])
-        ->and($entry->meta)->toEqual(['previous_status' => 'published', 'reports_actioned' => 0]);
+        ->and($entry->meta)->toEqual(['previous_status' => 'published', 'reports_actioned' => 0, 'owner_message' => 'Your contact page asks for bank details. Remove it and write to us.']);
 
     $this->get(route('admin.websites.show', $website->id))
         ->assertSessionHasNoErrors()
@@ -123,7 +123,7 @@ it('shows visitors a neutral page in the website\'s language instead of the cach
     $this->get($this->home)->assertOk()->assertSee('سارة منصور');
 
     signInAsStaff();
-    $this->post($suspend, ['reason' => 'Phishing: asks visitors for bank card numbers.'])->assertRedirect();
+    $this->post($suspend, ['reason' => 'Phishing: asks visitors for bank card numbers.', 'owner_message' => 'Your contact page asks for bank details.'])->assertRedirect();
 
     $this->get($this->home)
         ->assertStatus(410)
@@ -154,7 +154,7 @@ it('lifts a suspension: the website gets back the status it had, and the audit s
     $entry = AdminAuditLog::query()->where('action', 'website.unsuspended')->sole();
 
     expect($lifted->status)->toBe($expected)
-        ->and($lifted->only(['suspended_reason', 'suspended_at', 'status_before_suspension']))->toBe(['suspended_reason' => null, 'suspended_at' => null, 'status_before_suspension' => null])
+        ->and($lifted->only(['suspended_reason', 'suspended_message', 'suspended_at', 'status_before_suspension']))->toBe(['suspended_reason' => null, 'suspended_message' => null, 'suspended_at' => null, 'status_before_suspension' => null])
         ->and($entry->only(['actor_id', 'subject_id', 'reason']))->toBe(['actor_id' => $staff->id, 'subject_id' => $website->id, 'reason' => 'The owner proved who they are.'])
         ->and($entry->meta)->toEqual(['restored_status' => $expected->value]);
 
@@ -186,7 +186,7 @@ it('does not suspend a website its owner deleted', function (): void {
     inModerationWorkspace(fn (): ?bool => $website->delete());
     signInAsStaff();
 
-    $this->post(route('admin.websites.suspension.store', $website->id), ['reason' => 'Reported for phishing.'])
+    $this->post(route('admin.websites.suspension.store', $website->id), ['reason' => 'Reported for phishing.', 'owner_message' => 'Your page was reported.'])
         ->assertSessionHas('error', __('admin.websites.deleted_notice'));
 
     expect(Website::withoutWorkspaceScope()->withTrashed()->findOrFail($website->id)->status)->toBe(WebsiteStatus::Draft)
@@ -224,6 +224,33 @@ it('tells the owner on every dashboard page, and nobody else', function (): void
     $this->actingAs(Workspace::factory()->create()->owner)->get(route('dashboard'))->assertOk()->assertDontSeeText('Studio Sara');
 });
 
+it('gives the owner the message staff wrote and the support address, never the internal reason', function (): void {
+    config(['platform.support_email' => 'support@tawasol.test']);
+    $website = moderationWebsite();
+    signInAsStaff();
+    moderationSuspend($website);
+    $this->workspace->owner->forceFill(['locale' => 'en'])->save();
+    $this->actingAs($this->workspace->owner);
+
+    foreach ([route('dashboard'), route('websites.show', $website)] as $page) {
+        $this->get($page)
+            ->assertOk()
+            ->assertSeeText('Reason: Your contact page asks for bank details. Remove it and write to us.')
+            ->assertSeeText('support@tawasol.test')
+            ->assertDontSeeText('Phishing');
+    }
+});
+
+it('needs a message for the owner to suspend a website', function (): void {
+    $website = moderationWebsite();
+    signInAsStaff();
+
+    $this->post(route('admin.websites.suspension.store', $website->id), ['reason' => 'Reported for phishing.'])
+        ->assertSessionHasErrors('owner_message');
+
+    expect($website->fresh()->status)->toBe(WebsiteStatus::Published);
+});
+
 it('stops telling the owner once the suspension is lifted', function (): void {
     $website = moderationWebsite();
     signInAsStaff();
@@ -249,7 +276,7 @@ it('counts the website\'s open reports as actioned when it is suspended', functi
     expect($open->fresh()->only(['status', 'reviewed_by']))->toBe(['status' => AbuseReportStatus::Actioned, 'reviewed_by' => $staff->id])
         ->and($reviewed->fresh()->status)->toBe(AbuseReportStatus::Actioned)
         ->and($elsewhere->fresh()->status)->toBe(AbuseReportStatus::Open)
-        ->and(AdminAuditLog::query()->sole()->meta)->toEqual(['previous_status' => 'published', 'reports_actioned' => 2]);
+        ->and(AdminAuditLog::query()->sole()->meta)->toMatchArray(['previous_status' => 'published', 'reports_actioned' => 2]);
 });
 
 it('replaces only the reason when a suspended website is suspended again', function (): void {

@@ -161,7 +161,7 @@
                     aria-controls="site-menu"
                     aria-expanded="false"
                     x-bind:aria-expanded="open.toString()"
-                    @class(['inline-flex size-11 items-center justify-center rounded-site border border-line text-ink transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary', 'lg:hidden' => ! $onlyButton])
+                    @class(['inline-flex size-11 items-center justify-center rounded-site border border-line text-ink transition hover:border-primary hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary', 'lg:hidden' => ! $onlyButton])
                 >
                     <span class="sr-only" x-text="open ? @js(__('site.layout.close_menu', [], $language)) : @js(__('site.layout.open_menu', [], $language))">{{ __('site.layout.open_menu', [], $language) }}</span>
                     <x-ui.icon name="menu" class="size-5" x-show="! open" />
@@ -175,7 +175,7 @@
         <div id="site-menu" x-show="open" x-cloak x-transition.opacity @class(['max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-page', 'lg:hidden' => ! $onlyButton])>
             <nav aria-label="{{ $menuLabel }}" class="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-4">
                 @foreach ($nav as $item)
-                    <a href="#{{ $item['anchor'] }}" x-on:click="open = false" dir="auto" class="rounded-site px-3 py-3 font-medium transition hover:bg-surface hover:text-primary">{{ $item['label'] }}</a>
+                    <a href="#{{ $item['anchor'] }}" x-on:click="open = false" dir="auto" class="rounded-site px-3 py-3 font-medium transition hover:bg-surface hover:text-primary-ink">{{ $item['label'] }}</a>
                 @endforeach
 
                 @if ($headerButton)
@@ -188,10 +188,10 @@
                 @if ($phone !== null || $email !== null)
                     <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 text-sm text-muted">
                         @if ($phone !== null)
-                            <a href="tel:{{ $dial }}" class="inline-flex items-center gap-2 hover:text-ink"><x-ui.icon name="phone" class="size-4 text-primary" /><bdi dir="ltr">{{ $phone }}</bdi></a>
+                            <a href="tel:{{ $dial }}" class="inline-flex items-center gap-2 hover:text-ink"><x-ui.icon name="phone" class="size-4 text-primary-ink" /><bdi dir="ltr">{{ $phone }}</bdi></a>
                         @endif
                         @if ($email !== null)
-                            <a href="mailto:{{ $email }}" class="inline-flex min-w-0 items-center gap-2 hover:text-ink"><x-ui.icon name="inbox" class="size-4 text-primary" /><bdi dir="ltr" class="truncate">{{ $email }}</bdi></a>
+                            <a href="mailto:{{ $email }}" class="inline-flex min-w-0 items-center gap-2 hover:text-ink"><x-ui.icon name="inbox" class="size-4 text-primary-ink" /><bdi dir="ltr" class="truncate">{{ $email }}</bdi></a>
                         @endif
                     </div>
                 @endif

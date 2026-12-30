@@ -62,7 +62,7 @@
                                 @class([
                                     'mt-auto inline-flex items-center justify-center gap-2 rounded-site px-5 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none',
                                     'site-button bg-primary text-on-primary hover:opacity-90' => $plan['highlighted'],
-                                    'site-button-secondary border border-line text-ink hover:border-primary hover:text-primary' => ! $plan['highlighted'],
+                                    'site-button-secondary border border-line text-ink hover:border-primary hover:text-primary-ink' => ! $plan['highlighted'],
                                 ])
                             />
                         </li>

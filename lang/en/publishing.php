@@ -28,7 +28,7 @@ return [
         'live' => 'Online at',
         'not_live' => 'Not online yet. Publish to put it online.',
         'unpublished' => 'Offline. Publish again to put it back online.',
-        'suspended' => 'Tawasol has suspended this website. Contact support to restore it.',
+        'suspended' => 'Tawasol has suspended this website.',
         'version' => 'Version :number, published :date',
         'changes' => 'Changes not published',
         'changes_hint' => 'You edited the website since you last published. Update the site to show the changes.',

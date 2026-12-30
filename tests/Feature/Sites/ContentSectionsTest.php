@@ -162,8 +162,8 @@ describe('hero', function (): void {
     ]);
 
     it('runs the Modern gradients from the start side in both directions', function (Locale $locale): void {
-        expect(contentSectionHtml('modern', 'hero', 'centered', $locale))
-            ->toContain('rounded-full bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent')
+        expect(contentSectionHtml('modern', 'about', 'text', $locale, ['title' => 'About', 'body' => '<p>Text</p>']))
+            ->toContain('bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent')
             ->not->toMatch('/bg-linear-to-r (?!rtl:bg-linear-to-l)/');
     })->with('content section languages');
 

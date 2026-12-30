@@ -80,16 +80,16 @@ final class EloquentWebsiteModeration implements WebsiteModeration
         return $status === null ? 0 : Website::withoutWorkspaceScope()->where('status', $status)->count();
     }
 
-    public function suspend(string $websiteId, string $reason): ?WebsiteOverview
+    public function suspend(string $websiteId, string $reason, string $ownerMessage): ?WebsiteOverview
     {
-        return DB::transaction(function () use ($websiteId, $reason): ?WebsiteOverview {
+        return DB::transaction(function () use ($websiteId, $reason, $ownerMessage): ?WebsiteOverview {
             $website = Website::withoutWorkspaceScope()->whereKey($websiteId)->lockForUpdate()->first();
 
             if (! $website instanceof Website) {
                 return null;
             }
 
-            $changes = ['suspended_reason' => $reason];
+            $changes = ['suspended_reason' => $reason, 'suspended_message' => $ownerMessage];
 
             if ($website->status !== WebsiteStatus::Suspended) {
                 $changes += [
@@ -119,6 +119,7 @@ final class EloquentWebsiteModeration implements WebsiteModeration
                     'status' => $this->statusAfterSuspension($website),
                     'status_before_suspension' => null,
                     'suspended_reason' => null,
+                    'suspended_message' => null,
                     'suspended_at' => null,
                 ])->save();
             }
@@ -197,6 +198,7 @@ final class EloquentWebsiteModeration implements WebsiteModeration
             publishedVersion: $number === null ? null : (int) $number,
             publishedAt: $website->published_at === null ? null : CarbonImmutable::instance($website->published_at),
             suspendedReason: $website->suspended_reason,
+            suspendedMessage: $website->suspended_message,
             suspendedAt: $website->suspended_at === null ? null : CarbonImmutable::instance($website->suspended_at),
             createdAt: CarbonImmutable::instance($website->created_at ?? now()),
             deletedAt: $website->deleted_at === null ? null : CarbonImmutable::instance($website->deleted_at),

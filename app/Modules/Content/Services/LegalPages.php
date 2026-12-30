@@ -77,6 +77,7 @@ final class LegalPages
             'export_link_hours' => (string) self::EXPORT_LINK_HOURS,
             'spam_retention_days' => (string) (int) $this->config->get('crm.spam.purge_after_days', 30),
             'backup_retention_days' => (string) (int) $this->config->get('backup.keep_days', 30),
+            'abuse_report_retention_months' => (string) (int) $this->config->get('platform.abuse_reports.keep_personal_data_months', 6),
             'subprocessors' => $this->subprocessors($locale),
         ];
     }

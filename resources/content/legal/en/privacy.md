@@ -91,8 +91,9 @@ We may also disclose data when the law requires it, or to protect people's safet
 - **Account and workspace data**: while your account exists. When you delete a workspace or your account, you have {workspace_grace_days} days to change your mind; then everything is deleted for good, and backups age out within {backup_retention_days} days.
 - **Spam submissions from visitors**: deleted after {spam_retention_days} days.
 - **Usage events**: they stop being linked to you when your account is deleted.
-- **Billing records**: [[Retention of billing records for tax and accounting: confirm; today they are deleted with the workspace]]
-- **Abuse reports, waitlist entries, feedback and the audit log**: [[Retention periods: confirm]]
+- **Billing records**: your payments are deleted with the workspace. We keep only the receipt number, plan, amount, payment method and date of each paid payment for our accounts, without your name or workspace. [[How long the law requires: confirm once the company is registered]]
+- **Abuse reports**: the reporter's email, text and hashed IP address are cleared {abuse_report_retention_months} months after the report is closed.
+- **Waitlist entries, feedback and the audit log**: [[Retention periods: confirm]]
 
 ## Security
 

@@ -31,7 +31,7 @@
             @endif
 
             @if (filled($content['eyebrow'] ?? null))
-                <p @class(['inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface/60 px-3.5 py-1.5 text-sm font-semibold', 'text-accent' => $tone === 'default', 'text-primary' => $tone !== 'default'])>
+                <p @class(['inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface/60 px-3.5 py-1.5 text-sm font-semibold', 'text-accent' => $tone === 'default', 'text-primary-ink' => $tone !== 'default'])>
                     <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-accent"></span>
                     <span dir="auto">{{ $content['eyebrow'] }}</span>
                 </p>

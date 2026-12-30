@@ -9,7 +9,7 @@
 @php
     $locale = $site->locale->value;
     $filterable = count($categories) > 1;
-    $chip = 'rounded-site border border-line bg-page px-4 py-2 text-sm font-medium transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary';
+    $chip = 'rounded-site border border-line bg-page px-4 py-2 text-sm font-medium transition hover:border-primary hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary';
 @endphp
 
 @if ($projects !== [] || $site->preview)
@@ -66,7 +66,7 @@
                                     @if ($hasBody)
                                         <div class="flex flex-1 flex-col gap-3 p-6">
                                             @if (! $overlay && $project['category'] !== '')
-                                                <p dir="auto" class="text-xs font-semibold tracking-wide text-primary uppercase">{{ $project['category'] }}</p>
+                                                <p dir="auto" class="text-xs font-semibold tracking-wide text-primary-ink uppercase">{{ $project['category'] }}</p>
                                             @endif
                                             @if (! $overlay && $project['title'] !== '')
                                                 <h3 dir="auto" class="font-heading text-lg font-semibold text-balance">{{ $project['title'] }}</h3>

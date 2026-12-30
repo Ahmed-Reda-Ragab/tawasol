@@ -21,14 +21,14 @@
             <p class="rounded-site border border-dashed border-line p-4 text-muted">{{ __('site.preview.no_about', [], $site->locale->value) }}</p>
         @endif
 
-        @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid gap-3 rounded-site bg-page p-6 text-ink sm:grid-cols-2', 'iconClass' => 'mt-0.5 size-5 text-primary'])
+        @include('sites.partials.checklist', ['items' => $checklist ?? [], 'listClass' => 'grid gap-3 rounded-site bg-page p-6 text-ink sm:grid-cols-2', 'iconClass' => 'mt-0.5 size-5 text-primary-ink'])
 
         @if ((filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null)) || ($cv ?? null))
             <div class="flex flex-wrap items-center gap-3">
                 @if (filled($content['button_label'] ?? null) && filled($content['button_url'] ?? null))
                     <x-sites.link :href="$content['button_url']" dir="auto" class="site-button inline-flex rounded-full bg-primary px-6 py-3 text-sm font-bold text-on-primary shadow-md shadow-primary/30 transition hover:opacity-90">{{ $content['button_label'] }}</x-sites.link>
                 @endif
-                <x-sites.cv-button :cv="$cv ?? null" class="site-button-secondary inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 text-sm font-bold transition hover:border-primary hover:text-primary" />
+                <x-sites.cv-button :cv="$cv ?? null" class="site-button-secondary inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 text-sm font-bold transition hover:border-primary hover:text-primary-ink" />
             </div>
         @endif
     </x-sites.section>

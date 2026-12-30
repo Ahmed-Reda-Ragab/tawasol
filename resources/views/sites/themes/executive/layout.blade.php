@@ -19,10 +19,10 @@
     $social = $footer === \App\Modules\Sites\Enums\FooterLayout::Columns ? collect($sections)->firstWhere('type', 'social') : null;
     $content = collect($sections)->reject(fn ($section): bool => $section === $social)->values();
     $hasMenu = $nav !== [] || $headerButton || $languageLinks !== [];
-    $toggleClass = 'inline-flex size-10 shrink-0 items-center justify-center rounded-site border border-line text-primary transition hover:border-primary';
-    $buttonClass = 'site-button-secondary inline-flex shrink-0 items-center gap-2 rounded-site border border-primary px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary hover:text-on-primary';
-    $linkClass = 'border-b border-transparent py-1 transition hover:border-accent hover:text-primary';
-    $languageClass = 'inline-flex items-center gap-1.5 text-sm font-medium transition hover:text-primary';
+    $toggleClass = 'inline-flex size-10 shrink-0 items-center justify-center rounded-site border border-line text-primary-ink transition hover:border-primary';
+    $buttonClass = 'site-button-secondary inline-flex shrink-0 items-center gap-2 rounded-site border border-primary px-4 py-2 text-sm font-semibold text-primary-ink transition hover:bg-primary hover:text-on-primary';
+    $linkClass = 'border-b border-transparent py-1 transition hover:border-accent hover:text-primary-ink';
+    $languageClass = 'inline-flex items-center gap-1.5 text-sm font-medium transition hover:text-primary-ink';
 @endphp
 
 <header
@@ -90,7 +90,7 @@
             'site' => $site,
             'languageLinks' => $languageLinks,
             'panelClass' => 'max-h-[calc(100dvh-5.25rem)] overflow-y-auto border-t border-line bg-page'.($onlyButton ? '' : ' md:hidden'),
-            'linkClass' => 'border-b border-line py-3 font-medium transition hover:text-primary',
+            'linkClass' => 'border-b border-line py-3 font-medium transition hover:text-primary-ink',
             'buttonClass' => 'site-button mt-3 inline-flex items-center justify-center gap-2 rounded-site bg-primary px-5 py-3 text-sm font-semibold text-on-primary',
         ])
     @endif

@@ -9,7 +9,8 @@ use Carbon\CarbonImmutable;
 /**
  * A website as Tawasol staff see it (WebsiteModeration): who it belongs to, where it
  * is online and its status. $status is a WebsiteStatus value; $statusLabel and
- * $statusColor (a badge color) are ready for display.
+ * $statusColor (a badge color) are ready for display. $suspendedReason is internal; the owner
+ * sees $suspendedMessage.
  */
 final readonly class WebsiteOverview
 {
@@ -32,6 +33,7 @@ final readonly class WebsiteOverview
         public ?int $publishedVersion,
         public ?CarbonImmutable $publishedAt,
         public ?string $suspendedReason,
+        public ?string $suspendedMessage,
         public ?CarbonImmutable $suspendedAt,
         public CarbonImmutable $createdAt,
         public ?CarbonImmutable $deletedAt = null,

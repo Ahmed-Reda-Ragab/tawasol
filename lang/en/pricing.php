@@ -31,8 +31,10 @@ return [
         'leads' => 'Lead capture and lead storage are never limited, on any plan.',
         'payment' => 'Pay for 1, 3 or 12 months by bank transfer, InstaPay or a mobile wallet. Your plan starts once the payment is confirmed.',
         'downgrade' => 'If you stop paying, nothing is deleted: your workspace goes back to the free plan.',
-        'placeholder' => 'Prices are not final yet and may change before the launch.',
+        'launch_prices' => 'These are launch prices. If prices change, a period you have already paid for stays as it is.',
     ],
+    'launch' => 'Launch discount: :percent% off every plan',
+    'launch_until' => 'Launch discount: :percent% off every plan until :date',
     'questions' => 'Questions about plans and payments?',
     'help_link' => 'Read the help article',
 

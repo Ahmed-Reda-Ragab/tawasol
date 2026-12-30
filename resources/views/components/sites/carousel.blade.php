@@ -47,7 +47,7 @@
                 type="button"
                 x-on:click="{{ $button['action'] }}"
                 x-bind:aria-disabled="{{ $button['disabled'] }}.toString()"
-                class="inline-flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-line aria-disabled:hover:text-ink"
+                class="inline-flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition hover:border-primary hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-line aria-disabled:hover:text-ink"
             >
                 <span class="sr-only">{{ __("site.carousel.{$direction}", [], $locale) }}</span>
                 <svg class="size-5 rtl:-scale-x-100" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $button['path'] }}" /></svg>
