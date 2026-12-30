@@ -62,7 +62,7 @@ final class ServerChecks
 
         return [
             self::check('Writable folders', $locked === [], 'storage and bootstrap/cache', 'not writable: '.implode(', ', $locked)),
-            self::check('Storage link', is_dir($this->app->publicPath('storage')), 'public/storage', 'missing: uploaded images will not show. Run php artisan storage:link'),
+            self::check('Storage link', is_dir($this->app->publicPath('storage')), 'public/storage', 'missing: uploaded images will not show. Run ln -sfn ../storage/app/public public/storage'),
             self::check('Built files', is_file($this->app->publicPath('build/manifest.json')), 'public/build', 'missing: run npm run build before uploading'),
         ];
     }
