@@ -73,6 +73,7 @@ The code is ready for the paid launch with manual payments. What is left is most
 | External accounts: domains, mail (SPF/DKIM/DMARC), Telegram bots, Turnstile | **Q2**, **Q3** | `.env.example`, launch checklist |
 | Beta waves (S12-F1, S13-F1) and the launch announcement (S17-F2) | founder | board |
 | Review the drafts (interviews, competitors, beta invitations, launch posts), then hold the interviews | founder | [founder/](founder/) |
+| Show Tawasol to marketers or clients (Arabic) | founder | [founder/about-tawasol.md](founder/about-tawasol.md) |
 | Copy and theme review (S3-F3, S4-F1) | founder | board |
 | Plan features not built yet, hidden from the plans pages: own domain, slot booking, team members, premium themes | after launch | `billing.unlisted_features` |
 
