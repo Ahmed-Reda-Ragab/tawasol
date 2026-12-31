@@ -112,6 +112,8 @@ return [
         ],
         'origins' => [
             'form' => 'Website form',
+            'appointment' => 'Appointment request',
+            'manual' => 'Added by hand',
         ],
     ],
 

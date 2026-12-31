@@ -61,7 +61,7 @@ final class ListingCards
                 category: $listing->category,
                 governorate: $listing->governorate,
                 worksOnline: $listing->works_online,
-                url: $website->urlIn($locale),
+                url: $website->directoryUrlIn($locale),
                 reviewsCount: in_array($listing->category, (array) config('reviews.closed_categories'), true) ? 0 : ($reviews[$listing->website_id] ?? 0),
             );
         }

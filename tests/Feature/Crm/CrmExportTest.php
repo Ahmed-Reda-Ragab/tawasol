@@ -95,7 +95,7 @@ it('downloads the leads in the dashboard language, so Excel shows Arabic', funct
 
     expect($rows)->toBe([
         ['تاريخ الاستلام', 'الحالة', 'النموذج', 'الاسم', 'البريد الإلكتروني', 'الهاتف', 'الموقع', 'الرسالة', 'المصدر', 'تاريخ تغيير الحالة'],
-        ['2026-12-28 23:15', __('crm.statuses.contacted', [], 'ar'), __('crm.form_types.service_request', [], 'ar'), 'سارة أحمد', 'sara@example.com', '', '', "أحتاج إلى شعار\nلمتجري", 'نموذج الموقع', '2026-12-29 09:00'],
+        ['2026-12-28 23:15', __('crm.statuses.contacted', [], 'ar'), __('crm.form_types.service_request', [], 'ar'), 'سارة أحمد', 'sara@example.com', '', '', "أحتاج إلى شعار\nلمتجري", 'الموقع', '2026-12-29 09:00'],
     ]);
     expect(AdminAuditLog::query()->sole()->action)->toBe('crm.leads_exported');
 });

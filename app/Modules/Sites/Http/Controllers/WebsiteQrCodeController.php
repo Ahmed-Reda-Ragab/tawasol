@@ -6,6 +6,7 @@ namespace App\Modules\Sites\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Analytics\Contracts\ProductEvents;
+use App\Modules\Sites\DTOs\VisitSource;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Services\QrCodes;
 use App\Modules\Sites\Services\SiteAddress;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * The share kit's QR code (P2-13) as a download: ?format=svg (the default) or png. It holds
- * the website's public address, so it exists only while the website is online; otherwise,
+ * the website's public address, marked so its leads say they came from the code, so it exists only while the website is online; otherwise,
  * and for an unknown format, the answer is 404. Each download records share_kit_used.
  */
 class WebsiteQrCodeController extends Controller
@@ -33,7 +34,7 @@ class WebsiteQrCodeController extends Controller
 
         abort_unless($website->isLive() && array_key_exists($format, self::FORMATS), 404);
 
-        $url = SiteAddress::url($website->slug);
+        $url = VisitSource::mark(SiteAddress::url($website->slug), VisitSource::QR);
 
         $events->record(ProductEvents::SHARE_KIT_USED, ['website_id' => $website->id, 'action' => 'qr_download', 'format' => $format]);
 

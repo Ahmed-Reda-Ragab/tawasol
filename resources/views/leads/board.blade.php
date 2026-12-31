@@ -106,11 +106,18 @@
                         />
                     </div>
 
-                    <div x-show="outcomeStatus === 'lost'">
+                    <div x-show="outcomeStatus === 'lost'" class="flex flex-col gap-4">
+                        <x-ui.select
+                            name="lost_reason_code"
+                            id="outcome-reason-code"
+                            :label="__('crm.outcome.reason')"
+                            :options="['' => __('crm.outcome.no_reason')] + \App\Modules\Crm\Enums\LostReason::options()"
+                            x-bind:disabled="outcomeStatus !== 'lost'"
+                        />
                         <x-ui.textarea
                             name="lost_reason"
                             id="outcome-reason"
-                            :label="__('crm.outcome.reason')"
+                            :label="__('crm.outcome.reason_details')"
                             :hint="__('crm.outcome.reason_hint')"
                             rows="3"
                             maxlength="{{ \App\Modules\Crm\Http\Requests\UpdateLeadRequest::LOST_REASON_MAX_LENGTH }}"

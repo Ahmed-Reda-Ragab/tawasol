@@ -11,6 +11,12 @@ const nextFrame = (callback) => (document.visibilityState === 'visible' ? reques
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 
 /**
+ * How the visitor reached the page (S24, App\Modules\Sites\DTOs\VisitSource): the marker in its
+ * address, else "link" when no page led here (a link in a message, a saved or typed address).
+ */
+const visitSource = () => new URLSearchParams(window.location.search).get('src') || (document.referrer ? '' : 'link');
+
+/**
  * The form of a form section (<x-sites.form>).
  *
  * Sending (P1-11): on a public website the form is sent with fetch and Accept: application/json,
@@ -262,6 +268,10 @@ export default (config) => ({
 
         if (document.referrer && !body.has('referrer')) {
             body.set('referrer', document.referrer);
+        }
+
+        if (visitSource() && !body.has('src')) {
+            body.set('src', visitSource());
         }
 
         return body;

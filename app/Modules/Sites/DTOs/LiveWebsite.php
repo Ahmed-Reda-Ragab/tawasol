@@ -31,4 +31,12 @@ final readonly class LiveWebsite
     {
         return $this->urls[$locale->value] ?? array_values($this->urls)[0];
     }
+
+    /**
+     * The same page for a link in the directory, so its leads say they came from there.
+     */
+    public function directoryUrlIn(Locale $locale): string
+    {
+        return VisitSource::mark($this->urlIn($locale), VisitSource::DIRECTORY);
+    }
 }

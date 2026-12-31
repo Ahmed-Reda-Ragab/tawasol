@@ -9,6 +9,7 @@ use App\Modules\Crm\DTOs\IntakeSubmission;
 use App\Modules\Crm\Enums\ActivityType;
 use App\Modules\Crm\Enums\AppointmentStatus;
 use App\Modules\Crm\Enums\LeadOrigin;
+use App\Modules\Crm\Enums\LeadSource;
 use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\CrmActivity;
@@ -49,6 +50,7 @@ final class CreateLeadFromSubmission
                 'contact_id' => $contact->id,
                 'website_id' => $submission->website_id ?? $input->websiteId,
                 'origin' => $origin,
+                'source' => $submission->source ?? LeadSource::of($input),
                 'form_type' => $formType,
                 'status' => LeadStatus::New,
                 'service_id' => $submission !== null ? $submission->service_id : $input->serviceId,

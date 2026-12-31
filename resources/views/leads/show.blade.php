@@ -28,13 +28,14 @@
             <time datetime="{{ $lead->created_at?->toIso8601String() }}" title="{{ $format->dateTime($lead->created_at ?? now()) }}">
                 {{ __('crm.show.received', ['time' => $format->relative($lead->created_at ?? now())]) }}
             </time>
+            @include('leads.partials.priority-badge', ['lead' => $lead])
             @if ($lead->formattedValue($format) !== null)
                 <span class="font-medium text-emerald-700" data-lead="value">{{ __('crm.show.value', ['value' => $lead->formattedValue($format)]) }}</span>
             @endif
         </div>
 
-        @if ($lead->lost_reason !== null)
-            <p class="text-sm text-stone-600" data-lead="lost-reason">{{ __('crm.show.lost_reason') }} <span dir="auto">{{ $lead->lost_reason }}</span></p>
+        @if ($lead->lostReasonText() !== null)
+            <p class="text-sm text-stone-600" data-lead="lost-reason">{{ __('crm.show.lost_reason') }} <span dir="auto">{{ $lead->lostReasonText() }}</span></p>
         @endif
 
         @if ($quickActions !== [])
@@ -92,10 +93,15 @@
                 />
             </div>
 
-            <div x-show="status === @js(\App\Modules\Crm\Enums\LeadStatus::Lost->value)" x-cloak>
+            <div x-show="status === @js(\App\Modules\Crm\Enums\LeadStatus::Lost->value)" x-cloak class="flex flex-col gap-3">
+                <x-ui.select
+                    name="lost_reason_code"
+                    :label="__('crm.outcome.reason')"
+                    :options="['' => __('crm.outcome.no_reason')] + \App\Modules\Crm\Enums\LostReason::options()"
+                />
                 <x-ui.textarea
                     name="lost_reason"
-                    :label="__('crm.outcome.reason')"
+                    :label="__('crm.outcome.reason_details')"
                     :hint="__('crm.outcome.reason_hint')"
                     rows="2"
                     maxlength="{{ \App\Modules\Crm\Http\Requests\UpdateLeadRequest::LOST_REASON_MAX_LENGTH }}"
@@ -138,6 +144,10 @@
 
             <x-ui.card :title="__('crm.follow_up.title')">
                 @include('leads.partials.follow-up', ['lead' => $lead, 'format' => $format, 'timezone' => $timezone])
+            </x-ui.card>
+
+            <x-ui.card :title="__('crm.details.title')">
+                @include('leads.partials.details', ['lead' => $lead])
             </x-ui.card>
 
             <x-ui.card :title="__('crm.tags.title')">

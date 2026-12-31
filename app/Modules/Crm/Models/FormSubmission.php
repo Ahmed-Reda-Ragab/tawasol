@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Crm\Models;
 
 use App\Modules\Crm\Enums\FormType;
+use App\Modules\Crm\Enums\LeadSource;
 use App\Modules\Crm\Enums\SpamReason;
 use App\Modules\Crm\Enums\SpamVerdict;
 use App\Support\Tenancy\BelongsToWorkspace;
@@ -36,6 +37,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $utm_term
  * @property string|null $utm_content
  * @property string|null $referrer origin and path only
+ * @property LeadSource|null $source where the visitor came from (S24); null on older ones
  * @property string|null $ip_hash
  * @property string|null $user_agent
  * @property SpamVerdict $spam_verdict
@@ -51,7 +53,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'website_id', 'page_id', 'section_id', 'form_type', 'locale', 'answers', 'service_id',
     'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'referrer',
-    'ip_hash', 'user_agent', 'spam_verdict', 'spam_reason', 'processed_at', 'contact_id', 'lead_id',
+    'source', 'ip_hash', 'user_agent', 'spam_verdict', 'spam_reason', 'processed_at', 'contact_id', 'lead_id',
 ])]
 class FormSubmission extends Model
 {
@@ -89,6 +91,7 @@ class FormSubmission extends Model
         return [
             'form_type' => FormType::class,
             'answers' => 'encrypted:array',
+            'source' => LeadSource::class,
             'spam_verdict' => SpamVerdict::class,
             'spam_reason' => SpamReason::class,
             'processed_at' => 'datetime',

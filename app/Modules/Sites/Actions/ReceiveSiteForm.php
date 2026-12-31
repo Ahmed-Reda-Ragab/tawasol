@@ -11,6 +11,7 @@ use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Sites\DTOs\Forms\FormOutcome;
 use App\Modules\Sites\DTOs\Forms\FormSchema;
 use App\Modules\Sites\DTOs\Forms\VisitorField;
+use App\Modules\Sites\DTOs\VisitSource;
 use App\Modules\Sites\Enums\AfterSubmit;
 use App\Modules\Sites\Enums\FormOutcomeStatus;
 use App\Modules\Sites\Enums\FormTokenCheck;
@@ -295,7 +296,19 @@ final class ReceiveSiteForm
             spamVerdict: $verdict,
             appointment: $schema->formType === AppointmentSection::KEY && $verdict !== IntakeSubmission::SPAM ? $this->appointments->details($website, $values) : null,
             spamReason: $spamReason,
+            source: $this->source($request),
         );
+    }
+
+    /**
+     * Where the visitor came from, from the marker the page posted, else the one in the
+     * address of the page the form was sent from; null when neither has one.
+     */
+    private function source(Request $request): ?string
+    {
+        parse_str((string) parse_url((string) $request->headers->get('referer'), PHP_URL_QUERY), $fromPage);
+
+        return VisitSource::leadSource($request->input(VisitSource::INPUT, $fromPage[VisitSource::INPUT] ?? null));
     }
 
     /**

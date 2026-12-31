@@ -6,6 +6,7 @@ namespace App\Modules\Crm\DTOs;
 
 use App\Modules\Crm\Enums\FormType;
 use App\Modules\Crm\Enums\LeadOrigin;
+use App\Modules\Crm\Enums\LeadSource;
 use App\Modules\Crm\Enums\SpamReason;
 use App\Modules\Crm\Enums\SpamVerdict;
 use InvalidArgumentException;
@@ -32,6 +33,8 @@ use InvalidArgumentException;
  * - origin: ORIGIN_FORM, or ORIGIN_MANUAL for a lead a member adds by hand. A manual lead
  *   stores no submission, skips the spam checks and alerts nobody.
  * - actorId: the member who added a manual lead.
+ * - source: where the person came from (S24), one of LeadSource's values, when the caller
+ *   knows; else the CRM works it out from the form type and the UTM parameters.
  */
 final readonly class IntakeSubmission
 {
@@ -58,7 +61,7 @@ final readonly class IntakeSubmission
      * @param  list<array{key: string, label: string, value: string|int|float|bool|list<string>|null, type: string}>  $answers
      * @param  array<string, string|null>  $utm
      *
-     * @throws InvalidArgumentException for an unknown form type, spam verdict, spam reason or origin,
+     * @throws InvalidArgumentException for an unknown form type, spam verdict, spam reason, origin or source,
      *                                  or a form without a form type
      */
     public function __construct(
@@ -83,6 +86,7 @@ final readonly class IntakeSubmission
         public ?string $spamReason = null,
         public string $origin = 'form',
         public ?int $actorId = null,
+        public ?string $source = null,
     ) {
         $origin = LeadOrigin::tryFrom($origin) ?? throw new InvalidArgumentException("Unknown origin [{$origin}].");
 
@@ -100,6 +104,10 @@ final readonly class IntakeSubmission
 
         if ($spamReason !== null && SpamReason::tryFrom($spamReason) === null) {
             throw new InvalidArgumentException("Unknown spam reason [{$spamReason}].");
+        }
+
+        if ($source !== null && LeadSource::tryFrom($source) === null) {
+            throw new InvalidArgumentException("Unknown source [{$source}].");
         }
     }
 

@@ -68,7 +68,7 @@
 
     <div
         id="leads-filter-panel"
-        class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+        class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
         x-bind:class="{ 'max-md:hidden': ! open }"
     >
         @if ($websiteNames !== [])
@@ -97,6 +97,19 @@
                 :value="$filters->tagId"
             />
         @endif
+
+        <x-ui.select
+            name="source"
+            :label="__('crm.details.source')"
+            :options="['' => __('crm.filters.all_sources')] + \App\Modules\Crm\Enums\LeadSource::options()"
+            :value="$filters->source"
+        />
+        <x-ui.select
+            name="priority"
+            :label="__('crm.details.priority')"
+            :options="['' => __('crm.filters.all_priorities')] + \App\Modules\Crm\Enums\LeadPriority::options()"
+            :value="$filters->priority"
+        />
 
         <x-ui.input type="date" name="from" :label="__('crm.filters.from')" :value="$filters->from?->toDateString()" />
         <x-ui.input type="date" name="to" :label="__('crm.filters.to')" :value="$filters->to?->toDateString()" />

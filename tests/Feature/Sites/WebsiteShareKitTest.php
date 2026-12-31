@@ -63,7 +63,7 @@ function shareKitExpectedQr(string $text, string $format): string
 
 it('downloads the QR code of the public address as SVG and as PNG', function (string $format, string $type): void {
     $website = shareKitWebsite();
-    $url = SiteAddress::url('sara');
+    $url = SiteAddress::url('sara').'?src=qr';
 
     $response = $this->get(route('websites.qr-code.show', ['website' => $website, 'format' => $format]))
         ->assertOk()
@@ -151,8 +151,8 @@ it('is only for signed-in owners', function (): void {
 
 it('shows the share kit on the website page once the website is online', function (): void {
     $website = shareKitWebsite();
-    $arabic = __('share.message', [], 'ar').' '.SiteAddress::url('sara');
-    $english = __('share.message', [], 'en').' '.SiteAddress::url('sara', Locale::English, Locale::Arabic);
+    $arabic = __('share.message', [], 'ar').' '.SiteAddress::url('sara').'?src=link';
+    $english = __('share.message', [], 'en').' '.SiteAddress::url('sara', Locale::English, Locale::Arabic).'?src=link';
 
     $this->get(route('websites.show', $website))
         ->assertOk()
@@ -162,7 +162,7 @@ it('shows the share kit on the website page once the website is online', functio
         ->assertSee(e(route('websites.qr-code.show', ['website' => $website, 'format' => 'svg'])), false)
         ->assertSee(e('https://wa.me/?text='.rawurlencode($arabic)), false)
         ->assertSee(e('https://wa.me/?text='.rawurlencode($english)), false)
-        ->assertSee(e('https://t.me/share/url?url='.rawurlencode(SiteAddress::url('sara')).'&text='.rawurlencode(__('share.message', [], 'ar'))), false)
+        ->assertSee(e('https://t.me/share/url?url='.rawurlencode(SiteAddress::url('sara').'?src=link').'&text='.rawurlencode(__('share.message', [], 'ar'))), false)
         ->assertSee('<svg', false)
         ->assertSee('role="status"', false)
         ->assertSeeText($arabic)
@@ -171,7 +171,7 @@ it('shows the share kit on the website page once the website is online', functio
 
 it('links every message to the default page when the website has one language', function (): void {
     $website = shareKitWebsite('ar');
-    $english = __('share.message', [], 'en').' '.SiteAddress::url('sara');
+    $english = __('share.message', [], 'en').' '.SiteAddress::url('sara').'?src=link';
 
     $this->get(route('websites.show', $website))
         ->assertOk()

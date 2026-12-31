@@ -7,13 +7,15 @@ namespace App\Modules\Sites\Services;
 use App\Enums\Locale;
 use App\Modules\Sites\DTOs\ShareKit;
 use App\Modules\Sites\DTOs\ShareMessage;
+use App\Modules\Sites\DTOs\VisitSource;
 use App\Modules\Sites\Models\Website;
 
 /**
  * Builds the share kit of a published website (P2-13). The QR code holds the address of the
  * default language. There is a message in each supported language, the website's default
  * first; each links to the page in that language when the website has it, else to the
- * default one.
+ * default one. The code's and the messages' addresses carry their VisitSource marker, so a
+ * lead says which one brought it; the address shown to copy stays plain.
  */
 final class ShareKits
 {
@@ -40,7 +42,7 @@ final class ShareKits
             websiteId: $website->id,
             url: $url,
             host: SiteAddress::display($website->slug),
-            qrSvg: $this->codes->inlineSvg($url),
+            qrSvg: $this->codes->inlineSvg(VisitSource::mark($url, VisitSource::QR)),
             messages: array_map(fn (Locale $locale): ShareMessage => $this->message(
                 $locale,
                 in_array($locale, $languages, true) ? SiteAddress::url($website->slug, $locale, $website->default_locale) : $url,
@@ -50,6 +52,7 @@ final class ShareKits
 
     private function message(Locale $locale, string $url): ShareMessage
     {
+        $url = VisitSource::mark($url, VisitSource::LINK);
         $intro = (string) __('share.message', [], $locale->value);
         $text = $intro.' '.$url;
 

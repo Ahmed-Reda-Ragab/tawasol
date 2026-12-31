@@ -6,9 +6,22 @@ order: 4
 ---
 ## List or board
 
-Open **Leads** in the sidebar. The tabs at the top lead to **Leads**, **Contacts**, **Spam** and **Tags**. Show your leads as a **List** or a **Board**, search by name, email or phone, and open **Filters** to narrow them by website, service, tag or date.
+Open **Leads** in the sidebar. The tabs at the top lead to **Leads**, **Contacts**, **Spam** and **Tags**. Show your leads as a **List** or a **Board**, search by name, email or phone, and open **Filters** to narrow them by website, service, tag, source, priority or date.
 
-The **Pipeline** board has one column per status: **New**, **Contacted**, **Qualified**, **Proposal sent**, **Won** and **Lost**. Drag a card to another column, or choose a status under **Move to**. When you mark a lead won, you can add the value of the deal; when you mark it lost, you can note the reason.
+The **Pipeline** board has one column per status: **New**, **Contacted**, **Interested**, **Proposal sent**, **Negotiation**, **Won** and **Lost**. Drag a card to another column, or choose a status under **Move to**. When you mark a lead won, you can add the value of the deal; when you mark it lost, you can pick a ready reason and add details.
+
+## Priority and source
+
+In the **Priority and source** card of a lead, set its priority: **High**, **Normal** or **Low**. Tawasol sets the **Lead source** when the lead arrives:
+
+- **QR code**: they opened your website from the code you downloaded from the share kit.
+- **Direct link**: they opened a link you shared, or typed your address.
+- **Professionals directory**: they found you in the directory, or asked you for a quote there.
+- **Campaign**: they came from a link with campaign details (UTM).
+- **Website**: they sent a form on your website, and nothing more precise is known.
+- **Added by hand**: you added them yourself.
+
+If you know better, such as a **Referral**, change it and press **Save**. QR codes you downloaded before this feature still work, but their leads are recorded as **Direct link**. Download the code again to tell them apart.
 
 ## Notes
 

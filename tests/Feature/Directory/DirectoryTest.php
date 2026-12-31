@@ -21,6 +21,7 @@ it('shows only the websites whose owner chose to be listed', function (): void {
     $this->get(route('explore.index'))
         ->assertOk()
         ->assertSee('listed-site')
+        ->assertSee('?src=directory"', false)
         ->assertDontSee('quiet-site');
 });
 
