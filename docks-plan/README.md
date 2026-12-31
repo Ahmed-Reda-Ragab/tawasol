@@ -96,6 +96,8 @@ composer dev              # server :8000 + queue worker + Vite
 
 `php artisan db:seed --class=DemoSeeder` adds eight demo accounts and a staff account, in about two minutes. It only adds, and it runs once: it stops if `admin@tawasol.test` already exists. `php artisan demo:remove` deletes them again and nothing else. It refuses to run in production. Every account has the same password: `DEMO_PASSWORD` from `.env`, or a random one it prints at the end.
 
+Demo accounts made before Sprint 19 are not in the directory: `php artisan db:seed --class=DemoDirectorySeeder` adds their published websites to `/explore` and changes nothing else. With `APP_ENV=production` the directory never shows demo websites.
+
 | Account | Who | Plan | Theme | What it shows |
 |---|---|---|---|---|
 | `sara@tawasol.test` | Designer (freelancer) | Free (badge) | Minimal | Portfolio, pricing cards, testimonials carousel, two-step quote form with a custom question, floating WhatsApp, auto-reply |

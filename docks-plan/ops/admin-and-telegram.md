@@ -25,6 +25,12 @@ php artisan demo:remove
 php artisan db:seed --class=DemoSeeder
 ```
 
+**المواقع التجريبية مش ظاهرة في `/explore`؟** الأمر ده بيضيفها من غير ما يمسح حاجة. ولو `APP_ENV=production` مش هتظهر في كل الأحوال:
+
+```bash
+php artisan db:seed --class=DemoDirectorySeeder
+```
+
 **عايز حسابك إنت يبقى أدمن؟** سجّل حساب عادي وبعدها:
 
 ```bash
