@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\User;
 use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Lead;
+use App\Modules\Directory\Services\QuoteRequests;
 use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\DTOs\Theme;
 use App\Modules\Sites\Models\PageSection;
@@ -74,7 +75,7 @@ it('builds every demo account, with every theme, section and variant, leads, app
 
     // The websites last: after a request to a site's address, the test client builds the next URLs on it.
     $published = Website::withoutWorkspaceScope()->whereNotNull('published_version_id')->get();
-    expect($published)->toHaveCount(9);
+    expect($published)->toHaveCount(16);
 
     foreach ($published as $website) {
         foreach ((array) $website->locales as $locale) {
@@ -83,6 +84,8 @@ it('builds every demo account, with every theme, section and variant, leads, app
     }
 
     $this->get(SiteAddress::url('nextstack-careers'))->assertNotFound();
+
+    expect(array_keys(app(QuoteRequests::class)->categories()))->toBe(['design', 'development', 'photography']);
 
     $cv = $this->get(demoSiteUrl($published->firstWhere('slug', 'omar'), 'en', '/cv/en'));
     $cv->assertOk();

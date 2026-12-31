@@ -11,6 +11,7 @@ use Database\Seeders\Demo\Personas\Doctor;
 use Database\Seeders\Demo\Personas\Freelancer;
 use Database\Seeders\Demo\Personas\Lawyer;
 use Database\Seeders\Demo\Personas\Photographer;
+use Database\Seeders\Demo\Personas\Professionals;
 use Database\Seeders\Demo\Personas\TechCompany;
 use Illuminate\Support\Str;
 
@@ -53,6 +54,7 @@ final class DemoAccounts
             Doctor::persona(),
             Lawyer::persona(),
             Accountant::persona(),
+            ...Professionals::personas(),
         ];
     }
 }

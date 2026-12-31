@@ -31,6 +31,12 @@ php artisan db:seed --class=DemoSeeder
 php artisan db:seed --class=DemoDirectorySeeder
 ```
 
+**عايز تجرّب «اطلب عرض سعر»؟** الأمر ده بيضيف 7 مهنيين تجريبيين بنفس باسورد الحسابات الموجودة، وبيضيف المواقع التجريبية للدليل. بعدها افتح https://tawasol.el-programmer.com/explore/request:
+
+```bash
+php artisan db:seed --class=DemoProfessionalsSeeder
+```
+
 **عايز حسابك إنت يبقى أدمن؟** سجّل حساب عادي وبعدها:
 
 ```bash
