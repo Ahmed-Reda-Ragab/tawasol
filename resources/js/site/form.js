@@ -87,7 +87,8 @@ export default (config) => ({
 
     /**
      * Each box with data-depends-on shows only while its choice has data-depends-value; a
-     * hidden box's inputs are disabled, so they are neither required nor sent.
+     * hidden box's inputs are disabled, so they are neither required nor sent. With
+     * data-depends-optional (a service's add-ons) they are never required.
      */
     watchDependentInputs() {
         this.host.querySelectorAll('[data-depends-on]').forEach((box) => {
@@ -99,7 +100,7 @@ export default (config) => ({
                 box.hidden = !shown;
                 box.querySelectorAll('input, select, textarea').forEach((control) => {
                     control.disabled = !shown;
-                    control.required = shown;
+                    control.required = shown && !('dependsOptional' in box.dataset);
                 });
             };
 

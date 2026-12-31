@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('services.create_title')" :breadcrumbs="[['label' => __('services.title'), 'url' => route('services.index')], ['label' => __('services.create_title')]]">
-    <form method="POST" action="{{ route('services.store') }}" class="flex flex-col gap-6">
+    <form method="POST" action="{{ route('services.store') }}" enctype="multipart/form-data" class="flex flex-col gap-6">
         @csrf
 
         @include('services.partials.form')

@@ -140,6 +140,12 @@
                 @include('appointments.partials.lead-card', ['appointment' => $lead->appointment])
             @endif
 
+            @if ($package !== null)
+                <x-ui.card :title="__('crm.package.title')">
+                    @include('leads.partials.package')
+                </x-ui.card>
+            @endif
+
             @includeWhen($lead->status === \App\Modules\Crm\Enums\LeadStatus::Won, 'leads.partials.review')
 
             <x-ui.card :title="__('crm.follow_up.title')">

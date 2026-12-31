@@ -40,6 +40,7 @@ use Illuminate\Support\Str;
  * @property LeadStatus $status
  * @property LeadPriority $priority
  * @property string|null $service_id
+ * @property array<string, mixed>|null $package the service as it was when it was asked for (RequestedPackage)
  * @property string|null $submission_id
  * @property string|null $message the visitor's message
  * @property int|null $value_amount a won lead's value in minor units (piasters, cents)
@@ -61,7 +62,7 @@ use Illuminate\Support\Str;
  * @property-read Collection<int, CrmNote> $notes
  */
 #[Fillable([
-    'contact_id', 'website_id', 'origin', 'source', 'form_type', 'status', 'priority', 'service_id', 'submission_id', 'message',
+    'contact_id', 'website_id', 'origin', 'source', 'form_type', 'status', 'priority', 'service_id', 'package', 'submission_id', 'message',
     'value_amount', 'currency', 'lost_reason_code', 'lost_reason', 'status_changed_at', 'closed_at',
     'next_follow_up_at', 'follow_up_reminded_at',
 ])]
@@ -193,6 +194,7 @@ class Lead extends Model
             'form_type' => FormType::class,
             'status' => LeadStatus::class,
             'priority' => LeadPriority::class,
+            'package' => 'array',
             'lost_reason_code' => LostReason::class,
             'value_amount' => 'integer',
             'status_changed_at' => 'datetime',

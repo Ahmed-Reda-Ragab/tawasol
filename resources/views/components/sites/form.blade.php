@@ -233,6 +233,9 @@
                 <div class="{{ $grid }}">
                     @foreach ($inputs as $field)
                         <x-sites.form-field :field="$field" :locale="$locale" :form-id="$formId" :value="$valueOf($field)" :error="$messages->first($field->key)" :styles="$styles" :inline="$inline" :hint="$hints[$field->key] ?? null" :open-days="$field->key === \App\Modules\Sites\DTOs\Forms\VisitorField::PREFERRED_DAY ? $openDays : null" :closed-message="$closedMessage" />
+                        @if ($field->key === \App\Modules\Sites\DTOs\Forms\VisitorField::SERVICE)
+                            <x-sites.service-addons :field="$field" :locale="$locale" :chosen="$ownSubmit ? old(\App\Modules\Sites\DTOs\Forms\FormSchema::ADDONS_INPUT) : []" :styles="$styles" />
+                        @endif
                     @endforeach
                 </div>
             @else
@@ -252,6 +255,9 @@
                         <div class="{{ $grid }}">
                             @foreach ($group['fields'] as $field)
                                 <x-sites.form-field :field="$field" :locale="$locale" :form-id="$formId" :value="$valueOf($field)" :error="$messages->first($field->key)" :styles="$styles" :inline="$inline" :hint="$hints[$field->key] ?? null" :open-days="$field->key === \App\Modules\Sites\DTOs\Forms\VisitorField::PREFERRED_DAY ? $openDays : null" :closed-message="$closedMessage" />
+                                @if ($field->key === \App\Modules\Sites\DTOs\Forms\VisitorField::SERVICE)
+                                    <x-sites.service-addons :field="$field" :locale="$locale" :chosen="$ownSubmit ? old(\App\Modules\Sites\DTOs\Forms\FormSchema::ADDONS_INPUT) : []" :styles="$styles" />
+                                @endif
                             @endforeach
                         </div>
                     </fieldset>

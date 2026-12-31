@@ -35,6 +35,8 @@ use InvalidArgumentException;
  * - actorId: the member who added a manual lead.
  * - source: where the person came from (S24), one of LeadSource's values, when the caller
  *   knows; else the CRM works it out from the form type and the UTM parameters.
+ * - serviceAddons: ids of the service's add-ons the visitor chose (S25). The CRM keeps the
+ *   service, its price and these add-ons as they are now; unknown ids are ignored.
  */
 final readonly class IntakeSubmission
 {
@@ -60,6 +62,7 @@ final readonly class IntakeSubmission
     /**
      * @param  list<array{key: string, label: string, value: string|int|float|bool|list<string>|null, type: string}>  $answers
      * @param  array<string, string|null>  $utm
+     * @param  list<string>  $serviceAddons
      *
      * @throws InvalidArgumentException for an unknown form type, spam verdict, spam reason, origin or source,
      *                                  or a form without a form type
@@ -87,6 +90,7 @@ final readonly class IntakeSubmission
         public string $origin = 'form',
         public ?int $actorId = null,
         public ?string $source = null,
+        public array $serviceAddons = [],
     ) {
         $origin = LeadOrigin::tryFrom($origin) ?? throw new InvalidArgumentException("Unknown origin [{$origin}].");
 

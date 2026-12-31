@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\Locale;
 use App\Modules\Catalog\Enums\PriceType;
 use App\Modules\Catalog\Models\Service;
+use App\Modules\Catalog\Models\ServiceAddon;
 use App\Modules\Sites\DTOs\SiteContext;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
@@ -260,3 +261,17 @@ describe('editor', function (): void {
         ]);
     });
 });
+
+it('lists what a package includes before its description, its delivery time and add-ons', function (string $variant): void {
+    $service = Service::factory()->create(['name' => ['en' => 'Brand'], 'description' => ['en' => 'Old line'], 'features' => ['en' => "Logo\nGuide"], 'delivery_days' => 7]);
+    ServiceAddon::factory()->for($service)->create(['name' => ['en' => 'Express']]);
+
+    expect(pricingHtml(variant: $variant))->toContain('Logo', 'Guide', 'Delivered within 7 days', 'Express')
+        ->not->toContain('Old line');
+})->with(['cards', 'table']);
+
+it('adds nothing to a plan without package details', function (string $variant): void {
+    Service::factory()->create(['name' => ['en' => 'Plain']]);
+
+    expect(pricingHtml(variant: $variant))->not->toContain('data-plan=');
+})->with(['cards', 'table']);

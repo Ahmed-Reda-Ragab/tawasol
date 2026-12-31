@@ -9,6 +9,7 @@ use App\Modules\Crm\Enums\LeadSource;
 use App\Modules\Crm\Enums\SpamReason;
 use App\Modules\Crm\Enums\SpamVerdict;
 use App\Modules\Crm\Models\FormSubmission;
+use App\Modules\Crm\Services\PackageSnapshot;
 use App\Modules\Crm\Services\TextInput;
 use Illuminate\Support\Facades\DB;
 
@@ -24,6 +25,8 @@ final class StoreSubmission
 {
     private const int MAX_ANSWER_LENGTH = 10000;
 
+    public function __construct(private readonly PackageSnapshot $package) {}
+
     /**
      * @param  string|null  $ipHash  already normalized (SubmissionIpHash)
      */
@@ -37,6 +40,7 @@ final class StoreSubmission
             'locale' => TextInput::clip($input->locale, 5) ?? '',
             'answers' => $this->answers($input->answers),
             'service_id' => $input->serviceId,
+            'package' => $this->package->of($input),
             ...$this->utm($input->utm),
             'referrer' => $this->referrer($input->referrer),
             'source' => LeadSource::of($input),

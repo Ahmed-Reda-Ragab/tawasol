@@ -7,6 +7,9 @@ declare(strict_types=1);
  * messages. They follow the website's language; the editor shows them in the dashboard's.
  */
 return [
+    'addons' => 'الإضافات',
+    'addons_for' => 'إضافات «:service»',
+
     'fields' => [
         'name' => 'الاسم',
         'phone' => 'رقم الهاتف',

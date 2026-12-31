@@ -11,6 +11,9 @@ namespace App\Modules\Catalog\DTOs;
  * owner hides it. A pricing card shows it in parts: $amount is the formatted amount alone
  * ("EGP 1,500.00"), null for a price on request or a hidden one, and $priceType says how
  * to read it: one of the constants below.
+ *
+ * $features is what the package includes, $deliveryDays how long it takes, $addons what can be
+ * added for a price, and $image its picture (S25); each is empty until the owner fills it in.
  */
 final readonly class ServiceCard
 {
@@ -24,6 +27,10 @@ final readonly class ServiceCard
 
     public const string HIDDEN = 'hidden';
 
+    /**
+     * @param  list<string>  $features
+     * @param  list<ServiceAddonCard>  $addons
+     */
     public function __construct(
         public string $id,
         public string $name,
@@ -32,5 +39,9 @@ final readonly class ServiceCard
         public ?string $price,
         public ?string $amount = null,
         public string $priceType = self::HIDDEN,
+        public array $features = [],
+        public ?int $deliveryDays = null,
+        public array $addons = [],
+        public ?ServiceImage $image = null,
     ) {}
 }

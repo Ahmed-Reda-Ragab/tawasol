@@ -24,11 +24,11 @@ use App\Modules\Profile\Models\ProfileItem;
 use App\Modules\Profile\Models\Project;
 use App\Modules\Profile\Models\Skill;
 use App\Support\Localization\LocalizedFormatter;
+use App\Support\Media\ImageRenditions;
 use App\Support\Phone\PhoneNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
@@ -256,38 +256,8 @@ final class EloquentProfileCollections implements ProfileCollections
      */
     private function imageOf(?Media $media): ?ProfileImage
     {
-        if ($media === null) {
-            return null;
-        }
+        $image = ImageRenditions::of($media, Project::IMAGE_WIDTHS);
 
-        $width = (int) $media->getCustomProperty('width');
-        $height = (int) $media->getCustomProperty('height');
-
-        if ($width < 1 || $height < 1) {
-            return null;
-        }
-
-        /** @var array<string, array{url: string, width: int, height: int}> $renditions */
-        $renditions = [];
-
-        foreach (Project::IMAGE_WIDTHS as $conversion => $maxWidth) {
-            if ($media->hasGeneratedConversion($conversion)) {
-                $size = Fit::Max->calculateSize($width, $height, $maxWidth);
-                $renditions[$conversion] = ['url' => $media->getUrl($conversion), 'width' => $size->width, 'height' => $size->height];
-            }
-        }
-
-        if ($renditions === []) {
-            return null;
-        }
-
-        $largest = end($renditions);
-        $src = $renditions['md'] ?? $largest;
-        $srcset = collect($renditions)
-            ->unique('width')
-            ->map(static fn (array $rendition): string => $rendition['url'].' '.$rendition['width'].'w')
-            ->implode(', ');
-
-        return new ProfileImage((string) $media->uuid, $src['url'], $srcset, $src['width'], $src['height'], $largest['url']);
+        return $image === null ? null : new ProfileImage((string) $media?->uuid, $image->src, $image->srcset, $image->width, $image->height, $image->full);
     }
 }

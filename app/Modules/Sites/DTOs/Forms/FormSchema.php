@@ -41,6 +41,9 @@ final readonly class FormSchema
      */
     public const string HONEYPOT_INPUT = 'homepage';
 
+    /** The chosen add-ons of the chosen service (S25): ids, read live from the catalog. */
+    public const string ADDONS_INPUT = 'service_addons';
+
     /** The error key of messages about the whole form rather than one input (P1-11). */
     public const string FORM_ERROR = 'form';
 

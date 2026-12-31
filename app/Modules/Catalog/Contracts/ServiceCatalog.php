@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Contracts;
 
 use App\Enums\Locale;
+use App\Modules\Catalog\DTOs\RequestedPackage;
 use App\Modules\Catalog\DTOs\ServiceCard;
 
 /**
@@ -30,4 +31,13 @@ interface ServiceCatalog
      * @return array<string, string> service id => name
      */
     public function names(Locale $locale, array $ids): array;
+
+    /**
+     * The service as it is today with the chosen add-ons, to keep with a request for it
+     * (S25), named in the given language, else in another one. Ids that are not add-ons of
+     * this service are ignored; null for an unknown service.
+     *
+     * @param  list<string>  $addonIds
+     */
+    public function requested(Locale $locale, string $serviceId, array $addonIds = []): ?RequestedPackage;
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Profile\Services;
+namespace App\Support\Media;
 
 use finfo;
 use Illuminate\Http\UploadedFile;
