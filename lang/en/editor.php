@@ -384,6 +384,12 @@ return [
     ],
 
     'questions' => [
+        'always' => 'Always ask',
+        'after' => 'If the answer to “:question” is “:answer”',
+        'condition_hint' => 'You can ask this only after a certain answer to an earlier question (a choice or yes/no).',
+        'condition_upgrade' => 'Asking a question after a certain answer is part of the paid plans.',
+        'condition' => 'Question :position waits for an answer that is no longer there. Choose an answer to an earlier question, or always ask it.',
+        'conditions_locked' => 'Asking a question after a certain answer is not part of your plan. Always ask it, or upgrade.',
         'choice_options' => 'Question :position is a choice: give it :min to :max options, one per line.',
     ],
 ];

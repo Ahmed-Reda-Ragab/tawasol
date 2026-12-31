@@ -32,7 +32,7 @@
 @endphp
 
 <div x-bind:data-field="fieldKey({{ $args }})" @if ($translated) data-locale="{{ $code }}" @endif class="flex flex-col gap-1.5">
-    @if (in_array($field->type(), ['text', 'textarea', 'rich_text', 'number', 'url', 'select'], true))
+    @if (in_array($field->type(), ['text', 'textarea', 'rich_text', 'number', 'url', 'select', 'condition'], true))
         <label x-bind:for="inputId({{ $args }})" class="text-sm font-medium text-stone-800">
             <span class="inline-block first-letter:uppercase">{{ $label }}</span>
             @if ($translated && $showLanguage)
@@ -111,6 +111,27 @@
                     <option value="{{ $optionValue }}">{{ __($optionLabel) }}</option>
                 @endforeach
             </select>
+            @break
+
+        @case('condition')
+            @php
+                $locked = ! app(\App\Modules\Sites\Services\QuestionConditions::class)->unlocked();
+                $yesNo = \Illuminate\Support\Js::from(['yes' => __('forms.yes', [], $first), 'no' => __('forms.no', [], $first)]);
+            @endphp
+            <select x-bind:id="inputId({{ $args }})" x-bind:name="name({{ $args }})" x-on:change="{{ $model }} = $event.target.value" class="{{ $input }}">
+                <option value="">{{ __('editor.questions.always') }}</option>
+                <template x-for="answer in conditionAnswers(index, {{ $yesNo }}, @js(__('editor.questions.after')), {{ $locked ? 'true' : 'false' }})" x-bind:key="answer.value">
+                    <option x-bind:value="answer.value" x-text="answer.label" x-bind:selected="{{ $model }} === answer.value"></option>
+                </template>
+            </select>
+            <p class="text-sm text-stone-500">
+                @if ($locked)
+                    {{ __('editor.questions.condition_upgrade') }}
+                    <a href="{{ route('billing.index') }}" class="font-medium text-brand-700 hover:underline">{{ __('billing.upgrade.action') }}</a>
+                @else
+                    {{ __('editor.questions.condition_hint') }}
+                @endif
+            </p>
             @break
 
         @case('toggle')

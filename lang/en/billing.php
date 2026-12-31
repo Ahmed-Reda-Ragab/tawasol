@@ -32,6 +32,7 @@ return [
         'locales_multiple' => 'Arabic and English on one website',
         'branding_remove' => 'No “Made with Tawasol” badge',
         'notifications_telegram' => 'Telegram alerts',
+        'forms_conditions' => 'Questions that depend on earlier answers',
         'crm_export' => 'Export contacts and leads',
         'appointments_requests' => 'Appointment requests',
         'booking_slots' => 'Booking by time slots',
@@ -244,6 +245,7 @@ return [
         'features' => [
             'templates_premium' => 'Premium themes are not part of your :plan plan.',
             'branding_remove' => 'Removing the “Made with Tawasol” badge is not part of your :plan plan.',
+            'forms_conditions' => 'Questions that depend on earlier answers are not part of your :plan plan.',
             'crm_export' => 'Exporting contacts and leads is not part of your :plan plan.',
             'default' => 'This is not part of your :plan plan.',
         ],

@@ -89,6 +89,32 @@ export default (config) => ({
         return config.summaryKey ? String(item.translated?.[config.first]?.[config.summaryKey] ?? '') : '';
     },
 
+    /**
+     * The answers a custom question may wait for (S26): those of the choice and yes/no
+     * questions before it, each as "{question id}:{option value}" with a sentence that names
+     * both (`sentence`, with :question and :answer). `locked` (a plan without conditions)
+     * leaves only the one already chosen.
+     */
+    conditionAnswers(index, yesNo, sentence, locked) {
+        const chosen = this.items[index]?.shared.show_when;
+
+        return this.items
+            .slice(0, index)
+            .flatMap((item, position) => {
+                const texts = item.translated[config.first] ?? {};
+                const lines = String(texts.options ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+                const options = {
+                    choice: lines.map((label, line) => [line + 1, label]),
+                    multi_choice: lines.map((label, line) => [line + 1, label]),
+                    yes_no: Object.entries(yesNo),
+                }[item.shared.type] ?? [];
+                const question = String(texts.label ?? '').trim() || this.itemLabel(position);
+
+                return options.map(([value, answer]) => ({ value: `${item.id}:${value}`, label: translate(sentence, { question, answer }) }));
+            })
+            .filter((answer) => !locked || answer.value === chosen);
+    },
+
     itemImageAlt(item) {
         return String(item.translated?.[config.first]?.alt ?? '');
     },

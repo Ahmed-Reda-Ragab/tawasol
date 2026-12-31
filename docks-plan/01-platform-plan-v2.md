@@ -677,6 +677,7 @@ Entitlements::for($workspace)->remaining('websites.published.max');
 | `branding.remove` ("Made with Tawasol" badge) | flag | — | ✓ | ✓ |
 | `notifications.telegram` | flag | ✓ | ✓ | ✓ |
 | `crm.export` | flag | — | ✓ | ✓ |
+| `forms.conditions` (questions asked after a certain answer, S26) | flag | — | ✓ | ✓ |
 | `appointments.requests` | flag | ✓ | ✓ | ✓ |
 | `booking.slots` (slot-based booking) | flag | — | ✓ | ✓ |
 | `custom_domain` | flag | — | — | ✓ |

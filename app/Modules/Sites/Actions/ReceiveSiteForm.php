@@ -14,6 +14,7 @@ use App\Modules\Sites\DTOs\Forms\FormSchema;
 use App\Modules\Sites\DTOs\Forms\VisitorField;
 use App\Modules\Sites\DTOs\VisitSource;
 use App\Modules\Sites\Enums\AfterSubmit;
+use App\Modules\Sites\Enums\FormFieldType;
 use App\Modules\Sites\Enums\FormOutcomeStatus;
 use App\Modules\Sites\Enums\FormTokenCheck;
 use App\Modules\Sites\Enums\TurnstileVerdict;
@@ -40,6 +41,8 @@ use Throwable;
  * request, and only its inputs are validated and kept, so a forged input is ignored and an
  * input the owner hid is never asked for. In order:
  *
+ * A question with a condition the answers do not meet is left out in the same way (S26).
+ *
  * 1. The language must be one of the website's, and the signed token (FormTokens) valid for
  *    this website and section and not expired; else the visitor is asked to send again.
  * 2. A filled honeypot, or a form sent sooner than a person could fill it, is kept as spam
@@ -62,6 +65,13 @@ final class ReceiveSiteForm
 {
     /** @var list<string> */
     private const array UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+    /** @var array<string, string> */
+    private const array DIGITS = [
+        '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+        '٫' => '.', '٬' => ',',
+    ];
 
     public function __construct(
         private readonly FormTokens $tokens,
@@ -88,12 +98,14 @@ final class ReceiveSiteForm
             return null;
         }
 
+        $input = $this->withWesternDigits($schema, $request->all());
+        $schema = $schema->asked($input);
         $locales = $this->seo->locales($snapshot);
         $requested = Locale::tryFrom((string) (is_string($request->input(FormSchema::LOCALE_INPUT)) ? $request->input(FormSchema::LOCALE_INPUT) : ''));
         $locale = in_array($requested, $locales, true) ? $requested : $locales[0];
         $placement = $this->placement($snapshot, $schema->sectionId);
         $addonIds = $this->addonIds($request);
-        $old = [...$this->answersIn($schema, $request), FormSchema::ADDONS_INPUT => $addonIds];
+        $old = [...$this->answersIn($schema, $input), FormSchema::ADDONS_INPUT => $addonIds];
 
         app()->setLocale($locale->value);
 
@@ -117,7 +129,7 @@ final class ReceiveSiteForm
         $verdict = $spamReason !== null ? IntakeSubmission::SPAM : IntakeSubmission::CLEAN;
 
         if ($verdict !== IntakeSubmission::SPAM) {
-            $validator = Validator::make($request->all(), $schema->rules(), [], $schema->attributes($locale));
+            $validator = Validator::make($input, $schema->rules(), [], $schema->attributes($locale));
 
             if ($validator->fails()) {
                 /** @var array<string, list<string>> $errors */
@@ -228,21 +240,44 @@ final class ReceiveSiteForm
      * The visitor's text answers to the schema's inputs, as sent: to fill the form in again,
      * or to keep a spam submission without validating it.
      *
-     * @return array<string, string>
+     * @param  array<array-key, mixed>  $input
+     * @return array<string, string|list<string>>
      */
-    private function answersIn(FormSchema $schema, Request $request): array
+    private function answersIn(FormSchema $schema, array $input): array
     {
         $answers = [];
 
-        foreach (array_keys($schema->rules()) as $key) {
-            $value = $request->input($key);
+        foreach ($schema->inputs() as $field) {
+            $value = $input[$field->key] ?? null;
 
             if (is_scalar($value)) {
-                $answers[$key] = mb_substr((string) $value, 0, 5000);
+                $answers[$field->key] = mb_substr((string) $value, 0, 5000);
+            } elseif (is_array($value) && $field->type === FormFieldType::MultiChoice) {
+                $answers[$field->key] = array_values(array_filter($value, static fn (mixed $chosen): bool => is_string($chosen) && $field->option($chosen) !== null));
             }
         }
 
         return $answers;
+    }
+
+    /**
+     * The input with the numbers in Western digits, as "5,000" or "٥٠٠٠" may be typed.
+     *
+     * @param  array<array-key, mixed>  $input
+     * @return array<array-key, mixed>
+     */
+    private function withWesternDigits(FormSchema $schema, array $input): array
+    {
+        foreach ($schema->questions as $field) {
+            $value = $input[$field->key] ?? null;
+
+            if ($field->type === FormFieldType::Number && is_string($value)) {
+                $value = strtr($value, self::DIGITS);
+                $input[$field->key] = trim((string) preg_replace('/,(?=\d{3}(?:\D|$))/', '', $value));
+            }
+        }
+
+        return $input;
     }
 
     /**

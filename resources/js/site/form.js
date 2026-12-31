@@ -86,31 +86,29 @@ export default (config) => ({
     },
 
     /**
-     * Each box with data-depends-on shows only while its choice has data-depends-value; a
-     * hidden box's inputs are disabled, so they are neither required nor sent. With
-     * data-depends-optional (a service's add-ons) they are never required.
+     * Each box with data-depends-on shows only while its choice has data-depends-value (one
+     * of its answers, for a choice of several); a hidden box's inputs are disabled, so they
+     * are neither required nor sent. With data-depends-optional (a service's add-ons, an
+     * optional question) they are never required. The boxes are checked in the page's order,
+     * so one that waits for a hidden question hides with it.
      */
     watchDependentInputs() {
-        this.host.querySelectorAll('[data-depends-on]').forEach((box) => {
-            const form = box.closest('form');
-            const name = box.dataset.dependsOn;
-            const update = () => {
-                const chosen = form?.querySelector(`input[name="${CSS.escape(name)}"]:checked, select[name="${CSS.escape(name)}"]`);
-                const shown = chosen?.value === box.dataset.dependsValue;
-                box.hidden = !shown;
-                box.querySelectorAll('input, select, textarea').forEach((control) => {
-                    control.disabled = !shown;
-                    control.required = shown && !('dependsOptional' in box.dataset);
-                });
-            };
-
-            form?.addEventListener('change', (event) => {
-                if (event.target?.name === name) {
-                    update();
-                }
+        const boxes = [...this.host.querySelectorAll('[data-depends-on]')];
+        const update = () => boxes.forEach((box) => {
+            const { dependsOn, dependsValue } = box.dataset;
+            const controls = [...(box.closest('form')?.elements ?? [])].filter((control) => control.name === dependsOn || control.name === `${dependsOn}[]`);
+            const shown = controls.some((control) => !control.disabled && (control.tagName === 'SELECT' || control.checked) && control.value === dependsValue);
+            box.hidden = !shown;
+            box.querySelectorAll('input, select, textarea').forEach((control) => {
+                control.disabled = !shown;
+                control.required = shown && control.type !== 'checkbox' && !('dependsOptional' in box.dataset);
             });
-            update();
         });
+
+        if (boxes.length > 0) {
+            this.host.addEventListener('change', update);
+            update();
+        }
     },
 
     isStep(index) {

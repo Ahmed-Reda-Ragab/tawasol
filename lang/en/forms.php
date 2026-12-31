@@ -62,7 +62,9 @@ return [
     'question_types' => [
         'short_text' => 'Short answer',
         'long_text' => 'Long answer',
+        'number' => 'Number',
         'choice' => 'Choice from a list',
+        'multi_choice' => 'Several choices',
         'date' => 'Date',
         'yes_no' => 'Yes or no',
     ],

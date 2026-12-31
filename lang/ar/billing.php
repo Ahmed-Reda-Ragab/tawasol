@@ -32,6 +32,7 @@ return [
         'locales_multiple' => 'العربية والإنجليزية في موقع واحد',
         'branding_remove' => 'بلا شارة «صُنع بواسطة تواصل»',
         'notifications_telegram' => 'تنبيهات تيليجرام',
+        'forms_conditions' => 'أسئلة تظهر حسب إجابة الزائر',
         'crm_export' => 'تصدير جهات الاتصال والعملاء المحتملين',
         'appointments_requests' => 'طلبات المواعيد',
         'booking_slots' => 'الحجز بمواعيد محددة',
@@ -244,6 +245,7 @@ return [
         'features' => [
             'templates_premium' => 'القوالب المميزة ليست ضمن :plan.',
             'branding_remove' => 'إزالة شارة «صُنع بواسطة تواصل» ليست ضمن :plan.',
+            'forms_conditions' => 'الأسئلة التي تظهر حسب إجابة الزائر ليست ضمن :plan.',
             'crm_export' => 'تصدير جهات الاتصال والعملاء المحتملين ليس ضمن :plan.',
             'default' => 'هذه الميزة ليست ضمن :plan.',
         ],

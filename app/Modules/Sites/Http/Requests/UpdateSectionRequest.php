@@ -10,8 +10,12 @@ use App\Modules\Sites\DTOs\ItemChoice;
 use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
+use App\Modules\Sites\Sections\FormSectionType;
+use App\Modules\Sites\Services\QuestionConditions;
 use App\Modules\Sites\Services\SectionForm;
 use App\Modules\Sites\Services\SectionRegistry;
+use Closure;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -63,6 +67,29 @@ class UpdateSectionRequest extends FormRequest
         $website = $this->website();
 
         return [...$rules, ...app(SectionForm::class)->rules($type, $website->languages(), $website)];
+    }
+
+    /**
+     * A new or changed question condition needs a plan that includes them (S26).
+     *
+     * @return list<Closure(Validator): void>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $section = $this->route('section');
+
+            if (! $this->sectionType() instanceof FormSectionType || ! $section instanceof PageSection) {
+                return;
+            }
+
+            $language = $this->website()->languages()[0]->value;
+            $key = SectionForm::PREFIX.".{$language}.".FormSectionType::QUESTIONS;
+
+            if (! app(QuestionConditions::class)->canSave($this->input($key), $section->contentFor($language)[FormSectionType::QUESTIONS] ?? null)) {
+                $validator->errors()->add($key, __('editor.questions.conditions_locked'));
+            }
+        }];
     }
 
     /**

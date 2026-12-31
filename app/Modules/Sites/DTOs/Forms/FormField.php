@@ -14,6 +14,8 @@ use InvalidArgumentException;
  *
  * Its rules are plain strings ("required", "max:120", "in:a,b"), never closures, so the
  * schema can be stored in the published snapshot and read back unchanged.
+ *
+ * $showWhen, when set, names the input and the answer this one is asked after (S26).
  */
 final readonly class FormField
 {
@@ -21,6 +23,7 @@ final readonly class FormField
      * @param  array<string, string>  $labels  locale code => label
      * @param  list<string>  $rules  every validation rule, "required" or "nullable" first
      * @param  list<FormOption>  $options  the accepted answers of a choice or a yes/no question
+     * @param  array{key: string, value: string}|null  $showWhen
      */
     public function __construct(
         public string $key,
@@ -31,6 +34,7 @@ final readonly class FormField
         public array $options = [],
         public ?string $autocomplete = null,
         public ?string $inputmode = null,
+        public ?array $showWhen = null,
     ) {}
 
     /**
@@ -40,6 +44,7 @@ final readonly class FormField
      * @param  array<string, string>  $labels  locale code => label
      * @param  list<string>  $valueRules  rules for a given value, without required or nullable
      * @param  list<FormOption>  $options
+     * @param  array{key: string, value: string}|null  $showWhen
      */
     public static function make(
         string $key,
@@ -50,16 +55,18 @@ final readonly class FormField
         array $options = [],
         ?string $autocomplete = null,
         ?string $inputmode = null,
+        ?array $showWhen = null,
     ): self {
         $presence = $required ? 'required' : 'nullable';
 
         $rules = match (true) {
             $type === FormFieldType::Consent => $required ? ['required', 'accepted'] : ['nullable', 'boolean'],
+            $type === FormFieldType::MultiChoice => [$presence, 'array', 'max:'.count($options)],
             $type->hasOptions() => [$presence, 'string', 'in:'.implode(',', array_map(static fn (FormOption $option): string => $option->value, $options))],
             default => [$presence, ...$valueRules],
         };
 
-        return new self($key, $type, $required, $labels, $rules, $type->hasOptions() ? $options : [], $autocomplete, $inputmode);
+        return new self($key, $type, $required, $labels, $rules, $type->hasOptions() ? $options : [], $autocomplete, $inputmode, $showWhen);
     }
 
     /**
@@ -112,7 +119,7 @@ final readonly class FormField
     }
 
     /**
-     * @return array{key: string, type: string, required: bool, label: array<string, string>, rules: list<string>, options: list<array{value: string, label: array<string, string>}>, autocomplete: string|null, inputmode: string|null}
+     * @return array{key: string, type: string, required: bool, label: array<string, string>, rules: list<string>, options: list<array{value: string, label: array<string, string>}>, autocomplete: string|null, inputmode: string|null, show_when: array{key: string, value: string}|null}
      */
     public function toArray(): array
     {
@@ -125,6 +132,7 @@ final readonly class FormField
             'options' => array_map(static fn (FormOption $option): array => $option->toArray(), $this->options),
             'autocomplete' => $this->autocomplete,
             'inputmode' => $this->inputmode,
+            'show_when' => $this->showWhen,
         ];
     }
 
@@ -152,6 +160,8 @@ final readonly class FormField
             }
         }
 
+        $showWhen = is_array($data['show_when'] ?? null) ? $data['show_when'] : [];
+
         return new self(
             $key,
             $type,
@@ -161,6 +171,7 @@ final readonly class FormField
             $options,
             is_string($data['autocomplete'] ?? null) ? $data['autocomplete'] : null,
             is_string($data['inputmode'] ?? null) ? $data['inputmode'] : null,
+            is_string($showWhen['key'] ?? null) && is_string($showWhen['value'] ?? null) ? ['key' => $showWhen['key'], 'value' => $showWhen['value']] : null,
         );
     }
 

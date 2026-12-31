@@ -89,6 +89,36 @@ final readonly class FormSchema
         return [...$this->fields, ...$this->questions];
     }
 
+    /**
+     * The form as this visitor met it (S26): without the questions whose condition their
+     * answers do not meet, so such a question is neither required nor kept. A question that
+     * waits for one that was not asked is not asked either.
+     *
+     * @param  array<array-key, mixed>  $input  the answers as sent
+     */
+    public function asked(array $input): self
+    {
+        $questions = [];
+        $given = [];
+
+        foreach ($this->inputs() as $field) {
+            $when = $field->showWhen;
+
+            if ($when !== null && ! in_array($when['value'], $given[$when['key']] ?? [], true)) {
+                continue;
+            }
+
+            $value = $input[$field->key] ?? null;
+            $given[$field->key] = array_map(strval(...), array_filter(is_array($value) ? $value : [$value], is_scalar(...)));
+
+            if ($field->isQuestion()) {
+                $questions[] = $field;
+            }
+        }
+
+        return new self($this->formType, $this->sectionId, $this->locales, $this->fields, $questions, $this->submitLabels, $this->successMessages, $this->afterSubmit);
+    }
+
     public function input(string $key): ?FormField
     {
         foreach ($this->inputs() as $input) {
@@ -113,6 +143,10 @@ final readonly class FormSchema
 
         foreach ($this->inputs() as $input) {
             $rules[$input->key] = $input->rules;
+
+            if ($input->type === FormFieldType::MultiChoice) {
+                $rules[$input->key.'.*'] = ['string', 'in:'.implode(',', array_map(static fn (FormOption $option): string => $option->value, $input->options))];
+            }
         }
 
         return $rules;
@@ -137,7 +171,7 @@ final readonly class FormSchema
     /**
      * The answers to hand to the CRM: one entry per input of the schema that has a value,
      * in the schema's order, labelled in the visitor's language as the form reads now.
-     * A choice is given by its option's label; a yes/no and a ticked consent box by the
+     * A choice is given by its option's label, several by all of theirs; a yes/no and a ticked consent box by the
      * word for yes or no. Keys the schema does not have are ignored.
      *
      * @param  array<string, mixed>  $validated  the validated input
@@ -227,6 +261,15 @@ final readonly class FormSchema
             return filter_var($value, FILTER_VALIDATE_BOOLEAN) || $value === 'on'
                 ? (string) __('forms.yes', [], $locale->value)
                 : null;
+        }
+
+        if ($input->type === FormFieldType::MultiChoice) {
+            $chosen = array_filter($input->options, static fn (FormOption $option): bool => is_array($value) && in_array($option->value, $value, true));
+
+            return $chosen === [] ? null : implode(
+                (string) __('sections.list_separator', [], $locale->value),
+                array_map(static fn (FormOption $option): string => $option->label($locale), $chosen),
+            );
         }
 
         if (! is_scalar($value)) {

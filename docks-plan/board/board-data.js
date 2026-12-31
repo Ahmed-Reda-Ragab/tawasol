@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-31T20:00:45.527Z",
+  updatedAt: "2026-12-31T20:11:23.320Z",
 
   // The sprint the board opens on.
-  currentSprint: "S26",
+  currentSprint: "S27",
 
   sprints: [
     {
@@ -552,10 +552,10 @@ window.BOARD = {
         {"id":"S26-01","ticket":"N1-00","owner":"dev","size":"M","status":"done","title":"موجود: أكتر من فورم للموقع، بالعربي والإنجليزي، وحقول إجبارية واختيارية","note":"Sprint 8، FormSectionType."},
         {"id":"S26-02","ticket":"N1-00","owner":"dev","size":"M","status":"done","title":"موجود: التحقق على السيرفر، والحماية من السبام، وحدود الطلبات","note":"Sprint 7 و 14."},
         {"id":"S26-03","ticket":"N1-00","owner":"dev","size":"S","status":"done","title":"موجود: أسئلة نص وقايمة وتاريخ ونعم/لا","note":"بحد 5 أسئلة (قرار D16)."},
-        {"id":"S26-04","ticket":"N1-04","owner":"dev","size":"M","status":"todo","title":"سؤال رقم، وسؤال اختيارات متعددة","note":""},
-        {"id":"S26-05","ticket":"N1-04","owner":"dev","size":"S","status":"todo","title":"رفع حد الأسئلة","note":"محتاج قرارك في S23."},
-        {"id":"S26-06","ticket":"N1-04","owner":"dev","size":"M","status":"todo","title":"أسئلة شرطية: السؤال يظهر حسب إجابة قبله","note":"الشرط يتفحص على السيرفر كمان."},
-        {"id":"S26-07","ticket":"N1-04","owner":"dev","size":"S","status":"todo","title":"اختبار إن الفورمات المنشورة قبل كده لسه شغالة","note":""}
+        {"id":"S26-04","ticket":"N1-04","owner":"dev","size":"M","status":"done","title":"سؤال رقم، وسؤال اختيارات متعددة","note":"رقم (بيقبل الأرقام العربي) واختيارات متعددة"},
+        {"id":"S26-05","ticket":"N1-04","owner":"dev","size":"S","status":"done","title":"رفع حد الأسئلة","note":"بقى 20 بدل 5"},
+        {"id":"S26-06","ticket":"N1-04","owner":"dev","size":"M","status":"done","title":"أسئلة شرطية: السؤال يظهر حسب إجابة قبله","note":"الشرط بيتفحص على السيرفر، وفي الباقات المدفوعة بس. لو الباقة نزلت، الشروط القديمة بتفضل شغالة"},
+        {"id":"S26-07","ticket":"N1-04","owner":"dev","size":"S","status":"done","title":"اختبار إن الفورمات المنشورة قبل كده لسه شغالة","note":"اختبار بنسخة منشورة بالشكل القديم"}
       ]
     },
     {

@@ -6,6 +6,7 @@ namespace App\Modules\Sites\Sections;
 
 use App\Enums\Locale;
 use App\Modules\Catalog\Contracts\ServiceCatalog;
+use App\Modules\Sites\DTOs\Fields\ConditionField;
 use App\Modules\Sites\DTOs\Fields\Field;
 use App\Modules\Sites\DTOs\Fields\FormFieldsField;
 use App\Modules\Sites\DTOs\Fields\QuestionsField;
@@ -28,7 +29,7 @@ use App\Modules\Sites\Enums\SectionCategory;
  * A form type names its form_type and its standard visitor fields with their defaults.
  * Everything else is shared: the content fields the owner edits (title, intro, which
  * fields show and are required, the consent text, budget ranges when the form asks for a
- * budget, up to five custom questions, the button label, the thank-you message and what
+ * budget, up to twenty custom questions, the button label, the thank-you message and what
  * happens after a submit), and schema(), which turns that content into the FormSchema the
  * page draws with <x-sites.form> and the public endpoint validates.
  */
@@ -302,7 +303,8 @@ abstract class FormSectionType extends AbstractSectionType
     /**
      * The custom questions with a label and a known type; a choice keeps its options when it
      * has at least two. Option values are line numbers ("1", "2"…), labelled in every
-     * language by the same line, else the first language's.
+     * language by the same line, else the first language's. A condition holds only while the
+     * earlier question and the answer it names are there; else the question is always asked.
      *
      * @param  array<string, array<string, mixed>>  $content
      * @param  list<string>  $codes
@@ -339,17 +341,18 @@ abstract class FormSectionType extends AbstractSectionType
             }
 
             $options = match ($type) {
-                FormFieldType::Choice => $this->choiceOptions($lines, $codes),
+                FormFieldType::Choice, FormFieldType::MultiChoice => $this->choiceOptions($lines, $codes),
                 FormFieldType::YesNo => $this->yesNoOptions($codes),
                 default => [],
             };
 
-            if ($type === FormFieldType::Choice && count($options) < QuestionsField::MIN_OPTIONS) {
+            if ($type->hasOwnOptions() && count($options) < QuestionsField::MIN_OPTIONS) {
                 continue;
             }
 
-            $questions[] = FormField::make(
-                FormSchema::questionKey($id),
+            $key = FormSchema::questionKey($id);
+            $questions[$key] = FormField::make(
+                $key,
                 $type,
                 filter_var($item['required'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 $labels,
@@ -357,13 +360,31 @@ abstract class FormSectionType extends AbstractSectionType
                     FormFieldType::ShortText => ['string', 'max:200'],
                     FormFieldType::LongText => ['string', 'max:2000'],
                     FormFieldType::Date => ['date_format:Y-m-d'],
+                    FormFieldType::Number => ['numeric', 'between:-999999999999,999999999999'],
                     default => [],
                 },
                 $options,
+                inputmode: $type === FormFieldType::Number ? 'decimal' : null,
+                showWhen: $this->condition($item, $questions),
             );
         }
 
-        return $questions;
+        return array_values($questions);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $item  the question as stored
+     * @param  array<string, FormField>  $earlier  the questions before it, by key
+     * @return array{key: string, value: string}|null
+     */
+    private function condition(array $item, array $earlier): ?array
+    {
+        $condition = ConditionField::parse($item[QuestionsField::CONDITION] ?? null);
+        $key = FormSchema::questionKey($condition['question'] ?? '');
+
+        return $condition !== null && ($earlier[$key] ?? null)?->option($condition['value']) !== null
+            ? ['key' => $key, 'value' => $condition['value']]
+            : null;
     }
 
     /**
