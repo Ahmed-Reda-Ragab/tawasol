@@ -10,8 +10,9 @@ final readonly class SelectField extends Field
 {
     /**
      * @param  array<string, string>  $options  value => translation key of its label
+     * @param  array<string, string>  $features  value => the plan feature a new choice of it needs
      */
-    public function __construct(string $key, string $label, public array $options, bool $required = false, ?string $hint = null)
+    public function __construct(string $key, string $label, public array $options, bool $required = false, ?string $hint = null, public array $features = [])
     {
         parent::__construct($key, $label, $required, $hint);
     }

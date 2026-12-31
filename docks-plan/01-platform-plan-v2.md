@@ -678,6 +678,7 @@ Entitlements::for($workspace)->remaining('websites.published.max');
 | `notifications.telegram` | flag | ✓ | ✓ | ✓ |
 | `crm.export` | flag | — | ✓ | ✓ |
 | `forms.conditions` (questions asked after a certain answer, S26) | flag | — | ✓ | ✓ |
+| `forms.files` (questions that take photos or PDFs, S27) | flag | — | ✓ | ✓ |
 | `appointments.requests` | flag | ✓ | ✓ | ✓ |
 | `booking.slots` (slot-based booking) | flag | — | ✓ | ✓ |
 | `custom_domain` | flag | — | — | ✓ |

@@ -390,6 +390,8 @@ return [
         'condition_upgrade' => 'Asking a question after a certain answer is part of the paid plans.',
         'condition' => 'Question :position waits for an answer that is no longer there. Choose an answer to an earlier question, or always ask it.',
         'conditions_locked' => 'Asking a question after a certain answer is not part of your plan. Always ask it, or upgrade.',
+        'files_locked' => 'Questions that take files are not part of your plan. Choose another answer type, or upgrade.',
+        'paid_type' => ':type (paid plans)',
         'choice_options' => 'Question :position is a choice: give it :min to :max options, one per line.',
     ],
 ];

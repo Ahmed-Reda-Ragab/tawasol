@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\DTOs\Fields;
 
 use App\Modules\Sites\Enums\FormFieldType;
+use App\Modules\Sites\Services\PaidQuestions;
 use Closure;
 
 /**
@@ -40,7 +41,7 @@ final readonly class QuestionsField extends RepeaterField
 
         parent::__construct($key, $label, [
             new TextField('label', 'sections.fields.question_label', required: true, maxLength: 200),
-            new SelectField('type', 'sections.fields.question_type', $types, required: true),
+            new SelectField('type', 'sections.fields.question_type', $types, required: true, features: [FormFieldType::File->value => PaidQuestions::FILES]),
             new TextareaField('options', 'sections.fields.question_options', hint: 'sections.hints.question_options', maxLength: 1000, rows: 4),
             new ToggleField('required', 'sections.fields.question_required'),
             new ConditionField(self::CONDITION, 'sections.fields.question_condition'),

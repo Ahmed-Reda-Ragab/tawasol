@@ -46,9 +46,11 @@ use App\Modules\Crm\Http\Controllers\ContactMergeController;
 use App\Modules\Crm\Http\Controllers\ContactNoteController;
 use App\Modules\Crm\Http\Controllers\ContactTagController;
 use App\Modules\Crm\Http\Controllers\CrmExportController;
+use App\Modules\Crm\Http\Controllers\FormExportController;
 use App\Modules\Crm\Http\Controllers\LeadBoardController;
 use App\Modules\Crm\Http\Controllers\LeadController;
 use App\Modules\Crm\Http\Controllers\LeadDetailsController;
+use App\Modules\Crm\Http\Controllers\LeadFileController;
 use App\Modules\Crm\Http\Controllers\LeadFollowUpController;
 use App\Modules\Crm\Http\Controllers\LeadNoteController;
 use App\Modules\Crm\Http\Controllers\LeadTagController;
@@ -241,6 +243,9 @@ Route::middleware(['auth', 'workspace', EnsureTermsAccepted::class])->group(func
 
     // Crm module: the CSV exports of contacts and leads (P3-13), behind the crm.export plan feature.
     Route::get('/exports/{dataset}', [CrmExportController::class, 'show'])->whereIn('dataset', ['contacts', 'leads'])->name('exports.show');
+    // The submissions of one form (S27), and a file sent with a lead's form.
+    Route::get('/exports/forms/{section}', [FormExportController::class, 'show'])->whereUlid('section')->name('exports.forms.show');
+    Route::get('/leads/{lead}/files/{file}', [LeadFileController::class, 'show'])->whereUuid('file')->name('leads.files.show');
     // A lead's priority and source (S24).
     Route::put('/leads/{lead}/details', [LeadDetailsController::class, 'update'])->name('leads.details.update');
     // A lead's follow-up (P3-05): set from a quick pick or a custom time, or cleared.

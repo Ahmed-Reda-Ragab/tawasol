@@ -37,6 +37,8 @@ use InvalidArgumentException;
  *   knows; else the CRM works it out from the form type and the UTM parameters.
  * - serviceAddons: ids of the service's add-ons the visitor chose (S25). The CRM keeps the
  *   service, its price and these add-ons as they are now; unknown ids are ignored.
+ * - files: the files sent with the form (S27), whose names are in the answers. They are kept
+ *   as far as the plan's storage allows, and never for spam.
  */
 final readonly class IntakeSubmission
 {
@@ -63,6 +65,7 @@ final readonly class IntakeSubmission
      * @param  list<array{key: string, label: string, value: string|int|float|bool|list<string>|null, type: string}>  $answers
      * @param  array<string, string|null>  $utm
      * @param  list<string>  $serviceAddons
+     * @param  list<IntakeFile>  $files
      *
      * @throws InvalidArgumentException for an unknown form type, spam verdict, spam reason, origin or source,
      *                                  or a form without a form type
@@ -91,6 +94,7 @@ final readonly class IntakeSubmission
         public ?int $actorId = null,
         public ?string $source = null,
         public array $serviceAddons = [],
+        public array $files = [],
     ) {
         $origin = LeadOrigin::tryFrom($origin) ?? throw new InvalidArgumentException("Unknown origin [{$origin}].");
 

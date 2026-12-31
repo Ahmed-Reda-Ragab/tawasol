@@ -6,7 +6,7 @@ order: 2
 ---
 ## Export your whole workspace
 
-Open **Settings**, then **Your data**. Under **Export your whole workspace**, press **Email me the export**. We prepare a zip file in the background, with your profile, services, websites and their sections, contacts, leads and form answers as JSON files, then email you a download link. The link works for 72 hours, only for you, signed in to this workspace.
+Open **Settings**, then **Your data**. Under **Export your whole workspace**, press **Email me the export**. We prepare a zip file in the background, with your profile, services, websites and their sections, contacts, leads and form answers as JSON files and the files visitors sent, then email you a download link. The link works for 72 hours, only for you, signed in to this workspace.
 
 The file holds the personal data of the people who wrote to you. Keep it somewhere safe, and delete it when you no longer need it.
 
@@ -16,7 +16,7 @@ Under **Export contacts and leads**, press **Download contacts** or **Download l
 
 ## Erase a contact on request
 
-When someone asks you to delete their data, open one of their leads and use the **Erase this contact** card. Enter your password, then press **Erase the contact**. Their name, email, phone and form answers are erased from all their leads. The leads stay, so your counts still add up. This cannot be undone.
+When someone asks you to delete their data, open one of their leads and use the **Erase this contact** card. Enter your password, then press **Erase the contact**. Their name, email, phone, form answers and the files they sent are erased from all their leads. The leads stay, so your counts still add up. This cannot be undone.
 
 ## Delete your workspace
 

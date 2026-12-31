@@ -8,6 +8,8 @@
       service is always a menu. A yes/no question is two radios. The consent box carries the owner's text.
     - A question with several answers is a group of checkboxes. A question asked after another's
       answer (S26) carries data-depends-on too, and becomes required only while it shows.
+    - A question that takes files (S27) is a file input with its limits under it; the script
+      checks them before sending. Without JavaScript a refused form asks for the files again.
     - Required inputs are marked and carry required; an error from the last submit is printed
       under the input and linked to it with aria-describedby, like the hint, when there is one.
     - A time is left-to-right too. The appointment's specific time carries data-depends-on, so
@@ -35,6 +37,9 @@
     $id = $formId.'-'.$field->key;
     $errorId = $id.'-error';
     $hintId = $id.'-hint';
+    $isFile = $type === \App\Modules\Sites\Enums\FormFieldType::File;
+    $fileLimits = $isFile ? \App\Modules\Sites\DTOs\Forms\FormSchema::fileLimits() : [];
+    $hint = $isFile ? __('forms.files.hint', $fileLimits, $locale->value) : $hint;
     $hint = is_string($hint) && trim($hint) !== '' ? trim($hint) : null;
     $invalid = filled($error);
     $describedBy = trim(($invalid ? $errorId : '').' '.($hint !== null ? $hintId : ''));
@@ -138,6 +143,24 @@
                     <option value="{{ $option->value }}" @selected($value === $option->value)>{{ $option->label($locale) }}</option>
                 @endforeach
             </select>
+        @elseif ($isFile)
+            <input
+                type="file"
+                id="{{ $id }}"
+                name="{{ $field->key }}[]"
+                multiple
+                accept="{{ collect((array) config('sites.forms.files.extensions'))->map(fn (string $extension): string => '.'.$extension)->implode(',') }}"
+                data-max-files="{{ $fileLimits['count'] }}"
+                data-max-bytes="{{ (int) config('sites.forms.files.max_kb') * 1024 }}"
+                data-count-message="{{ __('forms.files.count', $fileLimits, $language) }}"
+                data-size-message="{{ __('forms.files.size', $fileLimits, $language) }}"
+                data-type-message="{{ __('forms.files.type', $fileLimits, $language) }}"
+                @required($requiredNow)
+                @if ($invalid) aria-invalid="true" @endif
+                aria-describedby="{{ $describedBy }}"
+                data-hint="{{ $hintId }}"
+                class="{{ $fieldClass }} file:me-3 file:cursor-pointer file:rounded-site file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-on-primary"
+            >
         @elseif ($type === \App\Modules\Sites\Enums\FormFieldType::LongText)
             <textarea
                 id="{{ $id }}"

@@ -11,7 +11,7 @@ use App\Modules\Sites\Enums\SectionTone;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Sections\FormSectionType;
-use App\Modules\Sites\Services\QuestionConditions;
+use App\Modules\Sites\Services\PaidQuestions;
 use App\Modules\Sites\Services\SectionForm;
 use App\Modules\Sites\Services\SectionRegistry;
 use Closure;
@@ -70,7 +70,8 @@ class UpdateSectionRequest extends FormRequest
     }
 
     /**
-     * A new or changed question condition needs a plan that includes them (S26).
+     * A new or changed question condition (S26) or file question (S27) needs a plan that
+     * includes it.
      *
      * @return list<Closure(Validator): void>
      */
@@ -86,8 +87,8 @@ class UpdateSectionRequest extends FormRequest
             $language = $this->website()->languages()[0]->value;
             $key = SectionForm::PREFIX.".{$language}.".FormSectionType::QUESTIONS;
 
-            if (! app(QuestionConditions::class)->canSave($this->input($key), $section->contentFor($language)[FormSectionType::QUESTIONS] ?? null)) {
-                $validator->errors()->add($key, __('editor.questions.conditions_locked'));
+            foreach (app(PaidQuestions::class)->missing($this->input($key), $section->contentFor($language)[FormSectionType::QUESTIONS] ?? null) as $feature) {
+                $validator->errors()->add($key, $feature === PaidQuestions::FILES ? __('editor.questions.files_locked') : __('editor.questions.conditions_locked'));
             }
         }];
     }

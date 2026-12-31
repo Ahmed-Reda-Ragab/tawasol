@@ -88,6 +88,9 @@ return [
         'toggle' => 'Filters',
         'website' => 'Website',
         'all_websites' => 'All websites',
+        'form' => 'Form',
+        'all_forms' => 'All forms',
+        'export_form' => 'Download every answer to this form (CSV)',
         'service' => 'Service',
         'all_services' => 'All services',
         'tag' => 'Tag',
@@ -98,6 +101,16 @@ return [
         'to' => 'Received until',
         'apply' => 'Apply',
         'clear' => 'Clear the search and filters',
+    ],
+
+    // Files sent with a form (S27).
+    'files' => [
+        'sent' => 'The visitor sent:',
+        'issues' => [
+            'storage_full' => 'Some files were not kept because your storage is full. Free some space or upgrade, then ask the client for them again.',
+            'failed' => 'Some files could not be saved. Ask the client for them again.',
+            'spam' => 'The files were not kept because this request was first held as spam. Ask the client for them again.',
+        ],
     ],
 
     'views' => [

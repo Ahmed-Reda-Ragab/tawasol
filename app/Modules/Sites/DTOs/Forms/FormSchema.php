@@ -147,6 +147,12 @@ final readonly class FormSchema
             if ($input->type === FormFieldType::MultiChoice) {
                 $rules[$input->key.'.*'] = ['string', 'in:'.implode(',', array_map(static fn (FormOption $option): string => $option->value, $input->options))];
             }
+
+            if ($input->type === FormFieldType::File) {
+                $extensions = implode(',', (array) config('sites.forms.files.extensions'));
+                $rules[$input->key][] = 'max:'.(int) config('sites.forms.files.max_count');
+                $rules[$input->key.'.*'] = ['bail', 'file', "mimes:{$extensions}", "extensions:{$extensions}", 'max:'.(int) config('sites.forms.files.max_kb')];
+            }
         }
 
         return $rules;
@@ -169,10 +175,55 @@ final readonly class FormSchema
     }
 
     /**
+     * Messages for the files of a file question, in the visitor's language.
+     *
+     * @return array<string, string>
+     */
+    public function messages(Locale $locale): array
+    {
+        $limits = self::fileLimits();
+        $messages = [];
+
+        foreach ($this->fileInputs() as $input) {
+            $type = (string) __('forms.files.type', $limits, $locale->value);
+            $size = (string) __('forms.files.size', $limits, $locale->value);
+            $messages[$input->key.'.max'] = (string) __('forms.files.count', $limits, $locale->value);
+            $messages += array_fill_keys([$input->key.'.*.file', $input->key.'.*.mimes', $input->key.'.*.extensions'], $type);
+            $messages += array_fill_keys([$input->key.'.*.max', $input->key.'.*.uploaded'], $size);
+        }
+
+        return $messages;
+    }
+
+    /**
+     * The inputs that take files (S27).
+     *
+     * @return list<FormField>
+     */
+    public function fileInputs(): array
+    {
+        return array_values(array_filter($this->inputs(), static fn (FormField $input): bool => $input->type === FormFieldType::File));
+    }
+
+    /**
+     * The limits of a file question as its messages name them.
+     *
+     * @return array{count: int, size: int, total: int}
+     */
+    public static function fileLimits(): array
+    {
+        return [
+            'count' => (int) config('sites.forms.files.max_count'),
+            'size' => intdiv((int) config('sites.forms.files.max_kb'), 1024),
+            'total' => intdiv((int) config('sites.forms.max_upload_bytes'), 1024 * 1024),
+        ];
+    }
+
+    /**
      * The answers to hand to the CRM: one entry per input of the schema that has a value,
      * in the schema's order, labelled in the visitor's language as the form reads now.
      * A choice is given by its option's label, several by all of theirs; a yes/no and a ticked consent box by the
-     * word for yes or no. Keys the schema does not have are ignored.
+     * word for yes or no; files by their names. Keys the schema does not have are ignored.
      *
      * @param  array<string, mixed>  $validated  the validated input
      * @return list<array{key: string, label: string, value: string, type: string}>
@@ -270,6 +321,12 @@ final readonly class FormSchema
                 (string) __('sections.list_separator', [], $locale->value),
                 array_map(static fn (FormOption $option): string => $option->label($locale), $chosen),
             );
+        }
+
+        if ($input->type === FormFieldType::File) {
+            $names = array_filter(is_array($value) ? $value : [], is_string(...));
+
+            return $names === [] ? null : implode((string) __('sections.list_separator', [], $locale->value), $names);
         }
 
         if (! is_scalar($value)) {

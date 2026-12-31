@@ -7,6 +7,7 @@ namespace App\Modules\Sites\Actions;
 use App\Enums\Locale;
 use App\Modules\Catalog\Contracts\ServiceCatalog;
 use App\Modules\Crm\Contracts\Intake;
+use App\Modules\Crm\DTOs\IntakeFile;
 use App\Modules\Crm\DTOs\IntakeSubmission;
 use App\Modules\Profile\Contracts\ProfileReader;
 use App\Modules\Sites\DTOs\Forms\FormOutcome;
@@ -25,11 +26,13 @@ use App\Modules\Sites\Services\FormTokens;
 use App\Modules\Sites\Services\SiteSeo;
 use App\Modules\Sites\Services\Turnstile;
 use App\Modules\Sites\Services\WhatsAppSummary;
+use App\Support\Media\UploadName;
 use App\Support\Phone\PhoneNumber;
 use App\Support\Privacy\IpHash;
 use App\Support\Tenancy\CurrentWorkspace;
 use App\Support\Tenancy\WorkspaceResolver;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use InvalidArgumentException;
 use Throwable;
@@ -58,6 +61,9 @@ use Throwable;
  * An appointment request (P3-16) is refused while the website's appointments are off, and
  * after the schema's rules AppointmentRequests checks the phone and refuses a day the owner
  * is closed; the lead then carries what was asked (IntakeAppointment).
+ *
+ * Files (S27) are taken only by the schema's file questions. Everything kept as text (the
+ * answers, the old input) holds their names; the files themselves go to the CRM apart.
  *
  * The website must be live; the caller has checked it.
  */
@@ -98,7 +104,7 @@ final class ReceiveSiteForm
             return null;
         }
 
-        $input = $this->withWesternDigits($schema, $request->all());
+        $input = $this->withFileLists($schema, $this->withWesternDigits($schema, $request->all()));
         $schema = $schema->asked($input);
         $locales = $this->seo->locales($snapshot);
         $requested = Locale::tryFrom((string) (is_string($request->input(FormSchema::LOCALE_INPUT)) ? $request->input(FormSchema::LOCALE_INPUT) : ''));
@@ -129,11 +135,11 @@ final class ReceiveSiteForm
         $verdict = $spamReason !== null ? IntakeSubmission::SPAM : IntakeSubmission::CLEAN;
 
         if ($verdict !== IntakeSubmission::SPAM) {
-            $validator = Validator::make($input, $schema->rules(), [], $schema->attributes($locale));
+            $validator = Validator::make($input, $schema->rules(), $schema->messages($locale), $schema->attributes($locale));
 
             if ($validator->fails()) {
                 /** @var array<string, list<string>> $errors */
-                $errors = $validator->errors()->toArray();
+                $errors = $this->withFileErrors($schema, $validator->errors()->toArray());
 
                 return $this->refused($website, $schema, $locale, $placement['anchor'], $errors, $old);
             }
@@ -151,13 +157,13 @@ final class ReceiveSiteForm
             }
 
             $verdict = $turnstile === TurnstileVerdict::Unavailable ? IntakeSubmission::SUSPECT : IntakeSubmission::CLEAN;
-            $old = array_intersect_key($validator->validated(), $schema->rules());
+            $old = [...array_intersect_key($validator->validated(), $schema->rules()), ...$this->fileNames($schema, $input)];
         }
 
         $answers = $this->withAddons($schema->answers($old, $locale), $website, $old[VisitorField::SERVICE] ?? null, $addonIds, $locale);
 
         try {
-            $this->intake->record($this->submission($website, $schema, $locale, $placement['page'], $old, $answers, $request, $verdict, $spamReason));
+            $this->intake->record($this->submission($website, $schema, $locale, $placement['page'], $old, $answers, $request, $verdict, $spamReason, $this->files($schema, $input)));
         } catch (Throwable $exception) {
             report($exception);
 
@@ -257,7 +263,79 @@ final class ReceiveSiteForm
             }
         }
 
-        return $answers;
+        return [...$answers, ...$this->fileNames($schema, $input)];
+    }
+
+    /**
+     * The input with each file question as the list of its uploaded files, null without any,
+     * whatever else was sent under its name.
+     *
+     * @param  array<array-key, mixed>  $input
+     * @return array<array-key, mixed>
+     */
+    private function withFileLists(FormSchema $schema, array $input): array
+    {
+        foreach ($schema->fileInputs() as $field) {
+            $value = $input[$field->key] ?? null;
+            $files = array_values(array_filter(is_array($value) ? $value : [$value], static fn (mixed $file): bool => $file instanceof UploadedFile));
+            $input[$field->key] = $files === [] ? null : $files;
+        }
+
+        return $input;
+    }
+
+    /**
+     * The files of the questions that were asked, under their cleaned names.
+     *
+     * @param  array<array-key, mixed>  $input  after withFileLists()
+     * @return list<IntakeFile>
+     */
+    private function files(FormSchema $schema, array $input): array
+    {
+        $files = [];
+
+        foreach ($schema->fileInputs() as $field) {
+            foreach ($input[$field->key] ?? [] as $file) {
+                $files[] = new IntakeFile($field->key, UploadName::clean($file->getClientOriginalName()), $file);
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $input  after withFileLists()
+     * @return array<string, list<string>>
+     */
+    private function fileNames(FormSchema $schema, array $input): array
+    {
+        $names = [];
+
+        foreach (array_slice($this->files($schema, $input), 0, 100) as $file) {
+            $names[$file->field][] = $file->name;
+        }
+
+        return $names;
+    }
+
+    /**
+     * The errors with those of single files ("q_x.0") under their question, once each.
+     *
+     * @param  array<string, list<string>>  $errors
+     * @return array<string, list<string>>
+     */
+    private function withFileErrors(FormSchema $schema, array $errors): array
+    {
+        foreach ($schema->fileInputs() as $field) {
+            foreach ($errors as $key => $messages) {
+                if (str_starts_with($key, $field->key.'.')) {
+                    unset($errors[$key]);
+                    $errors[$field->key] = array_values(array_unique([...($errors[$field->key] ?? []), ...$messages]));
+                }
+            }
+        }
+
+        return $errors;
     }
 
     /**
@@ -346,8 +424,9 @@ final class ReceiveSiteForm
      * @param  list<array{key: string, label: string, value: string, type: string}>  $answers
      * @param  string  $verdict  IntakeSubmission::CLEAN, SPAM or SUSPECT
      * @param  string|null  $spamReason  IntakeSubmission::REASON_HONEYPOT or REASON_TOO_FAST
+     * @param  list<IntakeFile>  $files
      */
-    private function submission(Website $website, FormSchema $schema, Locale $locale, ?string $pageId, array $values, array $answers, Request $request, string $verdict, ?string $spamReason): IntakeSubmission
+    private function submission(Website $website, FormSchema $schema, Locale $locale, ?string $pageId, array $values, array $answers, Request $request, string $verdict, ?string $spamReason, array $files): IntakeSubmission
     {
         $text = static function (string $key) use ($values): ?string {
             $value = $values[$key] ?? null;
@@ -379,6 +458,7 @@ final class ReceiveSiteForm
             spamReason: $spamReason,
             source: $this->source($request),
             serviceAddons: $this->addonIds($request),
+            files: $files,
         );
     }
 

@@ -29,7 +29,7 @@ Tawasol lets professionals in Egypt build a bilingual (Arabic-first, plus Englis
 | — | Packages approved after the initial set: `giggsey/libphonenumber-for-php`, and `pestphp/pest-plugin-browser` with Playwright. **Declined:** `league/flysystem-aws-s3-v3` (media stays on local disks for now) |
 | — | Way of working: sprints run with agents without asking. Default answers are taken and real questions go to `open-questions.md`. Each sprint gets its commits, then a `--no-ff` merge into `master`, then a push of `master` and `sprint-N` |
 
-## 3. What was built (S1–S26)
+## 3. What was built (S1–S27)
 
 | Sprint | What it delivered | Branch |
 |---|---|---|
@@ -59,6 +59,7 @@ Tawasol lets professionals in Egypt build a bilingual (Arabic-first, plus Englis
 | S24 | Lead sources, priority, a negotiation stage and ready lost reasons | `sprint-24` |
 | S25 | Service packages: contents, delivery time, add-ons, an image, and the price kept with the lead | `sprint-25` |
 | S26 | Form questions: numbers, several choices, up to 20, and conditions (paid plans) | `sprint-26` |
+| S27 | Files in forms (paid plans), and the submissions of one form: filter and CSV | `sprint-27` |
 
 **Last full check (S17, on `master`):** 4159 tests on SQLite, 7 browser tests, Pint, PHPStan level 5 with 0 errors, and the whole suite on MySQL 8. CI on GitHub was green for every `master` push.
 
@@ -131,7 +132,7 @@ Demo accounts made before Sprint 19 are not in the directory: `php artisan db:se
   - [02-implementation-roadmap.md](02-implementation-roadmap.md): every ticket with its "Done when…", and §11 the sprints.
   - [adr/](adr/): architecture decisions 001–008.
   - [ops/](ops/): runbook, cPanel guide and deploy scripts, launch checklist, ASVS L1 review, rate limits, load-test script.
-- **Improvements plan (S23–S40):** [../docs/product/](../docs/product/), starting with `technical-roadmap.md`. S23–S26 are built; S27 onward waits for the founder's approval.
+- **Improvements plan (S23–S40):** [../docs/product/](../docs/product/), starting with `technical-roadmap.md`. S23–S27 are built; S28 onward waits for the founder's approval.
 - **Board:** open [board/index.html](board/index.html) in a browser. Its data is in `board/board-data.js`. Notes are in Egyptian Arabic. Founder tasks have owner `you`. When a sprint closes, its unfinished tasks move to the next sprint.
 - **Code layout:**
   - **Modules:** `app/Modules/{Analytics, Billing, Catalog, Content, Crm, Media, Notifications, Platform, Profile, Sites, Workspace}`. Read `app/Modules/README.md` first.

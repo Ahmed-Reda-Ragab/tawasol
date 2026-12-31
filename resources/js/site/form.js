@@ -63,6 +63,7 @@ export default (config) => ({
 
         this.watchOpenDays();
         this.watchDependentInputs();
+        this.watchFiles();
     },
 
     /**
@@ -83,6 +84,45 @@ export default (config) => ({
             });
             check();
         });
+    },
+
+    /**
+     * Each file input (S27) is invalid while it holds too many files, one that is too big or
+     * one of another type, so the visitor knows before anything is uploaded.
+     */
+    watchFiles() {
+        this.host.querySelectorAll('input[type="file"][data-max-files]').forEach((input) => {
+            const { maxFiles, maxBytes, countMessage, sizeMessage, typeMessage } = input.dataset;
+            const extensions = input.accept.split(',');
+
+            input.addEventListener('change', () => {
+                const files = [...input.files];
+                let problem = '';
+
+                if (files.length > Number(maxFiles)) {
+                    problem = countMessage;
+                } else if (files.some((file) => !extensions.some((extension) => file.name.toLowerCase().endsWith(extension)))) {
+                    problem = typeMessage;
+                } else if (files.some((file) => file.size > Number(maxBytes))) {
+                    problem = sizeMessage;
+                }
+
+                input.setCustomValidity(problem);
+                input.reportValidity();
+            });
+        });
+    },
+
+    /**
+     * Whether every file of the form together is more than one request may carry.
+     */
+    filesTooBig(form) {
+        const total = [...form.querySelectorAll('input[type="file"]:not(:disabled)')]
+            .flatMap((input) => [...input.files])
+            .reduce((sum, file) => sum + file.size, 0);
+
+        // Room for the other answers and the multipart boundaries.
+        return total > config.maxBytes - 65536;
     },
 
     /**
@@ -222,8 +262,15 @@ export default (config) => ({
         }
 
         const form = event.target;
-        this.sending = true;
         this.clearErrors(form);
+
+        if (this.filesTooBig(form)) {
+            this.alert = config.messages.total;
+
+            return;
+        }
+
+        this.sending = true;
 
         try {
             const response = await fetch(form.action, {
@@ -253,10 +300,11 @@ export default (config) => ({
     },
 
     /**
-     * The form's fields, plus the page's UTM parameters and the page the visitor came from.
+     * The form's fields (with its files, when it takes any), plus the page's UTM parameters and the page the visitor came from.
      */
     body(form) {
-        const body = new URLSearchParams(new FormData(form));
+        const data = new FormData(form);
+        const body = form.enctype === 'multipart/form-data' ? data : new URLSearchParams(data);
         const query = new URLSearchParams(window.location.search);
 
         UTM_KEYS.forEach((key) => {

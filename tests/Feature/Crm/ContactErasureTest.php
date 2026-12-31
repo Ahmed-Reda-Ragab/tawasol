@@ -79,7 +79,7 @@ it('erases the contact from all their leads and answers, keeps the leads for the
         ->and($audit->actor_id)->toBe($this->workspace->owner_id)
         ->and($audit->subject_type)->toBe('contact')
         ->and($audit->subject_id)->toBe($contact->id)
-        ->and($audit->meta)->toEqual(['leads' => 2, 'submissions' => 2, 'notes' => 0, 'appointments' => 0, 'merged_contacts' => 0]);
+        ->and($audit->meta)->toEqual(['leads' => 2, 'submissions' => 2, 'files' => 0, 'notes' => 0, 'appointments' => 0, 'merged_contacts' => 0]);
 });
 
 it('erases the notes about the contact and the notes of their appointment requests, and keeps the appointments and tags', function (): void {
@@ -99,7 +99,7 @@ it('erases the notes about the contact and the notes of their appointment reques
         ->and($appointment->fresh()->notes)->toBeNull()
         ->and($appointment->fresh()->preferred_date->toDateString())->toBe($appointment->preferred_date->toDateString())
         ->and($contact->fresh()->tags->pluck('name')->all())->toBe(['VIP'])
-        ->and(AdminAuditLog::query()->sole()->meta)->toEqual(['leads' => 2, 'submissions' => 2, 'notes' => 2, 'appointments' => 1, 'merged_contacts' => 0]);
+        ->and(AdminAuditLog::query()->sole()->meta)->toEqual(['leads' => 2, 'submissions' => 2, 'files' => 0, 'notes' => 2, 'appointments' => 1, 'merged_contacts' => 0]);
 });
 
 it('erases the company and the contacts merged into this one, keeping only the merge counts', function (): void {

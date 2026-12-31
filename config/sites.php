@@ -79,6 +79,15 @@ return [
             'website_per_hour' => (int) env('SITES_FORM_WEBSITE_PER_HOUR', 200),
         ],
         'max_bytes' => (int) env('SITES_FORM_MAX_BYTES', 32768),
+
+        // A form with files (S27): the whole request, below PHP's post_max_size (13M), and
+        // what each file question takes. The type is checked in the file's content too.
+        'max_upload_bytes' => (int) env('SITES_FORM_MAX_UPLOAD_BYTES', 12 * 1024 * 1024),
+        'files' => [
+            'max_count' => 5,
+            'max_kb' => 5120,
+            'extensions' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+        ],
         'result_ttl' => 600,
     ],
 

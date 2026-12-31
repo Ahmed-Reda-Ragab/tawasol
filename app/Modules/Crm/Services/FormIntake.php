@@ -8,6 +8,7 @@ use App\Exceptions\Tenancy\WorkspaceMismatch;
 use App\Models\User;
 use App\Modules\Crm\Actions\CreateLeadFromSubmission;
 use App\Modules\Crm\Actions\StoreSubmission;
+use App\Modules\Crm\Actions\StoreSubmissionFiles;
 use App\Modules\Crm\Contracts\Intake;
 use App\Modules\Crm\DTOs\IntakeResult;
 use App\Modules\Crm\DTOs\IntakeSubmission;
@@ -36,6 +37,9 @@ use Throwable;
  * or IP, too many links). A held submission waits in the spam folder until a member
  * releases it (release()), which makes its lead and announces it then (P3-08).
  *
+ * The files sent with a form (S27) are kept right after the submission, before its lead is
+ * announced; a file that cannot be kept never stops the rest (StoreSubmissionFiles).
+ *
  * A manual lead (P3-06) stores no submission and skips the spam checks; it is not
  * announced, so the member who added it is not alerted about their own lead. An error
  * there reaches the member, who is still on the page.
@@ -46,6 +50,7 @@ final class FormIntake implements Intake
         private readonly CurrentWorkspace $current,
         private readonly WorkspaceResolver $workspaces,
         private readonly StoreSubmission $storeSubmission,
+        private readonly StoreSubmissionFiles $storeFiles,
         private readonly CreateLeadFromSubmission $createLead,
         private readonly SpamScreen $spamScreen,
     ) {}
@@ -62,6 +67,7 @@ final class FormIntake implements Intake
             $ipHash = SubmissionIpHash::normalize($submission->ipHash);
             [$verdict, $reason] = $this->spamScreen->verdict($submission, $ipHash);
             $stored = $this->storeSubmission->handle($submission, $verdict, $reason, $ipHash);
+            $this->storeFiles->handle($stored, $submission->files);
 
             if ($stored->spam_verdict === SpamVerdict::Spam) {
                 return new IntakeResult($stored->id, contactId: null, leadId: null, isSpam: true);

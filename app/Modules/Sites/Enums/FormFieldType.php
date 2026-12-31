@@ -38,6 +38,9 @@ enum FormFieldType: string
 
     case YesNo = 'yes_no';
 
+    /** Photos or PDFs, up to a number and size (S27, config sites.forms.files). */
+    case File = 'file';
+
     /** The consent checkbox, labelled with the owner's text. */
     case Consent = 'consent';
 
@@ -48,7 +51,7 @@ enum FormFieldType: string
      */
     public static function questionTypes(): array
     {
-        return [self::ShortText, self::LongText, self::Number, self::Choice, self::MultiChoice, self::Date, self::YesNo];
+        return [self::ShortText, self::LongText, self::Number, self::Choice, self::MultiChoice, self::Date, self::YesNo, self::File];
     }
 
     /**

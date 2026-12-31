@@ -18,13 +18,15 @@ use App\Modules\Workspace\Contracts\WorkspaceExportSection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * The CRM in the workspace export (P3-13): contacts, leads, their activity, the
  * form submissions, the notes (P3-04), the tags and what they sit on (P3-07) and
  * the appointments (P3-16) and the blocked emails (P3-08), with answers, notes and
  * appointment notes decrypted for the owner. Deleted contacts and leads are left
- * out; the internal IP hash is never exported, so blocked IPs are left out too.
+ * out; the internal IP hash is never exported, so blocked IPs are left out too. Each
+ * submission lists the files sent with it, which SubmissionFilesExport adds (S27).
  */
 final class CrmWorkspaceExport implements WorkspaceExportSection
 {
@@ -39,13 +41,30 @@ final class CrmWorkspaceExport implements WorkspaceExportSection
             'contacts' => $this->rows(Contact::query()),
             'leads' => $this->rows(Lead::query()),
             'activities' => $this->rows(CrmActivity::query()),
-            'submissions' => $this->rows(FormSubmission::query(), ['ip_hash']),
+            'submissions' => $this->submissions(),
             'notes' => $this->rows(CrmNote::query()),
             'tags' => $this->rows(Tag::query()),
             'taggings' => $this->taggings(),
             'appointments' => $this->rows(Appointment::query()),
             'blocked_emails' => $this->rows(SpamBlock::query()->where('type', SpamBlockType::Email)),
         ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function submissions(): array
+    {
+        $rows = [];
+
+        foreach (FormSubmission::query()->with('media')->lazyById(self::CHUNK) as $submission) {
+            $rows[] = [
+                ...Arr::except($submission->attributesToArray(), ['workspace_id', 'ip_hash']),
+                'files' => $submission->media->map(static fn (Media $file): string => SubmissionFilesExport::zipPath($submission, $file))->values()->all(),
+            ];
+        }
+
+        return $rows;
     }
 
     /**

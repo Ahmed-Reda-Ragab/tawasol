@@ -106,16 +106,23 @@
             @break
 
         @case('select')
+            @php
+                $lockedOptions = array_filter($field->features, static fn (string $feature): bool => ! app(\App\Modules\Sites\Services\PaidQuestions::class)->unlocked($feature));
+            @endphp
             <select x-bind:id="inputId({{ $args }})" x-bind:name="name({{ $args }})" x-model="{{ $model }}" class="{{ $input }}">
                 @foreach ($field->options as $optionValue => $optionLabel)
-                    <option value="{{ $optionValue }}">{{ __($optionLabel) }}</option>
+                    @if (isset($lockedOptions[$optionValue]))
+                        <option value="{{ $optionValue }}" x-bind:disabled="{{ $model }} !== @js($optionValue)">{{ __('editor.questions.paid_type', ['type' => __($optionLabel)]) }}</option>
+                    @else
+                        <option value="{{ $optionValue }}">{{ __($optionLabel) }}</option>
+                    @endif
                 @endforeach
             </select>
             @break
 
         @case('condition')
             @php
-                $locked = ! app(\App\Modules\Sites\Services\QuestionConditions::class)->unlocked();
+                $locked = ! app(\App\Modules\Sites\Services\PaidQuestions::class)->unlocked(\App\Modules\Sites\Services\PaidQuestions::CONDITIONS);
                 $yesNo = \Illuminate\Support\Js::from(['yes' => __('forms.yes', [], $first), 'no' => __('forms.no', [], $first)]);
             @endphp
             <select x-bind:id="inputId({{ $args }})" x-bind:name="name({{ $args }})" x-on:change="{{ $model }} = $event.target.value" class="{{ $input }}">

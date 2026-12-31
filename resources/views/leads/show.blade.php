@@ -116,12 +116,38 @@
             @if ($answers === [])
                 <p class="text-sm text-stone-500">{{ __('crm.show.no_answers') }}</p>
             @else
+                @if ($filesIssue !== null)
+                    <div class="mb-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-lead="files-issue">
+                        <x-ui.icon name="warning" class="size-5 shrink-0" />
+                        <p>
+                            {{ $filesIssue->message() }}
+                            @if ($filesIssue === \App\Modules\Crm\Enums\FilesIssue::StorageFull)
+                                <a href="{{ route('billing.index') }}" class="font-medium underline">{{ __('billing.upgrade.action') }}</a>
+                            @endif
+                        </p>
+                    </div>
+                @endif
                 <dl class="divide-y divide-stone-100" data-lead="answers">
                     @foreach ($answers as $answer)
                         <div class="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-3 sm:gap-4">
                             <dt class="text-sm font-medium text-stone-500" dir="auto">{{ $answer['label'] }}</dt>
                             <dd class="min-w-0 text-sm break-words text-stone-900 sm:col-span-2">
-                                @if ($answer['text'] === null)
+                                @if ($answer['files'] !== [])
+                                    <ul class="flex flex-col gap-1.5" data-lead="files">
+                                        @foreach ($answer['files'] as $file)
+                                            <li>
+                                                <a href="{{ $file['url'] }}" class="inline-flex max-w-full items-center gap-2 font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600">
+                                                    <x-ui.icon name="arrow-down-tray" class="size-4 shrink-0" />
+                                                    <span class="min-w-0 break-all" dir="auto">{{ $file['name'] }}</span>
+                                                    <bdi dir="ltr" class="shrink-0 font-normal text-stone-500">{{ $file['size'] }}</bdi>
+                                                </a>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                    @if ($filesIssue !== null)
+                                        <p class="mt-2 text-stone-600">{{ __('crm.files.sent') }} <span dir="auto">{{ $answer['text'] }}</span></p>
+                                    @endif
+                                @elseif ($answer['text'] === null)
                                     <span class="text-stone-400">{{ __('crm.show.not_given') }}</span>
                                 @elseif ($answer['ltr'])
                                     <bdi dir="ltr">{{ $answer['text'] }}</bdi>
