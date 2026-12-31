@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\Operations\FailedJobAlert;
 use App\Support\Tenancy\CurrentWorkspace;
 use App\Support\Tenancy\RestoreWorkspaceFromContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -44,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Queued jobs run in the workspace they were dispatched from.
         Context::hydrated(new RestoreWorkspaceFromContext);
+
+        // A job that ran out of tries is told to staff by email (config platform.support_email).
+        Queue::failing(static fn (JobFailed $event) => app(FailedJobAlert::class)->send($event));
 
         // Tawasol staff only (php artisan staff:grant); the admin area also requires two-step verification.
         Gate::define('access-admin', static fn (User $user): bool => $user->is_staff);

@@ -97,7 +97,10 @@ user=www-data
 | `database` | `select 1` fails | |
 | `cache` | a write, read and delete fails | |
 | `queue` | the oldest waiting job on `default` or `media` is older than 10 minutes, which means the worker is down or stuck | `HEALTH_QUEUES`, `HEALTH_QUEUE_MAX_AGE` (seconds) |
+| `failed_jobs` | a job ran out of tries in the last hour. See `php artisan queue:failed`; `queue:retry <id>` runs it again | `HEALTH_FAILED_JOBS_MAX` (default 0) |
 | `disk` | less than 1 GB free on the storage disk | `HEALTH_DISK_PATH`, `HEALTH_DISK_MIN_FREE_MB` |
+
+When a job fails for good, Tawasol also emails `SUPPORT_EMAIL`, at most once an hour for each kind of job.
 
 For monitors that can't send headers, `?token=` also works. Use a different token from anything else, and rotate it if the URL leaks.
 

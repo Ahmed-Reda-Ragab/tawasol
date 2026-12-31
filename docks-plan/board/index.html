@@ -142,7 +142,7 @@
 
   <nav class="tabs" role="tablist">
     <button type="button" role="tab" data-tab="sprint">الـ Sprints</button>
-    <button type="button" role="tab" data-tab="plan">خطة الـ sprints للإطلاق</button>
+    <button type="button" role="tab" data-tab="plan">خطة الـ sprints</button>
     <button type="button" role="tab" data-tab="roadmap">خارطة الطريق كاملة</button>
   </nav>
 
@@ -291,7 +291,7 @@
     stats.textContent = "";
     stats.appendChild(stat("تاسكات Claude في " + sprint.name, count(devTasks, "done"), devTasks.length));
     stats.appendChild(stat("تاسكاتك في " + sprint.name, count(yourTasks, "done"), yourTasks.length));
-    stats.appendChild(stat("الـ sprints للإطلاق المدفوع", sprintsDone, plan.length || sprints.length));
+    stats.appendChild(stat("كل الـ sprints", sprintsDone, plan.length || sprints.length));
     stats.appendChild(stat("تذاكر خارطة الطريق", ticketsDone, data.tickets.length));
     stats.appendChild(h("div", { class: "stat" }, [
       h("div", { class: "label", text: "شغال دلوقتي" }),
@@ -362,7 +362,7 @@
 
   function renderSprint() {
     var sprint = sprintById(selectedId);
-    document.getElementById("sprint-name").textContent = sprint.name + " · " + sprint.start + " → " + sprint.end;
+    document.getElementById("sprint-name").textContent = sprint.name + " · " + (sprint.start ? sprint.start + (sprint.end ? " → " + sprint.end : "") : "لسه ما بدأش");
     document.getElementById("sprint-goal").textContent = sprint.goal;
     renderPicker();
     renderStats();
@@ -382,16 +382,15 @@
   function renderPlan() {
     var root = document.getElementById("tab-plan");
     root.textContent = "";
-    var totalDays = plan.reduce(function (sum, p) { return sum + p.days; }, 0);
+    var totalDays = plan.reduce(function (sum, p) { return sum + (p.days || 0); }, 0);
     var done = plan.filter(function (p) { var s = sprintById(p.id); return s && isSprintDone(s); }).length;
     var phaseName = {};
     data.phases.forEach(function (p) { phaseName[p.id] = p.name; });
 
     root.appendChild(h("div", { class: "plan-summary" }, [
-      h("strong", { text: plan.length + " sprint للإطلاق المدفوع" }),
+      h("strong", { text: plan.length + " sprint" }),
       h("div", { class: "muted", text:
-        "كل sprint أسبوعين (حوالي 10 أيام شغل). المجموع حوالي " + Math.round(totalDays) + " يوم شغل، يعني حوالي " +
-        plan.length * 2 + " أسبوع. خلص " + done + "، وفاضل " + (plan.length - done) + ". التقديرات ممكن تزيد أو تقل 30% لحد ما نعاير في آخر المرحلة 0، وبعد الإطلاق المرحلة 5 و 6 بتتخطط حسب الداتا."
+        "خلص " + done + "، وفاضل " + (plan.length - done) + ". تقدير S1 لحد S18 كان حوالي " + Math.round(totalDays) + " يوم شغل. من S23 دي خطة التحسينات (docs/product)، ومن غير تقدير أيام."
       }),
       bar(done, plan.length)
     ]));
@@ -407,7 +406,7 @@
         h("td", {}, [h("div", { class: "tickets" }, p.tickets.map(function (id) {
           return h("span", { class: "chip" }, [ltr(id, "mono")]);
         }))]),
-        h("td", {}, [ltr(String(p.days))]),
+        h("td", {}, [p.days ? ltr(String(p.days)) : document.createTextNode("—")]),
         h("td", { text: p.milestone || "—" }),
         h("td", {}, [h("span", { class: "pill " + status, text: label })])
       ]);

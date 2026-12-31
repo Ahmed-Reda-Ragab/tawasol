@@ -13,6 +13,7 @@ declare(strict_types=1);
  *   conversions run on their own queue, media-library.queue_name).
  * - queue_max_age: seconds the oldest waiting job may wait before the check fails; a
  *   backlog that old means no worker is running or they cannot keep up.
+ * - failed_jobs_max: how many jobs may fail for good within an hour before the check fails.
  * - disk_path, disk_min_free_mb: the check fails when the disk holding disk_path has less
  *   free space than this (uploads, backups and logs live in storage/).
  */
@@ -24,6 +25,8 @@ return [
     'queues' => array_values(array_filter(array_map('trim', explode(',', (string) env('HEALTH_QUEUES', 'default,media'))))),
 
     'queue_max_age' => (int) env('HEALTH_QUEUE_MAX_AGE', 600),
+
+    'failed_jobs_max' => (int) env('HEALTH_FAILED_JOBS_MAX', 0),
 
     'disk_path' => env('HEALTH_DISK_PATH', storage_path()),
 

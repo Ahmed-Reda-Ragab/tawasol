@@ -127,6 +127,7 @@ Demo accounts made before Sprint 19 are not in the directory: `php artisan db:se
   - [02-implementation-roadmap.md](02-implementation-roadmap.md): every ticket with its "Done when…", and §11 the sprints.
   - [adr/](adr/): architecture decisions 001–008.
   - [ops/](ops/): runbook, cPanel guide and deploy scripts, launch checklist, ASVS L1 review, rate limits, load-test script.
+- **Improvements plan (S23–S40):** [../docs/product/](../docs/product/), starting with `technical-roadmap.md`. S23 waits for the founder's approval.
 - **Board:** open [board/index.html](board/index.html) in a browser. Its data is in `board/board-data.js`. Notes are in Egyptian Arabic. Founder tasks have owner `you`. When a sprint closes, its unfinished tasks move to the next sprint.
 - **Code layout:**
   - **Modules:** `app/Modules/{Analytics, Billing, Catalog, Content, Crm, Media, Notifications, Platform, Profile, Sites, Workspace}`. Read `app/Modules/README.md` first.

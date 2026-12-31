@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-30T14:00:00+02:00",
+  updatedAt: "2026-12-31T19:28:00.352Z",
 
   // The sprint the board opens on.
-  currentSprint: "S22",
+  currentSprint: "S24",
 
   sprints: [
     {
@@ -490,10 +490,263 @@ window.BOARD = {
         {"id":"S22-02","ticket":"Growth","owner":"dev","size":"M","status":"done","title":"الأيام المجانية تتحفظ رصيد لو ما ينفعش تتطبق دلوقتي","note":"زي الـ beta أو باقة تانية. بتبدأ لوحدها من تشغيل الفواتير اليومي."},
         {"id":"S22-03","ticket":"Growth","owner":"dev","size":"M","status":"done","title":"ملخص أسبوعي يوم الأحد 9 الصبح بالإيميل وتيليجرام","note":"بتوقيت صاحب الحساب، ويقف لوحده بعد 4 أسابيع من غير زيارات."}
       ]
+    },
+    {
+      id: "S23",
+      name: "Sprint 23",
+      goal: "مراجعة النظام الحالي، وبعدها إصلاحات أمان صغيرة قبل أي ميزة جديدة.",
+      start: "2026-12-31",
+      end: "",
+      tasks: [
+        {"id":"S23-01","ticket":"N0-01","owner":"dev","size":"M","status":"done","title":"مراجعة الكود وقاعدة البيانات والعزل والاشتراكات والـ builder والـ CRM والحجز والتنبيهات","note":"docs/product/current-system-audit.md"},
+        {"id":"S23-02","ticket":"N0-01","owner":"dev","size":"M","status":"done","title":"مقارنة الخطة الجديدة بالموجود: معمول، وناقص، ومعمول جزئيًا","note":"docs/product/feature-gap-analysis.md"},
+        {"id":"S23-03","ticket":"N0-01","owner":"dev","size":"M","status":"done","title":"خطة التنفيذ والـ backlog وأول 3 ميزات مقترحة","note":"docs/product/technical-roadmap.md و implementation-backlog.md"},
+        {"id":"S23-F1","ticket":"N0-01","owner":"you","size":"S","status":"done","title":"موافقتك على الخطة وعلى أول 3 ميزات (S24 و S25 و S26)","note":"وافقت 2026-12-31."},
+        {"id":"S23-F2","ticket":"N0-01","owner":"you","size":"S","status":"done","title":"قرارات: حد الأسئلة من 5 لـ 20، واسم مرحلة «مهتم»، وإيه الجديد اللي يبقى مدفوع","note":"قرارك 2026-12-31: الحد 20 سؤال، والاسم «مهتم»، والمدفوع هو رفع الملفات والأسئلة الشرطية والتقارير المتقدمة."},
+        {"id":"S23-04","ticket":"N0-02","owner":"dev","size":"S","status":"done","title":"رجوع التحقق بخطوتين للوحة الأدمن","note":"رجع، واختباره نجح. لو إنت أدمن: فعّل التحقق بخطوتين من صفحة الأمان."},
+        {"id":"S23-05","ticket":"N0-02","owner":"dev","size":"S","status":"done","title":"تحديث مكتبتين فيهم تحذير أمان متوسط","note":"giggsey/locale و spomky-labs/cbor-php."},
+        {"id":"S23-06","ticket":"N0-02","owner":"dev","size":"S","status":"done","title":"تنبيه لما job يفشل على السيرفر، ومتابعة الأخطاء","note":"‎/health بيفشل لمدة ساعة بعد أي job يفشل، وبيوصل إيميل على SUPPORT_EMAIL. حطه في ‎.env على السيرفر."},
+        {"id":"S23-F3","ticket":"N0-02","owner":"you","size":"S","status":"todo","title":"نسخة احتياطية برّه السيرفر","note":"النسخ دلوقتي على نفس السيرفر. محتاجة مكان تخزين."}
+      ]
+    },
+    {
+      id: "S24",
+      name: "Sprint 24",
+      goal: "تعرف كل عميل جه منين، وتتابعه لحد الاتفاق.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S24-01","ticket":"N1-00","owner":"dev","size":"M","status":"done","title":"موجود: الـ timeline والملاحظات والتاجات والمتابعات ولوحة المراحل","note":"Sprint 13 و 14، موديول Crm."},
+        {"id":"S24-02","ticket":"N1-00","owner":"dev","size":"S","status":"done","title":"موجود: قيمة الاتفاق وسبب الخسارة كنص حر","note":"Sprint 13، ChangeLeadStatus."},
+        {"id":"S24-03","ticket":"N1-00","owner":"dev","size":"S","status":"done","title":"موجود: حفظ الـ UTM والـ referrer مع كل طلب","note":"Sprint 7، بيظهروا في صفحة العميل المحتمل."},
+        {"id":"S24-04","ticket":"N1-01","owner":"dev","size":"M","status":"todo","title":"مصدر واضح لكل lead: الموقع، QR، لينك مباشر، الدليل، يدوي، ترشيح، حملة","note":""},
+        {"id":"S24-05","ticket":"N1-01","owner":"dev","size":"S","status":"todo","title":"علامة على لينكات المشاركة والـ QR عشان نعرف مصدرها","note":""},
+        {"id":"S24-06","ticket":"N1-01","owner":"dev","size":"S","status":"todo","title":"تحديد مصدر الـ leads القديمة من البيانات المحفوظة","note":""},
+        {"id":"S24-07","ticket":"N1-01","owner":"dev","size":"S","status":"todo","title":"فلتر بالمصدر في القايمة والتصدير","note":""},
+        {"id":"S24-08","ticket":"N1-02","owner":"dev","size":"M","status":"todo","title":"مرحلة «تفاوض»، واسم «مهتم» بدل «مؤهَّل»","note":"الاسم بس بيتغيّر، القيمة في قاعدة البيانات زي ما هي."},
+        {"id":"S24-09","ticket":"N1-02","owner":"dev","size":"S","status":"todo","title":"أولوية لكل lead، وأسباب خسارة جاهزة","note":""}
+      ]
+    },
+    {
+      id: "S25",
+      name: "Sprint 25",
+      goal: "باقات خدمات واضحة، والعميل يطلب باقة بعينها.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S25-01","ticket":"N1-00","owner":"dev","size":"M","status":"done","title":"موجود: الخدمة بالوصف والسعر والعملة والتفعيل والترتيب","note":"Sprint 3، موديول Catalog."},
+        {"id":"S25-02","ticket":"N1-00","owner":"dev","size":"S","status":"done","title":"موجود: قسم الأسعار، واختيار الخدمة في الفورم","note":"Sprint 8 و 11."},
+        {"id":"S25-03","ticket":"N1-03","owner":"dev","size":"M","status":"todo","title":"محتويات الباقة ومدة التسليم كبيانات منفصلة","note":"الخدمات القديمة تفضل بنفس شكلها."},
+        {"id":"S25-04","ticket":"N1-03","owner":"dev","size":"M","status":"todo","title":"إضافات اختيارية بسعر","note":""},
+        {"id":"S25-05","ticket":"N1-03","owner":"dev","size":"S","status":"todo","title":"صور للباقة","note":""},
+        {"id":"S25-06","ticket":"N1-03","owner":"dev","size":"S","status":"todo","title":"الـ lead يحفظ الباقة وسعرها وقت الطلب","note":""}
+      ]
+    },
+    {
+      id: "S26",
+      name: "Sprint 26",
+      goal: "فورمات أذكى بأسئلة أكتر وشروط.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S26-01","ticket":"N1-00","owner":"dev","size":"M","status":"done","title":"موجود: أكتر من فورم للموقع، بالعربي والإنجليزي، وحقول إجبارية واختيارية","note":"Sprint 8، FormSectionType."},
+        {"id":"S26-02","ticket":"N1-00","owner":"dev","size":"M","status":"done","title":"موجود: التحقق على السيرفر، والحماية من السبام، وحدود الطلبات","note":"Sprint 7 و 14."},
+        {"id":"S26-03","ticket":"N1-00","owner":"dev","size":"S","status":"done","title":"موجود: أسئلة نص وقايمة وتاريخ ونعم/لا","note":"بحد 5 أسئلة (قرار D16)."},
+        {"id":"S26-04","ticket":"N1-04","owner":"dev","size":"M","status":"todo","title":"سؤال رقم، وسؤال اختيارات متعددة","note":""},
+        {"id":"S26-05","ticket":"N1-04","owner":"dev","size":"S","status":"todo","title":"رفع حد الأسئلة","note":"محتاج قرارك في S23."},
+        {"id":"S26-06","ticket":"N1-04","owner":"dev","size":"M","status":"todo","title":"أسئلة شرطية: السؤال يظهر حسب إجابة قبله","note":"الشرط يتفحص على السيرفر كمان."},
+        {"id":"S26-07","ticket":"N1-04","owner":"dev","size":"S","status":"todo","title":"اختبار إن الفورمات المنشورة قبل كده لسه شغالة","note":""}
+      ]
+    },
+    {
+      id: "S27",
+      name: "Sprint 27",
+      goal: "العميل يرفق ملفات بأمان، وتشوف طلبات كل فورم.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S27-01","ticket":"N1-05","owner":"dev","size":"L","status":"todo","title":"سؤال رفع ملفات بتخزين خاص، وحد للنوع والحجم والعدد","note":""},
+        {"id":"S27-02","ticket":"N1-05","owner":"dev","size":"M","status":"todo","title":"تحميل الملف لصاحب الـ workspace بس، ويتحسب من المساحة","note":"لو المساحة خلصت، الطلب يتحفظ من غير الملف."},
+        {"id":"S27-03","ticket":"N1-05","owner":"dev","size":"S","status":"todo","title":"مسح الملفات مع محو بيانات العميل، وتصديرها مع الحساب","note":""},
+        {"id":"S27-04","ticket":"N1-06","owner":"dev","size":"S","status":"todo","title":"طلبات كل فورم: فلتر وتصدير","note":""}
+      ]
+    },
+    {
+      id: "S28",
+      name: "Sprint 28",
+      goal: "أول تخصص: المصممين والمصورين. وفي الآخر نراجع أرقام السوق.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S28-01","ticket":"N1-00","owner":"dev","size":"M","status":"done","title":"موجود: معرض الصور، والأعمال، وصور المشروعات، والترتيب","note":"Sprint 6 و 10."},
+        {"id":"S28-02","ticket":"N1-00","owner":"dev","size":"S","status":"done","title":"موجود: قالب Portfolio، و5 ثيمات","note":"Sprint 4 و 6 و 12."},
+        {"id":"S28-03","ticket":"N1-07","owner":"dev","size":"M","status":"todo","title":"دراسة حالة: المشكلة والحل والأدوات والنتيجة","note":""},
+        {"id":"S28-04","ticket":"N1-07","owner":"dev","size":"S","status":"todo","title":"تصنيفات للأعمال، ومشروعات مميزة","note":""},
+        {"id":"S28-05","ticket":"N1-08","owner":"dev","size":"S","status":"todo","title":"فورم جاهز: طلب لوجو، وطلب جلسة تصوير","note":""},
+        {"id":"S28-06","ticket":"N1-09","owner":"dev","size":"M","status":"todo","title":"قوالب للمصمم والمصور ومونتير الفيديو","note":""},
+        {"id":"S28-F1","ticket":"N1-09","owner":"you","size":"S","status":"todo","title":"مراجعة النتايج: 30 محادثة، 10 تجارب، 7 مواقع، 5 دافعين","note":"على أساسها نقرر ترتيب اللي بعد كده."}
+      ]
+    },
+    {
+      id: "S29",
+      name: "Sprint 29",
+      goal: "المتابعة تشتغل لوحدها.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S29-01","ticket":"N2-00","owner":"dev","size":"M","status":"done","title":"موجود: تنبيه إيميل وتيليجرام لكل lead وموعد، بإعادة محاولة ومن غير تكرار","note":"Sprint 8 و 9 و 13."},
+        {"id":"S29-02","ticket":"N2-00","owner":"dev","size":"S","status":"done","title":"موجود: تنبيه المتابعة اللي جه وقتها، والرد التلقائي","note":"Sprint 14."},
+        {"id":"S29-03","ticket":"N2-00","owner":"dev","size":"S","status":"done","title":"موجود: سجل الإرسال، وتشغيل وإيقاف كل تنبيه","note":"Sprint 14."},
+        {"id":"S29-04","ticket":"N2-01","owner":"dev","size":"M","status":"todo","title":"صفحة قواعد الأتمتة: تشغيل وإيقاف، وسجل تنفيذ","note":""},
+        {"id":"S29-05","ticket":"N2-01","owner":"dev","size":"S","status":"todo","title":"إيميلات العملاء تدخل سجل الإرسال","note":""},
+        {"id":"S29-06","ticket":"N2-02","owner":"dev","size":"M","status":"todo","title":"تذكير العميل بالموعد، مرة واحدة ومع تغيير الموعد","note":""}
+      ]
+    },
+    {
+      id: "S30",
+      name: "Sprint 30",
+      goal: "تقارير تقولك إيه اللي بيجيب شغل.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S30-01","ticket":"N2-00","owner":"dev","size":"M","status":"done","title":"موجود: الزيارات والزوار والطلبات يوميًا، والملخص الأسبوعي","note":"Sprint 15 و 22."},
+        {"id":"S30-02","ticket":"N2-03","owner":"dev","size":"M","status":"todo","title":"تقرير بالمصدر وبالخدمة","note":""},
+        {"id":"S30-03","ticket":"N2-03","owner":"dev","size":"M","status":"todo","title":"نسبة التحويل، والمكسب والخسارة، والمتابعات المعلقة","note":""},
+        {"id":"S30-04","ticket":"N2-03","owner":"dev","size":"M","status":"todo","title":"يوم وأسبوع وشهر، وفلتر تاريخ، ومقارنة بالفترة السابقة","note":""}
+      ]
+    },
+    {
+      id: "S31",
+      name: "Sprint 31",
+      goal: "العميل يراجع الشغل ويستلمه من لينك خاص.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S31-01","ticket":"N1-10","owner":"dev","size":"M","status":"todo","title":"لينك خاص بباسورد لمراجعة التصميمات أو الصور","note":""},
+        {"id":"S31-02","ticket":"N1-10","owner":"dev","size":"M","status":"todo","title":"تعليق على الصورة، وموافقة أو رفض","note":""},
+        {"id":"S31-03","ticket":"N1-11","owner":"dev","size":"M","status":"todo","title":"تسليم الملفات بلينك مؤقت، وحالة وسجل للتسليم","note":""}
+      ]
+    },
+    {
+      id: "S32",
+      name: "Sprint 32",
+      goal: "المبرمجين وشركات التقنية.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S32-01","ticket":"N3-00","owner":"dev","size":"M","status":"done","title":"موجود: الفريق، وتحميل الـ CV، والمهارات، وثيم وقالب Tech","note":"Sprint 6 و 11 و 12."},
+        {"id":"S32-02","ticket":"N3-01","owner":"dev","size":"M","status":"todo","title":"طلب مشروع في 6 خطوات","note":"موجود فورم بخطوات ثابتة نبني عليه."},
+        {"id":"S32-03","ticket":"N3-02","owner":"dev","size":"S","status":"todo","title":"مشروعات GitHub العامة، وشارات التقنيات","note":""},
+        {"id":"S32-04","ticket":"N3-02","owner":"dev","size":"S","status":"todo","title":"حاسبة تكلفة تقديرية، وباقات صيانة","note":""}
+      ]
+    },
+    {
+      id: "S33",
+      name: "Sprint 33",
+      goal: "الاستشاريين، والحجز الفوري من غير تعارض.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S33-01","ticket":"N3-00","owner":"dev","size":"M","status":"done","title":"موجود: طلب استشارة، وتقييمات العملاء، والملاحظات والمتابعات","note":"Sprint 8 و 14 و 20."},
+        {"id":"S33-02","ticket":"N3-03","owner":"dev","size":"M","status":"todo","title":"المواعيد المتاحة، والإجازات، ووقت راحة بين المواعيد","note":""},
+        {"id":"S33-03","ticket":"N3-03","owner":"dev","size":"L","status":"todo","title":"الحجز الفوري، مع اختبار حجزين في نفس اللحظة","note":""},
+        {"id":"S33-04","ticket":"N3-04","owner":"dev","size":"M","status":"todo","title":"فورم قبل الاستشارة، ولينك الاجتماع","note":""},
+        {"id":"S33-05","ticket":"N3-04","owner":"dev","size":"M","status":"todo","title":"باقات جلسات، وجلسات متكررة، وملفات للعميل","note":""}
+      ]
+    },
+    {
+      id: "S34",
+      name: "Sprint 34",
+      goal: "تضيف فريقك، وكل واحد بصلاحياته.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S34-01","ticket":"N4-00","owner":"dev","size":"S","status":"done","title":"موجود: جدول الأعضاء، وحد 3 أعضاء في باقة الأعمال","note":"الأساس بس، ومفيش دعوات ولا صلاحيات."},
+        {"id":"S34-02","ticket":"N4-01","owner":"dev","size":"L","status":"todo","title":"صلاحيات على السيرفر لكل صفحة وعملية","note":"لازم تخلص قبل أول دعوة: أي عضو دلوقتي يقدر يعمل كل حاجة."},
+        {"id":"S34-03","ticket":"N4-01","owner":"dev","size":"M","status":"todo","title":"دعوة عضو، وتغيير دوره، وإلغاء دخوله","note":""},
+        {"id":"S34-04","ticket":"N4-01","owner":"dev","size":"M","status":"todo","title":"توزيع العملاء والمواعيد على الفريق، وسجل النشاط","note":""}
+      ]
+    },
+    {
+      id: "S35",
+      name: "Sprint 35",
+      goal: "الأطباء والعيادات، من غير سجلات طبية.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S35-01","ticket":"N3-00","owner":"dev","size":"M","status":"done","title":"موجود: الفروع ومواعيد العمل وطلب الموعد وتأكيده وتغييره وإلغاؤه من صاحب الموقع","note":"Sprint 13."},
+        {"id":"S35-02","ticket":"N3-00","owner":"dev","size":"S","status":"done","title":"موجود: الملاحظات متشفرة، والتنبيه بالاسم والميعاد بس","note":"Sprint 13."},
+        {"id":"S35-F1","ticket":"N3-05","owner":"you","size":"S","status":"todo","title":"مراجعة المحامي لقواعد البيانات الصحية والإعلان","note":"قبل البدء (Q12 و Q19)."},
+        {"id":"S35-03","ticket":"N3-05","owner":"dev","size":"L","status":"todo","title":"الموعد لدكتور وفرع ونوع كشف","note":""},
+        {"id":"S35-04","ticket":"N3-05","owner":"dev","size":"M","status":"todo","title":"قايمة انتظار، وإلغاء وتغيير الموعد من المريض","note":""},
+        {"id":"S35-05","ticket":"N3-05","owner":"dev","size":"M","status":"todo","title":"دخول الاستقبال، وسجل مراجعة","note":""}
+      ]
+    },
+    {
+      id: "S36",
+      name: "Sprint 36",
+      goal: "بوابة خاصة يتابع منها العميل طلباته.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S36-01","ticket":"N4-02","owner":"dev","size":"M","status":"todo","title":"دخول العميل بلينك على الإيميل","note":""},
+        {"id":"S36-02","ticket":"N4-02","owner":"dev","size":"L","status":"todo","title":"طلباته وحالتها ومواعيده وعروض الأسعار","note":""},
+        {"id":"S36-03","ticket":"N4-02","owner":"dev","size":"M","status":"todo","title":"رفع المستندات المطلوبة","note":""}
+      ]
+    },
+    {
+      id: "S37",
+      name: "Sprint 37",
+      goal: "المحامين والمحاسبين.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S37-01","ticket":"N3-00","owner":"dev","size":"M","status":"done","title":"موجود: مجالات العمل والمكاتب والفريق وطلب الاستشارة وصفحة الأتعاب","note":"Sprint 13."},
+        {"id":"S37-F1","ticket":"N3-06","owner":"you","size":"S","status":"todo","title":"مراجعة قواعد الإعلان والسرية مع المحامي","note":""},
+        {"id":"S37-02","ticket":"N3-06","owner":"dev","size":"M","status":"todo","title":"فورم بيانات أولية، وطلب مستندات من العميل","note":""}
+      ]
+    },
+    {
+      id: "S38",
+      name: "Sprint 38",
+      goal: "دومين خاص، ودفع أوتوماتيك.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S38-01","ticket":"N4-00","owner":"dev","size":"M","status":"done","title":"موجود: الدفع اليدوي و InstaPay بتأكيد الأدمن","note":"Sprint 16."},
+        {"id":"S38-02","ticket":"N4-03","owner":"dev","size":"L","status":"todo","title":"دومين خاص لكل موقع بشهادة أوتوماتيك","note":"محتاج نتأكد إن الاستضافة تسمح."},
+        {"id":"S38-03","ticket":"N5-01","owner":"dev","size":"L","status":"todo","title":"بوابة الدفع","note":"هي S15-09 القديمة. مستنية تسجيل الشركة (Q4)."}
+      ]
+    },
+    {
+      id: "S39",
+      name: "Sprint 39",
+      goal: "ربط مع واتساب وجوجل.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S39-01","ticket":"N5-00","owner":"dev","size":"S","status":"done","title":"موجود: لينك واتساب، وملف التقويم مع تأكيد الموعد","note":"Sprint 8 و 13."},
+        {"id":"S39-02","ticket":"N5-02","owner":"dev","size":"L","status":"todo","title":"WhatsApp Business API للتنبيهات والتذكير","note":""},
+        {"id":"S39-03","ticket":"N5-02","owner":"dev","size":"L","status":"todo","title":"مزامنة Google Calendar","note":""},
+        {"id":"S39-04","ticket":"N5-02","owner":"dev","size":"M","status":"todo","title":"Google Meet و Zoom","note":""}
+      ]
+    },
+    {
+      id: "S40",
+      name: "Sprint 40",
+      goal: "مساعد ذكي، بعد ما نتأكد إن الناس عايزاه.",
+      start: "",
+      end: "",
+      tasks: [
+        {"id":"S40-01","ticket":"N5-03","owner":"dev","size":"M","status":"todo","title":"مساعد كتابة محتوى الموقع","note":""},
+        {"id":"S40-02","ticket":"N5-03","owner":"dev","size":"M","status":"todo","title":"ملخص الطلب واقتراح رد","note":"مفيش إرسال من غير موافقة صاحب الحساب."},
+        {"id":"S40-03","ticket":"N5-03","owner":"dev","size":"M","status":"todo","title":"مسودة عرض سعر","note":""}
+      ]
     }
   ],
 
-  // Every sprint to the paid launch (roadmap §11). days = estimated dev-days.
+  // Sprints to the paid launch (roadmap §11, days = estimated dev-days), then the improvements
+  // in docs/product/technical-roadmap.md, which have no estimate in days.
   sprintPlan: [
     {"id":"S1","phase":"P0","days":10,"focus":"الأساس: git و CI والموديولات والترجمة والـ UI kit","tickets":["P0-01","P0-02","P0-03","P0-04","P0-05","P0-06","P0-07","P0-08"]},
     {"id":"S2","phase":"P0","days":10,"focus":"التسجيل، والعزل بين الـ workspaces، والأدمن، والـ staging","tickets":["P0-09","P0-10","P0-11","P0-12","P0-13","P0-14"],"milestone":"Gate A"},
@@ -512,7 +765,29 @@ window.BOARD = {
     {"id":"S15","phase":"P3","days":9.5,"focus":"الإحصائيات وتصدير البيانات + بداية الدفع","tickets":["P3-11","P3-12","P3-13","P3-14","P4-01","P4-02"],"milestone":"Gate B"},
     {"id":"S16","phase":"P4","days":9.5,"focus":"الاشتراكات والحدود وشاشة الفواتير","tickets":["P4-03","P4-04","P4-05","P4-06","P4-07","P4-08"]},
     {"id":"S17","phase":"P4","days":7.25,"focus":"الشارة والقانوني وصفحة الأسعار والمساعدة والتجهيز للإطلاق","tickets":["P4-09","P4-11","P4-12","P4-13","P4-14"],"milestone":"الإطلاق المدفوع"},
-    {"id":"S18","phase":"P4","days":5,"focus":"قرارات المؤسس: خصم الإطلاق، والخصوصية، والشروط، و cPanel، والمسودات","tickets":["P0-13","P4-14"]}
+    {"id":"S18","phase":"P4","days":5,"focus":"قرارات المؤسس: خصم الإطلاق، والخصوصية، والشروط، و cPanel، والمسودات","tickets":["P0-13","P4-14"]},
+    {"id":"S19","phase":"GR","focus":"الدليل و sitemap","tickets":["Growth"]},
+    {"id":"S20","phase":"GR","focus":"تقييمات العملاء","tickets":["Growth"]},
+    {"id":"S21","phase":"GR","focus":"اطلب عرض سعر","tickets":["Growth"]},
+    {"id":"S22","phase":"GR","focus":"دعوة زميل والملخص الأسبوعي","tickets":["Growth"]},
+    {"id":"S23","phase":"N0","focus":"مراجعة النظام الحالي، وبعدها إصلاحات أمان صغيرة قبل أي ميزة جديدة.","tickets":["N0-01","N0-02"],"milestone":"موافقتك"},
+    {"id":"S24","phase":"N1","focus":"تعرف كل عميل جه منين، وتتابعه لحد الاتفاق.","tickets":["N1-00","N1-01","N1-02"]},
+    {"id":"S25","phase":"N1","focus":"باقات خدمات واضحة، والعميل يطلب باقة بعينها.","tickets":["N1-00","N1-03"]},
+    {"id":"S26","phase":"N1","focus":"فورمات أذكى بأسئلة أكتر وشروط.","tickets":["N1-00","N1-04"]},
+    {"id":"S27","phase":"N1","focus":"العميل يرفق ملفات بأمان، وتشوف طلبات كل فورم.","tickets":["N1-05","N1-06"]},
+    {"id":"S28","phase":"N1","focus":"أول تخصص: المصممين والمصورين. وفي الآخر نراجع أرقام السوق.","tickets":["N1-00","N1-07","N1-08","N1-09"],"milestone":"مراجعة نتايج السوق"},
+    {"id":"S29","phase":"N2","focus":"المتابعة تشتغل لوحدها.","tickets":["N2-00","N2-01","N2-02"]},
+    {"id":"S30","phase":"N2","focus":"تقارير تقولك إيه اللي بيجيب شغل.","tickets":["N2-00","N2-03"]},
+    {"id":"S31","phase":"N1","focus":"العميل يراجع الشغل ويستلمه من لينك خاص.","tickets":["N1-10","N1-11"]},
+    {"id":"S32","phase":"N3","focus":"المبرمجين وشركات التقنية.","tickets":["N3-00","N3-01","N3-02"]},
+    {"id":"S33","phase":"N3","focus":"الاستشاريين، والحجز الفوري من غير تعارض.","tickets":["N3-00","N3-03","N3-04"]},
+    {"id":"S34","phase":"N4","focus":"تضيف فريقك، وكل واحد بصلاحياته.","tickets":["N4-00","N4-01"]},
+    {"id":"S35","phase":"N3","focus":"الأطباء والعيادات، من غير سجلات طبية.","tickets":["N3-00","N3-05"]},
+    {"id":"S36","phase":"N4","focus":"بوابة خاصة يتابع منها العميل طلباته.","tickets":["N4-02"]},
+    {"id":"S37","phase":"N3","focus":"المحامين والمحاسبين.","tickets":["N3-00","N3-06"]},
+    {"id":"S38","phase":"N4","focus":"دومين خاص، ودفع أوتوماتيك.","tickets":["N4-00","N4-03","N5-01"]},
+    {"id":"S39","phase":"N5","focus":"ربط مع واتساب وجوجل.","tickets":["N5-00","N5-02"]},
+    {"id":"S40","phase":"N5","focus":"مساعد ذكي، بعد ما نتأكد إن الناس عايزاه.","tickets":["N5-03"]}
   ],
 
   // Roadmap tickets. A ticket's status is computed from its sprint tasks when it has any;
@@ -523,7 +798,14 @@ window.BOARD = {
     {"id":"P1","name":"المرحلة 1 — الـ Builder والدورة الكاملة"},
     {"id":"P2","name":"المرحلة 2 — عمق الـ Builder والـ Onboarding"},
     {"id":"P3","name":"المرحلة 3 — باقة المهن وعمق الـ CRM"},
-    {"id":"P4","name":"المرحلة 4 — الاشتراكات والإطلاق"}
+    {"id":"P4","name":"المرحلة 4 — الاشتراكات والإطلاق"},
+    {"id":"GR","name":"بعد الإطلاق — النمو"},
+    {"id":"N0","name":"التحسينات 0 — مراجعة النظام"},
+    {"id":"N1","name":"التحسينات 1 — تطوير الأساس"},
+    {"id":"N2","name":"التحسينات 2 — الأتمتة والإحصائيات"},
+    {"id":"N3","name":"التحسينات 3 — التخصصات"},
+    {"id":"N4","name":"التحسينات 4 — مميزات الأعمال"},
+    {"id":"N5","name":"التحسينات 5 — الربط والذكاء الاصطناعي"}
   ],
 
   tickets: [
@@ -644,6 +926,40 @@ window.BOARD = {
     {"id":"P4-11","phase":"P4","size":"M","title":"Legal & trust"},
     {"id":"P4-12","phase":"P4","size":"S","title":"Pricing page & help (landing done in S4)"},
     {"id":"P4-13","phase":"P4","size":"L","title":"Production hardening"},
-    {"id":"P4-14","phase":"P4","size":"S","title":"Launch"}
+    {"id":"P4-14","phase":"P4","size":"S","title":"Launch"},
+    {"id":"Growth","phase":"GR","size":"L","title":"Directory, reviews, quotes, invites"},
+    {"id":"N0-01","phase":"N0","size":"M","title":"System audit"},
+    {"id":"N0-02","phase":"N0","size":"S","title":"Safety fixes"},
+    {"id":"N1-00","phase":"N1","size":"M","title":"Phase 1 parts that already exist"},
+    {"id":"N1-01","phase":"N1","size":"M","title":"Lead sources"},
+    {"id":"N1-02","phase":"N1","size":"M","title":"Pipeline upgrade"},
+    {"id":"N1-03","phase":"N1","size":"M","title":"Service packages"},
+    {"id":"N1-04","phase":"N1","size":"M","title":"Smart forms: questions"},
+    {"id":"N1-05","phase":"N1","size":"L","title":"Smart forms: files"},
+    {"id":"N1-06","phase":"N1","size":"S","title":"Submissions per form"},
+    {"id":"N1-07","phase":"N1","size":"M","title":"Portfolio & case studies"},
+    {"id":"N1-08","phase":"N1","size":"S","title":"Ready briefs"},
+    {"id":"N1-09","phase":"N1","size":"M","title":"Templates per industry"},
+    {"id":"N1-10","phase":"N1","size":"L","title":"Client proofing"},
+    {"id":"N1-11","phase":"N1","size":"M","title":"Project delivery"},
+    {"id":"N2-00","phase":"N2","size":"M","title":"Phase 2 parts that already exist"},
+    {"id":"N2-01","phase":"N2","size":"M","title":"Automation rules"},
+    {"id":"N2-02","phase":"N2","size":"M","title":"Appointment reminders"},
+    {"id":"N2-03","phase":"N2","size":"L","title":"Lead reports"},
+    {"id":"N3-00","phase":"N3","size":"M","title":"Phase 3 parts that already exist"},
+    {"id":"N3-01","phase":"N3","size":"M","title":"Project request wizard"},
+    {"id":"N3-02","phase":"N3","size":"M","title":"GitHub, badges, estimator, maintenance"},
+    {"id":"N3-03","phase":"N3","size":"XL","title":"Availability & slot booking"},
+    {"id":"N3-04","phase":"N3","size":"L","title":"Consultation packages & pre-forms"},
+    {"id":"N3-05","phase":"N3","size":"XL","title":"Medical"},
+    {"id":"N3-06","phase":"N3","size":"L","title":"Legal & accounting"},
+    {"id":"N4-00","phase":"N4","size":"M","title":"Phase 4 parts that already exist"},
+    {"id":"N4-01","phase":"N4","size":"XL","title":"Team & permissions"},
+    {"id":"N4-02","phase":"N4","size":"XL","title":"Client portal"},
+    {"id":"N4-03","phase":"N4","size":"L","title":"Custom domain"},
+    {"id":"N5-00","phase":"N5","size":"M","title":"Phase 5 parts that already exist"},
+    {"id":"N5-01","phase":"N5","size":"L","title":"Payment gateway"},
+    {"id":"N5-02","phase":"N5","size":"XL","title":"WhatsApp, Calendar, video"},
+    {"id":"N5-03","phase":"N5","size":"L","title":"AI assistants"}
   ]
 };
