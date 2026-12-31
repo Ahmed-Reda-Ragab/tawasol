@@ -471,6 +471,161 @@ return [
             ],
         ],
     ],
+    'designer' => [
+        'name' => 'Graphic designer',
+        'description' => 'Your work first, then your services and case studies, with a logo request form that already asks the right questions.',
+        'sections' => [
+            'hero' => [
+                'eyebrow' => 'Brand and graphic design',
+                'title' => 'A brand your customers remember',
+                'subtitle' => 'I design logos, brand identities and print that say who you are and stay easy to use every day.',
+                'button_label' => 'Request a design',
+                'secondary_label' => 'See my work',
+                'secondary_url' => '#portfolio',
+            ],
+            'portfolio' => [
+                'title' => 'Selected work',
+                'intro' => 'Samples that show my style. Replace them with your own work.',
+                'items' => [
+                    ['title' => 'Brand identity for a family bakery', 'category' => 'Branding', 'text' => 'Logo, colours and packaging in the spirit of the old bakery.'],
+                    ['title' => 'Packaging for natural skincare', 'category' => 'Packaging', 'text' => 'Simple packs that are easy to tell apart on the shelf.'],
+                    ['title' => 'Social media designs for a clothes shop', 'category' => 'Social media', 'text' => 'One set of templates the shop’s team edits on its own.'],
+                ],
+            ],
+            'services' => [
+                'title' => 'What I design',
+                'intro' => 'Pick a service to start with, and we agree on the details before the work begins.',
+            ],
+            'projects' => [
+                'title' => 'Case studies',
+                'intro' => 'How each project went from the problem to the result.',
+            ],
+            'process' => [
+                'title' => 'How we work together',
+                'intro' => 'Clear steps from your request to the final files.',
+                'items' => [
+                    ['icon' => 'chat', 'title' => 'Your business', 'text' => 'You answer a few short questions about your business and taste.'],
+                    ['icon' => 'light-bulb', 'title' => 'First ideas', 'text' => 'I show you ideas, and you choose a direction.'],
+                    ['icon' => 'search', 'title' => 'Changes', 'text' => 'We refine your choice until it feels like you.'],
+                    ['icon' => 'check-circle', 'title' => 'Delivery', 'text' => 'You receive files for print and screens.'],
+                ],
+            ],
+            'service_request' => [
+                'title' => 'Tell me about your project',
+                'intro' => 'A few short questions that help me send you a clear offer.',
+                'button_label' => 'Send my request',
+            ],
+            'contact' => [
+                'title' => 'Have a question?',
+                'intro' => 'Write to me directly, and I will reply as soon as I can.',
+                'button_label' => 'Send message',
+            ],
+        ],
+    ],
+    'photographer' => [
+        'name' => 'Photographer',
+        'description' => 'A photo gallery, work by category and your services, with a photo session form that already asks the right questions.',
+        'sections' => [
+            'hero' => [
+                'eyebrow' => 'Photography',
+                'title' => 'Photos that keep the moment as it was',
+                'subtitle' => 'Portraits, families, events and products, in the studio or at your place.',
+                'button_label' => 'Book a session',
+                'secondary_label' => 'See the photos',
+                'secondary_url' => '#portfolio',
+            ],
+            'gallery' => [
+                'title' => 'From recent sessions',
+                'intro' => 'Press any photo to see it in full.',
+            ],
+            'portfolio' => [
+                'title' => 'What I photograph',
+                'intro' => 'Samples of what I do. Replace them with your own sessions.',
+                'items' => [
+                    ['title' => 'Family session in the park', 'category' => 'Family', 'text' => 'Natural photos in late afternoon light.'],
+                    ['title' => 'A full wedding day', 'category' => 'Events', 'text' => 'From getting ready to the last dance.'],
+                    ['title' => 'Products for an online shop', 'category' => 'Products', 'text' => 'One background, and light that shows the details.'],
+                ],
+            ],
+            'services' => [
+                'title' => 'Photo sessions',
+                'intro' => 'Each session lists what it includes. We agree on the place and the time.',
+            ],
+            'service_request' => [
+                'title' => 'Request a photo session',
+                'intro' => 'Tell me the kind of session, the date and the place, and I will reply with a price and a free slot.',
+                'button_label' => 'Send my request',
+            ],
+            'faq' => [
+                'title' => 'Before your session',
+                'items' => [
+                    ['question' => 'When will I receive the photos?', 'answer' => 'We agree on a delivery date before the session. It depends on the kind of session and the number of photos.'],
+                    ['question' => 'What should I wear?', 'answer' => 'Calm colours without large print. I send you tips before the session.'],
+                    ['question' => 'Can I change the date?', 'answer' => 'Yes. Tell me early, and we choose another date.'],
+                ],
+            ],
+            'contact' => [
+                'title' => 'Get in touch',
+                'intro' => 'Write to me with any question about sessions or dates.',
+                'button_label' => 'Send message',
+            ],
+        ],
+    ],
+    'video_editor' => [
+        'name' => 'Video editor',
+        'description' => 'Your work, your services and how you work, with a video editing form that already asks the right questions.',
+        'sections' => [
+            'hero' => [
+                'eyebrow' => 'Video editing',
+                'title' => 'Videos people watch to the end',
+                'subtitle' => 'Editing for reels, adverts, YouTube channels and events, with the right pace, sound and colour.',
+                'button_label' => 'Request an edit',
+                'secondary_label' => 'See my work',
+                'secondary_url' => '#portfolio',
+            ],
+            'portfolio' => [
+                'title' => 'Selected work',
+                'intro' => 'Samples that show my style. Replace them with your own, and link to each video.',
+                'items' => [
+                    ['title' => 'A series of reels for a restaurant', 'category' => 'Short videos', 'text' => 'Short, fast clips with words on screen.'],
+                    ['title' => 'Advert for a delivery app', 'category' => 'Adverts', 'text' => 'One advert, sized for every platform.'],
+                    ['title' => 'Episodes for a learning channel', 'category' => 'YouTube', 'text' => 'Editing, titles and one opening for every episode.'],
+                ],
+            ],
+            'services' => [
+                'title' => 'Editing services',
+                'intro' => 'From raw footage to a file that is ready to publish.',
+            ],
+            'process' => [
+                'title' => 'How we work together',
+                'intro' => 'Four steps from raw footage to publishing.',
+                'items' => [
+                    ['icon' => 'chat', 'title' => 'The idea', 'text' => 'We agree on the goal, length, platform and style.'],
+                    ['icon' => 'search', 'title' => 'The footage', 'text' => 'I choose the best shots and put them in order.'],
+                    ['icon' => 'light-bulb', 'title' => 'First version', 'text' => 'You watch it and send me your notes.'],
+                    ['icon' => 'check-circle', 'title' => 'Delivery', 'text' => 'Files sized for each platform.'],
+                ],
+            ],
+            'service_request' => [
+                'title' => 'Request a video edit',
+                'intro' => 'Tell me the kind of video, its length and where you will publish it, and I will send you a clear offer.',
+                'button_label' => 'Send my request',
+            ],
+            'faq' => [
+                'title' => 'Common questions',
+                'items' => [
+                    ['question' => 'How do I send the footage?', 'answer' => 'With a link from a storage service such as Google Drive, once we agree.'],
+                    ['question' => 'Can I ask for changes?', 'answer' => 'Yes. We agree on the number of rounds before the work begins.'],
+                    ['question' => 'Do you add subtitles and music?', 'answer' => 'Yes, with music licensed for publishing.'],
+                ],
+            ],
+            'contact' => [
+                'title' => 'Have a question?',
+                'intro' => 'Write to me directly, and I will reply as soon as I can.',
+                'button_label' => 'Send message',
+            ],
+        ],
+    ],
     'blank' => [
         'name' => 'Blank website',
         'description' => 'Only an opening section and a contact form. You add the other sections yourself.',

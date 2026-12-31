@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-31T20:49:21.644Z",
+  updatedAt: "2026-12-31T21:06:41.585Z",
 
   // The sprint the board opens on.
-  currentSprint: "S28",
+  currentSprint: "S29",
 
   sprints: [
     {
@@ -580,10 +580,10 @@ window.BOARD = {
       tasks: [
         {"id":"S28-01","ticket":"N1-00","owner":"dev","size":"M","status":"done","title":"موجود: معرض الصور، والأعمال، وصور المشروعات، والترتيب","note":"Sprint 6 و 10."},
         {"id":"S28-02","ticket":"N1-00","owner":"dev","size":"S","status":"done","title":"موجود: قالب Portfolio، و5 ثيمات","note":"Sprint 4 و 6 و 12."},
-        {"id":"S28-03","ticket":"N1-07","owner":"dev","size":"M","status":"todo","title":"دراسة حالة: المشكلة والحل والأدوات والنتيجة","note":""},
-        {"id":"S28-04","ticket":"N1-07","owner":"dev","size":"S","status":"todo","title":"تصنيفات للأعمال، ومشروعات مميزة","note":""},
-        {"id":"S28-05","ticket":"N1-08","owner":"dev","size":"S","status":"todo","title":"فورم جاهز: طلب لوجو، وطلب جلسة تصوير","note":""},
-        {"id":"S28-06","ticket":"N1-09","owner":"dev","size":"M","status":"todo","title":"قوالب للمصمم والمصور ومونتير الفيديو","note":""},
+        {"id":"S28-03","ticket":"N1-07","owner":"dev","size":"M","status":"done","title":"دراسة حالة: المشكلة والحل والأدوات والنتيجة","note":"في صفحة المشروع بطاقة «دراسة الحالة»: مجال العميل والمشكلة والحل والأدوات والنتيجة، والزائر بيفتحها من بطاقة المشروع. كله اختياري."},
+        {"id":"S28-04","ticket":"N1-07","owner":"dev","size":"S","status":"done","title":"تصنيفات للأعمال، ومشروعات مميزة","note":"تصنيف لكل مشروع مع تصفية للزوار لو فيه تصنيفين أو أكتر، و«مشروع مميز» بيظهر الأول وعليه علامة."},
+        {"id":"S28-05","ticket":"N1-08","owner":"dev","size":"S","status":"done","title":"فورم جاهز: طلب لوجو، وطلب جلسة تصوير","note":"أزرار «أسئلة جاهزة» في قسم التواصل وقسم طلب الخدمة: شعار، وجلسة تصوير، ومونتاج فيديو، بالعربي والإنجليزي. سؤال الصور المرجعية في الباقات المدفوعة بس."},
+        {"id":"S28-06","ticket":"N1-09","owner":"dev","size":"M","status":"done","title":"قوالب للمصمم والمصور ومونتير الفيديو","note":"نقاط بداية جديدة: مصمم جرافيك، ومصور فوتوغرافي، ومونتير فيديو، وكل واحدة فورمها جاهز. نجحت في فحص الثيمات بالعربي والإنجليزي."},
         {"id":"S28-F1","ticket":"N1-09","owner":"you","size":"S","status":"todo","title":"مراجعة النتايج: 30 محادثة، 10 تجارب، 7 مواقع، 5 دافعين","note":"على أساسها نقرر ترتيب اللي بعد كده."}
       ]
     },

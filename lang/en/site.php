@@ -110,6 +110,15 @@ return [
         'view' => 'View project',
         'empty' => 'Add your projects in the editor to show them here.',
     ],
+    'projects' => [
+        'featured' => 'Featured project',
+        'read' => 'Read the case study',
+        'client_industry' => 'Client’s field',
+        'problem' => 'The problem',
+        'solution' => 'The solution',
+        'tools' => 'Tools',
+        'result' => 'The result',
+    ],
     'testimonials' => [
         'empty' => 'Add what your clients say in the editor to show it here.',
     ],

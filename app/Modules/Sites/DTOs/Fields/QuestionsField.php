@@ -20,6 +20,8 @@ use Closure;
  *
  * A question may be asked only after one answer to an earlier choice or yes/no question
  * (S26, ConditionField).
+ *
+ * With `readyForms` the editor also offers ready-made questions to add in one click (S28).
  */
 final readonly class QuestionsField extends RepeaterField
 {
@@ -31,7 +33,7 @@ final readonly class QuestionsField extends RepeaterField
 
     public const int MAX_OPTIONS = 10;
 
-    public function __construct(string $key, string $label, ?string $hint = null)
+    public function __construct(string $key, string $label, ?string $hint = null, public bool $readyForms = false)
     {
         $types = [];
 

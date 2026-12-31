@@ -77,7 +77,7 @@ abstract class FormSectionType extends AbstractSectionType
             ...($this->offers(VisitorField::BUDGET) ? [new RepeaterField(self::BUDGETS, 'sections.fields.budgets', [
                 new TextField('label', 'sections.fields.budget_label', required: true, maxLength: 80),
             ], hint: 'sections.hints.budgets', maxItems: self::MAX_BUDGETS)] : []),
-            new QuestionsField(self::QUESTIONS, 'sections.fields.custom_questions', hint: 'sections.hints.custom_questions'),
+            new QuestionsField(self::QUESTIONS, 'sections.fields.custom_questions', hint: 'sections.hints.custom_questions', readyForms: $this->offersReadyForms()),
             new TextField('button_label', 'sections.fields.button_label', maxLength: 40),
             new TextField('success_message', 'sections.fields.success_message', maxLength: 200),
             new SelectField('after_submit', 'sections.fields.after_submit', [
@@ -85,6 +85,15 @@ abstract class FormSectionType extends AbstractSectionType
                 AfterSubmit::WhatsApp->value => 'sections.options.after_submit.whatsapp',
             ], hint: 'sections.hints.after_submit'),
         ];
+    }
+
+    /**
+     * Whether the editor offers ready-made questions such as a logo request (S28). Only for
+     * forms that ask about a job, never for appointments.
+     */
+    protected function offersReadyForms(): bool
+    {
+        return false;
     }
 
     /**

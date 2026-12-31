@@ -384,6 +384,9 @@ return [
     ],
 
     'questions' => [
+        'ready' => 'Ready-made questions',
+        'ready_hint' => 'One click adds them to the end of the list. Then edit them, or remove what you do not need.',
+        'ready_added' => 'The “:name” questions are added: :count.',
         'always' => 'Always ask',
         'after' => 'If the answer to “:question” is “:answer”',
         'condition_hint' => 'You can ask this only after a certain answer to an earlier question (a choice or yes/no).',

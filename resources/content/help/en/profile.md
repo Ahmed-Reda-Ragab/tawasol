@@ -28,6 +28,12 @@ The tabs at the top of the profile lead to a page for each list: **Experience**,
 
 A project can have a cover image and more images. A certificate can have a **Credential link**, so visitors can check it.
 
+### Case studies and featured projects
+
+A project's page has a **Case study** card, and everything in it is optional: **Client’s field**, **The problem**, **The solution**, **Tools used** and **The result**. Once you write the problem, the solution or the result, the project on your website shows **Read the case study**. Write real results, and ask your client before you mention their name or numbers.
+
+Write the **Category** the same way in every project: with two or more categories, visitors can filter your projects. Projects marked **Featured project** come first, with a label.
+
 ## How your websites use it
 
 In the editor, sections such as Experience or Skills sit in the **From your profile** group. Each one can show all items, or only the items you choose. A page shows only the items written in its language, so fill in both languages if your website has two.

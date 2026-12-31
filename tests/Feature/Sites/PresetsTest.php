@@ -9,6 +9,7 @@ use App\Modules\Sites\DTOs\Forms\VisitorField;
 use App\Modules\Sites\DTOs\Preset;
 use App\Modules\Sites\Enums\HeaderAction;
 use App\Modules\Sites\Enums\OnboardingStep;
+use App\Modules\Sites\Enums\ReadyForm;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Sections\AppointmentSection;
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\View;
 it('offers the Freelancer preset on the Minimal theme with the five sections', function (): void {
     $preset = app(PresetRegistry::class)->find('freelancer');
 
-    expect(array_keys(app(PresetRegistry::class)->all()))->toBe(['freelancer', 'consultant', 'portfolio', 'cv', 'tech', 'doctor', 'lawyer', 'accountant', 'blank'])
+    expect(array_keys(app(PresetRegistry::class)->all()))->toBe(['freelancer', 'consultant', 'portfolio', 'cv', 'tech', 'doctor', 'lawyer', 'accountant', 'designer', 'photographer', 'video_editor', 'blank'])
         ->and($preset?->template)->toBe('minimal')
         ->and($preset?->sections)->toBe(['hero', 'about', 'services', 'contact', 'social'])
         ->and($preset?->name(Locale::Arabic))->toBe('موقع فريلانسر')
@@ -86,6 +87,7 @@ it('refuses a preset with an unknown section type or a taken key', function (Pre
     'unknown tone' => [new Preset('portfolio', 'minimal', ['hero'], settings: ['hero' => ['tone' => 'neon']]), 'settings it cannot have'],
     'unknown setting' => [new Preset('portfolio', 'minimal', ['hero'], settings: ['hero' => ['width' => 'full']]), 'settings it cannot have'],
     'settings for a missing section' => [new Preset('portfolio', 'minimal', ['hero'], settings: ['about' => ['tone' => 'alt']]), 'settings it cannot have'],
+    'ready-made questions without a request form' => [new Preset('portfolio', 'minimal', ['hero'], readyForm: ReadyForm::Logo), 'without a service request section'],
     'appointment section without appointments' => [new Preset('portfolio', 'minimal', ['hero', 'appointment']), 'without turning appointment requests on'],
     'appointment button with appointments off' => [new Preset('portfolio', 'minimal', ['hero'], appointments: new AppointmentSettings(enabled: false), headerAction: HeaderAction::BookAppointment), 'without turning appointment requests on'],
 ]);
@@ -117,6 +119,9 @@ it('creates each new preset\'s sections in order, with its demo copy in Arabic a
     'Consultant' => ['consultant', 'minimal', ['hero', 'about', 'services', 'process', 'testimonials', 'faq', 'consultation', 'contact'], 'تواصل معي', 'Get in touch'],
     'Portfolio' => ['portfolio', 'modern', ['hero', 'portfolio', 'about', 'testimonials', 'contact'], 'هل لديك مشروع؟', 'Have a project in mind?'],
     'CV' => ['cv', 'vcard', ['hero', 'about', 'experience', 'education', 'skills', 'projects', 'certifications', 'contact'], 'تواصل معي', 'Get in touch'],
+    'Designer' => ['designer', 'modern', ['hero', 'portfolio', 'services', 'projects', 'process', 'service_request', 'contact', 'social'], 'لديك سؤال؟', 'Have a question?'],
+    'Photographer' => ['photographer', 'minimal', ['hero', 'gallery', 'portfolio', 'services', 'service_request', 'faq', 'contact', 'social'], 'تواصل معي', 'Get in touch'],
+    'Video editor' => ['video_editor', 'tech', ['hero', 'portfolio', 'services', 'process', 'service_request', 'faq', 'contact', 'social'], 'لديك سؤال؟', 'Have a question?'],
     'Blank' => ['blank', 'minimal', ['hero', 'contact'], 'تواصل معي', 'Get in touch'],
     'Doctor' => ['doctor', 'minimal', ['hero', 'about', 'services', 'appointment', 'locations', 'faq', 'contact', 'social'], 'تواصل مع العيادة', 'Contact the clinic'],
     'Lawyer' => ['lawyer', 'executive', ['hero', 'about', 'services', 'process', 'faq', 'appointment', 'locations', 'contact', 'social'], 'تواصل مع المكتب', 'Contact the office'],

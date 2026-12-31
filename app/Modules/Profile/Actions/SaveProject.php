@@ -52,6 +52,7 @@ final class SaveProject
         $project->fill([
             'link' => filled($input['link'] ?? null) ? (string) $input['link'] : null,
             'year' => is_numeric($input['year'] ?? null) ? (int) $input['year'] : null,
+            'is_featured' => (bool) ($input['is_featured'] ?? false),
         ]);
 
         if (! $project->exists) {

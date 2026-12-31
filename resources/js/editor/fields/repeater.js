@@ -141,6 +141,40 @@ export default (config) => ({
         this.changed(() => this.focusItem(item.id));
     },
 
+    /**
+     * Whether a ready-made form (S28) fits in the list and is not in it already.
+     */
+    canAddReadyForm(key) {
+        const questions = config.readyForms.find((form) => form.key === key)?.items ?? [];
+        const labels = this.items.map((item) => item.translated[config.first]?.label);
+
+        return this.items.length + questions.length <= config.max
+            && !questions.every((question) => labels.includes(question.translated[config.first].label));
+    },
+
+    /**
+     * Adds a ready-made form's questions to the end of the list, closed, and moves to the first one.
+     */
+    addReadyForm(key) {
+        if (!this.canAddReadyForm(key)) {
+            return;
+        }
+
+        const form = config.readyForms.find((candidate) => candidate.key === key);
+        const added = form.items.map((question) => {
+            const item = this.newItem(question.shared);
+
+            Object.entries(question.translated).forEach(([lang, words]) => Object.assign(item.translated[lang], words));
+            item.open = false;
+
+            return item;
+        });
+
+        this.items.push(...added);
+        this.announce(translate(config.messages.readyAdded, { count: added.length, name: form.label }));
+        this.changed(() => this.focusAction(added[0].id, 'toggle'));
+    },
+
     remove(index) {
         const [removed] = this.items.splice(index, 1);
         this.announce(this.label('removed', index));

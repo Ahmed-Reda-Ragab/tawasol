@@ -7,6 +7,7 @@ namespace App\Modules\Sites\DTOs;
 use App\Enums\Locale;
 use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\Enums\HeaderAction;
+use App\Modules\Sites\Enums\ReadyForm;
 
 /**
  * A starting configuration for a new website (plan §5.1): the suggested theme, the home
@@ -16,6 +17,8 @@ use App\Modules\Sites\Enums\HeaderAction;
  * A preset can also start the website with appointment requests on (P3-17), for a health
  * website with only the name and the requested time in alerts, and with a header button
  * of its choice.
+ *
+ * Its service request can start with ready-made questions (S28).
  *
  * PresetRegistry checks the variants and settings when the preset is registered.
  */
@@ -34,6 +37,7 @@ final readonly class Preset
      *                                                                         starts with, by type key
      * @param  AppointmentSettings|null  $appointments  the website's appointment requests, or null for off
      * @param  HeaderAction|null  $headerAction  the header's main button, or null for the contact section
+     * @param  ReadyForm|null  $readyForm  the questions its service request starts with, or null for none
      */
     public function __construct(
         public string $key,
@@ -43,6 +47,7 @@ final readonly class Preset
         public array $settings = [],
         public ?AppointmentSettings $appointments = null,
         public ?HeaderAction $headerAction = null,
+        public ?ReadyForm $readyForm = null,
     ) {}
 
     public function name(?Locale $locale = null): string

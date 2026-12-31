@@ -56,6 +56,11 @@ final class ServiceRequestSection extends FormSectionType
         ];
     }
 
+    protected function offersReadyForms(): bool
+    {
+        return true;
+    }
+
     public function variants(): array
     {
         return ['form', 'steps'];

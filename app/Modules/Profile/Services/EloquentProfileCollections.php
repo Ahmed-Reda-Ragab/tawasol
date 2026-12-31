@@ -101,7 +101,7 @@ final class EloquentProfileCollections implements ProfileCollections
         $language = $locale->value;
 
         /** @var list<Project> $items */
-        $items = $this->read(Project::query()->with('media'), 'title', $language, $ids, $limit);
+        $items = $this->read(Project::query()->with('media')->orderByDesc('is_featured'), 'title', $language, $ids, $limit);
 
         return array_map(fn (Project $item): ProjectCard => new ProjectCard(
             id: $item->id,
@@ -115,6 +115,13 @@ final class EloquentProfileCollections implements ProfileCollections
                 $this->imageOf(...),
                 $item->getMedia(Project::IMAGES)->all(),
             ))),
+            category: $item->textIn('category', $language),
+            clientIndustry: $item->textIn('client_industry', $language),
+            problem: $item->textIn('problem', $language),
+            solution: $item->textIn('solution', $language),
+            tools: $this->names($item->textIn('tools', $language)),
+            result: $item->textIn('result', $language),
+            isFeatured: $item->is_featured,
         ), $items);
     }
 
@@ -219,6 +226,18 @@ final class EloquentProfileCollections implements ProfileCollections
             ->values();
 
         return array_values(($limit !== null ? $items->take(max($limit, 0)) : $items)->all());
+    }
+
+    /**
+     * The names in a line, between Arabic or Latin commas or on lines of their own, each once.
+     *
+     * @return list<string>
+     */
+    private function names(?string $line): array
+    {
+        $names = array_map(trim(...), preg_split('/[,،\r\n]+/u', (string) $line) ?: []);
+
+        return array_values(array_unique(array_filter($names, static fn (string $name): bool => $name !== '')));
     }
 
     /**

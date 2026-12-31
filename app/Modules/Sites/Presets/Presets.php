@@ -7,6 +7,7 @@ namespace App\Modules\Sites\Presets;
 use App\Modules\Sites\DTOs\AppointmentSettings;
 use App\Modules\Sites\DTOs\Preset;
 use App\Modules\Sites\Enums\HeaderAction;
+use App\Modules\Sites\Enums\ReadyForm;
 
 /**
  * The presets offered when creating a website, in the order the create screen and the
@@ -20,6 +21,12 @@ final class Presets
     public const string CONSULTANT = 'consultant';
 
     public const string PORTFOLIO = 'portfolio';
+
+    public const string DESIGNER = 'designer';
+
+    public const string PHOTOGRAPHER = 'photographer';
+
+    public const string VIDEO_EDITOR = 'video_editor';
 
     public const string CV = 'cv';
 
@@ -227,6 +234,71 @@ final class Presets
                 ],
                 appointments: new AppointmentSettings(enabled: true),
                 headerAction: HeaderAction::BookAppointment,
+            ),
+
+            /*
+             * The creative trades (S28): the work first, then the services and a request form that
+             * already asks what the job needs. Case studies come from the profile's projects, and
+             * photos from the website's library: both stay off the public page until there are some.
+             */
+            new Preset(
+                self::DESIGNER,
+                'modern',
+                ['hero', 'portfolio', 'services', 'projects', 'process', 'service_request', 'contact', 'social'],
+                variants: [
+                    'hero' => 'split',
+                    'portfolio' => 'grid',
+                    'projects' => 'list',
+                    'service_request' => 'steps',
+                    'contact' => 'split',
+                ],
+                settings: [
+                    'portfolio' => ['in_menu' => true],
+                    'services' => ['tone' => 'alt'],
+                    'process' => ['tone' => 'alt'],
+                    'service_request' => ['in_menu' => true],
+                ],
+                headerAction: HeaderAction::ServiceRequest,
+                readyForm: ReadyForm::Logo,
+            ),
+
+            new Preset(
+                self::PHOTOGRAPHER,
+                'minimal',
+                ['hero', 'gallery', 'portfolio', 'services', 'service_request', 'faq', 'contact', 'social'],
+                variants: [
+                    'hero' => 'cover',
+                    'gallery' => 'masonry',
+                    'portfolio' => 'grid',
+                    'contact' => 'split',
+                ],
+                settings: [
+                    'portfolio' => ['in_menu' => true],
+                    'services' => ['tone' => 'alt'],
+                    'service_request' => ['in_menu' => true],
+                    'faq' => ['tone' => 'alt'],
+                ],
+                headerAction: HeaderAction::ServiceRequest,
+                readyForm: ReadyForm::PhotoSession,
+            ),
+
+            new Preset(
+                self::VIDEO_EDITOR,
+                'tech',
+                ['hero', 'portfolio', 'services', 'process', 'service_request', 'faq', 'contact', 'social'],
+                variants: [
+                    'hero' => 'centered',
+                    'portfolio' => 'grid',
+                    'process' => 'cards',
+                    'service_request' => 'steps',
+                ],
+                settings: [
+                    'portfolio' => ['in_menu' => true],
+                    'services' => ['tone' => 'alt'],
+                    'service_request' => ['tone' => 'alt', 'in_menu' => true],
+                ],
+                headerAction: HeaderAction::ServiceRequest,
+                readyForm: ReadyForm::Video,
             ),
 
             /*

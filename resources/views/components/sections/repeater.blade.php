@@ -12,6 +12,7 @@
       parts post in each language and show in the language of the open tab.
     - A gallery adds bulk upload (one file after another, each with its status) and choosing
       several images from the library; each image becomes an item.
+    - A form's questions add ready-made ones: a button per ready-made form (S28).
 --}}
 @props([
     'field',
@@ -26,6 +27,9 @@
     $first = $locales[0];
     $codes = array_map(static fn (\App\Enums\Locale $locale): string => $locale->value, $locales);
     $isGallery = $field->type() === 'gallery';
+    $readyForms = $field instanceof \App\Modules\Sites\DTOs\Fields\QuestionsField && $field->readyForms
+        ? app(\App\Modules\Sites\Services\ReadyForms::class)->forEditor($locales)
+        : [];
     $content = is_array($content) ? $content : [];
 
     $imageKeys = [];
@@ -78,6 +82,7 @@
         'blank' => ['shared' => $blankShared, 'translated' => $blankTranslated],
         'imageKeys' => $imageKeys,
         'summaryKey' => $summaryKey,
+        'readyForms' => $readyForms,
         'media' => $media,
         'messages' => [
             'item' => __($isGallery ? 'editor.gallery.image' : 'editor.items.item'),
@@ -88,6 +93,7 @@
             'moved' => __('editor.items.moved'),
             'remove' => __('editor.items.remove'),
             'count' => __($isGallery ? 'editor.gallery.count' : 'editor.items.count'),
+            'readyAdded' => __('editor.questions.ready_added'),
             'full' => __($isGallery ? 'editor.gallery.full' : 'editor.items.full'),
             'queued' => __('editor.gallery.queued'),
             'uploading' => __('editor.gallery.uploading'),
@@ -211,6 +217,18 @@
         @endunless
         <span class="text-xs text-stone-500 tabular-nums" x-text="countLabel()"></span>
     </div>
+
+    @if ($readyForms !== [])
+        <div role="group" aria-labelledby="ready-forms-{{ $field->key }}" class="flex flex-col gap-2 rounded-lg border border-dashed border-stone-300 p-3" data-ready-forms>
+            <p id="ready-forms-{{ $field->key }}" class="text-sm font-medium text-stone-800">{{ __('editor.questions.ready') }}</p>
+            <p class="text-sm text-stone-500">{{ __('editor.questions.ready_hint') }}</p>
+            <div class="flex flex-wrap gap-2">
+                @foreach ($readyForms as $readyForm)
+                    <x-ui.button size="sm" variant="secondary" icon="plus" data-ready-form="{{ $readyForm['key'] }}" x-on:click="addReadyForm($el.dataset.readyForm)" x-bind:disabled="! canAddReadyForm($el.dataset.readyForm)">{{ $readyForm['label'] }}</x-ui.button>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     @if ($imageKeys !== [] && $media !== null)
         <input type="file" x-ref="itemFile" accept="{{ $accept }}" class="sr-only" tabindex="-1" aria-hidden="true" x-on:change="pickItemFile($event)">
