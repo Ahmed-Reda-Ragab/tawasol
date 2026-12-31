@@ -18,7 +18,7 @@ When you add a section in the editor, the forms are in the **Forms** group:
 
 In a form section, the **Form fields** list lets you choose **Show** and **Required** for each field. The name is always asked, and the phone or the email must stay required so you can reply.
 
-Under **Your own questions**, add up to 5 questions, each with an answer type: **Short answer**, **Long answer**, **Choice from a list**, **Date** or **Yes or no**. Under **After sending**, choose **Show the thank-you message** or **Show the message and offer WhatsApp**.
+Under **Your own questions**, add up to 20 questions, each with an answer type: **Short answer**, **Long answer**, **Number**, **Choice from a list**, **Several choices**, **Date** or **Yes or no**. On the paid plans, **When to ask** shows a question only after a certain answer to an earlier one. Under **After sending**, choose **Show the thank-you message** or **Show the message and offer WhatsApp**.
 
 ## The consent box
 

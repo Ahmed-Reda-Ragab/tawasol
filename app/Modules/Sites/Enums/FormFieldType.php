@@ -24,6 +24,12 @@ enum FormFieldType: string
     /** One option from a list (a service, a budget range, a time window, a custom choice). */
     case Choice = 'choice';
 
+    /** Any number of options from a list, sent as a list (S26). */
+    case MultiChoice = 'multi_choice';
+
+    /** A number, in Western or Arabic digits (S26). */
+    case Number = 'number';
+
     /** A calendar day, Y-m-d. */
     case Date = 'date';
 
@@ -42,7 +48,7 @@ enum FormFieldType: string
      */
     public static function questionTypes(): array
     {
-        return [self::ShortText, self::LongText, self::Choice, self::Date, self::YesNo];
+        return [self::ShortText, self::LongText, self::Number, self::Choice, self::MultiChoice, self::Date, self::YesNo];
     }
 
     /**
@@ -50,6 +56,14 @@ enum FormFieldType: string
      */
     public function hasOptions(): bool
     {
-        return $this === self::Choice || $this === self::YesNo;
+        return $this->hasOwnOptions() || $this === self::YesNo;
+    }
+
+    /**
+     * Whether the owner writes the options of such a question.
+     */
+    public function hasOwnOptions(): bool
+    {
+        return $this === self::Choice || $this === self::MultiChoice;
     }
 }

@@ -347,7 +347,7 @@ it('accepts 2 to 10 options for a custom choice, and up to 5 questions', functio
     'a short answer without options' => [[['type' => 'short_text', 'label' => 'Name your project', 'options' => '']], true],
     'an unknown type' => [[['type' => 'signature', 'label' => 'Sign']], false],
     'a question without a label' => [[['type' => 'date', 'label' => '']], false],
-    'six questions' => [array_fill(0, 6, ['type' => 'yes_no', 'label' => 'Sure?']), false],
+    'twenty-one questions' => [array_fill(0, 21, ['type' => 'yes_no', 'label' => 'Sure?']), false],
 ]);
 
 it('stores the schemas of the visible form sections for publishing, keyed by section', function (): void {

@@ -6,6 +6,8 @@
       date are left-to-right, free text is dir="auto".
     - A choice is a group of radios (up to four options, in a stacked form) or a menu; the
       service is always a menu. A yes/no question is two radios. The consent box carries the owner's text.
+    - A question with several answers is a group of checkboxes. A question asked after another's
+      answer (S26) carries data-depends-on too, and becomes required only while it shows.
     - Required inputs are marked and carry required; an error from the last submit is printed
       under the input and linked to it with aria-describedby, like the hint, when there is one.
     - A time is left-to-right too. The appointment's specific time carries data-depends-on, so
@@ -38,13 +40,17 @@
     $describedBy = trim(($invalid ? $errorId : '').' '.($hint !== null ? $hintId : ''));
     $dependsOn = $field->key === \App\Modules\Sites\DTOs\Forms\VisitorField::PREFERRED_TIME
         ? ['on' => \App\Modules\Sites\DTOs\Forms\VisitorField::TIME_PREFERENCE, 'value' => \App\Modules\Sites\DTOs\Forms\VisitorField::SPECIFIC_TIME]
-        : null;
+        : ($field->showWhen !== null ? ['on' => $field->showWhen['key'], 'value' => $field->showWhen['value']] : null);
     $label = $field->label($locale);
     $language = $locale->value;
+    $chosen = is_array($value) ? $value : [];
     $value = is_scalar($value) ? (string) $value : '';
     $required = $field->required;
+    $requiredNow = $required && $field->showWhen === null;
+    $many = $type === \App\Modules\Sites\Enums\FormFieldType::MultiChoice;
     $isChoice = $type === \App\Modules\Sites\Enums\FormFieldType::Choice;
     $radios = $type === \App\Modules\Sites\Enums\FormFieldType::YesNo
+        || $many
         || ($isChoice && ! $inline && $field->key !== \App\Modules\Sites\DTOs\Forms\VisitorField::SERVICE && count($field->options) <= 4);
     $wide = $type === \App\Modules\Sites\Enums\FormFieldType::LongText
         || $type === \App\Modules\Sites\Enums\FormFieldType::Consent
@@ -54,7 +60,7 @@
     $wrapper = $inline
         ? ($type === \App\Modules\Sites\Enums\FormFieldType::LongText || $type === \App\Modules\Sites\Enums\FormFieldType::Consent || $radios ? 'basis-full' : 'min-w-44 flex-1')
         : ($wide ? 'sm:col-span-2' : '');
-    $leftToRight = in_array($type, [\App\Modules\Sites\Enums\FormFieldType::Email, \App\Modules\Sites\Enums\FormFieldType::Phone, \App\Modules\Sites\Enums\FormFieldType::Date, \App\Modules\Sites\Enums\FormFieldType::Time], true);
+    $leftToRight = in_array($type, [\App\Modules\Sites\Enums\FormFieldType::Email, \App\Modules\Sites\Enums\FormFieldType::Phone, \App\Modules\Sites\Enums\FormFieldType::Date, \App\Modules\Sites\Enums\FormFieldType::Time, \App\Modules\Sites\Enums\FormFieldType::Number], true);
     $inputType = match ($type) {
         \App\Modules\Sites\Enums\FormFieldType::Email => 'email',
         \App\Modules\Sites\Enums\FormFieldType::Phone => 'tel',
@@ -76,7 +82,7 @@
                 name="{{ $field->key }}"
                 value="1"
                 @checked(filter_var($value, FILTER_VALIDATE_BOOLEAN))
-                @required($required)
+                @required($requiredNow)
                 @if ($invalid) aria-invalid="true" aria-describedby="{{ $errorId }}" @endif
                 class="mt-0.5 size-4 shrink-0 accent-primary"
             >
@@ -87,7 +93,7 @@
         @endif
     </div>
 @elseif ($radios)
-    <fieldset class="flex min-w-0 flex-col gap-2 {{ $wrapper }}" data-form-input="{{ $field->key }}" @if ($invalid) aria-describedby="{{ $errorId }}" @endif>
+    <fieldset class="flex min-w-0 flex-col gap-2 {{ $wrapper }}" data-form-input="{{ $field->key }}" @if ($dependsOn !== null) data-depends-on="{{ $dependsOn['on'] }}" data-depends-value="{{ $dependsOn['value'] }}" @if (! $required) data-depends-optional @endif @endif @if ($invalid) aria-describedby="{{ $errorId }}" @endif>
         <legend class="mb-2 {{ $styles['label'] }}">
             <span dir="auto">{{ $label }}</span>@if ($required)<span aria-hidden="true"> *</span>@endif
         </legend>
@@ -95,11 +101,11 @@
             @foreach ($field->options as $option)
                 <label class="{{ $styles['choice'] }}">
                     <input
-                        type="radio"
-                        name="{{ $field->key }}"
+                        type="{{ $many ? 'checkbox' : 'radio' }}"
+                        name="{{ $field->key }}{{ $many ? '[]' : '' }}"
                         value="{{ $option->value }}"
-                        @checked($value === $option->value)
-                        @required($required)
+                        @checked($many ? in_array($option->value, $chosen, true) : $value === $option->value)
+                        @required($requiredNow && ! $many)
                         @if ($invalid) aria-invalid="true" @endif
                         class="size-4 shrink-0 accent-primary"
                     >
@@ -112,7 +118,7 @@
         @endif
     </fieldset>
 @else
-    <div class="flex min-w-0 flex-col gap-2 {{ $wrapper }}" data-form-input="{{ $field->key }}" @if ($dependsOn !== null) data-depends-on="{{ $dependsOn['on'] }}" data-depends-value="{{ $dependsOn['value'] }}" @endif>
+    <div class="flex min-w-0 flex-col gap-2 {{ $wrapper }}" data-form-input="{{ $field->key }}" @if ($dependsOn !== null) data-depends-on="{{ $dependsOn['on'] }}" data-depends-value="{{ $dependsOn['value'] }}" @if ($field->showWhen !== null && ! $required) data-depends-optional @endif @endif>
         <label for="{{ $id }}" class="{{ $styles['label'] }}">
             <span dir="auto">{{ $label }}</span>@if ($required)<span aria-hidden="true"> *</span>@endif
         </label>
@@ -121,7 +127,7 @@
             <select
                 id="{{ $id }}"
                 name="{{ $field->key }}"
-                @required($required)
+                @required($requiredNow)
                 @if ($invalid) aria-invalid="true" @endif
                 @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
                 @if ($hint !== null) data-hint="{{ $hintId }}" @endif
@@ -139,7 +145,7 @@
                 rows="4"
                 dir="auto"
                 @if ($field->maxLength() !== null) maxlength="{{ $field->maxLength() }}" @endif
-                @required($required)
+                @required($requiredNow)
                 @if ($invalid) aria-invalid="true" @endif
                 @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
                 @if ($hint !== null) data-hint="{{ $hintId }}" @endif
@@ -157,7 +163,7 @@
                 @if ($field->maxLength() !== null && $type !== \App\Modules\Sites\Enums\FormFieldType::Date) maxlength="{{ $field->maxLength() }}" @endif
                 @if ($field->startsToday()) min="{{ now()->toDateString() }}" @endif
                 @if ($openDays !== null) data-open-days="{{ implode(',', $openDays) }}" data-closed-message="{{ $closedMessage }}" @endif
-                @required($required)
+                @required($requiredNow)
                 @if ($invalid) aria-invalid="true" @endif
                 @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
                 @if ($hint !== null) data-hint="{{ $hintId }}" @endif
