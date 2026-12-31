@@ -8,6 +8,7 @@ use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Catalog\Contracts\ServiceCatalog;
+use App\Modules\Catalog\DTOs\RequestedPackage;
 use App\Modules\Catalog\DTOs\ServiceCard;
 use App\Modules\Crm\Actions\ChangeLeadStatus;
 use App\Modules\Crm\Actions\CreateManualLead;
@@ -149,6 +150,7 @@ class LeadController extends Controller
             'lead' => $lead,
             'contact' => $contact,
             'answers' => $this->answers($lead),
+            'package' => RequestedPackage::fromArray($lead->package),
             'links' => [
                 'call' => ContactLinks::call($contact->phone_e164, $contact->phone),
                 'whatsapp' => ContactLinks::whatsapp($contact->phone_e164, $contact->name, ($visitorLocale ?? Locale::current())->value),

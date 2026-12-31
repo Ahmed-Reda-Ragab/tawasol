@@ -312,7 +312,7 @@
     "src": "_tajawal-800-normal-TQp-UTiE.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-1xG_b0F-.css",
+    "file": "assets/app-uycsp0X0.css",
     "name": "app",
     "names": [
       "app.css"
@@ -321,7 +321,7 @@
     "isEntry": true
   },
   "resources/css/sites/executive.css": {
-    "file": "assets/executive-CPiUNSoQ.css",
+    "file": "assets/executive-Ben8OBBH.css",
     "name": "executive",
     "names": [
       "executive.css"
@@ -330,7 +330,7 @@
     "isEntry": true
   },
   "resources/css/sites/minimal.css": {
-    "file": "assets/minimal-D419vN_8.css",
+    "file": "assets/minimal-BSEPzHEe.css",
     "name": "minimal",
     "names": [
       "minimal.css"
@@ -339,7 +339,7 @@
     "isEntry": true
   },
   "resources/css/sites/modern.css": {
-    "file": "assets/modern-B0ZPS99R.css",
+    "file": "assets/modern-lPgpnt9P.css",
     "name": "modern",
     "names": [
       "modern.css"
@@ -348,7 +348,7 @@
     "isEntry": true
   },
   "resources/css/sites/tech.css": {
-    "file": "assets/tech-CYvTYVKs.css",
+    "file": "assets/tech-By4Y7Bi0.css",
     "name": "tech",
     "names": [
       "tech.css"
@@ -357,7 +357,7 @@
     "isEntry": true
   },
   "resources/css/sites/vcard.css": {
-    "file": "assets/vcard-BKuUZqoE.css",
+    "file": "assets/vcard-Bf_Z5RIH.css",
     "name": "vcard",
     "names": [
       "vcard.css"
@@ -375,7 +375,7 @@
     ]
   },
   "resources/js/site.js": {
-    "file": "assets/site-C8VTN25c.js",
+    "file": "assets/site-DPdqOQ8U.js",
     "name": "site",
     "src": "resources/js/site.js",
     "isEntry": true,

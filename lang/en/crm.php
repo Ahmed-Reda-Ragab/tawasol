@@ -57,6 +57,12 @@ return [
         'saved' => 'Priority and source saved.',
     ],
 
+    'package' => [
+        'title' => 'Requested package',
+        'total' => 'Total',
+        'hint' => 'At the prices of that day. They stay the same if you change the service later.',
+    ],
+
     'form_types' => [
         'contact' => 'Contact',
         'callback' => 'Callback request',

@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('services.edit_title')" :breadcrumbs="[['label' => __('services.title'), 'url' => route('services.index')], ['label' => $service->name]]">
-    <form method="POST" action="{{ route('services.update', $service) }}" class="flex flex-col gap-6">
+    <form method="POST" action="{{ route('services.update', $service) }}" enctype="multipart/form-data" class="flex flex-col gap-6">
         @csrf
         @method('PUT')
 

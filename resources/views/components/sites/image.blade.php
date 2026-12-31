@@ -13,7 +13,7 @@
         sizes="(min-width: 1024px) 50vw, 100vw" class="w-full rounded-site" :preview="$site->preview" />
 
     An image that is not in the website library comes ready instead of as a uuid: pass it as
-    :image (a SiteImage, or a profile project's ProfileImage, which has the same parts).
+    :image (a SiteImage, or a profile project's ProfileImage or a service's ServiceImage, which have the same parts).
     <x-sites.image :image="$project->mainImage()" :alt="…" sizes="…" :preview="$site->preview" />
 --}}
 @props([
@@ -27,7 +27,7 @@
 
 @php
     $image = match (true) {
-        $image instanceof \App\Modules\Sites\DTOs\SiteImage, $image instanceof \App\Modules\Profile\DTOs\ProfileImage => $image,
+        $image instanceof \App\Modules\Sites\DTOs\SiteImage, $image instanceof \App\Modules\Profile\DTOs\ProfileImage, $image instanceof \App\Modules\Catalog\DTOs\ServiceImage => $image,
         is_string($uuid) && $uuid !== '' => app(\App\Modules\Sites\Services\ImageSet::class)->find($uuid),
         default => null,
     };

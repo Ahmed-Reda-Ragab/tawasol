@@ -8,8 +8,8 @@ use App\Modules\Billing\Contracts\Entitlements;
 use App\Modules\Profile\Events\ProfileUpdated;
 use App\Modules\Profile\Exceptions\StorageLimitReached;
 use App\Modules\Profile\Models\Project;
-use App\Modules\Profile\Services\ImageSize;
 use App\Support\Localization\Translations;
+use App\Support\Media\ImageSize;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\UploadedFile;
 

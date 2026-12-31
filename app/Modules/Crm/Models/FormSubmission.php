@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property string $locale
  * @property list<array{key: string, label: string, value: string|int|float|bool|list<string>|null, type: string}> $answers labels as the visitor saw them
  * @property string|null $service_id
+ * @property array<string, mixed>|null $package the service as it was then (RequestedPackage)
  * @property string|null $utm_source
  * @property string|null $utm_medium
  * @property string|null $utm_campaign
@@ -51,7 +52,7 @@ use Illuminate\Support\Carbon;
  * @property-read Lead|null $lead
  */
 #[Fillable([
-    'website_id', 'page_id', 'section_id', 'form_type', 'locale', 'answers', 'service_id',
+    'website_id', 'page_id', 'section_id', 'form_type', 'locale', 'answers', 'service_id', 'package',
     'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'referrer',
     'source', 'ip_hash', 'user_agent', 'spam_verdict', 'spam_reason', 'processed_at', 'contact_id', 'lead_id',
 ])]
@@ -91,6 +92,7 @@ class FormSubmission extends Model
         return [
             'form_type' => FormType::class,
             'answers' => 'encrypted:array',
+            'package' => 'array',
             'source' => LeadSource::class,
             'spam_verdict' => SpamVerdict::class,
             'spam_reason' => SpamReason::class,

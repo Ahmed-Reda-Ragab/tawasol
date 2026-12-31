@@ -15,6 +15,7 @@ use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\CrmActivity;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Models\Lead;
+use App\Modules\Crm\Services\PackageSnapshot;
 use App\Modules\Crm\Services\TextInput;
 use Illuminate\Support\Facades\DB;
 
@@ -34,7 +35,7 @@ final class CreateLeadFromSubmission
 {
     private const int MAX_MESSAGE_LENGTH = 10000;
 
-    public function __construct(private readonly FindOrCreateContact $contacts) {}
+    public function __construct(private readonly FindOrCreateContact $contacts, private readonly PackageSnapshot $package) {}
 
     /**
      * @param  int|null  $releasedBy  the member who said the held submission is not spam
@@ -54,6 +55,7 @@ final class CreateLeadFromSubmission
                 'form_type' => $formType,
                 'status' => LeadStatus::New,
                 'service_id' => $submission !== null ? $submission->service_id : $input->serviceId,
+                'package' => $submission !== null ? $submission->package : $this->package->of($input),
                 'submission_id' => $submission?->id,
                 'message' => TextInput::clip($input->message, self::MAX_MESSAGE_LENGTH),
             ]);

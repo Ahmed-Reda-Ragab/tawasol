@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-31T19:45:25.751Z",
+  updatedAt: "2026-12-31T20:00:45.527Z",
 
   // The sprint the board opens on.
-  currentSprint: "S25",
+  currentSprint: "S26",
 
   sprints: [
     {
@@ -536,10 +536,10 @@ window.BOARD = {
       tasks: [
         {"id":"S25-01","ticket":"N1-00","owner":"dev","size":"M","status":"done","title":"موجود: الخدمة بالوصف والسعر والعملة والتفعيل والترتيب","note":"Sprint 3، موديول Catalog."},
         {"id":"S25-02","ticket":"N1-00","owner":"dev","size":"S","status":"done","title":"موجود: قسم الأسعار، واختيار الخدمة في الفورم","note":"Sprint 8 و 11."},
-        {"id":"S25-03","ticket":"N1-03","owner":"dev","size":"M","status":"todo","title":"محتويات الباقة ومدة التسليم كبيانات منفصلة","note":"الخدمات القديمة تفضل بنفس شكلها."},
-        {"id":"S25-04","ticket":"N1-03","owner":"dev","size":"M","status":"todo","title":"إضافات اختيارية بسعر","note":""},
-        {"id":"S25-05","ticket":"N1-03","owner":"dev","size":"S","status":"todo","title":"صور للباقة","note":""},
-        {"id":"S25-06","ticket":"N1-03","owner":"dev","size":"S","status":"todo","title":"الـ lead يحفظ الباقة وسعرها وقت الطلب","note":""}
+        {"id":"S25-03","ticket":"N1-03","owner":"dev","size":"M","status":"done","title":"محتويات الباقة ومدة التسليم كبيانات منفصلة","note":"محتويات لكل لغة (حتى 12 بند) ومدة تسليم، وبتظهر في قسم الأسعار. لو فاضية بيفضل القديم زي ما هو"},
+        {"id":"S25-04","ticket":"N1-03","owner":"dev","size":"M","status":"done","title":"إضافات اختيارية بسعر","note":"حتى 10 إضافات للخدمة، والزائر بيختارها في الفورم والسيرفر بيتأكد إنها تبع الخدمة"},
+        {"id":"S25-05","ticket":"N1-03","owner":"dev","size":"S","status":"done","title":"صور للباقة","note":"صورة واحدة لكل باقة، الأصل خاص والمعروض webp، ومحسوبة من مساحة الباقة"},
+        {"id":"S25-06","ticket":"N1-03","owner":"dev","size":"S","status":"done","title":"الـ lead يحفظ الباقة وسعرها وقت الطلب","note":"نسخة من الباقة والأسعار بتتحفظ مع الطلب والعميل، ومش بتتغير لو السعر اتعدل"}
       ]
     },
     {

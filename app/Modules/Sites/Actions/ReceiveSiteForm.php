@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Sites\Actions;
 
 use App\Enums\Locale;
+use App\Modules\Catalog\Contracts\ServiceCatalog;
 use App\Modules\Crm\Contracts\Intake;
 use App\Modules\Crm\DTOs\IntakeSubmission;
 use App\Modules\Profile\Contracts\ProfileReader;
@@ -71,6 +72,7 @@ final class ReceiveSiteForm
         private readonly WorkspaceResolver $workspaces,
         private readonly SiteSeo $seo,
         private readonly AppointmentRequests $appointments,
+        private readonly ServiceCatalog $catalog,
     ) {}
 
     /**
@@ -90,7 +92,8 @@ final class ReceiveSiteForm
         $requested = Locale::tryFrom((string) (is_string($request->input(FormSchema::LOCALE_INPUT)) ? $request->input(FormSchema::LOCALE_INPUT) : ''));
         $locale = in_array($requested, $locales, true) ? $requested : $locales[0];
         $placement = $this->placement($snapshot, $schema->sectionId);
-        $old = $this->answersIn($schema, $request);
+        $addonIds = $this->addonIds($request);
+        $old = [...$this->answersIn($schema, $request), FormSchema::ADDONS_INPUT => $addonIds];
 
         app()->setLocale($locale->value);
 
@@ -139,7 +142,7 @@ final class ReceiveSiteForm
             $old = array_intersect_key($validator->validated(), $schema->rules());
         }
 
-        $answers = $schema->answers($old, $locale);
+        $answers = $this->withAddons($schema->answers($old, $locale), $website, $old[VisitorField::SERVICE] ?? null, $addonIds, $locale);
 
         try {
             $this->intake->record($this->submission($website, $schema, $locale, $placement['page'], $old, $answers, $request, $verdict, $spamReason));
@@ -243,8 +246,51 @@ final class ReceiveSiteForm
     }
 
     /**
+     * The ids of the add-ons the visitor ticked, as sent; the catalog keeps only those of
+     * the chosen service.
+     *
+     * @return list<string>
+     */
+    private function addonIds(Request $request): array
+    {
+        $ids = $request->input(FormSchema::ADDONS_INPUT);
+
+        return is_array($ids) ? array_slice(array_values(array_filter($ids, static fn (mixed $id): bool => is_string($id) && strlen($id) <= 26)), 0, 50) : [];
+    }
+
+    /**
+     * The answers with the names of the chosen add-ons after the service.
+     *
+     * @param  list<array{key: string, label: string, value: string, type: string}>  $answers
+     * @param  list<string>  $addonIds
+     * @return list<array{key: string, label: string, value: string, type: string}>
+     */
+    private function withAddons(array $answers, Website $website, mixed $service, array $addonIds, Locale $locale): array
+    {
+        $position = array_search(VisitorField::SERVICE, array_column($answers, 'key'), true);
+        $workspace = $this->workspaces->find($website->workspace_id);
+
+        if ($addonIds === [] || $position === false || ! is_string($service) || $workspace === null) {
+            return $answers;
+        }
+
+        $addons = $this->current->runAs($workspace, fn (): array => $this->catalog->requested($locale, $service, $addonIds)->addons ?? []);
+
+        if ($addons !== []) {
+            array_splice($answers, $position + 1, 0, [[
+                'key' => FormSchema::ADDONS_INPUT,
+                'label' => (string) __('forms.addons', [], $locale->value),
+                'value' => implode(__('crm.list_separator', [], $locale->value), array_column($addons, 'name')),
+                'type' => 'text',
+            ]]);
+        }
+
+        return $answers;
+    }
+
+    /**
      * @param  array<string, list<string>>  $errors
-     * @param  array<string, string>  $old
+     * @param  array<string, mixed>  $old
      */
     private function refused(Website $website, FormSchema $schema, Locale $locale, string $anchor, array $errors, array $old): FormOutcome
     {
@@ -297,6 +343,7 @@ final class ReceiveSiteForm
             appointment: $schema->formType === AppointmentSection::KEY && $verdict !== IntakeSubmission::SPAM ? $this->appointments->details($website, $values) : null,
             spamReason: $spamReason,
             source: $this->source($request),
+            serviceAddons: $this->addonIds($request),
         );
     }
 

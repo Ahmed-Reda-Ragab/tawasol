@@ -134,6 +134,8 @@ return [
         'image_alt' => ':title, image :position',
     ],
     'pricing' => [
+        'delivery' => '{1} Delivered within one day|[2,*] Delivered within :count days',
+        'addons' => 'Optional add-ons',
         'popular' => 'Most popular',
         'starting_at' => 'Starting at',
         'per_hour' => '/ hour',

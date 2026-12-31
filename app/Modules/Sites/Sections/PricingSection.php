@@ -6,7 +6,9 @@ namespace App\Modules\Sites\Sections;
 
 use App\Enums\Locale;
 use App\Modules\Catalog\Contracts\ServiceCatalog;
+use App\Modules\Catalog\DTOs\ServiceAddonCard;
 use App\Modules\Catalog\DTOs\ServiceCard;
+use App\Modules\Catalog\DTOs\ServiceImage;
 use App\Modules\Sites\DTOs\Fields\ServicesField;
 use App\Modules\Sites\DTOs\Fields\TextareaField;
 use App\Modules\Sites\DTOs\Fields\TextField;
@@ -19,8 +21,8 @@ use Illuminate\Support\Str;
  *
  * The owner picks which services to show (none picked: the first DEFAULT_LIMIT services
  * with a price) and may highlight one of them with a badge ("Most popular" by default). A
- * service whose price is hidden is never shown. A plan lists the lines of the service's
- * description as its features, since the catalog has no features of its own.
+ * service whose price is hidden is never shown. A plan lists what the service includes (S25);
+ * until the owner writes that, the lines of its description, as before.
  */
 final class PricingSection extends AbstractSectionType
 {
@@ -78,7 +80,7 @@ final class PricingSection extends AbstractSectionType
      * The picked services that are active and show a price, in the owner's order, each with
      * its price in parts and its features; the highlighted one is marked when it is shown.
      *
-     * @return array{plans: list<array{id: string, name: string, summary: string|null, features: list<string>, price: string, amount: string|null, basis: string, highlighted: bool}>, badge: string}
+     * @return array{plans: list<array{id: string, name: string, summary: string|null, features: list<string>, delivery: string|null, addons: list<ServiceAddonCard>, image: ServiceImage|null, price: string, amount: string|null, basis: string, highlighted: bool}>, badge: string}
      */
     public function viewData(array $content, ?array $binding, SiteContext $site): array
     {
@@ -93,7 +95,10 @@ final class PricingSection extends AbstractSectionType
             'id' => $card->id,
             'name' => $card->name,
             'summary' => $card->summary,
-            'features' => $this->features($card->description),
+            'features' => $card->features !== [] ? $card->features : $this->features($card->description),
+            'delivery' => $card->deliveryDays !== null ? trans_choice('site.pricing.delivery', $card->deliveryDays, ['count' => $card->deliveryDays], $site->locale->value) : null,
+            'addons' => $card->addons,
+            'image' => $card->image,
             'price' => (string) $card->price,
             'amount' => $card->amount,
             'basis' => $card->priceType,

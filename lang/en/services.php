@@ -10,6 +10,13 @@ return [
     'edit_title' => 'Edit service',
 
     'fields' => [
+        'features' => 'what is included',
+        'delivery_days' => 'delivery time in days',
+        'image' => 'package image',
+        'choose_image' => 'Choose an image',
+        'remove_image' => 'Remove the current image',
+        'addon_name' => 'add-on name',
+        'addon_price' => 'add-on price',
         'name' => 'service name',
         'summary' => 'short description',
         'description' => 'details',
@@ -20,10 +27,28 @@ return [
     ],
 
     'hints' => [
+        'features' => 'One item per line, up to :max. Shown in the Pricing section. If you leave it empty, the lines of the details are shown instead.',
+        'delivery_days' => 'Optional. For example 7',
+        'image' => 'Optional. Shown at the top of the package card in the Pricing section.',
+        'image_file' => 'JPG, PNG or WebP, up to :max MB.',
         'summary' => 'One or two lines shown under the name. Up to 300 characters.',
         'description' => 'Optional. Up to 5,000 characters.',
         'price_amount' => 'In numbers, like 1500 or 1500.50',
         'is_active' => 'Pause it instead of deleting it if it is not available right now.',
+    ],
+
+    'addons' => [
+        'title' => 'Optional add-ons',
+        'intro' => 'What clients can add to the package for a price, such as "Express delivery". They appear in the Pricing section, and visitors choose from them when they request the service.',
+        'name' => 'Name (:language)',
+        'price' => 'Price',
+        'add' => 'Add an item',
+        'remove' => 'Remove',
+    ],
+
+    'validation' => [
+        'too_many_features' => 'Write :max items at most.',
+        'feature_too_long' => 'Each item can be up to :max characters.',
     ],
 
     'sections' => [

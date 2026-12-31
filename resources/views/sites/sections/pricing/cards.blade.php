@@ -36,6 +36,10 @@
                                 <span dir="auto" class="absolute -top-3 start-6 rounded-full bg-primary px-3 py-1 text-xs font-bold text-on-primary shadow-sm">{{ $badge }}</span>
                             @endif
 
+                            @if ($plan['image'] !== null)
+                                <x-sites.image :image="$plan['image']" alt="" sizes="(min-width: 1024px) 24rem, 100vw" class="aspect-[16/10] w-full rounded-site object-cover" />
+                            @endif
+
                             <div class="flex flex-col gap-2">
                                 <h3 class="font-heading text-xl font-semibold" dir="auto">{{ $plan['name'] }}</h3>
                                 @if (filled($plan['summary']))
@@ -55,6 +59,8 @@
                                     @endforeach
                                 </ul>
                             @endif
+
+                            @include('sites.sections.pricing.extras', ['plan' => $plan, 'locale' => $locale])
 
                             <x-sites.request-service
                                 :service-id="$plan['id']"

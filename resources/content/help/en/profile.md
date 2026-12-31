@@ -34,4 +34,6 @@ In the editor, sections such as Experience or Skills sit in the **From your prof
 
 Your services have their own page, **Services** in the sidebar, and every website shares them in the same way.
 
+You can offer any service as a **package**: list what it includes and its delivery time, and add an image and optional add-ons with their prices. These details appear in the **Pricing** section, and visitors choose add-ons when they request the service. The lead then shows the requested package at the prices of that day, even if you change them later.
+
 See also: [Create a website](/help/create-website).
