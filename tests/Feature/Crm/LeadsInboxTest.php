@@ -94,7 +94,7 @@ it('filters by status and counts the leads in each one', function (): void {
 
     $this->get(route('leads.index'))
         ->assertOk()
-        ->assertSeeInOrder(['All', '3', 'New', '2', 'Contacted', '1', 'Qualified', '0']);
+        ->assertSeeInOrder(['All', '3', 'New', '2', 'Contacted', '1', 'Interested', '0']);
 
     $html = (string) $this->get(route('leads.index', ['status' => 'contacted']))
         ->assertOk()

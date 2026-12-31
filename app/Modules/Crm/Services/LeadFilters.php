@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Services;
 
+use App\Modules\Crm\Enums\LeadPriority;
+use App\Modules\Crm\Enums\LeadSource;
 use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Models\Lead;
 use App\Support\Localization\LocalizedFormatter;
@@ -58,6 +60,8 @@ final readonly class LeadFilters
         public ?string $search = null,
         public ?string $due = null,
         public string $timezone = LocalizedFormatter::DEFAULT_TIMEZONE,
+        public ?LeadSource $source = null,
+        public ?LeadPriority $priority = null,
     ) {}
 
     /**
@@ -89,6 +93,8 @@ final readonly class LeadFilters
             search: ContactSearch::clean($request->query('q')),
             due: $due,
             timezone: $timezone,
+            source: LeadSource::tryFrom((string) $choice('source', array_column(LeadSource::cases(), 'value'))),
+            priority: LeadPriority::tryFrom((string) $choice('priority', array_column(LeadPriority::cases(), 'value'))),
         );
     }
 
@@ -103,6 +109,8 @@ final readonly class LeadFilters
         return $query
             ->when($this->websiteId !== null, fn (Builder $query): Builder => $query->where('website_id', $this->websiteId))
             ->when($this->serviceId !== null, fn (Builder $query): Builder => $query->where('service_id', $this->serviceId))
+            ->when($this->source !== null, fn (Builder $query): Builder => $query->where('source', $this->source))
+            ->when($this->priority !== null, fn (Builder $query): Builder => $query->where('priority', $this->priority))
             ->when($this->tagId !== null, fn (Builder $query): Builder => $query->where(fn (Builder $tagged): Builder => $tagged
                 ->whereHas('tags', fn (Builder $tag): Builder => $tag->whereKey($this->tagId))
                 ->orWhereHas('contact', fn (Builder $contact): Builder => $contact
@@ -145,6 +153,8 @@ final readonly class LeadFilters
         return $this->websiteId !== null
             || $this->serviceId !== null
             || $this->tagId !== null
+            || $this->source !== null
+            || $this->priority !== null
             || $this->from !== null
             || $this->to !== null
             || $this->search !== null
@@ -157,7 +167,7 @@ final readonly class LeadFilters
      */
     public function panelCount(): int
     {
-        return count(array_filter([$this->websiteId, $this->serviceId, $this->tagId, $this->from, $this->to], static fn (mixed $value): bool => $value !== null));
+        return count(array_filter([$this->websiteId, $this->serviceId, $this->tagId, $this->source, $this->priority, $this->from, $this->to], static fn (mixed $value): bool => $value !== null));
     }
 
     public function statusValue(): string
@@ -180,6 +190,8 @@ final readonly class LeadFilters
             'website' => $this->websiteId,
             'service' => $this->serviceId,
             'tag' => $this->tagId,
+            'source' => $this->source?->value,
+            'priority' => $this->priority?->value,
             'from' => $this->from?->toDateString(),
             'to' => $this->to?->toDateString(),
             'due' => $this->due,

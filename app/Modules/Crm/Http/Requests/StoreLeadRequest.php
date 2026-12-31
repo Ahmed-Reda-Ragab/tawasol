@@ -7,6 +7,7 @@ namespace App\Modules\Crm\Http\Requests;
 use App\Enums\Locale;
 use App\Modules\Catalog\Contracts\ServiceCatalog;
 use App\Modules\Catalog\DTOs\ServiceCard;
+use App\Modules\Crm\Enums\LeadSource;
 use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Models\CrmNote;
 use App\Support\Phone\PhoneNumber;
@@ -17,8 +18,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * A lead added by hand (P3-06): the person's name, a phone or an email (one is
- * required), optionally one of the active services, a first note and a status
- * other than New.
+ * required), optionally one of the active services, how they came, a first note
+ * and a status other than New.
  */
 class StoreLeadRequest extends FormRequest
 {
@@ -51,6 +52,7 @@ class StoreLeadRequest extends FormRequest
             'service' => ['nullable', 'string', Rule::in($serviceIds)],
             'note' => ['nullable', 'string', 'max:'.CrmNote::BODY_MAX_LENGTH],
             'status' => ['nullable', 'string', Rule::enum(LeadStatus::class)],
+            'source' => ['nullable', 'string', Rule::enum(LeadSource::class)],
         ];
     }
 
@@ -66,6 +68,7 @@ class StoreLeadRequest extends FormRequest
             'service' => __('crm.manual.service'),
             'note' => __('crm.manual.note'),
             'status' => __('crm.manual.status'),
+            'source' => __('crm.details.source'),
         ];
     }
 
@@ -74,6 +77,11 @@ class StoreLeadRequest extends FormRequest
         $value = $this->validated($key);
 
         return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    public function source(): LeadSource
+    {
+        return LeadSource::tryFrom((string) $this->validated('source')) ?? LeadSource::Manual;
     }
 
     public function status(): LeadStatus

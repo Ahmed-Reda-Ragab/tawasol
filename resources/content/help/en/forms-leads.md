@@ -34,6 +34,6 @@ Filter the list by status or website, then press **Open** to see a lead: the **F
 
 ## Lead statuses
 
-Move each lead along as you work on it, with **Lead status** and **Save status**: **New**, **Contacted**, **Qualified**, **Proposal sent**, **Won** and **Lost**.
+Move each lead along as you work on it, with **Lead status** and **Save status**: **New**, **Contacted**, **Interested**, **Proposal sent**, **Negotiation**, **Won** and **Lost**.
 
 Your leads stay safe and readable in your dashboard on every plan. To get them on your phone, see [Lead alerts](/help/alerts). For the pipeline board, see [Follow up in the CRM](/help/crm).

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Crm\Actions;
 
 use App\Modules\Crm\DTOs\IntakeSubmission;
+use App\Modules\Crm\Enums\LeadSource;
 use App\Modules\Crm\Enums\SpamReason;
 use App\Modules\Crm\Enums\SpamVerdict;
 use App\Modules\Crm\Models\FormSubmission;
@@ -38,6 +39,7 @@ final class StoreSubmission
             'service_id' => $input->serviceId,
             ...$this->utm($input->utm),
             'referrer' => $this->referrer($input->referrer),
+            'source' => LeadSource::of($input),
             'ip_hash' => $ipHash,
             'user_agent' => TextInput::clip($input->userAgent, 255),
             'spam_verdict' => $verdict,

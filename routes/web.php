@@ -48,6 +48,7 @@ use App\Modules\Crm\Http\Controllers\ContactTagController;
 use App\Modules\Crm\Http\Controllers\CrmExportController;
 use App\Modules\Crm\Http\Controllers\LeadBoardController;
 use App\Modules\Crm\Http\Controllers\LeadController;
+use App\Modules\Crm\Http\Controllers\LeadDetailsController;
 use App\Modules\Crm\Http\Controllers\LeadFollowUpController;
 use App\Modules\Crm\Http\Controllers\LeadNoteController;
 use App\Modules\Crm\Http\Controllers\LeadTagController;
@@ -240,6 +241,8 @@ Route::middleware(['auth', 'workspace', EnsureTermsAccepted::class])->group(func
 
     // Crm module: the CSV exports of contacts and leads (P3-13), behind the crm.export plan feature.
     Route::get('/exports/{dataset}', [CrmExportController::class, 'show'])->whereIn('dataset', ['contacts', 'leads'])->name('exports.show');
+    // A lead's priority and source (S24).
+    Route::put('/leads/{lead}/details', [LeadDetailsController::class, 'update'])->name('leads.details.update');
     // A lead's follow-up (P3-05): set from a quick pick or a custom time, or cleared.
     Route::put('/leads/{lead}/follow-up', [LeadFollowUpController::class, 'update'])->name('leads.follow-up.update');
     Route::delete('/leads/{lead}/follow-up', [LeadFollowUpController::class, 'destroy'])->name('leads.follow-up.destroy');

@@ -7,6 +7,7 @@ namespace App\Modules\Crm\Actions;
 use App\Models\User;
 use App\Modules\Crm\Contracts\Intake;
 use App\Modules\Crm\DTOs\IntakeSubmission;
+use App\Modules\Crm\Enums\LeadSource;
 use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Models\Lead;
 use App\Support\Tenancy\CurrentWorkspace;
@@ -26,7 +27,7 @@ final readonly class CreateManualLead
         private ChangeLeadStatus $changeStatus,
     ) {}
 
-    public function handle(User $member, string $name, ?string $phone, ?string $email, ?string $serviceId, ?string $note, LeadStatus $status): Lead
+    public function handle(User $member, string $name, ?string $phone, ?string $email, ?string $serviceId, ?string $note, LeadStatus $status, LeadSource $source = LeadSource::Manual): Lead
     {
         $result = $this->intake->record(new IntakeSubmission(
             workspaceId: $this->current->id(),
@@ -43,6 +44,7 @@ final readonly class CreateManualLead
             message: null,
             origin: IntakeSubmission::ORIGIN_MANUAL,
             actorId: (int) $member->getKey(),
+            source: $source->value,
         ));
 
         $lead = Lead::query()->findOrFail($result->leadId);

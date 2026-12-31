@@ -163,6 +163,8 @@ final class FormIntake implements Intake
             email: $answer('email'),
             phone: $answer('phone'),
             message: $answer('message'),
+            utm: $submission->only(FormSubmission::UTM_KEYS),
+            source: $submission->source?->value,
         );
     }
 

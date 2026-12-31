@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Crm\Http\Requests;
 
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Modules\Crm\Enums\LostReason;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,8 +15,8 @@ use NumberFormatter;
 /**
  * A lead's status change, from the lead's page, the pipeline board's "Move to"
  * control or its drag and drop (plan §6.4). Moving to Won may give the value
- * (an amount in the workspace currency) and moving to Lost the reason; both are
- * optional, and ignored for any other status.
+ * (an amount in the workspace currency) and moving to Lost a ready
+ * reason, the owner's own words, or both; all are optional, and ignored for any other status.
  */
 class UpdateLeadRequest extends FormRequest
 {
@@ -47,6 +48,7 @@ class UpdateLeadRequest extends FormRequest
         return [
             'status' => ['required', 'string', Rule::enum(LeadStatus::class)],
             'value' => ['exclude_unless:status,'.LeadStatus::Won->value, 'nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:'.self::VALUE_MAX],
+            'lost_reason_code' => ['exclude_unless:status,'.LeadStatus::Lost->value, 'nullable', 'string', Rule::enum(LostReason::class)],
             'lost_reason' => ['exclude_unless:status,'.LeadStatus::Lost->value, 'nullable', 'string', 'max:'.self::LOST_REASON_MAX_LENGTH],
         ];
     }
@@ -59,13 +61,19 @@ class UpdateLeadRequest extends FormRequest
         return [
             'status' => __('crm.show.status_field'),
             'value' => __('crm.outcome.value'),
-            'lost_reason' => __('crm.outcome.reason'),
+            'lost_reason_code' => __('crm.outcome.reason'),
+            'lost_reason' => __('crm.outcome.reason_details'),
         ];
     }
 
     public function status(): LeadStatus
     {
         return LeadStatus::from($this->string('status')->toString());
+    }
+
+    public function lostReasonCode(): ?LostReason
+    {
+        return LostReason::tryFrom((string) $this->validated('lost_reason_code'));
     }
 
     public function lostReason(): ?string

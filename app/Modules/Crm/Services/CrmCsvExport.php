@@ -125,7 +125,7 @@ final class CrmCsvExport
                 $lead->contact->phone,
                 $this->websiteName($lead->website_id),
                 $lead->message,
-                $this->label('data.csv.origins.', $lead->origin->value),
+                $lead->source->label(),
                 $this->time($lead->status_changed_at, $timezone),
             ];
         }

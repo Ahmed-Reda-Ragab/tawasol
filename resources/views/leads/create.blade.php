@@ -1,7 +1,7 @@
 {{--
     Add a lead by hand (P3-06): someone who called, walked in or wrote on WhatsApp.
     One column, phone first: the name, a phone or an email, then optionally the
-    service, a first note and the status. A person already among the contacts (same
+    service, how they came, a first note and the status. A person already among the contacts (same
     email or phone) gets the new lead on their contact. Nobody is alerted.
 --}}
 <x-layouts::app help="crm"
@@ -20,6 +20,13 @@
                 @if ($services !== [])
                     <x-ui.select name="service" :label="__('crm.manual.service')" :options="['' => __('crm.manual.no_service')] + $services" />
                 @endif
+
+                <x-ui.select
+                    name="source"
+                    :label="__('crm.details.source')"
+                    :options="\App\Modules\Crm\Enums\LeadSource::options()"
+                    :value="\App\Modules\Crm\Enums\LeadSource::Manual"
+                />
 
                 <x-ui.select
                     name="status"

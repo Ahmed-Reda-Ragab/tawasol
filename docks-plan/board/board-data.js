@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-31T19:28:00.352Z",
+  updatedAt: "2026-12-31T19:45:25.751Z",
 
   // The sprint the board opens on.
-  currentSprint: "S24",
+  currentSprint: "S25",
 
   sprints: [
     {
@@ -519,12 +519,12 @@ window.BOARD = {
         {"id":"S24-01","ticket":"N1-00","owner":"dev","size":"M","status":"done","title":"موجود: الـ timeline والملاحظات والتاجات والمتابعات ولوحة المراحل","note":"Sprint 13 و 14، موديول Crm."},
         {"id":"S24-02","ticket":"N1-00","owner":"dev","size":"S","status":"done","title":"موجود: قيمة الاتفاق وسبب الخسارة كنص حر","note":"Sprint 13، ChangeLeadStatus."},
         {"id":"S24-03","ticket":"N1-00","owner":"dev","size":"S","status":"done","title":"موجود: حفظ الـ UTM والـ referrer مع كل طلب","note":"Sprint 7، بيظهروا في صفحة العميل المحتمل."},
-        {"id":"S24-04","ticket":"N1-01","owner":"dev","size":"M","status":"todo","title":"مصدر واضح لكل lead: الموقع، QR، لينك مباشر، الدليل، يدوي، ترشيح، حملة","note":""},
-        {"id":"S24-05","ticket":"N1-01","owner":"dev","size":"S","status":"todo","title":"علامة على لينكات المشاركة والـ QR عشان نعرف مصدرها","note":""},
-        {"id":"S24-06","ticket":"N1-01","owner":"dev","size":"S","status":"todo","title":"تحديد مصدر الـ leads القديمة من البيانات المحفوظة","note":""},
-        {"id":"S24-07","ticket":"N1-01","owner":"dev","size":"S","status":"todo","title":"فلتر بالمصدر في القايمة والتصدير","note":""},
-        {"id":"S24-08","ticket":"N1-02","owner":"dev","size":"M","status":"todo","title":"مرحلة «تفاوض»، واسم «مهتم» بدل «مؤهَّل»","note":"الاسم بس بيتغيّر، القيمة في قاعدة البيانات زي ما هي."},
-        {"id":"S24-09","ticket":"N1-02","owner":"dev","size":"S","status":"todo","title":"أولوية لكل lead، وأسباب خسارة جاهزة","note":""}
+        {"id":"S24-04","ticket":"N1-01","owner":"dev","size":"M","status":"done","title":"مصدر واضح لكل lead: الموقع، QR، لينك مباشر، الدليل، يدوي، ترشيح، حملة","note":"المصدر بيتحدد لوحده عند وصول الطلب، وصاحب الحساب يقدر يصححه من صفحة العميل"},
+        {"id":"S24-05","ticket":"N1-01","owner":"dev","size":"S","status":"done","title":"علامة على لينكات المشاركة والـ QR عشان نعرف مصدرها","note":"رمز QR والرسائل الجاهزة وروابط الدليل عليها علامة. الرموز القديمة شغالة وبتتسجل «رابط مباشر»"},
+        {"id":"S24-06","ticket":"N1-01","owner":"dev","size":"S","status":"done","title":"تحديد مصدر الـ leads القديمة من البيانات المحفوظة","note":"الـ migration بيحدد مصدر العملاء القدام من غير ما يغير أي بيانات تانية"},
+        {"id":"S24-07","ticket":"N1-01","owner":"dev","size":"S","status":"done","title":"فلتر بالمصدر في القايمة والتصدير","note":""},
+        {"id":"S24-08","ticket":"N1-02","owner":"dev","size":"M","status":"done","title":"مرحلة «تفاوض»، واسم «مهتم» بدل «مؤهَّل»","note":"القيمة المخزنة لسه qualified، الاسم بس اللي اتغير"},
+        {"id":"S24-09","ticket":"N1-02","owner":"dev","size":"S","status":"done","title":"أولوية لكل lead، وأسباب خسارة جاهزة","note":""}
       ]
     },
     {

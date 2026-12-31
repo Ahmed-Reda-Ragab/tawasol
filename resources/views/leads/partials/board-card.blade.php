@@ -44,6 +44,8 @@
 
     @include('leads.partials.tag-badges', ['tags' => $lead->tagsWithContact()])
 
+    @include('leads.partials.priority-badge', ['lead' => $lead])
+
     <p class="text-sm font-medium text-emerald-700" data-lead-value @if ($value === null) hidden @endif>{{ $value }}</p>
 
     <form

@@ -6,7 +6,10 @@ namespace App\Modules\Crm\Models;
 
 use App\Modules\Crm\Enums\FormType;
 use App\Modules\Crm\Enums\LeadOrigin;
+use App\Modules\Crm\Enums\LeadPriority;
+use App\Modules\Crm\Enums\LeadSource;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Modules\Crm\Enums\LostReason;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\BelongsToWorkspace;
 use Database\Factories\Modules\Crm\Models\LeadFactory;
@@ -32,13 +35,16 @@ use Illuminate\Support\Str;
  * @property string $contact_id
  * @property string|null $website_id
  * @property LeadOrigin $origin
+ * @property LeadSource $source where the person came from (S24)
  * @property FormType|null $form_type
  * @property LeadStatus $status
+ * @property LeadPriority $priority
  * @property string|null $service_id
  * @property string|null $submission_id
  * @property string|null $message the visitor's message
  * @property int|null $value_amount a won lead's value in minor units (piasters, cents)
  * @property string|null $currency ISO 4217, set with value_amount: the workspace currency at the time
+ * @property LostReason|null $lost_reason_code why a lost lead was lost, picked from the ready reasons
  * @property string|null $lost_reason why a lost lead was lost, as the owner wrote it
  * @property Carbon|null $status_changed_at
  * @property Carbon|null $closed_at when the lead was won or lost; null while it is open
@@ -55,8 +61,8 @@ use Illuminate\Support\Str;
  * @property-read Collection<int, CrmNote> $notes
  */
 #[Fillable([
-    'contact_id', 'website_id', 'origin', 'form_type', 'status', 'service_id', 'submission_id', 'message',
-    'value_amount', 'currency', 'lost_reason', 'status_changed_at', 'closed_at',
+    'contact_id', 'website_id', 'origin', 'source', 'form_type', 'status', 'priority', 'service_id', 'submission_id', 'message',
+    'value_amount', 'currency', 'lost_reason_code', 'lost_reason', 'status_changed_at', 'closed_at',
     'next_follow_up_at', 'follow_up_reminded_at',
 ])]
 class Lead extends Model
@@ -67,6 +73,8 @@ class Lead extends Model
     /** @var array<string, string> */
     protected $attributes = [
         'status' => 'new',
+        'source' => 'website',
+        'priority' => 'normal',
     ];
 
     /**
@@ -93,6 +101,14 @@ class Lead extends Model
         }
 
         return ($format ?? LocalizedFormatter::current())->money($this->value_amount, $this->currency);
+    }
+
+    /**
+     * Why the lead was lost, on one line, or null when no reason was given.
+     */
+    public function lostReasonText(): ?string
+    {
+        return LostReason::describe($this->lost_reason_code, $this->lost_reason);
     }
 
     /**
@@ -173,8 +189,11 @@ class Lead extends Model
     {
         return [
             'origin' => LeadOrigin::class,
+            'source' => LeadSource::class,
             'form_type' => FormType::class,
             'status' => LeadStatus::class,
+            'priority' => LeadPriority::class,
+            'lost_reason_code' => LostReason::class,
             'value_amount' => 'integer',
             'status_changed_at' => 'datetime',
             'closed_at' => 'datetime',

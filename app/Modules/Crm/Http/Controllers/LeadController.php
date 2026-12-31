@@ -122,6 +122,7 @@ class LeadController extends Controller
             $request->text('service'),
             $request->text('note'),
             $request->status(),
+            $request->source(),
         );
 
         return to_route('leads.show', $lead)->with('status', __('crm.manual.created'));
@@ -174,7 +175,7 @@ class LeadController extends Controller
         /** @var User $member */
         $member = $request->user();
 
-        $changeStatus->handle($lead, $request->status(), $member, $request->lostReason(), $request->valueInMinorUnits());
+        $changeStatus->handle($lead, $request->status(), $member, $request->lostReason(), $request->valueInMinorUnits(), $request->lostReasonCode());
 
         if ($request->expectsJson()) {
             $lead->loadMissing(['contact' => static fn (BelongsTo $contact): BelongsTo => $contact->withTrashed()]);
@@ -186,6 +187,7 @@ class LeadController extends Controller
                     'status' => $lead->status->value,
                     'status_label' => $lead->status->label(),
                     'value' => $lead->formattedValue(),
+                    'lost_reason_code' => $lead->lost_reason_code?->value,
                     'lost_reason' => $lead->lost_reason,
                 ],
             ]);
@@ -228,6 +230,7 @@ class LeadController extends Controller
         $sectionName = $submission?->section_id !== null ? $websites->sectionName($submission->section_id) : null;
 
         $rows = [
+            ['label' => __('crm.details.source'), 'value' => $lead->source->label(), 'ltr' => false],
             ['label' => __('crm.show.website'), 'value' => $websiteId !== null ? ($websites->names([$websiteId])[$websiteId] ?? __('crm.removed_website')) : null, 'ltr' => false],
             ['label' => __('crm.show.section'), 'value' => $sectionName, 'ltr' => false],
             ['label' => __('crm.show.service'), 'value' => $this->serviceName($lead->service_id, $services), 'ltr' => false],

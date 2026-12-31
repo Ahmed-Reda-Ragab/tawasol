@@ -234,6 +234,23 @@ it('keeps the answers with their labels in the visitor\'s language, the service,
         ->and(collect($submission->answers)->firstWhere('key', 'timeline')['value'])->toBe('Within a month');
 });
 
+it('tells the CRM which link brought the visitor', function (array $input, string $referer, string $source): void {
+    $website = intakeWebsite();
+    $section = intakeSection($website, 'callback');
+
+    test()->withHeader('Referer', $this->home.$referer);
+    intakeSend([...intakeEnvelope($website, $section), ...intakeAnswers('callback'), ...$input])->assertOk();
+
+    expect(Lead::withoutWorkspaceScope()->sole()->source->value)->toBe($source);
+})->with([
+    'the marker the script sends' => [['src' => 'qr'], '', 'qr'],
+    'the marker in the page address, without JavaScript' => [[], '?src=directory', 'directory'],
+    'a shared link' => [['src' => 'link'], '', 'direct'],
+    'no marker' => [[], '', 'website'],
+    'a marker nobody made' => [['src' => 'manual'], '', 'website'],
+    'a malformed marker' => [['src' => ['qr']], '', 'website'],
+]);
+
 it('keeps the answer to a custom question under its label', function (): void {
     $website = intakeWebsite(arrange: fn (Website $website) => intakeEditSection($website, 'callback', [
         'questions' => [['id' => 'q1', 'label' => 'How did you hear of me?', 'type' => 'short_text', 'required' => true, 'options' => '']],

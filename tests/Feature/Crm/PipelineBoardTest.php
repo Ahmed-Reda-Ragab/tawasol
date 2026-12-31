@@ -40,7 +40,7 @@ it('shows a column for every status with its leads and count', function (): void
 
     $html = (string) $this->get(route('leads.board'))
         ->assertOk()
-        ->assertSeeInOrder(['New', 'Contacted', 'Qualified', 'Proposal sent', 'Won', 'Lost'])
+        ->assertSeeInOrder(['New', 'Contacted', 'Interested', 'Proposal sent', 'Negotiation', 'Won', 'Lost'])
         ->assertSee("EGP\u{00A0}1,500.50")
         ->getContent();
 
@@ -92,6 +92,7 @@ it('moves a card by fetch and answers with the lead\'s new state', function (): 
                 'status' => 'proposal_sent',
                 'status_label' => 'Proposal sent',
                 'value' => null,
+                'lost_reason_code' => null,
                 'lost_reason' => null,
             ],
         ]);

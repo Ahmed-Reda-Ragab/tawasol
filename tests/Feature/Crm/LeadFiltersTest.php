@@ -190,7 +190,7 @@ it('counts each status within the other filters', function (): void {
 
     $this->get(route('leads.index', ['q' => 'Sara', 'website' => $website->id]))
         ->assertOk()
-        ->assertSeeInOrder([__('crm.filters.open'), '1', __('crm.filters.all'), '2', 'New', '1', 'Contacted', '0', 'Qualified', '0', 'Proposal sent', '0', 'Won', '1'])
+        ->assertSeeInOrder([__('crm.filters.open'), '1', __('crm.filters.all'), '2', 'New', '1', 'Contacted', '0', 'Interested', '0', 'Proposal sent', '0', 'Negotiation', '0', 'Won', '1'])
         ->assertSee('Sara One')
         ->assertDontSee('Omar Three')
         ->assertDontSee('Sara Elsewhere');

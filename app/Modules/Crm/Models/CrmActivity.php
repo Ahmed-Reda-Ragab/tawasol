@@ -11,6 +11,7 @@ use App\Modules\Crm\Enums\AppointmentStatus;
 use App\Modules\Crm\Enums\FormType;
 use App\Modules\Crm\Enums\LeadOrigin;
 use App\Modules\Crm\Enums\LeadStatus;
+use App\Modules\Crm\Enums\LostReason;
 use App\Support\Localization\LocalizedFormatter;
 use App\Support\Tenancy\BelongsToWorkspace;
 use Carbon\CarbonImmutable;
@@ -156,11 +157,12 @@ class CrmActivity extends Model
             ]);
         }
 
-        if (is_string($payload['reason'] ?? null) && $payload['reason'] !== '') {
-            return __('crm.activity.lost_reason', ['reason' => $payload['reason']]);
-        }
+        $reason = LostReason::describe(
+            LostReason::tryFrom((string) ($payload['reason_code'] ?? '')),
+            is_string($payload['reason'] ?? null) ? $payload['reason'] : null,
+        );
 
-        return null;
+        return $reason !== null ? __('crm.activity.lost_reason', ['reason' => $reason]) : null;
     }
 
     /**

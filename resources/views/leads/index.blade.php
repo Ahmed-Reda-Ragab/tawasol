@@ -119,6 +119,7 @@
                             @endif
 
                             @include('leads.partials.tag-badges', ['tags' => $lead->tagsWithContact()])
+                            @include('leads.partials.priority-badge', ['lead' => $lead])
                             @include('leads.partials.follow-up-badge', ['lead' => $lead, 'format' => $format])
 
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
@@ -158,6 +159,7 @@
                                 <div class="flex flex-col gap-1">
                                     <a href="{{ route('leads.show', $lead) }}" class="block truncate font-medium text-stone-900 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600" dir="auto">{{ $lead->contact->displayName() }}</a>
                                     @include('leads.partials.tag-badges', ['tags' => $lead->tagsWithContact()])
+                                    @include('leads.partials.priority-badge', ['lead' => $lead])
                                     @include('leads.partials.follow-up-badge', ['lead' => $lead, 'format' => $format])
                                 </div>
                             </x-ui.table.td>

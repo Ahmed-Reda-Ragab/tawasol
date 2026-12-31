@@ -16,10 +16,45 @@ return [
     'statuses' => [
         'new' => 'New',
         'contacted' => 'Contacted',
-        'qualified' => 'Qualified',
+        'qualified' => 'Interested',
         'proposal_sent' => 'Proposal sent',
+        'negotiation' => 'Negotiation',
         'won' => 'Won',
         'lost' => 'Lost',
+    ],
+
+    'sources' => [
+        'website' => 'Website',
+        'qr' => 'QR code',
+        'direct' => 'Direct link',
+        'directory' => 'Professionals directory',
+        'campaign' => 'Campaign',
+        'referral' => 'Referral',
+        'manual' => 'Added by hand',
+    ],
+
+    'priorities' => [
+        'high' => 'High',
+        'normal' => 'Normal',
+        'low' => 'Low',
+    ],
+
+    'lost_reasons' => [
+        'price' => 'Price',
+        'timing' => 'Timing',
+        'competitor' => 'Chose someone else',
+        'no_response' => 'No answer',
+        'not_a_fit' => 'Not a fit for my services',
+        'other' => 'Another reason',
+    ],
+
+    'details' => [
+        'title' => 'Priority and source',
+        'priority' => 'Priority',
+        'source' => 'Lead source',
+        'source_hint' => 'Tawasol sets it when the lead arrives. Change it if you know better, such as a referral.',
+        'save' => 'Save',
+        'saved' => 'Priority and source saved.',
     ],
 
     'form_types' => [
@@ -51,6 +86,8 @@ return [
         'all_services' => 'All services',
         'tag' => 'Tag',
         'all_tags' => 'All tags',
+        'all_sources' => 'All sources',
+        'all_priorities' => 'All priorities',
         'from' => 'Received from',
         'to' => 'Received until',
         'apply' => 'Apply',
@@ -181,6 +218,8 @@ return [
         'value_in' => 'Value (:currency)',
         'value_hint' => 'Optional. For example 1500 or 1500.50.',
         'reason' => 'Reason',
+        'no_reason' => 'No set reason',
+        'reason_details' => 'Details',
         'reason_hint' => 'Optional. Only your team sees it.',
         'cancel' => 'Cancel',
         'confirm' => 'Save and move',

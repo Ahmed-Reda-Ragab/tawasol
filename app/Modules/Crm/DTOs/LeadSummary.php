@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
  *
  * - formType: contact, callback, service_request, consultation or whatsapp, or null
  *   for a lead that did not come from a form. Its label is crm.form_types.{formType}.
- * - status: new, contacted, qualified, proposal_sent, won or lost.
+ * - status: new, contacted, qualified, proposal_sent, negotiation, won or lost.
  * - contactName, email, phone, phoneE164: the contact's details as the CRM holds them
  *   (phone as typed; phoneE164 when it could be read).
  * - answers: every field the visitor saw, with its label as it was at submit time.
