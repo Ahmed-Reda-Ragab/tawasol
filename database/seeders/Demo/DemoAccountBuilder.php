@@ -321,7 +321,7 @@ final class DemoAccountBuilder
                 throw new RuntimeException("The demo website [{$website->name}] cannot be published: ".implode('; ', $problems), previous: $exception);
             }
 
-            app(DemoDirectory::class)->add($website);
+            app(DemoDirectory::class)->add($website, $definition['directory'] ?? null);
         }
 
         return $website->refresh();

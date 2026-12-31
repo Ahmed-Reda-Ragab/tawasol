@@ -20,16 +20,19 @@ final class DemoDirectory
         private readonly DirectoryCatalog $catalog,
     ) {}
 
-    public function add(Website $website): void
+    /**
+     * @param  array{0: string, 1: string, 2: bool}|null  $place  category, governorate, works online; by default from the website's preset, in Cairo
+     */
+    public function add(Website $website, ?array $place = null): void
     {
-        $category = match ($website->preset_key) {
+        $category = $place[0] ?? match ($website->preset_key) {
             'freelancer' => 'design',
             'portfolio' => 'photography',
             'cv' => 'development',
             default => $this->catalog->suggestedFor($website->preset_key) ?? 'other',
         };
 
-        $this->join->handle($website->id, new DirectoryChoice($category, 'cairo', worksOnline: $category !== 'medicine'))
+        $this->join->handle($website->id, new DirectoryChoice($category, $place[1] ?? 'cairo', worksOnline: $place[2] ?? $category !== 'medicine'))
             ->forceFill(['is_demo' => true])
             ->save();
     }

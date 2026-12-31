@@ -94,7 +94,9 @@ composer dev              # server :8000 + queue worker + Vite
 
 ### Demo accounts
 
-`php artisan db:seed --class=DemoSeeder` adds eight demo accounts and a staff account, in about two minutes. It only adds, and it runs once: it stops if `admin@tawasol.test` already exists. `php artisan demo:remove` deletes them again and nothing else. It refuses to run in production. Every account has the same password: `DEMO_PASSWORD` from `.env`, or a random one it prints at the end.
+`php artisan db:seed --class=DemoSeeder` adds fifteen demo accounts and a staff account, in about two minutes. It only adds, and it runs once: it stops if `admin@tawasol.test` already exists. `php artisan demo:remove` deletes them again and nothing else. It refuses to run in production. Every account has the same password: `DEMO_PASSWORD` from `.env`, or a random one it prints at the end.
+
+A demo made before those seven existed gets them, with the password its accounts already have, from `php artisan db:seed --class=DemoProfessionalsSeeder`; it also does what the next command does.
 
 Demo accounts made before Sprint 19 are not in the directory: `php artisan db:seed --class=DemoDirectorySeeder` adds their published websites to `/explore` and changes nothing else. With `APP_ENV=production` the directory never shows demo websites.
 
@@ -108,9 +110,10 @@ Demo accounts made before Sprint 19 are not in the directory: `php artisan db:se
 | `dr.mona@tawasol.test` | Dermatologist (Arabic only) | Pro, 12 months | Minimal | Appointments in every state, two clinics with opening hours, clinic gallery, health-site privacy |
 | `youssef@tawasol.test` | Lawyer | Pro, 1 month | Executive | Team list, fees page, appointment and remote consultation cards |
 | `nadia@tawasol.test` | Accountant | Free | Executive | Custom brand colours, call-back card, meeting requests |
+| `hana@`, `tarek@`, `salma@`, `mostafa@`, `yara@`, `adham@`, `mai@tawasol.test` | Three designers, two developers, two photographers | Free | Minimal | Short profiles, so quotes can be requested in those three fields at `/explore/request` |
 | `admin@tawasol.test` | Tawasol staff | — | — | The admin area (`/admin` asks for two-step verification first) |
 
-- **Sites:** `http://localhost:8000/sara`, `karim`, `laila`, `omar`, `nextstack`, `nextstack-academy`, `dr-mona`, `demerdash`, `nadia`.
+- **Sites:** `http://localhost:8000/sara`, `karim`, `laila`, `omar`, `nextstack`, `nextstack-academy`, `dr-mona`, `demerdash`, `nadia`, `hana`, `tarek`, `salma`, `mostafa`, `yara`, `adham`, `mai`.
 - **Together** they use every theme and every section type and variant; `tests/Feature/Database/DemoSeederTest.php` checks that.
 - **Pictures:** drawn locally by `DemoImages`, so no downloads and no third-party photos.
 - **Personas:** each account is one file in `database/seeders/Demo/Personas/`. Edit the file to change an account.
