@@ -14,8 +14,8 @@ use Throwable;
 
 /**
  * The checks behind GET /health (P4-13): the database answers, the cache keeps a value, no
- * queued job has waited longer than health.queue_max_age, and the disk has room. A check
- * that throws fails without its message, so nothing internal leaks to the monitor.
+ * queued job has waited longer than health.queue_max_age, few enough jobs failed for good in
+ * the last hour (health.failed_jobs_max), and the disk has room. A check that throws fails without its message, so nothing internal leaks to the monitor.
  */
 final class HealthChecks
 {
@@ -27,7 +27,7 @@ final class HealthChecks
     ) {}
 
     /**
-     * @return array{healthy: bool, checks: array{database: array{ok: bool, ms?: float}, cache: array{ok: bool}, queue: array{ok: bool, pending?: int, oldest_seconds?: int}, disk: array{ok: bool, free_mb?: int}}}
+     * @return array{healthy: bool, checks: array{database: array{ok: bool, ms?: float}, cache: array{ok: bool}, queue: array{ok: bool, pending?: int, oldest_seconds?: int}, failed_jobs: array{ok: bool, last_hour?: int}, disk: array{ok: bool, free_mb?: int}}}
      */
     public function run(): array
     {
@@ -35,6 +35,7 @@ final class HealthChecks
             'database' => $this->database(),
             'cache' => $this->cache(),
             'queue' => $this->queue(),
+            'failed_jobs' => $this->failedJobs(),
             'disk' => $this->disk(),
         ];
 
@@ -106,6 +107,27 @@ final class HealthChecks
                 'pending' => $pending,
                 'oldest_seconds' => $oldest,
             ];
+        } catch (Throwable) {
+            return ['ok' => false];
+        }
+    }
+
+    /**
+     * Jobs that ran out of tries in the last hour. An hour after the last one the check passes
+     * again; the jobs themselves stay in queue:failed.
+     *
+     * @return array{ok: bool, last_hour?: int}
+     */
+    private function failedJobs(): array
+    {
+        try {
+            $failed = $this->database
+                ->connection($this->config->get('queue.failed.database'))
+                ->table((string) $this->config->get('queue.failed.table', 'failed_jobs'))
+                ->where('failed_at', '>=', CarbonImmutable::now()->subHour())
+                ->count();
+
+            return ['ok' => $failed <= (int) $this->config->get('health.failed_jobs_max', 0), 'last_hour' => $failed];
         } catch (Throwable) {
             return ['ok' => false];
         }

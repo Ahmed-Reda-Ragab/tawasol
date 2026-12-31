@@ -53,4 +53,10 @@ return [
         ],
     ],
 
+    // To staff, when a queued job has run out of tries (FailedJobAlert).
+    'failed_job' => [
+        'subject' => 'A job failed in :app',
+        'body' => "A background job failed after all its tries.\n\nJob: :job\nQueue: :queue\nKind of error: :error\nTime: :time\n\nFor the details: php artisan queue:failed\nYou will not get another message about this job for an hour.",
+    ],
+
 ];

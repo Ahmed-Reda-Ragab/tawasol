@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 beforeEach(function (): void {
     config(['health.token' => 'health-token-for-tests', 'health.disk_min_free_mb' => 0]);
@@ -73,6 +74,25 @@ it('passes while the backlog is young', function (): void {
         ->assertOk()
         ->assertJsonPath('checks.queue.pending', 1);
 });
+
+it('fails for an hour after a job failed for good', function (int $minutesAgo, int $status, bool $ok): void {
+    DB::table('failed_jobs')->insert([
+        'uuid' => (string) Str::uuid(),
+        'connection' => 'database',
+        'queue' => 'default',
+        'payload' => '{}',
+        'exception' => 'secret details',
+        'failed_at' => now()->subMinutes($minutesAgo),
+    ]);
+
+    $this->withToken('health-token-for-tests')->getJson('/health')
+        ->assertStatus($status)
+        ->assertJsonPath('checks.failed_jobs.ok', $ok)
+        ->assertDontSee('secret details');
+})->with([
+    'just now' => [1, 503, false],
+    'long ago' => [61, 200, true],
+]);
 
 it('fails when the disk is nearly full', function (): void {
     config(['health.disk_min_free_mb' => PHP_INT_MAX >> 21]);
