@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Models;
 
+use App\Modules\Crm\Enums\FilesIssue;
 use App\Modules\Crm\Enums\FormType;
 use App\Modules\Crm\Enums\LeadSource;
 use App\Modules\Crm\Enums\SpamReason;
@@ -16,11 +17,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * The raw record of what a visitor sent through a website form (plan §6.1).
  * Written before anything else and never changed afterwards, except to link
- * the contact and lead made from it.
+ * the contact and lead made from it. The files sent with it (S27) are its media, on the
+ * private disk only; members download them through LeadFileController.
  *
  * @property string $id
  * @property string $workspace_id
@@ -30,6 +34,7 @@ use Illuminate\Support\Carbon;
  * @property FormType $form_type
  * @property string $locale
  * @property list<array{key: string, label: string, value: string|int|float|bool|list<string>|null, type: string}> $answers labels as the visitor saw them
+ * @property FilesIssue|null $files_issue why files named in the answers were not kept (S27)
  * @property string|null $service_id
  * @property array<string, mixed>|null $package the service as it was then (RequestedPackage)
  * @property string|null $utm_source
@@ -56,10 +61,16 @@ use Illuminate\Support\Carbon;
     'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'referrer',
     'source', 'ip_hash', 'user_agent', 'spam_verdict', 'spam_reason', 'processed_at', 'contact_id', 'lead_id',
 ])]
-class FormSubmission extends Model
+class FormSubmission extends Model implements HasMedia
 {
     /** @use HasFactory<FormSubmissionFactory> */
-    use BelongsToWorkspace, HasFactory, HasUlids;
+    use BelongsToWorkspace, HasFactory, HasUlids, InteractsWithMedia;
+
+    /** The media collection of the files sent with it. */
+    public const string FILES = 'files';
+
+    /** The media property that names the answer a file belongs to. */
+    public const string FILE_FIELD = 'field';
 
     /**
      * The UTM parameters kept from a submission; any other key is dropped.
@@ -67,6 +78,13 @@ class FormSubmission extends Model
      * @var list<string>
      */
     public const array UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection(self::FILES)
+            ->useDisk((string) config('media.disks.originals'))
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
+    }
 
     /**
      * @return BelongsTo<Contact, $this>
@@ -92,6 +110,7 @@ class FormSubmission extends Model
         return [
             'form_type' => FormType::class,
             'answers' => 'encrypted:array',
+            'files_issue' => FilesIssue::class,
             'package' => 'array',
             'source' => LeadSource::class,
             'spam_verdict' => SpamVerdict::class,

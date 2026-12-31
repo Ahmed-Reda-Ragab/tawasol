@@ -18,7 +18,13 @@ When you add a section in the editor, the forms are in the **Forms** group:
 
 In a form section, the **Form fields** list lets you choose **Show** and **Required** for each field. The name is always asked, and the phone or the email must stay required so you can reply.
 
-Under **Your own questions**, add up to 20 questions, each with an answer type: **Short answer**, **Long answer**, **Number**, **Choice from a list**, **Several choices**, **Date** or **Yes or no**. On the paid plans, **When to ask** shows a question only after a certain answer to an earlier one. Under **After sending**, choose **Show the thank-you message** or **Show the message and offer WhatsApp**.
+Under **Your own questions**, add up to 20 questions, each with an answer type: **Short answer**, **Long answer**, **Number**, **Choice from a list**, **Several choices**, **Date**, **Yes or no** or **Photos or PDF files**. On the paid plans, **When to ask** shows a question only after a certain answer to an earlier one. Under **After sending**, choose **Show the thank-you message** or **Show the message and offer WhatsApp**.
+
+## Receive files from visitors
+
+On the paid plans, give a question the answer type **Photos or PDF files** and visitors can attach reference photos or documents. A question takes up to 5 JPG, PNG, WebP or PDF files of up to 5 MB each, and all the files of one request together can be up to 12 MB.
+
+You find the files on the lead's page, under **Form answers**. Only members of your workspace can download them. They count towards your storage. If it is full, the request still reaches you with the names of the files but without the files, and its page tells you so. Open files with the care you would give any attachment from someone you do not know, and do not ask for sensitive documents you do not need.
 
 ## The consent box
 
@@ -30,7 +36,7 @@ Under every form, your website also shows a short line saying that you receive t
 
 Every form sent from your websites becomes a lead on the **Leads** page, newest first, and we email you. The number beside **Leads** in the sidebar shows how many new leads are waiting.
 
-Filter the list by status or website, then press **Open** to see a lead: the **Form answers** with the questions as the visitor saw them, the **Contact** details and the **Source** (website, section, visitor language and where they came from). **Quick actions** let you **Call**, open **WhatsApp** or send an **Email** in one tap.
+Filter the list by status or website, then press **Open** to see a lead: the **Form answers** with the questions as the visitor saw them, the **Contact** details and the **Source** (website, section, visitor language and where they came from). If you have more than one form, choose a **Form** in the filters to see only its leads, then **Download every answer to this form (CSV)** for a sheet with a column per question. The download is part of the paid plans. **Quick actions** let you **Call**, open **WhatsApp** or send an **Email** in one tap.
 
 ## Lead statuses
 

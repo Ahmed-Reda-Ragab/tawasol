@@ -39,7 +39,8 @@ final readonly class FormField
 
     /**
      * An input whose rules follow from its type: a choice accepts only its options, the
-     * consent box must be ticked when it is required, anything else gets its value rules.
+     * consent box must be ticked when it is required, a file question a
+     * list of files (each checked by FormSchema::rules()), anything else gets its value rules.
      *
      * @param  array<string, string>  $labels  locale code => label
      * @param  list<string>  $valueRules  rules for a given value, without required or nullable
@@ -62,6 +63,7 @@ final readonly class FormField
         $rules = match (true) {
             $type === FormFieldType::Consent => $required ? ['required', 'accepted'] : ['nullable', 'boolean'],
             $type === FormFieldType::MultiChoice => [$presence, 'array', 'max:'.count($options)],
+            $type === FormFieldType::File => [$presence, 'array'],
             $type->hasOptions() => [$presence, 'string', 'in:'.implode(',', array_map(static fn (FormOption $option): string => $option->value, $options))],
             default => [$presence, ...$valueRules],
         };

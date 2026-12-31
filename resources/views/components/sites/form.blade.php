@@ -168,8 +168,10 @@
         'open' => ! $closed,
         'alert' => (string) $formError,
         'success' => $closed ? '' : $schema->successMessage($locale),
+        'maxBytes' => (int) config('sites.forms.max_upload_bytes'),
         'messages' => [
             'network' => __('forms.errors.network', [], $language),
+            'total' => __('forms.files.total', \App\Modules\Sites\DTOs\Forms\FormSchema::fileLimits(), $language),
         ],
     ];
     $grid = $inline ? 'flex flex-wrap items-start gap-4' : 'grid gap-5 sm:grid-cols-2';
@@ -197,6 +199,7 @@
         <form
             id="{{ $formId }}"
             method="POST"
+            @if ($schema->fileInputs() !== []) enctype="multipart/form-data" @endif
             action="{{ $action ?? '#' }}"
             class="relative flex flex-col gap-5"
             x-show="! sent"

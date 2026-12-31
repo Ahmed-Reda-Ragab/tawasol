@@ -1,10 +1,10 @@
 // Tawasol — board data. Claude updates this file as work progresses.
 // Status values: todo | doing | waiting | done   ·   owner: dev (Claude) | you
 window.BOARD = {
-  updatedAt: "2026-12-31T20:11:23.320Z",
+  updatedAt: "2026-12-31T20:49:21.644Z",
 
   // The sprint the board opens on.
-  currentSprint: "S27",
+  currentSprint: "S28",
 
   sprints: [
     {
@@ -565,10 +565,10 @@ window.BOARD = {
       start: "",
       end: "",
       tasks: [
-        {"id":"S27-01","ticket":"N1-05","owner":"dev","size":"L","status":"todo","title":"سؤال رفع ملفات بتخزين خاص، وحد للنوع والحجم والعدد","note":""},
-        {"id":"S27-02","ticket":"N1-05","owner":"dev","size":"M","status":"todo","title":"تحميل الملف لصاحب الـ workspace بس، ويتحسب من المساحة","note":"لو المساحة خلصت، الطلب يتحفظ من غير الملف."},
-        {"id":"S27-03","ticket":"N1-05","owner":"dev","size":"S","status":"todo","title":"مسح الملفات مع محو بيانات العميل، وتصديرها مع الحساب","note":""},
-        {"id":"S27-04","ticket":"N1-06","owner":"dev","size":"S","status":"todo","title":"طلبات كل فورم: فلتر وتصدير","note":""}
+        {"id":"S27-01","ticket":"N1-05","owner":"dev","size":"L","status":"done","title":"سؤال رفع ملفات بتخزين خاص، وحد للنوع والحجم والعدد","note":"نوع سؤال جديد «صور أو ملفات PDF» في الباقات المدفوعة. لحد 5 ملفات في السؤال، 5 ميجا للملف، و12 ميجا للطلب كله. النوع بيتفحص من محتوى الملف مش اسمه بس"},
+        {"id":"S27-02","ticket":"N1-05","owner":"dev","size":"M","status":"done","title":"تحميل الملف لصاحب الـ workspace بس، ويتحسب من المساحة","note":"التنزيل من صفحة العميل لأعضاء الـ workspace بس، وأي حد تاني بياخد 404. لو المساحة خلصت، الطلب بيتحفظ بأسماء الملفات وتنبيه لصاحب الموقع. ملفات الرسايل المزعجة ما بتتحفظش"},
+        {"id":"S27-03","ticket":"N1-05","owner":"dev","size":"S","status":"done","title":"مسح الملفات مع محو بيانات العميل، وتصديرها مع الحساب","note":"المحو بيمسح الملفات فعلًا وبيسجل عددها، وتصدير الحساب فيه الملفات في فولدر submission-files"},
+        {"id":"S27-04","ticket":"N1-06","owner":"dev","size":"S","status":"done","title":"طلبات كل فورم: فلتر وتصدير","note":"فلتر «النموذج» في القائمة واللوحة، وتنزيل CSV بعمود لكل سؤال (مع ميزة التصدير المدفوعة)"}
       ]
     },
     {

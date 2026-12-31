@@ -67,6 +67,7 @@ return [
         'multi_choice' => 'Several choices',
         'date' => 'Date',
         'yes_no' => 'Yes or no',
+        'file' => 'Photos or PDF files',
     ],
 
     'yes' => 'Yes',
@@ -103,6 +104,15 @@ return [
     ],
 
     'sending' => 'Sending…',
+
+    // Questions that take files (S27).
+    'files' => [
+        'hint' => 'JPG, PNG or WebP photos, or PDF files. Up to :count files, :size MB each.',
+        'type' => 'Only JPG, PNG and WebP photos and PDF files are accepted.',
+        'size' => 'One of the files is larger than :size MB. Choose a smaller one.',
+        'count' => 'You can attach up to :count files.',
+        'total' => 'The files are too large together. Keep them under :total MB in total.',
+    ],
 
     'errors' => [
         'expired' => 'This page has been open for a long time. Please send your request again.',

@@ -14,12 +14,14 @@ use App\Modules\Crm\Models\CrmNote;
 use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Platform\Contracts\AuditLog;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * Erases a contact at their request (P3-13): their name, email, phone and company, the
  * message of each of their leads, the answers of their form submissions with
- * the browser details kept for spam checks, the notes written about them (P3-04,
+ * the browser details kept for spam checks and the files sent with them (S27), the notes written about them (P3-04,
  * with their timeline entries) and the notes they left with appointment requests
  * (P3-16). Contacts merged into this one (P3-03) are erased the same way, and the
  * merge entries keep only their counts. The contact, its
@@ -34,12 +36,12 @@ final class EraseContact
     public function __construct(private readonly AuditLog $audit) {}
 
     /**
-     * @return array{leads: int, submissions: int, notes: int, appointments: int, merged_contacts: int}
+     * @return array{leads: int, submissions: int, files: int, notes: int, appointments: int, merged_contacts: int}
      */
     public function handle(Contact $contact, User $actor): array
     {
         if ($contact->isErased()) {
-            return ['leads' => 0, 'submissions' => 0, 'notes' => 0, 'appointments' => 0, 'merged_contacts' => 0];
+            return ['leads' => 0, 'submissions' => 0, 'files' => 0, 'notes' => 0, 'appointments' => 0, 'merged_contacts' => 0];
         }
 
         return DB::transaction(function () use ($contact, $actor): array {
@@ -47,6 +49,7 @@ final class EraseContact
             $submissions = FormSubmission::query()
                 ->where('contact_id', $contact->id)
                 ->orWhereIn('id', $leads->pluck('submission_id')->filter()->all())
+                ->with('media')
                 ->get();
 
             $erased = [
@@ -66,7 +69,7 @@ final class EraseContact
             $appointments = Appointment::query()->where('contact_id', $contact->id)->update(['notes' => null]);
 
             foreach ($submissions as $submission) {
-                $submission->forceFill(['answers' => [], 'ip_hash' => null, 'user_agent' => null, 'referrer' => null])->save();
+                $submission->forceFill(['answers' => [], 'files_issue' => null, 'ip_hash' => null, 'user_agent' => null, 'referrer' => null])->save();
             }
 
             foreach ($leads as $lead) {
@@ -81,12 +84,26 @@ final class EraseContact
 
             ContactErased::dispatch($contact->id, $contact->workspace_id, array_values($leads->pluck('id')->all()));
 
-            $counts = ['leads' => $leads->count(), 'submissions' => $submissions->count(), 'notes' => $notes, 'appointments' => $appointments, 'merged_contacts' => $mergedContacts];
+            $counts = ['leads' => $leads->count(), 'submissions' => $submissions->count(), 'files' => $this->eraseFiles($submissions), 'notes' => $notes, 'appointments' => $appointments, 'merged_contacts' => $mergedContacts];
 
             $this->audit->record((int) $actor->getKey(), 'crm.contact_erased', AuditLog::CONTACT, $contact->id, $counts);
 
             return $counts;
         });
+    }
+
+    /**
+     * Deletes the files sent with the submissions. It runs last: files cannot be brought back
+     * by a rollback, and an erasure that stops there is simply asked for again.
+     *
+     * @param  Collection<int, FormSubmission>  $submissions
+     */
+    private function eraseFiles(Collection $submissions): int
+    {
+        $files = $submissions->flatMap(static fn (FormSubmission $submission): Collection => $submission->media);
+        $files->each(static fn (Media $file): ?bool => $file->delete());
+
+        return $files->count();
     }
 
     /**

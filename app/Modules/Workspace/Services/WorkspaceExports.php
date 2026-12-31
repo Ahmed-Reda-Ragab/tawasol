@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Workspace\Services;
 
+use App\Modules\Workspace\Contracts\WorkspaceExportFiles;
 use App\Modules\Workspace\Contracts\WorkspaceExportSection;
 use App\Support\Tenancy\WorkspaceContext;
 use Carbon\CarbonImmutable;
@@ -18,7 +19,8 @@ use ZipArchive;
 /**
  * The zips of the workspace export (P3-13). Each holds workspace.json (what the
  * file is, when it was made and the workspace's settings) and one JSON file per
- * key of the tagged WorkspaceExportSection implementations. They are kept on the
+ * key of the tagged WorkspaceExportSection implementations, with the files of the tagged
+ * WorkspaceExportFiles ones (S27). They are kept on the
  * private originals disk under workspaces/{id}/exports/, so deleting a workspace's
  * files removes them, are downloaded through a signed link that works for
  * LINK_HOURS, and are pruned after that.
@@ -78,7 +80,20 @@ final class WorkspaceExports
                 $zip->addFromString($name.'.json', json_encode($content, self::JSON_FLAGS));
             }
 
-            $zip->close();
+            /** @var iterable<WorkspaceExportFiles> $sources */
+            $sources = $this->container->tagged(WorkspaceExportFiles::TAG);
+
+            foreach ($sources as $source) {
+                foreach ($source->files() as $name => $path) {
+                    if (is_file($path)) {
+                        $zip->addFile($path, $name);
+                    }
+                }
+            }
+
+            if (! $zip->close()) {
+                throw new RuntimeException('Could not write the workspace export zip.');
+            }
 
             $stream = fopen($local, 'rb');
 

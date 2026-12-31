@@ -30,7 +30,7 @@ class LeadBoardController extends Controller
     {
         Gate::authorize('viewAny', Lead::class);
 
-        ['filters' => $filters, 'websites' => $websiteNames, 'services' => $serviceNames, 'tags' => $tags] = $choices->read($request);
+        ['filters' => $filters, 'websites' => $websiteNames, 'forms' => $formNames, 'services' => $serviceNames, 'tags' => $tags] = $choices->read($request);
 
         $filtered = $filters->apply(Lead::query());
 
@@ -65,6 +65,7 @@ class LeadBoardController extends Controller
             'hasLeads' => $filters->narrowsBesidesStatus() ? Lead::query()->exists() : array_sum($counts) > 0,
             'filters' => $filters,
             'websiteNames' => $websiteNames,
+            'formNames' => $formNames,
             'serviceNames' => $serviceNames,
             'tags' => $tags,
             'currency' => $workspace->require()->currency,

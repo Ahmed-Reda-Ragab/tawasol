@@ -48,7 +48,7 @@ class LeadController extends Controller
     {
         Gate::authorize('viewAny', Lead::class);
 
-        ['filters' => $filters, 'websites' => $websiteNames, 'services' => $serviceNames, 'tags' => $tags] = $choices->read($request);
+        ['filters' => $filters, 'websites' => $websiteNames, 'forms' => $formNames, 'services' => $serviceNames, 'tags' => $tags] = $choices->read($request);
 
         $filtered = $filters->apply(Lead::query());
 
@@ -86,6 +86,7 @@ class LeadController extends Controller
             'totalCount' => array_sum($counts),
             'hasLeads' => $filters->narrowsBesidesStatus() ? Lead::query()->exists() : array_sum($counts) > 0,
             'websiteNames' => $websiteNames,
+            'formNames' => $formNames,
             'serviceNames' => $serviceNames,
             'tags' => $tags,
             'followUpCounts' => $followUps->counts(),
@@ -136,7 +137,7 @@ class LeadController extends Controller
         $lead->load([
             'contact' => static fn (BelongsTo $contact): BelongsTo => $contact->withTrashed(),
             'contact.tags',
-            'submission',
+            'submission.media',
             'activities.actor',
             'activities.note',
             'tags',
@@ -150,6 +151,7 @@ class LeadController extends Controller
             'lead' => $lead,
             'contact' => $contact,
             'answers' => $this->answers($lead),
+            'filesIssue' => $lead->submission?->files_issue,
             'package' => RequestedPackage::fromArray($lead->package),
             'links' => [
                 'call' => ContactLinks::call($contact->phone_e164, $contact->phone),
@@ -200,24 +202,42 @@ class LeadController extends Controller
 
     /**
      * The answers as the visitor saw them, with their stored labels; the message
-     * alone for a lead without a submission.
+     * alone for a lead without a submission. A question that takes files (S27) lists the kept
+     * ones to download, and their names as text when some were not kept.
      *
-     * @return list<array{label: string, text: string|null, ltr: bool, long: bool}>
+     * @return list<array{label: string, text: string|null, ltr: bool, long: bool, files: list<array{name: string, size: string, url: string}>}>
      */
     private function answers(Lead $lead): array
     {
         $answers = $lead->submission !== null ? $lead->submission->answers : [];
 
         if ($answers === [] && filled($lead->message)) {
-            return [['label' => __('crm.show.message'), 'text' => $lead->message, 'ltr' => false, 'long' => true]];
+            return [['label' => __('crm.show.message'), 'text' => $lead->message, 'ltr' => false, 'long' => true, 'files' => []]];
         }
 
-        return array_map(static fn (array $answer): array => [
+        return array_map(fn (array $answer): array => [
             'label' => $answer['label'] !== '' ? $answer['label'] : Str::headline($answer['key']),
             'text' => AnswerText::format($answer['value']),
             'ltr' => in_array($answer['type'], ['email', 'phone', 'tel', 'url'], true),
             'long' => $answer['type'] === 'textarea',
+            'files' => $answer['type'] === 'file' ? $this->files($lead, $answer['key']) : [],
         ], $answers);
+    }
+
+    /**
+     * The kept files of one answer.
+     *
+     * @return list<array{name: string, size: string, url: string}>
+     */
+    private function files(Lead $lead, string $key): array
+    {
+        $files = [];
+
+        foreach ($lead->submission?->getMedia(FormSubmission::FILES, [FormSubmission::FILE_FIELD => $key]) ?? [] as $file) {
+            $files[] = ['name' => $file->name, 'size' => $file->human_readable_size, 'url' => route('leads.files.show', [$lead, (string) $file->uuid])];
+        }
+
+        return $files;
     }
 
     /**

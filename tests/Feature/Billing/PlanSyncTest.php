@@ -15,7 +15,7 @@ use Illuminate\Support\Arr;
 
 it('copies every plan of config/plans.php with its features, limits, names and prices', function (): void {
     $this->artisan('billing:sync-plans')
-        ->expectsOutput('Synced 3 plan(s), 39 feature(s) and 12 price(s).')
+        ->expectsOutput('Synced 3 plan(s), 42 feature(s) and 12 price(s).')
         ->assertSuccessful();
 
     $pro = Plan::query()->where('key', 'pro')->sole();
@@ -47,7 +47,7 @@ it('can run again without duplicating anything, and follows config changes', fun
     $pro = Plan::query()->where('key', 'pro')->sole();
 
     expect(Plan::query()->count())->toBe(3)
-        ->and(PlanFeature::query()->count())->toBe(39)
+        ->and(PlanFeature::query()->count())->toBe(42)
         ->and($pro->features()->where('key', 'websites.max')->sole()->value)->toBe(5)
         ->and($pro->prices()->where('currency', 'EGP')->where('period_months', 1)->sole()->amount)->toBe(25000)
         ->and($pro->prices()->where('currency', 'EGP')->where('period_months', 3)->sole()->active)->toBeFalse()

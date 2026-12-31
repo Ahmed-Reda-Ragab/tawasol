@@ -5,7 +5,7 @@
     show in one row.
 
     $action: the page the form reloads · $filters: LeadFilters · $websiteNames,
-    $serviceNames: id => name · $tags: the workspace's tags · $keepStatus: whether
+    $formNames, $serviceNames: id => name · $tags: the workspace's tags · $keepStatus: whether
     the list's status filter is carried along.
 --}}
 @php
@@ -80,6 +80,15 @@
             />
         @endif
 
+        @if (count($formNames) > 1 || $filters->formId !== null)
+            <x-ui.select
+                name="form"
+                :label="__('crm.filters.form')"
+                :options="['' => __('crm.filters.all_forms')] + $formNames"
+                :value="$filters->formId"
+            />
+        @endif
+
         @if ($serviceNames !== [])
             <x-ui.select
                 name="service"
@@ -120,7 +129,10 @@
     </div>
 
     @if ($filters->narrowsBesidesStatus())
-        <p class="text-sm">
+        <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            @if ($filters->formId !== null)
+                <a href="{{ route('exports.forms.show', $filters->formId) }}" class="font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600" data-leads="export-form">{{ __('crm.filters.export_form') }}</a>
+            @endif
             <a href="{{ $clearUrl }}" class="font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600" data-leads="clear-filters">{{ __('crm.filters.clear') }}</a>
         </p>
     @endif

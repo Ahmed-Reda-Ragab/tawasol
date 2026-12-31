@@ -16,6 +16,7 @@ use App\Modules\Crm\Enums\AppointmentStatus;
 use App\Modules\Crm\Enums\LeadStatus;
 use App\Modules\Crm\Models\Appointment;
 use App\Modules\Crm\Models\Contact;
+use App\Modules\Crm\Models\FormSubmission;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Services\ContactIntentLog;
 use App\Modules\Crm\Services\CrmWorkspaceExport;
@@ -25,6 +26,8 @@ use App\Modules\Crm\Services\EloquentLeadInsights;
 use App\Modules\Crm\Services\EloquentLeadReader;
 use App\Modules\Crm\Services\FormIntake;
 use App\Modules\Crm\Services\SpamFolder;
+use App\Modules\Crm\Services\SubmissionFilesExport;
+use App\Modules\Workspace\Contracts\WorkspaceExportFiles;
 use App\Modules\Workspace\Contracts\WorkspaceExportSection;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Console\Scheduling\Schedule;
@@ -51,6 +54,7 @@ class CrmServiceProvider extends ServiceProvider
         $this->app->singleton(LeadInsights::class, EloquentLeadInsights::class);
         $this->app->singleton(FollowUps::class, EloquentFollowUps::class);
         $this->app->tag([CrmWorkspaceExport::class], WorkspaceExportSection::TAG);
+        $this->app->tag([SubmissionFilesExport::class], WorkspaceExportFiles::TAG);
     }
 
     /**
@@ -65,6 +69,7 @@ class CrmServiceProvider extends ServiceProvider
         Relation::morphMap([
             'lead' => Lead::class,
             'contact' => Contact::class,
+            'form_submission' => FormSubmission::class,
         ]);
 
         ViewFactory::composer('partials.app.sidebar', static function (View $view): void {

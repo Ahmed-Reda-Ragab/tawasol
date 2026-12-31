@@ -49,6 +49,7 @@ final readonly class LeadFilters
      * @param  CarbonImmutable|null  $to  the last day, in the owner's time zone
      * @param  string|null  $due  DUE_TODAY, DUE_OVERDUE or null
      * @param  string  $timezone  the owner's, for "today"
+     * @param  string|null  $formId  the section whose form the lead was sent with (S27)
      */
     public function __construct(
         public LeadStatus|string $status = self::OPEN,
@@ -62,14 +63,16 @@ final readonly class LeadFilters
         public string $timezone = LocalizedFormatter::DEFAULT_TIMEZONE,
         public ?LeadSource $source = null,
         public ?LeadPriority $priority = null,
+        public ?string $formId = null,
     ) {}
 
     /**
      * @param  list<string>  $websiteIds  the websites offered in the filter
      * @param  list<string>  $serviceIds  the services offered in the filter
      * @param  list<string>  $tagIds  the workspace's tags
+     * @param  list<string>  $formIds  the forms offered in the filter
      */
-    public static function fromRequest(Request $request, array $websiteIds, array $serviceIds, array $tagIds, string $timezone): self
+    public static function fromRequest(Request $request, array $websiteIds, array $serviceIds, array $tagIds, string $timezone, array $formIds = []): self
     {
         $choice = static function (string $key, array $choices) use ($request): ?string {
             $value = $request->query($key);
@@ -95,6 +98,7 @@ final readonly class LeadFilters
             timezone: $timezone,
             source: LeadSource::tryFrom((string) $choice('source', array_column(LeadSource::cases(), 'value'))),
             priority: LeadPriority::tryFrom((string) $choice('priority', array_column(LeadPriority::cases(), 'value'))),
+            formId: $choice('form', $formIds),
         );
     }
 
@@ -108,6 +112,7 @@ final readonly class LeadFilters
     {
         return $query
             ->when($this->websiteId !== null, fn (Builder $query): Builder => $query->where('website_id', $this->websiteId))
+            ->when($this->formId !== null, fn (Builder $query): Builder => $query->whereHas('submission', fn (Builder $submission): Builder => $submission->where('section_id', $this->formId)))
             ->when($this->serviceId !== null, fn (Builder $query): Builder => $query->where('service_id', $this->serviceId))
             ->when($this->source !== null, fn (Builder $query): Builder => $query->where('source', $this->source))
             ->when($this->priority !== null, fn (Builder $query): Builder => $query->where('priority', $this->priority))
@@ -152,6 +157,7 @@ final readonly class LeadFilters
     {
         return $this->websiteId !== null
             || $this->serviceId !== null
+            || $this->formId !== null
             || $this->tagId !== null
             || $this->source !== null
             || $this->priority !== null
@@ -167,7 +173,7 @@ final readonly class LeadFilters
      */
     public function panelCount(): int
     {
-        return count(array_filter([$this->websiteId, $this->serviceId, $this->tagId, $this->source, $this->priority, $this->from, $this->to], static fn (mixed $value): bool => $value !== null));
+        return count(array_filter([$this->websiteId, $this->formId, $this->serviceId, $this->tagId, $this->source, $this->priority, $this->from, $this->to], static fn (mixed $value): bool => $value !== null));
     }
 
     public function statusValue(): string
@@ -188,6 +194,7 @@ final readonly class LeadFilters
             'status' => $this->statusValue() === self::OPEN ? null : $this->statusValue(),
             'q' => $this->search,
             'website' => $this->websiteId,
+            'form' => $this->formId,
             'service' => $this->serviceId,
             'tag' => $this->tagId,
             'source' => $this->source?->value,
