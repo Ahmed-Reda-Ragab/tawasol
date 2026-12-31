@@ -25,6 +25,9 @@ return [
     'preset_categories' => [
         'consultant' => 'consulting',
         'portfolio' => 'design',
+        'designer' => 'design',
+        'photographer' => 'photography',
+        'video_editor' => 'design',
         'tech' => 'development',
         'doctor' => 'medicine',
         'lawyer' => 'law',

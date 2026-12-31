@@ -33,6 +33,26 @@ class ProjectFactory extends Factory
     }
 
     /**
+     * Told as a case study, in both languages.
+     */
+    public function caseStudy(): static
+    {
+        return $this->state([
+            'category' => ['ar' => 'الهوية البصرية', 'en' => 'Branding'],
+            'client_industry' => ['ar' => 'المطاعم والمقاهي', 'en' => 'Food and drink'],
+            'problem' => ['ar' => 'مقهى جديد لا يعرفه أحد في شارع مزدحم.', 'en' => 'A new café nobody knew on a busy street.'],
+            'solution' => ['ar' => 'هوية دافئة تبدأ من الكوب.', 'en' => 'A warm identity that starts from the cup.'],
+            'tools' => ['ar' => 'إليستريتور، فوتوشوب', 'en' => 'Illustrator, Photoshop'],
+            'result' => ['ar' => 'صار الزوار يصورون الأكواب.', 'en' => 'Visitors started taking photos of the cups.'],
+        ]);
+    }
+
+    public function featured(): static
+    {
+        return $this->state(['is_featured' => true]);
+    }
+
+    /**
      * Written in one language only.
      */
     public function onlyIn(string $locale): static

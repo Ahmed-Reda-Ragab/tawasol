@@ -20,6 +20,10 @@ In a form section, the **Form fields** list lets you choose **Show** and **Requi
 
 Under **Your own questions**, add up to 20 questions, each with an answer type: **Short answer**, **Long answer**, **Number**, **Choice from a list**, **Several choices**, **Date**, **Yes or no** or **Photos or PDF files**. On the paid plans, **When to ask** shows a question only after a certain answer to an earlier one. Under **After sending**, choose **Show the thank-you message** or **Show the message and offer WhatsApp**.
 
+### Ready-made questions
+
+In the **Contact** and **Service or quote request** sections, the **Ready-made questions** buttons sit under your questions: **Logo request**, **Photo session request** and **Video editing request**. One click adds the questions to the end of the list, in your website's languages. Then edit them, or remove what you do not need. On the paid plans, the logo and photo session requests also ask for reference pictures.
+
 ## Receive files from visitors
 
 On the paid plans, give a question the answer type **Photos or PDF files** and visitors can attach reference photos or documents. A question takes up to 5 JPG, PNG, WebP or PDF files of up to 5 MB each, and all the files of one request together can be up to 12 MB.

@@ -55,6 +55,9 @@ function themeQaThemes(): array
         'Executive (Freelancer preset)' => ['executive', 'freelancer'],
         'vCard (CV preset)' => ['vcard', 'cv'],
         'Tech (Tech preset)' => ['tech', 'tech'],
+        'Modern (Designer preset)' => ['modern', 'designer'],
+        'Minimal (Photographer preset)' => ['minimal', 'photographer'],
+        'Tech (Video editor preset)' => ['tech', 'video_editor'],
     ];
 }
 

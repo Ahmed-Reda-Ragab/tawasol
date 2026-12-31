@@ -25,6 +25,13 @@
                             maxlength="120"
                         />
                     </div>
+                    <x-ui.input
+                        name="category[{{ $locale->value }}]"
+                        :label="__('profile.projects.fields.category')"
+                        :value="$item->getTranslationWithoutFallback('category', $locale->value)"
+                        :hint="__('profile.projects.hints.category')"
+                        maxlength="40"
+                    />
                     <x-ui.textarea
                         name="summary[{{ $locale->value }}]"
                         :label="__('profile.projects.fields.summary')"
@@ -43,7 +50,47 @@
             </div>
             <x-ui.input name="year" type="number" inputmode="numeric" dir="ltr" :label="__('profile.projects.fields.year')" :value="$item->year" min="1950" :max="now()->year + 10" />
         </div>
+
+        <div>
+            <input type="hidden" name="is_featured" value="0">
+            <x-ui.checkbox name="is_featured" :label="__('profile.projects.fields.is_featured')" :hint="__('profile.projects.hints.is_featured')" :checked="$item->is_featured" />
+        </div>
     </div>
+</x-ui.card>
+
+<x-ui.card :title="__('profile.projects.case_study_title')" :description="__('profile.projects.case_study_intro')">
+    <x-form.locale-tabs :locales="$locales">
+        @foreach ($locales as $locale)
+            <x-form.locale-panel :locale="$locale">
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <x-ui.input
+                        name="client_industry[{{ $locale->value }}]"
+                        :label="__('profile.projects.fields.client_industry')"
+                        :value="$item->getTranslationWithoutFallback('client_industry', $locale->value)"
+                        :hint="__('profile.projects.hints.client_industry')"
+                        maxlength="80"
+                    />
+                    <x-ui.input
+                        name="tools[{{ $locale->value }}]"
+                        :label="__('profile.projects.fields.tools')"
+                        :value="$item->getTranslationWithoutFallback('tools', $locale->value)"
+                        :hint="__('profile.projects.hints.tools')"
+                        maxlength="200"
+                    />
+                </div>
+                @foreach (['problem', 'solution', 'result'] as $part)
+                    <x-ui.textarea
+                        name="{{ $part }}[{{ $locale->value }}]"
+                        :label="__('profile.projects.fields.'.$part)"
+                        :value="$item->getTranslationWithoutFallback($part, $locale->value)"
+                        :hint="__('profile.projects.hints.'.$part)"
+                        rows="3"
+                        maxlength="1000"
+                    />
+                @endforeach
+            </x-form.locale-panel>
+        @endforeach
+    </x-form.locale-tabs>
 </x-ui.card>
 
 <x-ui.card :title="__('profile.projects.images_title')" :description="__('profile.projects.images_intro')">

@@ -52,6 +52,10 @@ final class PresetRegistry
             }
         }
 
+        if ($preset->readyForm !== null && ! in_array('service_request', $preset->sections, true)) {
+            throw new InvalidArgumentException("Preset [{$preset->key}] has ready-made questions without a service request section.");
+        }
+
         $appointments = $preset->appointments->enabled ?? false;
 
         if (! $appointments && (in_array(AppointmentSection::KEY, $preset->sections, true) || $preset->headerAction === HeaderAction::BookAppointment)) {

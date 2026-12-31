@@ -23,6 +23,10 @@ use Spatie\Translatable\HasTranslations;
  * A project the owner worked on (plan §4.3, P2-02), shown live by the Projects
  * section. It has a cover and up to six more images.
  *
+ * It can be told as a case study (S28): the client's field, the problem, the solution, the tools
+ * (a line of names between commas) and the result. A category lets visitors filter the
+ * projects, and featured ones come first.
+ *
  * Like the profile photo, each original stays on the private disk and only its
  * re-encoded webp conversions are public, so EXIF data such as a GPS location
  * never leaves the server (ADR-008).
@@ -32,13 +36,20 @@ use Spatie\Translatable\HasTranslations;
  * @property string $title
  * @property string|null $summary
  * @property string|null $role
+ * @property string|null $category
+ * @property string|null $client_industry
+ * @property string|null $problem
+ * @property string|null $solution
+ * @property string|null $tools
+ * @property string|null $result
  * @property string|null $link
  * @property int|null $year
+ * @property bool $is_featured
  * @property int $sort_order
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['title', 'summary', 'role', 'link', 'year', 'sort_order'])]
+#[Fillable(['title', 'summary', 'role', 'category', 'client_industry', 'problem', 'solution', 'tools', 'result', 'link', 'year', 'is_featured', 'sort_order'])]
 class Project extends Model implements HasMedia, ProfileItem, TranslatedContent
 {
     /** @use HasFactory<ProjectFactory> */
@@ -66,7 +77,7 @@ class Project extends Model implements HasMedia, ProfileItem, TranslatedContent
     public const array IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
     /** @var list<string> */
-    public array $translatable = ['title', 'summary', 'role'];
+    public array $translatable = ['title', 'summary', 'role', 'category', 'client_industry', 'problem', 'solution', 'tools', 'result'];
 
     public function listTitle(): string
     {
@@ -113,6 +124,7 @@ class Project extends Model implements HasMedia, ProfileItem, TranslatedContent
     {
         return [
             'year' => 'integer',
+            'is_featured' => 'boolean',
             'sort_order' => 'integer',
         ];
     }

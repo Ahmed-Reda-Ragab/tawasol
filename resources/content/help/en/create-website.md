@@ -22,6 +22,7 @@ A preset gives you a first page that fits your work. You can choose from:
 
 - **Freelancer website**, **Consultant website**, **Portfolio website**, **CV / Resume** and **IT services and software**.
 - **Doctor or clinic**, **Lawyer or law firm** and **Accountant or accounting firm**, which add your locations, opening hours and appointment requests.
+- **Graphic designer**, **Photographer** and **Video editor**: your work first, and a request form whose questions already fit your trade.
 - **Blank website**: an opening section and a contact form, for building the rest yourself.
 
 A preset only decides where you start. You can add, hide or reorder sections at any time.

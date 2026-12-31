@@ -6,12 +6,16 @@ namespace App\Modules\Sites\Actions;
 
 use App\Enums\Locale;
 use App\Modules\Billing\Contracts\Entitlements;
+use App\Modules\Sites\Contracts\SectionType;
 use App\Modules\Sites\DTOs\Preset;
 use App\Modules\Sites\Events\WebsiteCreated;
 use App\Modules\Sites\Exceptions\WebsiteLimitReached;
 use App\Modules\Sites\Models\PageSection;
 use App\Modules\Sites\Models\Website;
 use App\Modules\Sites\Models\WebsitePage;
+use App\Modules\Sites\Sections\FormSectionType;
+use App\Modules\Sites\Sections\ServiceRequestSection;
+use App\Modules\Sites\Services\ReadyForms;
 use App\Modules\Sites\Services\SectionForm;
 use App\Modules\Sites\Services\SectionRegistry;
 use App\Modules\Sites\Services\SeoDefaults;
@@ -25,7 +29,7 @@ use Illuminate\Support\Str;
  * layout and with the settings the preset gives it, starting with its demo copy in every
  * website language, and SEO settings generated from the profile (P1-24). The copy is
  * cleaned like an editor save (SectionForm), so shared values match across languages and
- * repeater items get their ids. The preset's website settings come along (appointment
+ * repeater items get their ids. The preset's ready-made questions join its service request (S28). The preset's website settings come along (appointment
  * requests while the plan includes them, the header button). WebsiteCreated follows the commit.
  */
 final class CreateWebsite
@@ -36,6 +40,7 @@ final class CreateWebsite
         private readonly CurrentWorkspace $current,
         private readonly SectionForm $form,
         private readonly SeoDefaults $seo,
+        private readonly ReadyForms $readyForms,
     ) {}
 
     /**
@@ -83,8 +88,8 @@ final class CreateWebsite
                     'type' => $type->key(),
                     'variant' => $preset->variant($type),
                     'schema_version' => $type->schemaVersion(),
-                    'content' => $this->form->sanitize($type, collect($locales)->mapWithKeys(static fn (Locale $locale): array => [
-                        $locale->value => $preset->content($type, $locale),
+                    'content' => $this->form->sanitize($type, collect($locales)->mapWithKeys(fn (Locale $locale): array => [
+                        $locale->value => $this->content($preset, $type, $locale),
                     ])->all(), $locales),
                     'binding' => $type->defaultBinding(),
                     'settings' => $preset->settingsFor($type),
@@ -100,6 +105,20 @@ final class CreateWebsite
 
             return $website;
         });
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function content(Preset $preset, SectionType $type, Locale $locale): array
+    {
+        $content = $preset->content($type, $locale);
+
+        if ($preset->readyForm !== null && $type instanceof ServiceRequestSection) {
+            $content[FormSectionType::QUESTIONS] = $this->readyForms->questions($preset->readyForm, $locale);
+        }
+
+        return $content;
     }
 
     /**
