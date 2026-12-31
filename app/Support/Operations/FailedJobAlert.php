@@ -24,7 +24,7 @@ final class FailedJobAlert
             $to = config('platform.support_email');
             $name = $event->job->resolveName();
 
-            if (! is_string($to) || $to === '' || ! Cache::add('failed-job-alert:'.sha1($name), true, now()->addHour())) {
+            if (! is_string($to) || $to === '' || ! Cache::add('failed-job-alert:'.hash('sha256', $name), true, now()->addHour())) {
                 return;
             }
 
